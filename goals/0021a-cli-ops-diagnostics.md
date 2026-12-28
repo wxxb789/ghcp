@@ -92,7 +92,7 @@ merges may shift line numbers. No new symbol in this goal exists on `3489c1e8`.
 - **Tokenizer.** `TokenizerBackend` (`TokenizerBackend.cs:16-100`) lazily loads `o200k_base` and
   `cl100k_base` rank data from `Microsoft.ML.Tokenizers.Data.*`; `TokenCounter.Count`
   (`TokenCounter.cs:40-70`) counts a Chat body with `RequestedEncoding` (`TokenCountParameters`,
-  `TokenCountParameters.cs:8-29`). `SelectEncoding` maps `p50k_*`/`r50k_base` to `o200k_base`
+  `TokenCountParameters.cs:10-26`). `SelectEncoding` maps `p50k_*`/`r50k_base` to `o200k_base`
   with `Recorded=true`; ghcp ships only the two encodings (`aot-and-dependencies.md` tokenizer row).
 - **Error envelopes / payload validation.** `ProxyErrorBody.Encode` (`ProxyErrorBody.cs:93-113`)
   emits `{error:{message,type,...}}`; `WriteAnthropic` (`:26-31`) emits
@@ -115,7 +115,7 @@ merges may shift line numbers. No new symbol in this goal exists on `3489c1e8`.
   and output; the native Responses plan is the passthrough branch at
   `GenerativePipelineRunner.Planning.cs:284-305`; the Responses -> Chat bridge is `:235-262` and
   Responses -> Messages is `:264-282`; `DefaultError` for Responses is
-  `"Failed to create responses"` (`Planning.cs:300,379`). `ClientProtocol.OpenAiResponses` and
+  `"Failed to create responses"` (`GenerativePipelineRunner.Planning.cs:300,379`). `ClientProtocol.OpenAiResponses` and
   `UpstreamWire.CopilotResponses` are the native Responses pair; the bridge cells use
   `UpstreamWire.CopilotChat` / `CopilotMessages`.
 - **Start options and dump flag absence.** `StartCommand` builds its CLI options/action at
@@ -131,10 +131,11 @@ merges may shift line numbers. No new symbol in this goal exists on `3489c1e8`.
   `origin/feat/0016c-dashboard-refresh-contract` (not merged); 0016c's `UiContract.fs` pattern
   (run the tool with `--dir`/`--check`, byte-for-byte compare) is the pattern to follow.
 - **Docs.** `parity-matrix.md:156` (`debug`), `:157` (`selfcheck`), `:152` (dump row with the
-  provisional shape `{payload, status, message}`), `:140` (env list); `slice-map.md:35-36` already
-  lists `DebugCommand`, `SelfcheckCommand`, `FailedPayloadDump`; `:220` already lists
-  `DebugCommand` -> `M365BrokerCredential`; `security.md:177-180` describes the dump;
-  `aot-and-dependencies.md:13` (embedded UI manifest) and `:195-196` (notices).
+  provisional shape `{payload, status, message}`), `:140` (env list); `slice-map.md:167-168` already
+  lists `DebugCommand`, `SelfcheckCommand`, `FailedPayloadDump`; the dependency table already lists
+  `DebugCommand`/`SelfcheckCommand` -> `M365BrokerCredential`; `security.md:177-180` describes the dump;
+  `aot-and-dependencies.md:13` (embedded UI manifest) and `:197-202` (notices; on base
+  `3489c1e8` the notice text is `:195-196`).
 
 ## Reference map (ghc-proxy `ee0b3d56` -> ghcp landing)
 
@@ -215,7 +216,7 @@ ghcp writes exactly that shape; this contract and the parity row replace the pro
   `version` is `GhcpVersion.Informational`; `runtime.version` is the same value; `runtime.rid` is
   `RuntimeInformation.RuntimeIdentifier`. `credentialError` and `gheDomain` are omitted when null;
   `lastServingBackend` and M365 fields are present with `null` when absent. Serializer is a
-  source-generated `DebugCommandJsonContext` (STJ source generation only; no reflection).
+  source-generated `DebugInfoJsonContext` (STJ source generation only; no reflection).
 - Plain output (no `--json`), stdout, trailing newline:
 
 ```text
@@ -238,14 +239,15 @@ GHE Domain: <domain|none>
 M365:
 - configured order: <name, name>
 - last serving backend: <name|none>
-- <name>: availability=<ready|installable|unavailable>, pinned=<version|none>, install=<kind>[/verified=<true|false>][, cause=<cause>], cause=<cause|none>
+- <name>: availability=<ready|installable|unavailable>, pinned=<version|none>, install=<kind>[/verified=<true|false>][, installCause=<cause>], cause=<cause|none>
 ```
 
 - Files (one top-level type per file): `DebugCommand.cs` (CLI command), `DebugCommandHandler.cs`
   (composition + state), `DebugInfo.cs` / `DebugInfoJsonContext.cs` (DTOs + STJ context),
   `DebugCommandWriter.cs` (plain/JSON output). Slice dependencies:
-  `DebugCommand -> GhcpConfiguration, GitHubTokenStore, M365BrokerCredential` (plus existing
-  `Any -> Platform`). `DebugCommand` must not reference `StartCommand`/`Hosting`.
+  `DebugCommand -> GhcpConfiguration, GitHubTokenStore, AccountRegistry, M365Target,
+  M365BrokerCredential` (plus existing `Any -> Platform`). `DebugCommand` must not reference
+  `StartCommand`/`Hosting`.
 
 ### B. `SelfcheckCommand` (`src/Ghcp/Features/SelfcheckCommand/`)
 
@@ -297,9 +299,10 @@ M365:
      `code`, one detail) with `ProxyErrorBody.Encode` for an OpenAI path and with the Anthropic
      envelope for `/v1/messages` (`ErrorDialect.ForPath`); parses the bytes with `JsonDocument` and
      asserts the exact envelope keys (`error.message/type/param/code/details[0].path/message` and
-     the Anthropic `type:"error"` wrapper) and that `ProxyErrorMapping.Map(new
-     UpstreamFailureException...)` keeps status/RetryAfter. Failure message names the first
-     mismatched path. No network.
+     the Anthropic `type:"error"` wrapper) and that `ProxyErrorMapping.Map` on a failure built by
+     `UpstreamFailureException.FromResponseAsync` over an in-memory `HttpResponseMessage`
+     (the exception constructor is private, `UpstreamFailureException.cs:18`) keeps
+     status/RetryAfter. Failure message names the first mismatched path. No network or sockets.
   3. `protocol-payload-contract`: validates one minimal valid request and one invalid request with
      each of `OpenAiChatRequestValidator`, `OpenAiResponsesRequestValidator` and
      `AnthropicMessagesRequestValidator` (`OpenAiChatRequestValidator.cs:24`,
@@ -407,32 +410,32 @@ M365:
   headers), and continue the upstream error path unchanged. On success log a warning line via the
   same warning sink (`ghcp: warning: Dumped failed /responses payload -> <file>`; reference
   `consola.warn`, adapted to the `ghcp:` prefix; filename only, no payload). No token values.
-- Hook placement: `FailedPayloadDumpWriter` (or equivalently named) is registered by
-  `Hosting` with `IAppDataLocation`, `IOwnerOnlyFileStore`, `TimeProvider`, options bool and a
-  logger. `GenerativePipelineRunner` receives it (constructor injection, optional/nullable when
-  not registered) and passes an attempt-scoped callback only when `request.Protocol ==
-  ClientProtocol.OpenAiResponses && plan.Selection.Decision.Wire == UpstreamWire.CopilotResponses`
-  (the native passthrough branch). `UpstreamAttempt` gains an optional
-  `Action<UpstreamFailedPayload>? OnFailedPayload` (nullable trailing parameter, default null);
-  `UpstreamDispatcher` calls it with `(status, raw error body bytes, defaultError)` when it is
-  about to throw a terminal `UpstreamFailureException` (before throwing, after retry/capacity
-  decisions, around `UpstreamDispatcher.cs:398-406`) and is a no-op for null. The callback
-  extracts `error.message`, parses payload, writes asynchronously **awaited** before the
-  exception is thrown? Decision: await the write before throwing so Host route tests deterministically
-  observe the file after the 400 response; it is bounded local IO and catches all errors, so it
-  cannot delay or fail the response path except its own bounded write. Payload bytes are captured
-  from the request body already leased for the request (`requestBody`), copied once into the dump
-  call only for the eligible error (no copy on success paths).
-- Files: `FailedPayloadDump.cs` (service + `UpstreamFailedPayload`), `FailedPayloadDumpWriter.cs`
+- Hook placement: `FailedPayloadDumpWriter` is registered by `Hosting` with `IAppDataLocation`,
+  `IOwnerOnlyFileStore`, `TimeProvider`, the options bool and a logger. `GenerativePipelineRunner`
+  receives it (constructor injection, optional/nullable when not registered) and builds an
+  attempt-scoped callback only when `request.Protocol == ClientProtocol.OpenAiResponses &&
+  plan.Selection.Decision.Wire == UpstreamWire.CopilotResponses` (the native passthrough branch).
+  The callback payload is the new Kernel record
+  `src/Ghcp/Kernel/ProxyErrors/UpstreamFailedPayload.cs`:
+  `UpstreamFailedPayload(int Status, ReadOnlyMemory<byte> RawBody, string DefaultError)`.
+  `UpstreamAttempt` gains one trailing optional parameter
+  `Func<UpstreamFailedPayload, CancellationToken, ValueTask>? OnFailedPayload = null`.
+  `UpstreamDispatcher` awaits `attempt.OnFailedPayload(failure, token)` once, only when non-null,
+  immediately before throwing the terminal `UpstreamFailureException`
+  (`UpstreamDispatcher.cs:408-412`), after retry/capacity/refresh decisions; retried attempts
+  never invoke it and null is a no-op. The callback extracts `error.message` (string
+  `error.message` from the upstream JSON, else `DefaultError`), parses the client payload, and
+  awaits `FailedPayloadDumpWriter.WriteAsync(payloadBytes, failure, token)` before returning, so
+  Host route tests deterministically observe the file when the 400 response completes. The writer
+  catches all parse/IO/cancellation errors and logs bounded warnings, so it cannot fail or
+  meaningfully delay the response path. Payload bytes are the request body already leased for the
+  request (`requestBody`), copied only for the eligible error (no copy on success paths).
+- Files: `FailedPayloadDump.cs` (writer service), `FailedPayloadDumpWriter.cs`
   (payload/error parsing, file naming/shape, prune), `FailedPayloadDump.Log.cs` (source-generated
-  warning log). Slice dependencies: `FailedPayloadDump ->` only Platform/Kernel (`Any -> Platform`
-  covers); `GenerativePipeline -> FailedPayloadDump` (new row); `UpstreamDispatch` gets the
-  callback type from `FailedPayloadDump`? Avoid a new `UpstreamDispatch -> FailedPayloadDump`
-  edge by defining the callback payload in `Kernel/ProxyErrors` (for example
-  `UpstreamFailedPayload(int Status, ReadOnlyMemory<byte> RawBody, string DefaultError)`) or as a
-  generic `Func<int, ReadOnlyMemory<byte>, string, ValueTask>?` on `UpstreamAttempt`; choose the
-  Kernel record or delegate so `UpstreamDispatch` references no feature slice. `Hosting` wires
-  the writer into the runner factory.
+  warning log); the callback type lives in `Kernel/ProxyErrors/UpstreamFailedPayload.cs`.
+  Slice dependencies: `FailedPayloadDump` uses only Platform/Kernel (`Any -> Platform` covers);
+  `GenerativePipeline -> FailedPayloadDump` (new row); `UpstreamDispatch` uses only the Kernel
+  record/delegate (no feature-slice edge). `Hosting` wires the writer into the runner factory.
 
 ### D. CLI/config/hosting integration
 
@@ -462,7 +465,7 @@ M365:
   `contract/cli/`; `--check` compares byte-for-byte and fails naming drifted relative paths;
   `--dir <path>` targets another directory. No new package (uses `System.Text.Json.Schema` from
   the shared framework; tool already has `JsonSchemaExporter` reference per
-  `aot-and-dependencies.md:24`).
+  `aot-and-dependencies.md:27`).
 - `.harness/CliContract.fs` (new; patterned on 0016c's `UiContract.fs` if merged): `Cli.fs`
   parses `cli-contract [--check] [--dir <path>]`; invokes `dotnet run --project
   tools/Ghcp.ContractExport/Ghcp.ContractExport.csproj -c Release --no-restore -- --cli ...`;
@@ -471,16 +474,24 @@ M365:
   relative path) and `cli-contract.clean` (the checked-in directory passes).
 - `.harness/Ghcp.Harness.fsproj` and `.harness/All.fsx` compile `CliContract.fs` next to
   `UiContract.fs` if present (or after existing guard modules), before `SelfTest`/`Cli`.
-- `CliSchemaContractTests` (Codec) validates the checked-in schema bytes match the exporter's
-  deterministic output? Codec tests may not reference the tool; instead they validate the checked-in
-  schemas structurally with `JsonDocument` (required/optional/enums/additionalProperties), validate
-  serialized `DebugInfo`/`SelfcheckResult` sample instances from `DebugCommandJsonContext`/
+- `CliSchemaContractTests` (Codec) does not reference the exporter tool; it validates the checked-in
+  schemas structurally with `JsonDocument` (required/optional/enums/`additionalProperties`),
+  validates serialized `DebugInfo`/`SelfcheckResult` sample instances from `DebugInfoJsonContext`/
   `SelfcheckJsonContext` against the schema property rules (small hand-written validator, no new
-  package), and assert `cli-contract --check` drift is covered by harness self-tests and Host
-  `CliSchemaTests`? No Host schema run: `--check` in gates + `self-test` covers generator drift;
-  Codec covers document shape + serializer round-trip.
+  package), and checks the schema files are LF UTF-8 no BOM with stable formatting. Generator
+  drift is covered by `cli-contract --check` in the guards gate and its self-test cases; Codec
+  covers document shape plus serializer round-trip.
 
 ### F. Tests, mutations, smoke, fixtures, CI and evidence
+
+#### Scope coverage surfaces
+
+| Surface | Slice / seam owner | Mutation ids | Test classes |
+|---|---|---|---|
+| `debug [--json]` + plain, config/credential state, M365 read-only block | `DebugCommand`, `M365BrokerCredential` verify seam | d01-d04 | `DebugCommandTests`, `CliSchemaContractTests` |
+| `selfcheck [--json]` prompts, 2 tokenizers + 7 runtime probes, exit codes | `SelfcheckCommand` | s01-s05 | `SelfcheckProbeContractTests`, `SelfcheckCommandTests`, `CliSchemaContractTests` |
+| `--dump-failed-payloads/-D` + `DUMP_FAILED_PAYLOADS`, Responses native-wire 400 dump shape/prune | `FailedPayloadDump`, `GhcpConfiguration`, `StartCommand`, `GenerativePipeline` hook | f01-f04 | `FailedPayloadDumpTests`, `FailedPayloadDumpRouteTests` |
+| `cli-contract [--check] [--dir]` schema export/drift | `CliContractCommand`, `CliContract.fs`, `contract/cli/*.schema.json` | none (generator guard + self-tests `cli-contract.drift`/`cli-contract.clean`) | `CliSchemaContractTests` |
 
 #### Filtered counts (R-COUNTS, exact)
 
@@ -489,10 +500,10 @@ M365:
 | Codec (`tests/Ghcp.CodecTests/`) | `FailedPayloadDumpTests` | 14 | Writer shape, status filter 400 only, filename timestamp escaping, newest-20 prune (25 inputs, lexicographic), ignore non-matching files, collision overwrite, payload/error.message extraction and fallback, parse failure -> skip, IO exception -> no throw, no headers/token in file, owner-only mode/atomic write (fake store), 20/21 boundary + deterministic ordering, `UpstreamFailedPayload` callback semantics, `TimeProvider` timestamps, Unicode/whitespace payload preservation. |
 | | `SelfcheckProbeContractTests` | 12 | Token probe >0 gating and error bounding; runtime probe list/order (7 names); failedCount/ok aggregation across token+runtime; JSON shape with failures; error message bound; dashboard manifest absent -> ok; dashboard hash mismatch/unlisted/missing/malformed -> fail; M365 state mapping (notApplicable/notInstalled -> ok; Installed verified true -> ok; verified false/Failed -> fail with backend+cause); error helper preserves first mismatch path; connection classifier outcomes; cancellation policy canceled token; protocol validator valid/invalid matrix. |
 | | `CliSchemaContractTests` | 8 | debug schema required/optional/order-insensitive properties; debug schema enum values; selfcheck schema token probe required fields; selfcheck schema runtime probe fields; `additionalProperties:false` at root; sample `DebugInfo` JSON validates against schema rules; sample `SelfcheckResult` JSON validates; schema files are LF UTF-8 no BOM and stable formatting. |
-| | `CliOpsThresholdsTests` | 1 | Parses this goal's filtered counts table and asserts each class's filtered tests >= the listed count (reference `M365TargetThresholds` pattern; markdown parser, no regex scraping — uses the harness Markdig analyzer/helper if available, otherwise the existing `EvidenceClauses`/threshold parser primitive). |
-| | `CliOpsMutationPlanTests` | 1 | Checks the 13 mutation ids d01-d04/s01-s05/f01-f04 each have a unique source path/line and a proof test that exists; every row cites a fully qualified test name present in the class table. |
+| | `CliOpsThresholdsTests` | 1 | Reads `docs/evidence/0021a-cli-ops-diagnostics/count-thresholds.oracle.json` and `count-thresholds.json` with `JsonDocument` (same pattern as `M365TargetThresholdsTests`; both files are generated by a Bun `parse-count-thresholds.ts` probe from this goal's R-COUNTS table) and asserts each class's threshold equals the listed count and >= contract minimum. Codec does not reference Markdig. |
+| | `CliOpsMutationPlanTests` | 1 | Reads `probes/mutation-plan.json` plus each `<id>.json` descriptor/red/green log path (v2 format); checks the 13 ids d01-d04/s01-s05/f01-f04 have unique `(path, line)` pairs and each cited proof test exists; follows `M365TargetMutationPlanTests.cs:16-36`. |
 | | `CliOpsProvenanceTests` | 2 | Reference manifest pins `ee0b3d56` clean checkout + oracle file hashes (debug/selfcheck/dump shape); evidence files (goal, smoke names, count thresholds) are present and consistent with the pinned reference. |
-| | `CliOpsMatrixCoverageTests` | 2 | Maps parity rows 140/152/156/157 -> slice/test owners; asserts every scope coverage surface row names an existing planned test class + mutation id. |
+| | `CliOpsMatrixCoverageTests` | 2 | Maps parity rows 140/152/156/157 -> slice/test owners; asserts every `Scope coverage surfaces` row names an existing planned test class and mutation id (or the explicit generator-guard exception for `cli-contract`). |
 | **Codec total** | **7 classes** | **40** | |
 | Host (`tests/Ghcp.HostTests/`) | `DebugCommandTests` | 14 | CLI `debug --json` exit 0 and schema-valid shape; `debug` plain exact lines; unknown arg exit 2/help exit 0; empty/whitespace/absent config -> configExists false vs valid/non-empty true; invalid hard config exit 1 stderr; ordinary invalid key warns and continues; `credentialError` states (missing file no error, malformed -> bounded error, decrypt failure sanitized, no token/ciphertext in output); tokenExists true with stored token and token never printed; `--json` omits null credentialError/gheDomain; gheDomain reported; M365 block default order/backends/pinned/install/availability/cause; M365 configured order reflected; `lastServingBackend` null fresh process; path values use app dir/config/credentials; JSON deterministic indentation/trailing newline/UTF-8 no BOM. |
 | | `SelfcheckCommandTests` | 11 | `selfcheck --json` exit 0 real probes, schema-valid shape with 2 token probes >0 and 7 runtime probes ok; `--json` failure exit 1 + shape (failing probe injected via probe seam) and failedCount counts both lists; plain output format + PASS line; failure plain output `[FAIL]` + error; help exit 0; unknown arg exit 2; dashboard manifest absent passes; server-lifecycle probe leaves no listener and reports request result (inject failing route seam); tokenizer zero-token failure turns ok false; M365 verified false failure from injected fake broker; error Bounding/no secret in failure output; probes run in listed order (recorded order seam). |
@@ -500,7 +511,7 @@ M365:
 | **Host total** | **3 classes** | **38** | |
 | **0021a total** | **10 classes** | **78** | 40 Codec + 38 Host |
 
-#### Mutations (13; one physical line per mutation, full red/green TRX or harness log)
+#### Mutations (13; one physical line per mutation, full red/green TRX logs)
 
 | Id | Mutation (allowed roots only) | Proof test(s) |
 |---|---|---|
@@ -518,10 +529,15 @@ M365:
 | f03 | `src/Ghcp/Features/FailedPayloadDump/FailedPayloadDumpWriter.cs`: prune to 21 files / keep oldest 20 | `Ghcp.CodecTests.FailedPayloadDumpTests.PruneKeepsNewestTwentyLexicographic` |
 | f04 | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs`: pass dump callback for every client/wire | `Ghcp.HostTests.FailedPayloadDumpRouteTests.ChatAndTranslatedResponsesRequestsDoNotDump` |
 
-Each mutation's red log uses `dotnet test --output detailed` with a class-scoped `--treenode-filter`
-for TUnit; proof test names are exact `Namespace.Class.Method` (append parameter display text
-character-for-character if the case is parameterized). Red = at least the cited proof fails; green
-= restored file and cited proof passes. No mutation touches a line outside the table.
+Each mutation is v2 evidence (0002e/EvidenceGuard): `mutations/<id>.json` is a schema-2 descriptor
+`{schema:2, commit:<40-hex>, command:<exact dotnet test ... --report-trx --report-trx-filename <id>.red.trx --results-directory docs/evidence/0021a-cli-ops-diagnostics/mutations>, mutation:{path,line,old,new}, restored:{path,line}}`;
+red/green logs are TUnit `.trx` files (`mutations/<id>.red.trx`, `<id>.green.trx`) produced with
+`--output detailed` and a class-scoped `--treenode-filter`; proof test names are exact
+`Namespace.Class.Method` (append parameter display text character-for-character if
+parameterized). The evidence doc's canonical `Mutation proofs` table links the `.trx` files and
+cites the proof test in column 3. Red = at least the cited proof fails; green = restored file and
+cited proof passes. No v1 `.txt` logs, no trimmed logs. No mutation touches a line outside the
+table.
 
 #### Smoke checks (2, recorded in `docs/evidence/0021a-cli-ops-diagnostics.md` expectations)
 
@@ -563,17 +579,21 @@ character-for-character if the case is parameterized). Red = at least the cited 
   `src/routes/responses/strategy.ts`, `tests/responses-input-sanitization.test.ts` from
   `Q:/.tools/temp/ghc-proxy-ee0b3d56` and emits `dump-oracle.json`/`debug-oracle.json` with
   manifest `{commit, clean, files:{path:{sha256}}}`), `cli-schema.manifest.json` listing
-  `contract/cli/debug.schema.json` and `selfcheck.schema.json` hashes + exporter pin, and
+  `contract/cli/debug.schema.json` and `selfcheck.schema.json` hashes + exporter pin,
+  `parse-count-thresholds.ts` (mdast + GFM; parses this goal's R-COUNTS table into
+  `count-thresholds.oracle.json` and `docs/evidence/0021a-cli-ops-diagnostics/count-thresholds.json`),
+  `parse-mutation-plan.ts` (parses the mutation table/evidence into `probes/mutation-plan.json`), and
   `check-generators.ts` (reruns the generator twice, validates provenance manifest fields and
   compares bytes). `CliOpsProvenanceTests` verifies the checked-in manifests equal the fixture
   hashes and pin `ee0b3d56`; Codec does not run Bun.
 - Evidence layout: `docs/evidence/0021a-cli-ops-diagnostics.md` +
   `docs/evidence/0021a-cli-ops-diagnostics/{count-thresholds.json,smoke-expected.json,
-  mutations/<id>.{json,red.trx|red.txt,green.trx|green.txt},probes/...}`; mutation logs follow
-  0002c (`commit: <40-hex>`, `command: ...`, red `mutation: <path>:<line>` / `- old` / `+ new`,
-  green `restored: <path>:<line>`, complete raw output without trimming markers, one summary per
-  run, LF UTF-8 <= 64 KiB / 600 lines each; harness-command mutations use the
-  `PASS|FAIL <case>` self-test output). Goal stem `0021a-cli-ops-diagnostics` is appended to
+  mutations/<id>.json, mutations/<id>.red.trx, mutations/<id>.green.trx, probes/...}`; the
+  canonical `Mutation proofs` table has `Id | Mutation | Test | Red log | Green log | Result`
+  columns with relative links `0021a-cli-ops-diagnostics/mutations/<id>.{red,green}.trx`; v2
+  descriptor fields and TRX logs follow 0002e/EvidenceGuard (schema 2, commit + command +
+  mutation/restored path/line, complete raw output, no trimming markers, one summary per run,
+  UTF-8/LF). Goal stem `0021a-cli-ops-diagnostics` is appended to
   `.harness/evidence-frozen.txt` only in the merging PR.
 
 #### CI and base-red
@@ -619,17 +639,16 @@ dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj --output detailed -- --tr
 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj --output detailed -- --treenode-filter "/*/*/SelfcheckCommandTests/*"
 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj --output detailed -- --treenode-filter "/*/*/FailedPayloadDumpRouteTests/*"
 dotnet fsi build.fsx smoke --rid win-x64
-dotnet fsi build.fsx smoke --rid linux-x64
-dotnet fsi build.fsx smoke --rid osx-arm64
 dotnet fsi build.fsx evidence-guard --json
 git diff --check
 ```
 
 (Smoke command names are `Goal 0021a debug and selfcheck json` and `Goal 0021a dump failed
-responses payload`; `smoke` on each tier-1 RID runs both. If the local/CI smoke invocation uses
+responses payload`; run `smoke --rid <rid>` on each enabled tier-1 RID on its host, matching
+0021b. `win-x64` and `linux-x64` are enabled on `3489c1e8`; macOS is disabled in `ci.yml:117` and
+is added only if the implementation merge-base enables it. If the local/CI smoke invocation uses
 `--rid` as on `main`, adapt to the actual harness CLI on the merge-base without changing the
-checks.) (`osx-arm64` smoke is built where the matrix includes it; follow the implementation
-merge-base's enabled tier-1 RID list.)
+checks.)
 
 Additional pass conditions:
 
@@ -699,14 +718,15 @@ actual implementation merge-base.
 | `src/Ghcp/Features/GhcpConfiguration/GhcpOptionsResolver.cs:16-96` | Resolve dump flag/env (`1` or case-insensitive `true`; CLI wins); no config key. |
 | `src/Ghcp/Features/GhcpConfiguration/GhcpOptionsDump.cs:14-55` | Print `dumpFailedPayloads` with source; existing lines unchanged. |
 | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:50-72,344-369` | Add optional dump callback to `UpstreamAttempt` only for Responses client + native `CopilotResponses` wire; constructor receives optional writer; no change to Chat/Messages/bridge paths. |
-| `src/Ghcp/Features/UpstreamDispatch/UpstreamAttempt.cs:6-21` | Add trailing optional failed-payload callback (Kernel type or delegate so `UpstreamDispatch` adds no feature-slice edge). |
-| `src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:330-412` | Call the callback with status/raw body/defaultError immediately before the terminal `UpstreamFailureException` throw (`:408-412`); retry/capacity/refresh behavior unchanged; no callback on retried attempts. |
+| `src/Ghcp/Features/UpstreamDispatch/UpstreamAttempt.cs:6-21` | Add trailing optional `Func<UpstreamFailedPayload, CancellationToken, ValueTask>? OnFailedPayload = null` (Kernel type so `UpstreamDispatch` adds no feature-slice edge). |
+| `src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:330-412` | Await `OnFailedPayload(new UpstreamFailedPayload(status, rawBody, defaultError), token)` immediately before the terminal `UpstreamFailureException` throw (`:408-412`); retry/capacity/refresh behavior unchanged; no callback on null or retried attempts. |
 | `src/Ghcp/Platform/IM365TokenBroker.cs:3-21` | Add `PinnedVersion` and `VerifyInstalledAsync`; all implementations updated (`WinRtM365TokenBroker`, `MsalRuntimeM365TokenBroker`, `UnsupportedM365TokenBroker`); existing methods/semantics unchanged. |
 | `src/Ghcp/Platform/Windows/MsalRuntimeM365TokenBroker.cs`, `MsalRuntimeProvisioner.cs:83-113`, `MsalRuntimeLoader.cs:182-211` | Implement read-only installed verification (`VerifyFile(load:false, readOnly:true)`, no Load/Startup, no mutation); keep `GetInstallState`/install/load behavior and tests unchanged. |
 | `src/Ghcp/Platform/M365BackendInstallState.cs`, `src/Ghcp/Platform/M365InstallKind.cs`, `M365AvailabilityKind.cs` | Reuse existing enum/record; no shape change needed; document JSON mapping. |
 | `src/Ghcp/Features/M365BrokerCredential/M365BrokerChain.cs:22-37,64-67`, `M365BrokerCredential.cs:42-125`, `M365BackendStatus.cs:5` | Add `VerifyInstalledAsync` chain/credential delegation; add trailing `PinnedVersion` to `M365BackendStatus`; existing status/credential tests unchanged. |
 | `src/Ghcp/Features/M365Command` / `StartCommand` M365 composition | Reuse `PlatformRegistration.AddGhcpPlatform` + `M365TargetConfiguration.BrokerOptionsFor`; no duplicate broker construction. |
 | `src/Ghcp/Features/MessagesCountTokens/TokenizerBackend.cs`, `TokenCounter.cs` | Read-only use for selfcheck token probes; no change to counting formulas. |
+| `src/Ghcp/Kernel/ProxyErrors/UpstreamFailedPayload.cs` (new) | Kernel record `(int Status, ReadOnlyMemory<byte> RawBody, string DefaultError)` shared by `UpstreamDispatch`, `GenerativePipeline` and `FailedPayloadDump`; one top-level type per file. |
 | `src/Ghcp/Kernel/ProxyErrors/ProxyErrorBody.cs`, `ProxyErrorMapping.cs`, `ErrorDialect.cs` | Read-only use in selfcheck probes; no envelope change. |
 | `src/Ghcp/Features/UpstreamRecovery/ConnectionEstablishmentClassifier.cs:7-66` | Read-only use in selfcheck probe; classifier semantics unchanged. |
 | `src/Ghcp/Features/UpstreamDispatch/UpstreamTimeoutPolicy.cs:3-68` | Read-only use in caller-cancellation probe; no timer/dispose change. |
