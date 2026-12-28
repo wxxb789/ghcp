@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "commit": "13fb503347caa9e5e8310b07c2d5b202f5ef50db",
+  "commit": "753ac23315f992edd42686fa30eb45a773f75827",
   "command": "cd Q:/repos/ghcp-wt/g0016c && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/DashboardMetadataRefreshTests/*\" --output detailed --report-trx --report-trx-filename r01.red.trx --results-directory docs/evidence/0016c-dashboard-refresh-contract/mutations",
   "mutation": {
     "path": "src/Ghcp/Features/DashboardRefresh/DashboardMetadataRefresher.cs",
