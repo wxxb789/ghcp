@@ -129,17 +129,39 @@ module Gate =
         | Fail -> "FAIL"
         | Skip -> "SKIP"
 
-    let selectChecks (group: string option) : Result<CheckSpec list, string> =
-        match group with
-        | None
-        | Some "all" -> Ok checks
-        | Some name ->
-            let matched = checks |> List.filter (fun check -> check.Group = name)
+    let selectChecks (group: string option) (only: string list) (skip: string list) : Result<CheckSpec list, string> =
+        let baseChecks =
+            match group with
+            | None
+            | Some "all" -> Ok checks
+            | Some name ->
+                let matched = checks |> List.filter (fun check -> check.Group = name)
 
-            if matched.IsEmpty then
-                Error(sprintf "unknown group: %s (expected one of: %s)" name (String.concat ", " groups))
+                if matched.IsEmpty then
+                    Error(sprintf "unknown group: %s (expected one of: %s)" name (String.concat ", " groups))
+                else
+                    Ok matched
+
+        baseChecks
+        |> Result.bind (fun candidates ->
+            let known = checks |> List.map _.Id |> Set.ofList
+            let unknown = (only @ skip) |> List.filter (fun id -> not (known.Contains id))
+
+            if not unknown.IsEmpty then
+                Error(sprintf "unknown check: %s" (String.concat ", " unknown))
             else
-                Ok matched
+                let onlySet = Set.ofList only
+                let skipSet = Set.ofList skip
+
+                let selected =
+                    candidates
+                    |> List.filter (fun check ->
+                        (onlySet.IsEmpty || onlySet.Contains check.Id) && not (skipSet.Contains check.Id))
+
+                if selected.IsEmpty then
+                    Error "no checks selected"
+                else
+                    Ok selected)
 
     /// Guards in `guards` all return findings; a pass prints the scanned scope so it is not vacuous.
     let private runGuard scope (findings: GuardRegistry.GuardFinding list) =
@@ -522,8 +544,8 @@ module Gate =
         writer.WriteLine(sprintf "%d passed, %d failed, %d skipped" passed failed skipped)
         writer.WriteLine(if report.Ok then "GATE: PASS" else "GATE: FAIL")
 
-    let runWithOptions (root: string) (rid: string) (group: string option) (json: string option option) (reusePublished: bool) runSelfTests : int =
-        match selectChecks group with
+    let runWithOptions (root: string) (rid: string) (group: string option) (only: string list) (skip: string list) (json: string option option) (reusePublished: bool) (skipRestorePreflight: bool) runSelfTests : int =
+        match selectChecks group only skip with
         | Error message ->
             Console.Error.WriteLine("error: " + message)
             2
@@ -532,7 +554,8 @@ module Gate =
             let csharpGuards = selected |> List.map _.Id |> List.filter (fun id -> List.contains id AnalyzerHost.batchGuards)
             let batch = lazy (AnalyzerHost.scanBatch root csharpGuards)
             let outcomes =
-                match DotNet.restorePolicyFindings root with
+                let restoreFindings = if skipRestorePreflight then [] else DotNet.restorePolicyFindings root
+                match restoreFindings with
                 | [] ->
                     let mutable priorScrapeScan = None
                     [ for spec in selected do

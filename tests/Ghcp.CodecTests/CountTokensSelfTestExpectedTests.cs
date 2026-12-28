@@ -25,6 +25,13 @@ public sealed class CountTokensSelfTestExpectedTests
         string? artifact = Environment.GetEnvironmentVariable("GHCP_SELFTEST_RESULTS");
         string ciResults = Path.Combine(ciDirectory, "selftest.json");
         string ciRecord = Path.Combine(ciDirectory, "selftest.ci-run.json");
+        if (TranslationEvidenceCases.SelfTestRequired)
+        {
+            await Assert.That(File.Exists(artifact ?? ciResults)).IsTrue()
+                .Because("CI must supply the live self-test artifact, not the committed fallback");
+            await Assert.That(File.Exists(ciRecord)).IsTrue()
+                .Because("the live self-test receipt must accompany the artifact");
+        }
         // A receipt without the bytes it describes is a broken upload and fails. The reverse is the local gate,
         // which writes artifacts/selftest.json and no receipt, so that case falls back to the committed CI pair.
         await Assert.That(!File.Exists(ciRecord) || File.Exists(ciResults)).IsTrue()

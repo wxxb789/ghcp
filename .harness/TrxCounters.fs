@@ -27,7 +27,21 @@ module TrxCounters =
 
     let tier1Rids = [ "win-x64"; "linux-x64"; "osx-arm64" ]
 
-    let private matchesPattern (pattern: string) (name: string) =
+    /// CI job ids belong to one evidence role even when the workflow splits a role into parallel jobs.
+    let logicalCiJob (raw: string) : string option =
+        match raw with
+        | "guards"
+        | "guards-selftest" -> Some "guards"
+        | "tier1"
+        | "tier1-test"
+        | "tier1-test-tests"
+        | "tier1-aot"
+        | "tier1-aot-tests" -> Some "tier1"
+        | "egress-deny"
+        | "egress-deny-tests" -> Some "egress-deny"
+        | _ -> None
+
+    let internal matchesPattern (pattern: string) (name: string) =
         FileSystemName.MatchesSimpleExpression(pattern.AsSpan(), name.AsSpan(), ignoreCase = false)
 
     /// Classes whose every [Test] carries [RunOn(OS.Windows)].
@@ -424,11 +438,11 @@ module TrxCounters =
         if rows.Length = 0 then invalid "%s: no threshold rows" path
         rows
 
-    let private thresholds path = readJson path (parseThresholds path)
+    let internal thresholds path = readJson path (parseThresholds path)
 
     let private fileRoot = Uri("file:///")
 
-    let rec private declaringClass (name: TypeName) =
+    let rec internal declaringClass (name: TypeName) =
         if name.IsNested then declaringClass name.DeclaringType else name
 
     let requireProject path project (result: ResultRecord) =
@@ -446,11 +460,11 @@ module TrxCounters =
         if not (matchesFile project || matchesFile (project + ".dll") || matchesFile (project + ".exe")) then
             invalid "%s: TRX codeBase %s does not belong to project %s" path result.CodeBase project
 
-    let private classPattern name =
+    let internal classPattern name =
         // Goal 0007a specifies this class exactly; its other filters are prefixes.
         if name = "CorpusTests" then name else name + "*"
 
-    let private validateReport path project name (report: Report) =
+    let internal validateReport path project name (report: Report) =
         let pattern = classPattern name
         for result in report.Results do
             requireProject path project result
@@ -459,7 +473,7 @@ module TrxCounters =
 
     let private countOriginPath (directory: string) = Path.Combine(directory, ciOriginFile)
 
-    let private writeCountOrigin directory (origin: RunOrigin) job rid project reports =
+    let internal writeCountOrigin directory (origin: RunOrigin) job rid project reports =
         writeJson (countOriginPath directory)
             {| commit = origin.Commit; runId = origin.RunId; runAttempt = origin.Attempt
                job = job; rid = rid; project = project
@@ -484,55 +498,6 @@ module TrxCounters =
     let private thresholdProjects rows =
         rows |> Array.groupBy (fun (_, project, _) -> project)
 
-    /// Runs each contract filter directly so the existing class-named TRX paths are unchanged.
-    let capture root (directory: string) thresholdPath checkEgress =
-        let origin = ciRun root
-        let rid = Host.hostRuntimeIdentifier ()
-        let job = Environment.GetEnvironmentVariable "GITHUB_JOB"
-        if job <> "tier1" || not (List.contains rid tier1Rids) then
-            invalid "filtered counts require a tier1 CI job; got %s/%s" job rid
-
-        let directory = Path.GetFullPath(directory, root)
-        for project, rules in thresholdProjects (thresholds thresholdPath) do
-            let folder = Path.Combine(directory, project, rid)
-            Directory.CreateDirectory folder |> ignore
-            File.Delete(countOriginPath folder)
-            let reports =
-                [ for name, _, threshold in rules do
-                      let report = Path.Combine(folder, name + ".trx")
-                      File.Delete report
-                      let egressDirectory = Path.Combine(root, "artifacts", "test-egress", "counts", project, rid, name)
-                      if Directory.Exists egressDirectory then Directory.Delete(egressDirectory, recursive = true)
-                      Directory.CreateDirectory egressDirectory |> ignore
-                      let projectFile = Path.Combine("tests", project, project + ".csproj")
-                      let filter = sprintf "/*/*/%s/*" (classPattern name)
-                      // The tier-1 test gate already built both projects from the approved locked restore.
-                      let result =
-                          Proc.runCapture root
-                              [ "TESTINGPLATFORM_TELEMETRY_OPTOUT", Some "1"; "GHCP_TEST_EGRESS_DIR", Some egressDirectory ]
-                              (Some(TimeSpan.FromMinutes 5.0)) "dotnet"
-                              [ "test"; projectFile; "-c"; "Release"; "--no-build"; "--no-restore"; "--results-directory"; folder
-                                "--no-artifact-post-processing"; "--"; "--treenode-filter"; filter; "--report-trx"; "--report-trx-filename"; name + ".trx" ]
-                      Proc.requireSuccess (sprintf "filtered count for %s/%s" project name) result
-                      match checkEgress egressDirectory with
-                      | Ok _ -> ()
-                      | Error reason -> invalid "filtered count for %s/%s: %s" project name reason
-                      let parsed =
-                          match readReport report with
-                          | Ok parsed -> parsed
-                          | Error reason -> invalid "filtered count for %s/%s: %s" project name reason
-                      validateReport report project name parsed
-                      match completionError report parsed with
-                      | Some reason -> invalid "filtered count for %s/%s: %s" project name reason
-                      | None -> ()
-                      match failure threshold parsed.Counters with
-                      | None -> ()
-                      | Some reason -> invalid "filtered count for %s/%s: %s" project name reason
-                      yield name, sha256File report ]
-
-            writeCountOrigin folder origin job rid project reports
-
-        0
 
     /// Publishes `payloadBytes` to `fullOutput` via flushed sibling temp + kernel no-replace move/link.
     let private publishNewFileWithHook (beforePublish: string -> unit) (fullOutput: string) (payloadBytes: byte[]) =
