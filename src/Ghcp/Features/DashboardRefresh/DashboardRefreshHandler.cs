@@ -6,7 +6,7 @@ using Registry = Ghcp.Features.AccountRegistry.AccountRegistry;
 namespace Ghcp.Features.DashboardRefresh;
 
 /// <summary>Route application logic for <c>POST /dashboard/api/refresh</c>.</summary>
-public sealed class DashboardRefreshHandler
+public class DashboardRefreshHandler
 {
     private readonly AccountRegistryAccessor _accounts;
     private readonly DashboardMetadataRefresher _refresher;
@@ -29,7 +29,7 @@ public sealed class DashboardRefreshHandler
         _timeProvider = timeProvider;
     }
 
-    public async Task<MetadataRefreshResponse> RefreshAsync(DashboardRefreshRequest request)
+    public virtual async Task<MetadataRefreshResponse> RefreshAsync(DashboardRefreshRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
         Registry registry = _accounts.Current

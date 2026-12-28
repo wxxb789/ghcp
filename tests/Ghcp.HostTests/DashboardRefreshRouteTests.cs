@@ -1,9 +1,12 @@
 using System.Text.Json;
+using Ghcp.Features.AccountRegistry;
 using Ghcp.Features.DashboardOverview;
 using Ghcp.Features.DashboardRefresh;
 using Ghcp.Features.RequestActivity;
+using Ghcp.Kernel.DashboardWire;
 using Ghcp.MockUpstream;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Ghcp.HostTests;
@@ -153,7 +156,9 @@ public sealed class DashboardRefreshRouteTests
         int modelCalls = 0;
         int hangModels = 0;
         int hungModels = 0;
+        int handlerEntries = 0;
         var hangStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var secondEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var identity = new RouteIdentityRefresher(async token =>
         {
             int call = Interlocked.Increment(ref identityCalls);
@@ -179,12 +184,28 @@ public sealed class DashboardRefreshRouteTests
             Accounts(),
             timeProvider: clock,
             identityRefresher: identity,
-            modelRefresher: models);
+            modelRefresher: models,
+            configureBuilder: builder =>
+            {
+                builder.Services.RemoveAll<DashboardRefreshHandler>();
+                builder.Services.AddSingleton<DashboardRefreshHandler>(sp => new BarrierRefreshHandler(
+                    sp.GetRequiredService<AccountRegistryAccessor>(),
+                    sp.GetRequiredService<DashboardMetadataRefresher>(),
+                    sp.GetRequiredService<DashboardQuotaCache>(),
+                    sp.GetRequiredService<TimeProvider>(),
+                    () =>
+                    {
+                        if (Interlocked.Increment(ref handlerEntries) == 2)
+                        {
+                            secondEntered.TrySetResult();
+                        }
+                    }));
+            });
 
         Task<HttpResponseMessage> firstRequest = SendAsync(app.Client, HttpMethod.Post, "/dashboard/api/refresh", ct: ct);
         await started.Task.WaitAsync(ct);
         Task<HttpResponseMessage> secondRequest = SendAsync(app.Client, HttpMethod.Post, "/dashboard/api/refresh", ct: ct);
-        await Task.Yield();
+        await secondEntered.Task.WaitAsync(ct);
         release.TrySetResult();
         using (HttpResponseMessage first = await firstRequest.WaitAsync(ct))
         using (HttpResponseMessage second = await secondRequest.WaitAsync(ct))
@@ -313,6 +334,29 @@ public sealed class DashboardRefreshRouteTests
     private sealed class RouteModelRefresher(Func<CancellationToken, Task> refresh) : IAccountModelRefresher
     {
         public Task RefreshAsync(CancellationToken cancellationToken) => refresh(cancellationToken);
+    }
+
+    private sealed class BarrierRefreshHandler : DashboardRefreshHandler
+    {
+        private readonly Action _entered;
+
+        public BarrierRefreshHandler(
+            AccountRegistryAccessor accounts,
+            DashboardMetadataRefresher refresher,
+            DashboardQuotaCache quotaCache,
+            TimeProvider timeProvider,
+            Action entered)
+            : base(accounts, refresher, quotaCache, timeProvider)
+        {
+            _entered = entered;
+        }
+
+        public override Task<MetadataRefreshResponse> RefreshAsync(DashboardRefreshRequest request)
+        {
+            Task<MetadataRefreshResponse> result = base.RefreshAsync(request);
+            _entered();
+            return result;
+        }
     }
 
     private static async Task WaitForCancellationAsync(CancellationToken token)

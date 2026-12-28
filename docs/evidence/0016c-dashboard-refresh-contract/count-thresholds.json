@@ -2,7 +2,7 @@
   {
     "class": "DashboardMetadataRefreshTests",
     "project": "Ghcp.CodecTests",
-    "threshold": 10
+    "threshold": 11
   },
   {
     "class": "DashboardContractExportTests",

@@ -336,7 +336,7 @@ public sealed class DashboardMetadataRefreshTests
         await started.Task.WaitAsync(ct);
         clock.Advance(TimeSpan.FromSeconds(5));
         DashboardMetadataRefreshResult timedOut = await pending.WaitAsync(ct);
-        await Assert.That(cancelled.Task.IsCompleted).IsTrue();
+        await cancelled.Task.WaitAsync(ct);
         await Assert.That(timedOut.Accounts[0].Models.Status).IsEqualTo("stale");
         await Assert.That(timedOut.Status).IsEqualTo("partial");
 
@@ -344,6 +344,46 @@ public sealed class DashboardMetadataRefreshTests
         DashboardMetadataRefreshResult recovered = await refresher.Refresh([Entry(runtime)], QuotaCache(clock)).WaitAsync(ct);
         await Assert.That(recovered.Accounts[0].Models.Status).IsEqualTo("ok");
         await Assert.That(recovered.Status).IsEqualTo("ok");
+    }
+
+    [Test]
+    public async Task NonCooperativeSourceTimesOutReleasesInFlightAndNextRefreshWorks(CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider(T0);
+        AccountRuntime runtime = Runtime("default", catalogLoaded: true, validatedAt: T0);
+        AccountRuntimeAccessor accessor = Accessor(runtime);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var oldFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int calls = 0;
+        var refresher = Refresher(
+            accessor,
+            clock,
+            identity: _ => Task.CompletedTask,
+            models: async _ =>
+            {
+                if (Interlocked.Increment(ref calls) == 1)
+                {
+                    started.TrySetResult();
+                    await release.Task;
+                    oldFinished.TrySetResult();
+                }
+            });
+
+        Task<DashboardMetadataRefreshResult> pending = refresher.Refresh([Entry(runtime)], QuotaCache(clock));
+        await started.Task.WaitAsync(ct);
+        clock.Advance(TimeSpan.FromSeconds(5));
+        DashboardMetadataRefreshResult timedOut = await pending.WaitAsync(ct);
+        await Assert.That(timedOut.Accounts[0].Models.Status).IsEqualTo("stale");
+        await Assert.That(timedOut.Status).IsEqualTo("partial");
+
+        DashboardMetadataRefreshResult recovered = await refresher.Refresh([Entry(runtime)], QuotaCache(clock)).WaitAsync(ct);
+        await Assert.That(recovered.Accounts[0].Models.Status).IsEqualTo("ok");
+        await Assert.That(recovered.Status).IsEqualTo("ok");
+        await Assert.That(Volatile.Read(ref calls)).IsEqualTo(2);
+
+        release.TrySetResult();
+        await oldFinished.Task.WaitAsync(ct);
     }
 
     [Test]

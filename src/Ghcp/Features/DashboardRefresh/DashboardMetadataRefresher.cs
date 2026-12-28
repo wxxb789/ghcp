@@ -79,7 +79,7 @@ public sealed class DashboardMetadataRefresher
             }
             else
             {
-                result = StartRefreshLocked(accounts, quotaCache, fingerprint);
+                result = StartRefreshLocked(input, quotaCache, fingerprint);
             }
         }
 
@@ -113,11 +113,10 @@ public sealed class DashboardMetadataRefresher
     }
 
     private Task<DashboardMetadataRefreshResult> StartRefreshLocked(
-        IReadOnlyList<AccountSnapshotEntry> accounts,
+        AccountSnapshotEntry[] snapshotAccounts,
         DashboardQuotaCache quotaCache,
         string fingerprint)
     {
-        AccountSnapshotEntry[] snapshotAccounts = [.. accounts];
         Task<DashboardMetadataRefreshResult> refresh = RefreshCoreAsync(snapshotAccounts, quotaCache);
         _inFlight = new InFlightRefresh(snapshotAccounts, fingerprint, refresh);
         _ = refresh.ContinueWith(
@@ -200,33 +199,31 @@ public sealed class DashboardMetadataRefresher
     {
         using IDisposable bind = _runtimes.Bind(account.Runtime);
         using var timeout = new CancellationTokenSource();
-        var timeoutCompleted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using ITimer timer = _timeProvider.CreateTimer(
             static state =>
             {
-                var pair = ((CancellationTokenSource Source, TaskCompletionSource Completed))state!;
+                var source = (CancellationTokenSource)state!;
                 try
                 {
-                    pair.Source.Cancel();
+                    source.Cancel();
+                }
+                catch (ObjectDisposedException)
+                {
                 }
                 catch (AggregateException)
                 {
                 }
-
-                pair.Completed.TrySetResult();
             },
-            (timeout, timeoutCompleted),
+            timeout,
             _timeout,
             Timeout.InfiniteTimeSpan);
 
         Task<bool> githubTask = RunSourceAsync(
             token => _dependencies.RefreshGitHubIdentity.RefreshAsync(token),
-            timeoutCompleted.Task,
             timeout.Token);
-        Task<DashboardQuota> quotaTask = quotaCache.RefreshAsync(account.Runtime);
+        Task<DashboardQuota> quotaTask = quotaCache.RefreshAsync(account.Runtime, timeout.Token);
         Task<bool> modelsTask = RunSourceAsync(
             token => _dependencies.RefreshModels.RefreshAsync(token),
-            timeoutCompleted.Task,
             timeout.Token);
 
         bool githubOk = await githubTask.ConfigureAwait(false);
@@ -259,7 +256,6 @@ public sealed class DashboardMetadataRefresher
 
     private static async Task<bool> RunSourceAsync(
         Func<CancellationToken, Task> invoke,
-        Task timeoutTask,
         CancellationToken timeoutToken)
     {
         Task sourceTask;
@@ -272,17 +268,30 @@ public sealed class DashboardMetadataRefresher
             return false;
         }
 
-        Task winner = await Task.WhenAny(sourceTask, timeoutTask).ConfigureAwait(false);
-        bool timedOut = !ReferenceEquals(winner, sourceTask);
-
         try
         {
-            await sourceTask.ConfigureAwait(false);
-            return !timedOut;
+            await sourceTask.WaitAsync(timeoutToken).ConfigureAwait(false);
+            return true;
         }
         catch (Exception)
         {
+            if (!sourceTask.IsCompleted)
+            {
+                _ = ObserveAsync(sourceTask);
+            }
+
             return false;
+        }
+    }
+
+    private static async Task ObserveAsync(Task task)
+    {
+        try
+        {
+            await task.ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
         }
     }
 
