@@ -295,9 +295,11 @@ module EvidenceClauses =
                 match expectedReports |> List.tryFind (fun (expectedJob, expectedRid, suite) ->
                     job = expectedJob && rid = expectedRid && Path.GetFullPath(Path.Combine(baseDirectory, suite)) = fullPath) with
                 | Some (_, _, suite) when
-                    (rawJob = "tier1" || rawJob = "egress-deny"
-                     || (rawJob = "tier1-test" && (suite = "test/codec" || suite = "test/host"))
-                     || (rawJob = "tier1-aot" && (suite = "test-aot/jit" || suite = "test-aot/aot"))) ->
+                    (rawJob = "tier1" || rawJob = "egress-deny" || rawJob = "egress-deny-tests"
+                     || ((rawJob = "tier1-test" || rawJob = "tier1-test-tests")
+                         && (suite = "test/codec" || suite = "test/host"))
+                     || ((rawJob = "tier1-aot" || rawJob = "tier1-aot-tests")
+                         && (suite = "test-aot/jit" || suite = "test-aot/aot"))) ->
                     writeOrigin (Path.Combine(directory, TrxCounters.ciOriginFile)) run job rid suite (TrxCounters.sha256File report)
                 | None -> invalid "unexpected CI job, RID or suite: %s/%s/%s" job rid directory
                 | Some _ -> invalid "unexpected CI job, RID or suite: %s/%s/%s" rawJob rid directory

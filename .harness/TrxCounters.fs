@@ -34,8 +34,11 @@ module TrxCounters =
         | "guards-selftest" -> Some "guards"
         | "tier1"
         | "tier1-test"
-        | "tier1-aot" -> Some "tier1"
-        | "egress-deny" -> Some "egress-deny"
+        | "tier1-test-tests"
+        | "tier1-aot"
+        | "tier1-aot-tests" -> Some "tier1"
+        | "egress-deny"
+        | "egress-deny-tests" -> Some "egress-deny"
         | _ -> None
 
     let internal matchesPattern (pattern: string) (name: string) =

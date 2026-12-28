@@ -149,7 +149,9 @@ module TrxCountsDerived =
         let origin = TrxCounters.ciRun root
         let rid = Host.hostRuntimeIdentifier ()
         let job = Environment.GetEnvironmentVariable "GITHUB_JOB"
-        if (job <> "tier1" && job <> "tier1-test") || not (List.contains rid TrxCounters.tier1Rids) then
+        if (job <> "tier1" && job <> "tier1-test" && job <> "tier1-test-tests")
+           || not (List.contains rid TrxCounters.tier1Rids)
+        then
             invalid "filtered counts require a tier1 test CI job; got %s/%s" job rid
 
         let fullDirectory = Path.GetFullPath(directory, root)

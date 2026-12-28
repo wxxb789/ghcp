@@ -1006,18 +1006,19 @@ without another MSBuild evaluation, using a private config generated from the ap
 The harness checks the emitted assets, dependency specification and restore cache before using them.
 
 From 0007a the guard and test jobs use the same code commit. `guards-selftest` uploads `selftest.json`
-with `selftest.ci-run.json` when `scope` enables self-tests. The test jobs run their full suites in
-parallel with the guard self-tests using the committed fallback, then each of `tier1-test`,
-`tier1-aot` and `egress-deny` downloads the live `self-test` artifact and re-runs the three coverage
-test classes with `GHCP_SELFTEST_REQUIRED=1`; a missing artifact fails the job, so a PR deleting a
-listed self-test case cannot pass on the frozen fallback. `tier1-test` needs `guards-selftest` so
-its download always sees the artifact; `tier1-aot` and `egress-deny` download after their suites
-finish, when the artifact is already uploaded, keeping the critical path inside the time budget.
-The self-test job itself still runs and is required by the `guards` aggregate whenever scope enables
-it. Each
-tier-1 test job uploads its own `test-trx-*` artifact with digest-bearing `ci-run.json` sidecars,
-`egress-deny` uploads one for its full test group, `tier1-smoke` uploads `smoke.json` and
-`smoke-captures`, and `tier1-test` uploads the TRX and filtered counts derived from that same run.
+with `selftest.ci-run.json` when `scope` enables self-tests. The full test jobs
+(`tier1-test-tests`, `tier1-aot-tests`, and `egress-deny-tests`) run in parallel with the guard
+self-tests using the committed fallback. Separate live-coverage jobs (`tier1-test`, `tier1-aot`
+and the required `egress-deny` aggregate) need `guards-selftest`, download the `self-test`
+artifact and re-run the three coverage test classes with `GHCP_SELFTEST_REQUIRED=1`; a missing
+artifact fails the job, so a PR deleting a listed self-test case cannot pass on the frozen
+fallback. Gating every consumer on the producer job removes the artifact download race without
+blocking the full test jobs on the guard self-tests. `egress-deny` also needs
+`egress-deny-tests` and fails unless every needed job result is `success`; the self-test job is
+required by the `guards` aggregate whenever scope enables it. Each tier-1 full test job uploads
+its own `test-trx-*` artifact with digest-bearing `ci-run.json` sidecars, `egress-deny-tests`
+uploads one for its full test group, `tier1-smoke` uploads `smoke.json` and `smoke-captures`,
+and `tier1-test-tests` uploads the TRX and filtered counts derived from that same run.
 `tier1-captures` downloads the test and smoke capture artifacts and runs
 `deprecated-field-guard-captures` over both sources; it skips the repository-wide restore preflight
 and NuGet cache because that check only reads JSON artifacts. `tier1-test` and `tier1-aot` also
@@ -1034,11 +1035,12 @@ logs and their PRs pass `evidence-guard` without them.
 
 CI time budget (`ci.yml`, 2026-12-28): the previous single-job shape paid one serialize-everything
 critical path (~104 min wall, win-x64 77.8 min, guards 26 min, egress-deny 12 min). The workflow
-now runs `scope`, the five guard roles, the eight tier-1 phase jobs per RID, `egress-deny` and
-`tier2` in parallel. Every job shares the same `actions/cache` NuGet key; `tier1-build` uploads
-the Release/obj tree consumed by `tier1-test` and `tier1-aot`, and `tier1-publish` uploads both
+now runs `scope`, the five guard roles, the ten tier-1 phase jobs per RID, `egress-deny-tests`,
+`egress-deny` and `tier2` in parallel. Every job shares the same `actions/cache` NuGet key;
+`tier1-build` uploads the Release/obj tree consumed by the `tier1-test*`/`tier1-aot*` jobs, and
+`tier1-publish` uploads both
 `artifacts/publish/<rid>` and `artifacts/publish-tools/<rid>` for `tier1-smoke` and the release
-artifacts. `trx-counts --capture` runs once per RID in `tier1-test` and derives all 63 filtered
+artifacts. `trx-counts --capture` runs once per RID in `tier1-test-tests` and derives all 63 filtered
 counts from the single Gate test TRX, removing the 20 per-goal filtered test processes. Guard
 self-tests run full on Ubuntu; Windows runs the OS-specific set in `guards-selftest-win`
 (`dependency-guard.CL-7.*`, `corpus-capture.stdout-to-file`, `scrape.process-published-ghcp` and
@@ -1049,7 +1051,8 @@ pull requests `scope` enables them only when `.harness/**`, `.github/workflows/*
 and always on push/workflow_dispatch. Required check names are preserved with aggregate jobs:
 `guards` (all five guard roles, fail-closed with `if: always()` and a result check),
 `windows-latest / win-x64`, `ubuntu-latest / linux-x64` (both `tier1` aggregates with the same
-fail-closed shape and a dependency on `guards`) and `egress-deny`; no ruleset edit is needed.
+fail-closed shape and a dependency on `guards`) and `egress-deny` (tests in `egress-deny-tests`,
+live coverage in the required aggregate); no ruleset edit is needed.
 
 For a local tests-only gate, first run `dotnet fsi build.fsx self-test --json artifacts/selftest.json`.
 For a direct evidence test run, also generate `artifacts/smoke.json` with
