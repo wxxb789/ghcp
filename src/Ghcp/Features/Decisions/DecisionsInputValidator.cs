@@ -144,7 +144,7 @@ internal static class DecisionsInputValidator
             pattern: custom ? "^[\\w-]+$" : "^[\\w.-]+$", issues: issues);
         string? id = DecisionsRequestValidator.ValidateOptionalNullableString(
             node.FindProperty("id"), DecisionsRequestValidator.Append(path, "id"), 1_048_576, issues);
-        string? @namespace = DecisionsRequestValidator.ValidateOptionalNullableString(
+        string? namespaceValue = DecisionsRequestValidator.ValidateOptionalNullableString(
             node.FindProperty("namespace"), DecisionsRequestValidator.Append(path, "namespace"), 64,
             issues, pattern: "^[\\w-]+$");
         string? status = DecisionsRequestValidator.ValidateOptionalNullableEnum(
@@ -156,8 +156,8 @@ internal static class DecisionsInputValidator
         }
 
         return custom
-            ? DecisionInputItem.ForCustomToolCall(arguments!, callId!, name!, id, @namespace, status)
-            : DecisionInputItem.ForFunctionCall(arguments!, callId!, name!, id, @namespace, status);
+            ? DecisionInputItem.ForCustomToolCall(arguments!, callId!, name!, id, namespaceValue, status)
+            : DecisionInputItem.ForFunctionCall(arguments!, callId!, name!, id, namespaceValue, status);
     }
 
     private static DecisionInputItem? ValidateToolOutput(

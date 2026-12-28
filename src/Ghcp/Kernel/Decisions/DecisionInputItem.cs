@@ -23,7 +23,7 @@ public sealed class DecisionInputItem
         string? callId,
         string? name,
         string? id,
-        string? @namespace,
+        string? namespaceValue,
         string? status,
         string? outputText,
         IReadOnlyList<DecisionContentPart>? outputParts)
@@ -38,7 +38,7 @@ public sealed class DecisionInputItem
         CallId = callId;
         Name = name;
         Id = id;
-        Namespace = @namespace;
+        Namespace = namespaceValue;
         Status = status;
         OutputText = outputText;
         OutputParts = outputParts;
@@ -86,9 +86,9 @@ public sealed class DecisionInputItem
         string callId,
         string name,
         string? id,
-        string? @namespace,
+        string? namespaceValue,
         string? status) =>
-        new(ItemKind.FunctionCall, null, null, null, null, arguments, null, callId, name, id, @namespace, status, null, null);
+        new(ItemKind.FunctionCall, null, null, null, null, arguments, null, callId, name, id, namespaceValue, status, null, null);
 
     public static DecisionInputItem ForFunctionCallOutput(
         string callId,
@@ -103,9 +103,9 @@ public sealed class DecisionInputItem
         string callId,
         string name,
         string? id,
-        string? @namespace,
+        string? namespaceValue,
         string? status) =>
-        new(ItemKind.CustomToolCall, null, null, null, null, null, input, callId, name, id, @namespace, status, null, null);
+        new(ItemKind.CustomToolCall, null, null, null, null, null, input, callId, name, id, namespaceValue, status, null, null);
 
     public static DecisionInputItem ForCustomToolCallOutput(
         string callId,
