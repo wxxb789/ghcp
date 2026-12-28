@@ -221,7 +221,7 @@ module BenchMacro =
               "--target"; targetName
               "--body"; bodyPath
               "--concurrency"; string concurrency
-              "--requests"; "10000"
+              "--requests"; (if durationSeconds > 0.0 then "10000" else "1")
               "--warmup"; "0"
               "--duration"; formatSeconds durationSeconds
               "--warmup-seconds"; formatSeconds warmupSeconds
