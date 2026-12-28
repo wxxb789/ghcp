@@ -261,8 +261,8 @@ dotnet fsi build.fsx -- bench report
 dotnet fsi build.fsx -- bench compare bench/fixtures/compare/before-stable.json bench/fixtures/compare/after-stable.json
 ```
 
-Expected outputs: `bench/results/<date>-<sha>[-dirty]-<host>-S1..S7-c1|c32-stats-gc.json` (first
-numbers M1/M2), `...-S2,S4..S7-c1-events.json` (M2c), `...-S1-c32-steady.json` (M5),
+Expected outputs: `bench/results/<date>-<sha>[-dirty]-<host>-S1,S3-c1|c32-stats-gc.json` and
+`...-S2,S4..S7-c1|c32-events-stats-gc.json` (first numbers M1/M2), `...-S2,S4..S7-c1-events.json` (M2c), `...-S1-c32-steady.json` (M5),
 `...-coldstart.json`, `...-size.json`, and
 `docs/perf/report.md`; every result has `fingerprint`, source commit/dirty, pinned settings,
 isolation block, target samples/CIs/floor labels; the report's Measured vs predicted table lists
@@ -328,8 +328,20 @@ evidence.
   no tuning in this goal.
 - **Out of scope:** optimization toward 100x (0023); final owner-gated report (0024); merging the PR
   (only the owner merges).
-- **Evidence plan:** checked-in first-numbers result JSON + `docs/perf/report.md`; CI artifacts for
-  equivalence JSON, bench.yml results, and mutation red/green logs; reproduction commands above;
-  deviations (Windows headline host, Node 26, Bun availability, reduced-window label) listed in the
-  report/PR.
+- **Evidence plan:** checked-in first-numbers result JSON + `docs/perf/report.md` (measured on clean
+  HEAD `30d4d805fe`, reduced 5 s/2 s x2 windows, label `first numbers (reduced window)`); CI
+  artifacts for equivalence JSON, bench.yml results, and mutation red/green logs; reproduction
+  commands above; deviations (Windows headline host, Node 26, Bun availability, reduced-window
+  label) listed in the report/PR.
+- **First-numbers observations (reduced window, honest):** S1 c=1 overhead p50 is 490 us ghcp vs
+  742 us Node vs 428 us Bun (ratios 1.52x / 0.87x, not 100x); S1 c=32 is 9.9x vs Node and 4.7x vs
+  Bun. The first direct repetition in S1 c=1 was an outlier (348 slow requests vs 22,147 in the
+  second; Windows startup interference), so the first-window summary is noisy while pooled
+  comparisons keep both repetitions. On Windows `Task.Delay(5 ms)` in M2(c) rounds to ~15.6 ms, so
+  S2/S4 (202 frames) take ~3.1 s per request and yield only 2 measured requests per reduced window;
+  event p99 is 0.49/0.24 ms for ghcp vs 0.50/0.51 ms for Node in S2/S4, but ghcp is worse in S5
+  (4.8 ms vs 1.8 ms) and S7 (72 ms vs 12 ms). M5 steady RSS (60 s, c=32) is ghcp 59.3 MB vs Node
+  292.8 MB vs Bun 97.4 MB. Cold start p50 is ghcp 249.5 ms vs Node 353.3 ms vs Bun 302.1 ms
+  (1.4x vs Node, not 15-40x because the TLS-front/token path dominates). These numbers are
+  reproduction evidence for 0023/0024, not acceptance of the 100x target.
 - **Mergeable alone:** yes (one PR per owner directive).
