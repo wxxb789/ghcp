@@ -1,151 +1,174 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="b12eb303-ad91-4f77-aa70-2abc77758065" name="lhan@CPC-lhan-AWGGLB 2026-12-28 08:17:35.9465186" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-28T08:17:34.3768833Z" queuing="2026-12-28T08:17:34.3768833Z" start="2026-12-28T08:17:34.3768833Z" finish="2026-12-28T08:17:35.947088Z" />
-  <TestSettings name="default" id="603fb0ea-f700-4056-a879-daaf5382e15d">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-28_08_17_35.9465186" />
+<TestRun id="dfaf921a-8549-4460-b26e-9840868b7671" name="lhan@CPC-lhan-AWGGLB 2026-12-28 09:58:11.7103003" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-28T09:58:09.8520654Z" queuing="2026-12-28T09:58:09.8520654Z" start="2026-12-28T09:58:09.8520654Z" finish="2026-12-28T09:58:11.712469Z" />
+  <TestSettings name="default" id="4184037d-ea25-49e1-8051-683d986b7a34">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-28_09_58_11.7103003" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="095c6fa3-c0c8-4f52-94de-dedf29a09a83" testId="12763c40-d4dc-c76e-d8aa-803c9c7d703b" testName="ProjectionRegisteredReportsIdentityAndTokenExpiry" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7990068" startTime="2026-12-28T08:17:34.6808531+00:00" endTime="2026-12-28T08:17:35.4798599+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="095c6fa3-c0c8-4f52-94de-dedf29a09a83">
+    <UnitTestResult executionId="7c50015f-860c-4aab-b8ed-d961691310df" testId="e993d952-6e15-d522-fee9-9809c0e24f50" testName="RegisterInvalidPayload400" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0673093" startTime="2026-12-28T09:58:10.0974379+00:00" endTime="2026-12-28T09:58:11.1647472+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7c50015f-860c-4aab-b8ed-d961691310df">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="c2165809-6533-42fb-98cc-3cd89100352b" testId="cd60c35f-027a-eed0-8d74-bf9cbea6054d" testName="ProjectionReportsServingBackendAndInstallState" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7724925" startTime="2026-12-28T08:17:34.7058400+00:00" endTime="2026-12-28T08:17:35.4783325+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c2165809-6533-42fb-98cc-3cd89100352b">
+    <UnitTestResult executionId="2507c293-8266-467f-80ab-bbea01a00c0a" testId="86ba6c79-ea40-22df-625b-af7fa7032bc7" testName="ProbeReportsReadinessWithoutSignIn" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9704826" startTime="2026-12-28T09:58:10.2225706+00:00" endTime="2026-12-28T09:58:11.1930532+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2507c293-8266-467f-80ab-bbea01a00c0a">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="d7dc0d7b-4350-40a2-acff-bb1745f9595a" testId="514727cc-c6f2-8aa5-7a75-0e6677278b20" testName="SignInInvalidPayload400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6236693" startTime="2026-12-28T08:17:34.8344143+00:00" endTime="2026-12-28T08:17:35.4580836+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d7dc0d7b-4350-40a2-acff-bb1745f9595a">
+    <UnitTestResult executionId="55159507-8752-4af8-be81-8be0d91d4782" testId="514727cc-c6f2-8aa5-7a75-0e6677278b20" testName="SignInInvalidPayload400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9925299" startTime="2026-12-28T09:58:10.1721211+00:00" endTime="2026-12-28T09:58:11.1646510+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="55159507-8752-4af8-be81-8be0d91d4782">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="489a7bc5-b63b-4a95-bea9-1c0796df7729" testId="e993d952-6e15-d522-fee9-9809c0e24f50" testName="RegisterInvalidPayload400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8449824" startTime="2026-12-28T08:17:34.6130575+00:00" endTime="2026-12-28T08:17:35.4580399+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="489a7bc5-b63b-4a95-bea9-1c0796df7729">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="c0ae189c-d62b-45d6-9eea-5bac1ef8a01b" testId="86ba6c79-ea40-22df-625b-af7fa7032bc7" testName="ProbeReportsReadinessWithoutSignIn" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7605136" startTime="2026-12-28T08:17:34.7108082+00:00" endTime="2026-12-28T08:17:35.4713218+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c0ae189c-d62b-45d6-9eea-5bac1ef8a01b">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="3cb0e56f-3fec-4187-bdc9-c42cc7acb3a4" testId="c5323140-53d3-a7d9-9016-ba33eb0415ae" testName="M365OverviewUnavailableTargetDegradesCopilotHealth" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8631918" startTime="2026-12-28T08:17:34.6131155+00:00" endTime="2026-12-28T08:17:35.4763073+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3cb0e56f-3fec-4187-bdc9-c42cc7acb3a4">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="a25361f9-198e-48d3-a78f-4347358396e4" testId="91136446-3c2d-3ded-f34d-2ba809ac54ab" testName="HostnameInvalidPayload400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8450437" startTime="2026-12-28T08:17:34.6129941+00:00" endTime="2026-12-28T08:17:35.4580378+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a25361f9-198e-48d3-a78f-4347358396e4">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="c381c972-c6a0-499a-8fb7-912aa232255a" testId="9256e230-ba0d-4ba1-a440-a3bfa397f24e" testName="RefreshReportsM365GithubAndQuotaNotApplicable" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8450221" startTime="2026-12-28T08:17:34.6130122+00:00" endTime="2026-12-28T08:17:35.4580343+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c381c972-c6a0-499a-8fb7-912aa232255a">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="ba6e0a2a-7bdb-4f81-b307-bac5debc066e" testId="ed75f275-5240-3b9b-29a7-e08998cb32d7" testName="OverviewAuthReportsM365UpstreamAndIdentity" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7726906" startTime="2026-12-28T08:17:34.6893801+00:00" endTime="2026-12-28T08:17:35.4620707+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ba6e0a2a-7bdb-4f81-b307-bac5debc066e">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="e070152b-e6a9-4bbd-9439-917ffcb41a92" testId="b3c19081-4f33-05cf-3a3a-eda5c0e490a8" testName="ClientModelFallsBackToFirstModelThenDefault" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7796196" startTime="2026-12-28T08:17:34.7005181+00:00" endTime="2026-12-28T08:17:35.4801377+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e070152b-e6a9-4bbd-9439-917ffcb41a92">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="738ee1cc-85a0-41f4-8287-23168ab565ed" testId="a9a57924-c4dd-de97-8a1b-ee093760ccd3" testName="M365OverviewQuotaIsNotApplicable" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8504442" startTime="2026-12-28T08:17:34.6130180+00:00" endTime="2026-12-28T08:17:35.4634622+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="738ee1cc-85a0-41f4-8287-23168ab565ed">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="db303676-aa97-4b7e-8215-2b0b6ca2ae30" testId="fa2bcbf5-0dc4-938e-813a-674027ff8884" testName="SignInReturnsIdentityWithoutTokenAndLeavesSelection" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6492380" startTime="2026-12-28T08:17:34.8320200+00:00" endTime="2026-12-28T08:17:35.4812580+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="db303676-aa97-4b7e-8215-2b0b6ca2ae30">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="08c5aac4-5bc0-4f58-ae1c-f85aea07a090" testId="243589ff-179e-d6f6-a915-8dffef152d64" testName="EndpointInvalidPayload400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8642781" startTime="2026-12-28T08:17:34.6131995+00:00" endTime="2026-12-28T08:17:35.4774776+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="08c5aac4-5bc0-4f58-ae1c-f85aea07a090">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="26d6196f-65f7-46c0-909e-049c5e8acaa2" testId="27108ff8-0bb9-0e28-1b3a-9c44ae820e96" testName="ClientModelPrefersMessagesCapableModel" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7881743" startTime="2026-12-28T08:17:34.6939576+00:00" endTime="2026-12-28T08:17:35.4821319+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="26d6196f-65f7-46c0-909e-049c5e8acaa2">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="94fd69cd-9456-43da-83dd-01429a2573d7" testId="97464846-d871-3219-0dac-583170453aeb" testName="ProjectionReadsInstallStateWithoutTokenAcquire" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6524300" startTime="2026-12-28T08:17:34.8331691+00:00" endTime="2026-12-28T08:17:35.4855991+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="94fd69cd-9456-43da-83dd-01429a2573d7">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="06b153db-b52f-41f8-8215-03837b6bc53e" testId="21cf3c35-ea65-8b9c-0375-66ecd6c94a32" testName="ProjectionUnregisteredReportsDefaults" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8740647" startTime="2026-12-28T08:17:34.6131727+00:00" endTime="2026-12-28T08:17:35.4872374+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="06b153db-b52f-41f8-8215-03837b6bc53e">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="c40d3a0e-7356-4b7c-85ed-a89eb809080b" testId="61d3da2a-99df-8dd0-e187-f90e99da8caf" testName="HostnameChangeUpdatesRouting" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8838179" startTime="2026-12-28T08:17:34.6134263+00:00" endTime="2026-12-28T08:17:35.4972442+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c40d3a0e-7356-4b7c-85ed-a89eb809080b">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="aa973a17-283b-4814-8a48-dd8c6185a9ed" testId="d901ddd2-eab9-e5c5-51a1-55dc26a072dd" testName="RegisterReturnsProjectionAndPersists" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6664230" startTime="2026-12-28T08:17:34.8326496+00:00" endTime="2026-12-28T08:17:35.4990726+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="aa973a17-283b-4814-8a48-dd8c6185a9ed">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="890b45bb-eda9-4505-bbb3-c021c64380ce" testId="72464723-d649-9ccd-cff1-baf13b9a2a23" testName="EndpointChangeRebuildsRuntimeAndCatalog" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8873859" startTime="2026-12-28T08:17:34.6131004+00:00" endTime="2026-12-28T08:17:35.5004863+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="890b45bb-eda9-4505-bbb3-c021c64380ce">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="cc18acc4-70df-4a70-912a-6672d57e4741" testId="b06bf6b6-26ec-53ca-a412-2be01ce09a67" testName="AccountInvalidPayload400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8927956" startTime="2026-12-28T08:17:34.6130873+00:00" endTime="2026-12-28T08:17:35.5058829+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cc18acc4-70df-4a70-912a-6672d57e4741">
+    <UnitTestResult executionId="185eccc7-12b4-4e90-87dd-ac594369ccf3" testId="b06bf6b6-26ec-53ca-a412-2be01ce09a67" testName="AccountInvalidPayload400" computerName="CPC-lhan-AWGGLB" duration="00:00:01.1073060" startTime="2026-12-28T09:58:10.0973410+00:00" endTime="2026-12-28T09:58:11.2046470+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="185eccc7-12b4-4e90-87dd-ac594369ccf3">
       <Output>
         <StdOut>Shutting down gracefully...
 Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="0f3ba11a-aed0-4f24-a0f7-d490aeaa1421" testId="6659c374-d8f0-4e16-cc77-20f2c3bd111c" testName="DefaultViaAccountsRouteSetsM365Target" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8309536" startTime="2026-12-28T08:17:34.6750398+00:00" endTime="2026-12-28T08:17:35.5059934+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0f3ba11a-aed0-4f24-a0f7-d490aeaa1421">
+    <UnitTestResult executionId="82e57845-1c54-4a19-8bda-c553085961d3" testId="91136446-3c2d-3ded-f34d-2ba809ac54ab" testName="HostnameInvalidPayload400" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0678459" startTime="2026-12-28T09:58:10.0970463+00:00" endTime="2026-12-28T09:58:11.1648922+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="82e57845-1c54-4a19-8bda-c553085961d3">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="3d38a497-404f-49e2-8537-5c958ce63851" testId="b40b436e-59ea-4733-e856-2c138c20f1a3" testName="AccountsRowProjectsM365UpstreamIdentityAndTenant" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8959841" startTime="2026-12-28T08:17:34.6130569+00:00" endTime="2026-12-28T08:17:35.5090410+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3d38a497-404f-49e2-8537-5c958ce63851">
+    <UnitTestResult executionId="e8eaeff8-2a06-40da-bc4b-da469226f429" testId="fa2bcbf5-0dc4-938e-813a-674027ff8884" testName="SignInReturnsIdentityWithoutTokenAndLeavesSelection" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8591797" startTime="2026-12-28T09:58:10.3327112+00:00" endTime="2026-12-28T09:58:11.1918909+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e8eaeff8-2a06-40da-bc4b-da469226f429">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a0d1cbb6-5254-436b-8070-ee65a8094ce2" testId="a9a57924-c4dd-de97-8a1b-ee093760ccd3" testName="M365OverviewQuotaIsNotApplicable" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0823754" startTime="2026-12-28T09:58:10.0974127+00:00" endTime="2026-12-28T09:58:11.1797881+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a0d1cbb6-5254-436b-8070-ee65a8094ce2">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d140ec5a-d0fa-4c62-a8a4-bc1e157c9c7b" testId="ed75f275-5240-3b9b-29a7-e08998cb32d7" testName="OverviewAuthReportsM365UpstreamAndIdentity" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9975800" startTime="2026-12-28T09:58:10.1797043+00:00" endTime="2026-12-28T09:58:11.1772843+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d140ec5a-d0fa-4c62-a8a4-bc1e157c9c7b">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8caf267a-ddce-49dd-a238-458f1397314b" testId="12763c40-d4dc-c76e-d8aa-803c9c7d703b" testName="ProjectionRegisteredReportsIdentityAndTokenExpiry" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9866268" startTime="2026-12-28T09:58:10.2022734+00:00" endTime="2026-12-28T09:58:11.1889002+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8caf267a-ddce-49dd-a238-458f1397314b">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="286857ec-35f8-4133-ba15-557c807e4ef0" testId="cd60c35f-027a-eed0-8d74-bf9cbea6054d" testName="ProjectionReportsServingBackendAndInstallState" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0096688" startTime="2026-12-28T09:58:10.1854198+00:00" endTime="2026-12-28T09:58:11.1950886+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="286857ec-35f8-4133-ba15-557c807e4ef0">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3cad1a2d-270b-4a7b-add6-20839642152e" testId="27108ff8-0bb9-0e28-1b3a-9c44ae820e96" testName="ClientModelPrefersMessagesCapableModel" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9906695" startTime="2026-12-28T09:58:10.1946292+00:00" endTime="2026-12-28T09:58:11.1852987+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3cad1a2d-270b-4a7b-add6-20839642152e">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4c1f1a50-3acf-4199-97c5-78e653ba6aae" testId="b3c19081-4f33-05cf-3a3a-eda5c0e490a8" testName="ClientModelFallsBackToFirstModelThenDefault" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9804092" startTime="2026-12-28T09:58:10.2103898+00:00" endTime="2026-12-28T09:58:11.1907990+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4c1f1a50-3acf-4199-97c5-78e653ba6aae">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e1728497-5226-4802-b747-253ef531a01a" testId="97464846-d871-3219-0dac-583170453aeb" testName="ProjectionReadsInstallStateWithoutTokenAcquire" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9751637" startTime="2026-12-28T09:58:10.2164328+00:00" endTime="2026-12-28T09:58:11.1915965+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e1728497-5226-4802-b747-253ef531a01a">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="f42289e1-06a2-4f34-afdf-3ae7b17d7c50" testId="21cf3c35-ea65-8b9c-0375-66ecd6c94a32" testName="ProjectionUnregisteredReportsDefaults" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0960629" startTime="2026-12-28T09:58:10.0969097+00:00" endTime="2026-12-28T09:58:11.1929726+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f42289e1-06a2-4f34-afdf-3ae7b17d7c50">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="44086b25-d585-4e19-8389-d76927159a64" testId="9256e230-ba0d-4ba1-a440-a3bfa397f24e" testName="RefreshReportsM365GithubAndQuotaNotApplicable" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0677663" startTime="2026-12-28T09:58:10.0971261+00:00" endTime="2026-12-28T09:58:11.1648924+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="44086b25-d585-4e19-8389-d76927159a64">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c6c038f6-4e43-4b8c-bc0a-89fc2d74f4d0" testId="243589ff-179e-d6f6-a915-8dffef152d64" testName="EndpointInvalidPayload400" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0837327" startTime="2026-12-28T09:58:10.0972849+00:00" endTime="2026-12-28T09:58:11.1810176+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c6c038f6-4e43-4b8c-bc0a-89fc2d74f4d0">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="936d3675-923f-4750-8f7a-9a8fa8057584" testId="c5323140-53d3-a7d9-9016-ba33eb0415ae" testName="M365OverviewUnavailableTargetDegradesCopilotHealth" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0851667" startTime="2026-12-28T09:58:10.0971835+00:00" endTime="2026-12-28T09:58:11.1823502+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="936d3675-923f-4750-8f7a-9a8fa8057584">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6bd4f393-dc83-401d-baba-74a87de96c56" testId="d901ddd2-eab9-e5c5-51a1-55dc26a072dd" testName="RegisterReturnsProjectionAndPersists" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0454973" startTime="2026-12-28T09:58:10.1720673+00:00" endTime="2026-12-28T09:58:11.2175646+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6bd4f393-dc83-401d-baba-74a87de96c56">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5967852b-6277-48e4-9190-7f2bfabe3aa3" testId="61d3da2a-99df-8dd0-e187-f90e99da8caf" testName="HostnameChangeUpdatesRouting" computerName="CPC-lhan-AWGGLB" duration="00:00:01.1228009" startTime="2026-12-28T09:58:10.0970917+00:00" endTime="2026-12-28T09:58:11.2198926+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5967852b-6277-48e4-9190-7f2bfabe3aa3">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c2ca26e7-6706-4f28-84f6-89069fb0e91b" testId="72464723-d649-9ccd-cff1-baf13b9a2a23" testName="EndpointChangeRebuildsRuntimeAndCatalog" computerName="CPC-lhan-AWGGLB" duration="00:00:01.1291880" startTime="2026-12-28T09:58:10.0971187+00:00" endTime="2026-12-28T09:58:11.2263067+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c2ca26e7-6706-4f28-84f6-89069fb0e91b">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="03ccee7d-e969-4c13-b153-0dd52ad39dd9" testId="6659c374-d8f0-4e16-cc77-20f2c3bd111c" testName="DefaultViaAccountsRouteSetsM365Target" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0602382" startTime="2026-12-28T09:58:10.1720892+00:00" endTime="2026-12-28T09:58:11.2323274+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="03ccee7d-e969-4c13-b153-0dd52ad39dd9">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1bb14b9c-5468-4d70-9123-96e45c937166" testId="b40b436e-59ea-4733-e856-2c138c20f1a3" testName="AccountsRowProjectsM365UpstreamIdentityAndTenant" computerName="CPC-lhan-AWGGLB" duration="00:00:01.1365268" startTime="2026-12-28T09:58:10.0969588+00:00" endTime="2026-12-28T09:58:11.2334856+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1bb14b9c-5468-4d70-9123-96e45c937166">
       <Output>
         <StdOut>Shutting down gracefully...
 Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="d40df508-bb67-4a7f-b52e-dcc1c7e0a34b" testId="c7f6b76e-a31e-c7c6-7a16-488da033ac15" testName="AccountChangeRepinsAndPersists" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9024901" startTime="2026-12-28T08:17:34.6131916+00:00" endTime="2026-12-28T08:17:35.5156817+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d40df508-bb67-4a7f-b52e-dcc1c7e0a34b">
+    <UnitTestResult executionId="4e5b4eae-38a0-4f0c-b6c0-d1a6a2f37498" testId="c7f6b76e-a31e-c7c6-7a16-488da033ac15" testName="AccountChangeRepinsAndPersists" computerName="CPC-lhan-AWGGLB" duration="00:00:01.1408478" startTime="2026-12-28T09:58:10.0972275+00:00" endTime="2026-12-28T09:58:11.2380753+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4e5b4eae-38a0-4f0c-b6c0-d1a6a2f37498">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="822466d5-790f-4fbf-ab27-b241d1b02b4c" testId="64d4246b-a608-4d02-1b27-d39b9ccbe4c4" testName="RegisterFailureReportsCouldNotRegisterMessage" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9066537" startTime="2026-12-28T08:17:34.6129710+00:00" endTime="2026-12-28T08:17:35.5196247+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="822466d5-790f-4fbf-ab27-b241d1b02b4c">
+    <UnitTestResult executionId="5c8ac530-2abe-42bc-8a13-b5ad8a123eae" testId="9f1d4552-6947-2cbc-0581-5e0df17ae016" testName="ModelsTargetAndTargetsReportUpstreamM365" computerName="CPC-lhan-AWGGLB" duration="00:00:01.1603089" startTime="2026-12-28T09:58:10.0970882+00:00" endTime="2026-12-28T09:58:11.2573971+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5c8ac530-2abe-42bc-8a13-b5ad8a123eae">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3346ecb2-e2e4-47cf-b306-a4d0846012a3" testId="51dea2c3-b6be-373d-e4ea-45fca8e830be" testName="RemoveFailureReportsCouldNotRemoveMessage" computerName="CPC-lhan-AWGGLB" duration="00:00:01.1542006" startTime="2026-12-28T09:58:10.0972148+00:00" endTime="2026-12-28T09:58:11.2514154+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3346ecb2-e2e4-47cf-b306-a4d0846012a3">
+      <Output>
+        <StdOut>fail: Ghcp.Features.GhcpConfiguration.ConfigFileStore[297516159]
+      Failed to write config.json: config write failed
+Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be false
+but found True
+
+at Assert.That(File.Exists(app.Paths.JournalPath)).IsFalse()</Message>
+          <StackTrace>   at Ghcp.HostTests.M365DashboardApiTests.RemoveFailureReportsCouldNotRemoveMessage(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365DashboardApiTests.Overview.Tests.cs:line 50
+   at Ghcp.HostTests.M365DashboardApiTests.RemoveFailureReportsCouldNotRemoveMessage(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365DashboardApiTests.Overview.Tests.cs:line 53
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d6f907dc-6d51-48f1-83ff-938efac83d60" testId="64d4246b-a608-4d02-1b27-d39b9ccbe4c4" testName="RegisterFailureReportsCouldNotRegisterMessage" computerName="CPC-lhan-AWGGLB" duration="00:00:01.1544173" startTime="2026-12-28T09:58:10.0970162+00:00" endTime="2026-12-28T09:58:11.2514335+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d6f907dc-6d51-48f1-83ff-938efac83d60">
       <Output>
         <StdOut>fail: Ghcp.Features.GhcpConfiguration.ConfigFileStore[297516159]
       Failed to write config.json: config write failed
@@ -162,24 +185,7 @@ at Assert.That(File.Exists(app.Paths.JournalPath)).IsFalse()</Message>
         </ErrorInfo>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="4a5fb318-5a27-4f40-9f1e-780082e3d236" testId="51dea2c3-b6be-373d-e4ea-45fca8e830be" testName="RemoveFailureReportsCouldNotRemoveMessage" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9065797" startTime="2026-12-28T08:17:34.6130782+00:00" endTime="2026-12-28T08:17:35.5196579+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4a5fb318-5a27-4f40-9f1e-780082e3d236">
-      <Output>
-        <StdOut>fail: Ghcp.Features.GhcpConfiguration.ConfigFileStore[297516159]
-      Failed to write config.json: config write failed
-Shutting down gracefully...
-</StdOut>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be false
-but found True
-
-at Assert.That(File.Exists(app.Paths.JournalPath)).IsFalse()</Message>
-          <StackTrace>   at Ghcp.HostTests.M365DashboardApiTests.RemoveFailureReportsCouldNotRemoveMessage(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365DashboardApiTests.cs:line 802
-   at Ghcp.HostTests.M365DashboardApiTests.RemoveFailureReportsCouldNotRemoveMessage(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365DashboardApiTests.cs:line 805
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="a1189a67-7789-40eb-b120-227dd31b2deb" testId="8970436d-2a8e-5126-f7d0-ee77e1d2f641" testName="ConfigureFailureRestoresSnapshotAndJournal" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9066791" startTime="2026-12-28T08:17:34.6129789+00:00" endTime="2026-12-28T08:17:35.5196580+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a1189a67-7789-40eb-b120-227dd31b2deb">
+    <UnitTestResult executionId="dab87029-f45a-4868-a801-ef867cf8da4c" testId="8970436d-2a8e-5126-f7d0-ee77e1d2f641" testName="ConfigureFailureRestoresSnapshotAndJournal" computerName="CPC-lhan-AWGGLB" duration="00:00:01.1540899" startTime="2026-12-28T09:58:10.0973851+00:00" endTime="2026-12-28T09:58:11.2514750+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dab87029-f45a-4868-a801-ef867cf8da4c">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
@@ -194,13 +200,7 @@ at Assert.That(File.Exists(app.Paths.JournalPath)).IsFalse()</Message>
         </ErrorInfo>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="31a9cdcd-5c3b-446c-bebc-5fe7d8761513" testId="9f1d4552-6947-2cbc-0581-5e0df17ae016" testName="ModelsTargetAndTargetsReportUpstreamM365" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9177741" startTime="2026-12-28T08:17:34.6131405+00:00" endTime="2026-12-28T08:17:35.5309146+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="31a9cdcd-5c3b-446c-bebc-5fe7d8761513">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="884ed21d-8284-4c2a-bd02-2b2e5c0c11cd" testId="a9b25a84-4e43-528c-fb75-5c1c072b5dc9" testName="RemoveViaAccountsRouteRejectsOnlyAndDefaultTargets" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9472276" startTime="2026-12-28T08:17:34.6131338+00:00" endTime="2026-12-28T08:17:35.5603614+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="884ed21d-8284-4c2a-bd02-2b2e5c0c11cd">
+    <UnitTestResult executionId="54653ad0-226f-4526-8e59-4bfb5578e420" testId="a9b25a84-4e43-528c-fb75-5c1c072b5dc9" testName="RemoveViaAccountsRouteRejectsOnlyAndDefaultTargets" computerName="CPC-lhan-AWGGLB" duration="00:00:01.2163063" startTime="2026-12-28T09:58:10.0969596+00:00" endTime="2026-12-28T09:58:11.3132659+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="54653ad0-226f-4526-8e59-4bfb5578e420">
       <Output>
         <StdOut>Shutting down gracefully...
 Shutting down gracefully...
@@ -209,148 +209,148 @@ Shutting down gracefully...
     </UnitTestResult>
   </Results>
   <TestDefinitions>
-    <UnitTest name="ProjectionRegisteredReportsIdentityAndTokenExpiry" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="12763c40-d4dc-c76e-d8aa-803c9c7d703b">
-      <Execution id="095c6fa3-c0c8-4f52-94de-dedf29a09a83" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ProjectionRegisteredReportsIdentityAndTokenExpiry" />
-    </UnitTest>
-    <UnitTest name="ProjectionReportsServingBackendAndInstallState" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="cd60c35f-027a-eed0-8d74-bf9cbea6054d">
-      <Execution id="c2165809-6533-42fb-98cc-3cd89100352b" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ProjectionReportsServingBackendAndInstallState" />
-    </UnitTest>
-    <UnitTest name="SignInInvalidPayload400" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="514727cc-c6f2-8aa5-7a75-0e6677278b20">
-      <Execution id="d7dc0d7b-4350-40a2-acff-bb1745f9595a" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="SignInInvalidPayload400" />
-    </UnitTest>
     <UnitTest name="RegisterInvalidPayload400" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="e993d952-6e15-d522-fee9-9809c0e24f50">
-      <Execution id="489a7bc5-b63b-4a95-bea9-1c0796df7729" />
+      <Execution id="7c50015f-860c-4aab-b8ed-d961691310df" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="RegisterInvalidPayload400" />
     </UnitTest>
     <UnitTest name="ProbeReportsReadinessWithoutSignIn" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="86ba6c79-ea40-22df-625b-af7fa7032bc7">
-      <Execution id="c0ae189c-d62b-45d6-9eea-5bac1ef8a01b" />
+      <Execution id="2507c293-8266-467f-80ab-bbea01a00c0a" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ProbeReportsReadinessWithoutSignIn" />
     </UnitTest>
-    <UnitTest name="M365OverviewUnavailableTargetDegradesCopilotHealth" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="c5323140-53d3-a7d9-9016-ba33eb0415ae">
-      <Execution id="3cb0e56f-3fec-4187-bdc9-c42cc7acb3a4" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="M365OverviewUnavailableTargetDegradesCopilotHealth" />
+    <UnitTest name="SignInInvalidPayload400" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="514727cc-c6f2-8aa5-7a75-0e6677278b20">
+      <Execution id="55159507-8752-4af8-be81-8be0d91d4782" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="SignInInvalidPayload400" />
+    </UnitTest>
+    <UnitTest name="AccountInvalidPayload400" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b06bf6b6-26ec-53ca-a412-2be01ce09a67">
+      <Execution id="185eccc7-12b4-4e90-87dd-ac594369ccf3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="AccountInvalidPayload400" />
     </UnitTest>
     <UnitTest name="HostnameInvalidPayload400" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="91136446-3c2d-3ded-f34d-2ba809ac54ab">
-      <Execution id="a25361f9-198e-48d3-a78f-4347358396e4" />
+      <Execution id="82e57845-1c54-4a19-8bda-c553085961d3" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="HostnameInvalidPayload400" />
     </UnitTest>
-    <UnitTest name="RefreshReportsM365GithubAndQuotaNotApplicable" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="9256e230-ba0d-4ba1-a440-a3bfa397f24e">
-      <Execution id="c381c972-c6a0-499a-8fb7-912aa232255a" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="RefreshReportsM365GithubAndQuotaNotApplicable" />
-    </UnitTest>
-    <UnitTest name="OverviewAuthReportsM365UpstreamAndIdentity" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="ed75f275-5240-3b9b-29a7-e08998cb32d7">
-      <Execution id="ba6e0a2a-7bdb-4f81-b307-bac5debc066e" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="OverviewAuthReportsM365UpstreamAndIdentity" />
-    </UnitTest>
-    <UnitTest name="ClientModelFallsBackToFirstModelThenDefault" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b3c19081-4f33-05cf-3a3a-eda5c0e490a8">
-      <Execution id="e070152b-e6a9-4bbd-9439-917ffcb41a92" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ClientModelFallsBackToFirstModelThenDefault" />
-    </UnitTest>
-    <UnitTest name="M365OverviewQuotaIsNotApplicable" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a9a57924-c4dd-de97-8a1b-ee093760ccd3">
-      <Execution id="738ee1cc-85a0-41f4-8287-23168ab565ed" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="M365OverviewQuotaIsNotApplicable" />
-    </UnitTest>
     <UnitTest name="SignInReturnsIdentityWithoutTokenAndLeavesSelection" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="fa2bcbf5-0dc4-938e-813a-674027ff8884">
-      <Execution id="db303676-aa97-4b7e-8215-2b0b6ca2ae30" />
+      <Execution id="e8eaeff8-2a06-40da-bc4b-da469226f429" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="SignInReturnsIdentityWithoutTokenAndLeavesSelection" />
     </UnitTest>
-    <UnitTest name="EndpointInvalidPayload400" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="243589ff-179e-d6f6-a915-8dffef152d64">
-      <Execution id="08c5aac4-5bc0-4f58-ae1c-f85aea07a090" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="EndpointInvalidPayload400" />
+    <UnitTest name="M365OverviewQuotaIsNotApplicable" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a9a57924-c4dd-de97-8a1b-ee093760ccd3">
+      <Execution id="a0d1cbb6-5254-436b-8070-ee65a8094ce2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="M365OverviewQuotaIsNotApplicable" />
+    </UnitTest>
+    <UnitTest name="OverviewAuthReportsM365UpstreamAndIdentity" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="ed75f275-5240-3b9b-29a7-e08998cb32d7">
+      <Execution id="d140ec5a-d0fa-4c62-a8a4-bc1e157c9c7b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="OverviewAuthReportsM365UpstreamAndIdentity" />
+    </UnitTest>
+    <UnitTest name="ProjectionRegisteredReportsIdentityAndTokenExpiry" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="12763c40-d4dc-c76e-d8aa-803c9c7d703b">
+      <Execution id="8caf267a-ddce-49dd-a238-458f1397314b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ProjectionRegisteredReportsIdentityAndTokenExpiry" />
+    </UnitTest>
+    <UnitTest name="ProjectionReportsServingBackendAndInstallState" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="cd60c35f-027a-eed0-8d74-bf9cbea6054d">
+      <Execution id="286857ec-35f8-4133-ba15-557c807e4ef0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ProjectionReportsServingBackendAndInstallState" />
     </UnitTest>
     <UnitTest name="ClientModelPrefersMessagesCapableModel" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="27108ff8-0bb9-0e28-1b3a-9c44ae820e96">
-      <Execution id="26d6196f-65f7-46c0-909e-049c5e8acaa2" />
+      <Execution id="3cad1a2d-270b-4a7b-add6-20839642152e" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ClientModelPrefersMessagesCapableModel" />
     </UnitTest>
+    <UnitTest name="ClientModelFallsBackToFirstModelThenDefault" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b3c19081-4f33-05cf-3a3a-eda5c0e490a8">
+      <Execution id="4c1f1a50-3acf-4199-97c5-78e653ba6aae" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ClientModelFallsBackToFirstModelThenDefault" />
+    </UnitTest>
     <UnitTest name="ProjectionReadsInstallStateWithoutTokenAcquire" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="97464846-d871-3219-0dac-583170453aeb">
-      <Execution id="94fd69cd-9456-43da-83dd-01429a2573d7" />
+      <Execution id="e1728497-5226-4802-b747-253ef531a01a" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ProjectionReadsInstallStateWithoutTokenAcquire" />
     </UnitTest>
     <UnitTest name="ProjectionUnregisteredReportsDefaults" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="21cf3c35-ea65-8b9c-0375-66ecd6c94a32">
-      <Execution id="06b153db-b52f-41f8-8215-03837b6bc53e" />
+      <Execution id="f42289e1-06a2-4f34-afdf-3ae7b17d7c50" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ProjectionUnregisteredReportsDefaults" />
     </UnitTest>
-    <UnitTest name="HostnameChangeUpdatesRouting" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="61d3da2a-99df-8dd0-e187-f90e99da8caf">
-      <Execution id="c40d3a0e-7356-4b7c-85ed-a89eb809080b" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="HostnameChangeUpdatesRouting" />
+    <UnitTest name="RefreshReportsM365GithubAndQuotaNotApplicable" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="9256e230-ba0d-4ba1-a440-a3bfa397f24e">
+      <Execution id="44086b25-d585-4e19-8389-d76927159a64" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="RefreshReportsM365GithubAndQuotaNotApplicable" />
+    </UnitTest>
+    <UnitTest name="EndpointInvalidPayload400" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="243589ff-179e-d6f6-a915-8dffef152d64">
+      <Execution id="c6c038f6-4e43-4b8c-bc0a-89fc2d74f4d0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="EndpointInvalidPayload400" />
+    </UnitTest>
+    <UnitTest name="M365OverviewUnavailableTargetDegradesCopilotHealth" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="c5323140-53d3-a7d9-9016-ba33eb0415ae">
+      <Execution id="936d3675-923f-4750-8f7a-9a8fa8057584" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="M365OverviewUnavailableTargetDegradesCopilotHealth" />
     </UnitTest>
     <UnitTest name="RegisterReturnsProjectionAndPersists" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="d901ddd2-eab9-e5c5-51a1-55dc26a072dd">
-      <Execution id="aa973a17-283b-4814-8a48-dd8c6185a9ed" />
+      <Execution id="6bd4f393-dc83-401d-baba-74a87de96c56" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="RegisterReturnsProjectionAndPersists" />
     </UnitTest>
+    <UnitTest name="HostnameChangeUpdatesRouting" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="61d3da2a-99df-8dd0-e187-f90e99da8caf">
+      <Execution id="5967852b-6277-48e4-9190-7f2bfabe3aa3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="HostnameChangeUpdatesRouting" />
+    </UnitTest>
     <UnitTest name="EndpointChangeRebuildsRuntimeAndCatalog" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="72464723-d649-9ccd-cff1-baf13b9a2a23">
-      <Execution id="890b45bb-eda9-4505-bbb3-c021c64380ce" />
+      <Execution id="c2ca26e7-6706-4f28-84f6-89069fb0e91b" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="EndpointChangeRebuildsRuntimeAndCatalog" />
     </UnitTest>
-    <UnitTest name="AccountInvalidPayload400" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b06bf6b6-26ec-53ca-a412-2be01ce09a67">
-      <Execution id="cc18acc4-70df-4a70-912a-6672d57e4741" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="AccountInvalidPayload400" />
-    </UnitTest>
     <UnitTest name="DefaultViaAccountsRouteSetsM365Target" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="6659c374-d8f0-4e16-cc77-20f2c3bd111c">
-      <Execution id="0f3ba11a-aed0-4f24-a0f7-d490aeaa1421" />
+      <Execution id="03ccee7d-e969-4c13-b153-0dd52ad39dd9" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="DefaultViaAccountsRouteSetsM365Target" />
     </UnitTest>
     <UnitTest name="AccountsRowProjectsM365UpstreamIdentityAndTenant" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b40b436e-59ea-4733-e856-2c138c20f1a3">
-      <Execution id="3d38a497-404f-49e2-8537-5c958ce63851" />
+      <Execution id="1bb14b9c-5468-4d70-9123-96e45c937166" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="AccountsRowProjectsM365UpstreamIdentityAndTenant" />
     </UnitTest>
     <UnitTest name="AccountChangeRepinsAndPersists" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="c7f6b76e-a31e-c7c6-7a16-488da033ac15">
-      <Execution id="d40df508-bb67-4a7f-b52e-dcc1c7e0a34b" />
+      <Execution id="4e5b4eae-38a0-4f0c-b6c0-d1a6a2f37498" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="AccountChangeRepinsAndPersists" />
     </UnitTest>
-    <UnitTest name="RegisterFailureReportsCouldNotRegisterMessage" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="64d4246b-a608-4d02-1b27-d39b9ccbe4c4">
-      <Execution id="822466d5-790f-4fbf-ab27-b241d1b02b4c" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="RegisterFailureReportsCouldNotRegisterMessage" />
-    </UnitTest>
-    <UnitTest name="RemoveFailureReportsCouldNotRemoveMessage" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="51dea2c3-b6be-373d-e4ea-45fca8e830be">
-      <Execution id="4a5fb318-5a27-4f40-9f1e-780082e3d236" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="RemoveFailureReportsCouldNotRemoveMessage" />
-    </UnitTest>
-    <UnitTest name="ConfigureFailureRestoresSnapshotAndJournal" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8970436d-2a8e-5126-f7d0-ee77e1d2f641">
-      <Execution id="a1189a67-7789-40eb-b120-227dd31b2deb" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ConfigureFailureRestoresSnapshotAndJournal" />
-    </UnitTest>
     <UnitTest name="ModelsTargetAndTargetsReportUpstreamM365" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="9f1d4552-6947-2cbc-0581-5e0df17ae016">
-      <Execution id="31a9cdcd-5c3b-446c-bebc-5fe7d8761513" />
+      <Execution id="5c8ac530-2abe-42bc-8a13-b5ad8a123eae" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ModelsTargetAndTargetsReportUpstreamM365" />
     </UnitTest>
+    <UnitTest name="RemoveFailureReportsCouldNotRemoveMessage" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="51dea2c3-b6be-373d-e4ea-45fca8e830be">
+      <Execution id="3346ecb2-e2e4-47cf-b306-a4d0846012a3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="RemoveFailureReportsCouldNotRemoveMessage" />
+    </UnitTest>
+    <UnitTest name="RegisterFailureReportsCouldNotRegisterMessage" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="64d4246b-a608-4d02-1b27-d39b9ccbe4c4">
+      <Execution id="d6f907dc-6d51-48f1-83ff-938efac83d60" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="RegisterFailureReportsCouldNotRegisterMessage" />
+    </UnitTest>
+    <UnitTest name="ConfigureFailureRestoresSnapshotAndJournal" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8970436d-2a8e-5126-f7d0-ee77e1d2f641">
+      <Execution id="dab87029-f45a-4868-a801-ef867cf8da4c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="ConfigureFailureRestoresSnapshotAndJournal" />
+    </UnitTest>
     <UnitTest name="RemoveViaAccountsRouteRejectsOnlyAndDefaultTargets" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a9b25a84-4e43-528c-fb75-5c1c072b5dc9">
-      <Execution id="884ed21d-8284-4c2a-bd02-2b2e5c0c11cd" />
+      <Execution id="54653ad0-226f-4526-8e59-4bfb5578e420" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365DashboardApiTests" name="RemoveViaAccountsRouteRejectsOnlyAndDefaultTargets" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="12763c40-d4dc-c76e-d8aa-803c9c7d703b" executionId="095c6fa3-c0c8-4f52-94de-dedf29a09a83" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="cd60c35f-027a-eed0-8d74-bf9cbea6054d" executionId="c2165809-6533-42fb-98cc-3cd89100352b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="514727cc-c6f2-8aa5-7a75-0e6677278b20" executionId="d7dc0d7b-4350-40a2-acff-bb1745f9595a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="e993d952-6e15-d522-fee9-9809c0e24f50" executionId="489a7bc5-b63b-4a95-bea9-1c0796df7729" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="86ba6c79-ea40-22df-625b-af7fa7032bc7" executionId="c0ae189c-d62b-45d6-9eea-5bac1ef8a01b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="c5323140-53d3-a7d9-9016-ba33eb0415ae" executionId="3cb0e56f-3fec-4187-bdc9-c42cc7acb3a4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="91136446-3c2d-3ded-f34d-2ba809ac54ab" executionId="a25361f9-198e-48d3-a78f-4347358396e4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="9256e230-ba0d-4ba1-a440-a3bfa397f24e" executionId="c381c972-c6a0-499a-8fb7-912aa232255a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="ed75f275-5240-3b9b-29a7-e08998cb32d7" executionId="ba6e0a2a-7bdb-4f81-b307-bac5debc066e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="b3c19081-4f33-05cf-3a3a-eda5c0e490a8" executionId="e070152b-e6a9-4bbd-9439-917ffcb41a92" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="a9a57924-c4dd-de97-8a1b-ee093760ccd3" executionId="738ee1cc-85a0-41f4-8287-23168ab565ed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="fa2bcbf5-0dc4-938e-813a-674027ff8884" executionId="db303676-aa97-4b7e-8215-2b0b6ca2ae30" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="243589ff-179e-d6f6-a915-8dffef152d64" executionId="08c5aac4-5bc0-4f58-ae1c-f85aea07a090" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="27108ff8-0bb9-0e28-1b3a-9c44ae820e96" executionId="26d6196f-65f7-46c0-909e-049c5e8acaa2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="97464846-d871-3219-0dac-583170453aeb" executionId="94fd69cd-9456-43da-83dd-01429a2573d7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="21cf3c35-ea65-8b9c-0375-66ecd6c94a32" executionId="06b153db-b52f-41f8-8215-03837b6bc53e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="61d3da2a-99df-8dd0-e187-f90e99da8caf" executionId="c40d3a0e-7356-4b7c-85ed-a89eb809080b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="d901ddd2-eab9-e5c5-51a1-55dc26a072dd" executionId="aa973a17-283b-4814-8a48-dd8c6185a9ed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="72464723-d649-9ccd-cff1-baf13b9a2a23" executionId="890b45bb-eda9-4505-bbb3-c021c64380ce" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="b06bf6b6-26ec-53ca-a412-2be01ce09a67" executionId="cc18acc4-70df-4a70-912a-6672d57e4741" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="6659c374-d8f0-4e16-cc77-20f2c3bd111c" executionId="0f3ba11a-aed0-4f24-a0f7-d490aeaa1421" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="b40b436e-59ea-4733-e856-2c138c20f1a3" executionId="3d38a497-404f-49e2-8537-5c958ce63851" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="c7f6b76e-a31e-c7c6-7a16-488da033ac15" executionId="d40df508-bb67-4a7f-b52e-dcc1c7e0a34b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="64d4246b-a608-4d02-1b27-d39b9ccbe4c4" executionId="822466d5-790f-4fbf-ab27-b241d1b02b4c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="51dea2c3-b6be-373d-e4ea-45fca8e830be" executionId="4a5fb318-5a27-4f40-9f1e-780082e3d236" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="8970436d-2a8e-5126-f7d0-ee77e1d2f641" executionId="a1189a67-7789-40eb-b120-227dd31b2deb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="9f1d4552-6947-2cbc-0581-5e0df17ae016" executionId="31a9cdcd-5c3b-446c-bebc-5fe7d8761513" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="a9b25a84-4e43-528c-fb75-5c1c072b5dc9" executionId="884ed21d-8284-4c2a-bd02-2b2e5c0c11cd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e993d952-6e15-d522-fee9-9809c0e24f50" executionId="7c50015f-860c-4aab-b8ed-d961691310df" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="86ba6c79-ea40-22df-625b-af7fa7032bc7" executionId="2507c293-8266-467f-80ab-bbea01a00c0a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="514727cc-c6f2-8aa5-7a75-0e6677278b20" executionId="55159507-8752-4af8-be81-8be0d91d4782" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b06bf6b6-26ec-53ca-a412-2be01ce09a67" executionId="185eccc7-12b4-4e90-87dd-ac594369ccf3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="91136446-3c2d-3ded-f34d-2ba809ac54ab" executionId="82e57845-1c54-4a19-8bda-c553085961d3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fa2bcbf5-0dc4-938e-813a-674027ff8884" executionId="e8eaeff8-2a06-40da-bc4b-da469226f429" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a9a57924-c4dd-de97-8a1b-ee093760ccd3" executionId="a0d1cbb6-5254-436b-8070-ee65a8094ce2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ed75f275-5240-3b9b-29a7-e08998cb32d7" executionId="d140ec5a-d0fa-4c62-a8a4-bc1e157c9c7b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="12763c40-d4dc-c76e-d8aa-803c9c7d703b" executionId="8caf267a-ddce-49dd-a238-458f1397314b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="cd60c35f-027a-eed0-8d74-bf9cbea6054d" executionId="286857ec-35f8-4133-ba15-557c807e4ef0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="27108ff8-0bb9-0e28-1b3a-9c44ae820e96" executionId="3cad1a2d-270b-4a7b-add6-20839642152e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b3c19081-4f33-05cf-3a3a-eda5c0e490a8" executionId="4c1f1a50-3acf-4199-97c5-78e653ba6aae" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="97464846-d871-3219-0dac-583170453aeb" executionId="e1728497-5226-4802-b747-253ef531a01a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="21cf3c35-ea65-8b9c-0375-66ecd6c94a32" executionId="f42289e1-06a2-4f34-afdf-3ae7b17d7c50" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9256e230-ba0d-4ba1-a440-a3bfa397f24e" executionId="44086b25-d585-4e19-8389-d76927159a64" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="243589ff-179e-d6f6-a915-8dffef152d64" executionId="c6c038f6-4e43-4b8c-bc0a-89fc2d74f4d0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c5323140-53d3-a7d9-9016-ba33eb0415ae" executionId="936d3675-923f-4750-8f7a-9a8fa8057584" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d901ddd2-eab9-e5c5-51a1-55dc26a072dd" executionId="6bd4f393-dc83-401d-baba-74a87de96c56" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="61d3da2a-99df-8dd0-e187-f90e99da8caf" executionId="5967852b-6277-48e4-9190-7f2bfabe3aa3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="72464723-d649-9ccd-cff1-baf13b9a2a23" executionId="c2ca26e7-6706-4f28-84f6-89069fb0e91b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6659c374-d8f0-4e16-cc77-20f2c3bd111c" executionId="03ccee7d-e969-4c13-b153-0dd52ad39dd9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b40b436e-59ea-4733-e856-2c138c20f1a3" executionId="1bb14b9c-5468-4d70-9123-96e45c937166" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c7f6b76e-a31e-c7c6-7a16-488da033ac15" executionId="4e5b4eae-38a0-4f0c-b6c0-d1a6a2f37498" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9f1d4552-6947-2cbc-0581-5e0df17ae016" executionId="5c8ac530-2abe-42bc-8a13-b5ad8a123eae" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="51dea2c3-b6be-373d-e4ea-45fca8e830be" executionId="3346ecb2-e2e4-47cf-b306-a4d0846012a3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="64d4246b-a608-4d02-1b27-d39b9ccbe4c4" executionId="d6f907dc-6d51-48f1-83ff-938efac83d60" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8970436d-2a8e-5126-f7d0-ee77e1d2f641" executionId="dab87029-f45a-4868-a801-ef867cf8da4c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a9b25a84-4e43-528c-fb75-5c1c072b5dc9" executionId="54653ad0-226f-4526-8e59-4bfb5578e420" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
@@ -359,7 +359,7 @@ Shutting down gracefully...
   <ResultSummary outcome="Failed">
     <Counters total="28" executed="28" passed="25" failed="3" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <RunInfos>
-      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-28T08:17:35.9590416">
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-28T09:58:11.7279871">
         <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
       </RunInfo>
     </RunInfos>
