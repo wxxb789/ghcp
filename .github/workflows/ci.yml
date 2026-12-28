@@ -309,10 +309,8 @@ jobs:
           set -euo pipefail
           git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
           git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
-      - name: Guard test egress registration
-        run: dotnet fsi build.fsx egress-guard
       - name: Gate build
-        run: dotnet fsi build.fsx gate --group build --check build --check harness-compile
+        run: dotnet fsi build.fsx gate --check build --check harness-compile --check egress-guard
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build-${{ matrix.rid }}-${{ github.run_attempt }}
