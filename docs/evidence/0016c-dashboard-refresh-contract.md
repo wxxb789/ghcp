@@ -51,7 +51,7 @@ dashboard classes also ran green after the final change (Codec `Dashboard*Tests`
 `Dashboard*Tests` 56 total), together with `Request*Tests` (Codec 102, Host 68),
 `GitHubTokenStoreMutationTests` (8) and `CorsRouteTests` (9).
 
-`dotnet fsi build.fsx smoke --json artifacts/smoke.json` exits 0 with `ok: true`, 70 checks, and
+`dotnet fsi build.fsx smoke --json artifacts/smoke.json` exits 0 with `ok: true`, 72 checks, and
 `Goal 0016c dashboard metadata refresh` passes. `dotnet fsi build.fsx ui-contract --check` exits 0
 with 10 schema files matching; `dotnet fsi build.fsx self-test --filter ui-contract.drift --json
 artifacts/0016c/ui-contract-drift.json` exits 0 with `passed: true`. Re-running
