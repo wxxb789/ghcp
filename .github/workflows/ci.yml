@@ -641,7 +641,7 @@ jobs:
           path: artifacts
       - name: Restore executable bits
         if: matrix.rid == 'linux-x64'
-        run: chmod +x artifacts/publish/linux-x64/* artifacts/publish-tools/linux-x64/*
+        run: find artifacts/publish/linux-x64 artifacts/publish-tools/linux-x64 -type f -exec chmod +x {} +
       - name: Smoke
         run: dotnet fsi build.fsx gate --group tests --check smoke --no-publish
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

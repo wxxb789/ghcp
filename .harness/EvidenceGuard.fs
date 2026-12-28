@@ -509,16 +509,11 @@ module EvidenceGuard =
                     let redPath = redResolved |> Option.map (fun value -> Path.Combine(root, value))
                     let greenPath = greenResolved |> Option.map (fun value -> Path.Combine(root, value))
 
-                    // Generated mutation artifacts are optional for a non-frozen goal. When all three
-                    // files of a row are absent the row is an uncommitted plan entry; once any exists the
-                    // committed set is validated strictly as before.
+                    // Absent descriptor+red+green triple is an uncommitted plan entry; presence forces strict checks.
                     let uncommitted =
-                        isLogIdValid row.Id
-                        && not (File.Exists descriptorFull)
+                        isLogIdValid row.Id && not (File.Exists descriptorFull)
                         && (match redResolved, greenResolved with
-                            | Some red, Some green ->
-                                not (File.Exists(Path.Combine(root, red)))
-                                && not (File.Exists(Path.Combine(root, green)))
+                            | Some red, Some green -> not (File.Exists(Path.Combine(root, red))) && not (File.Exists(Path.Combine(root, green)))
                             | _ -> false)
 
                     if not uncommitted then

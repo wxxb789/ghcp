@@ -461,7 +461,7 @@ module Cli =
         | EvidenceClausesCommand directory -> EvidenceClauses.run root directory
         | VerifyEvidenceClausesCommand -> EvidenceClauses.verify root
         | TrxCountsCommand(directory, thresholds, output) -> TrxCounters.run root directory thresholds output
-        | CaptureTrxCountsCommand(directory, thresholds, source) -> TrxCounters.capture root directory thresholds source
+        | CaptureTrxCountsCommand(directory, thresholds, source) -> TrxCountsDerived.capture root directory thresholds source
         | ScanHostCommand jsonPath -> CliRuns.runScanHost root jsonPath
         | ScrapeBaselineCommand -> AnalyzerHost.scrapeBaseline root
         | ScanParityCommand(oldPath, newPath, reconciliation, oldRoot, jsonPath) ->

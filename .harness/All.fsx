@@ -31,6 +31,7 @@
 #load "SelfTestCorpus.fs"
 #load "Host.fs"
 #load "TrxCounters.fs"
+#load "TrxCountsDerived.fs"
 #load "CaseResults.fs"
 #load "EvidenceClauses.fs"
 #load "RestoreSdkWorker.fs"

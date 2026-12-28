@@ -121,16 +121,16 @@ module SelfTestTrx =
             let derived =
                 match TrxCounters.readReport mixed with
                 | Ok report ->
-                    let sample = TrxCounters.filteredCounters "Ghcp.CodecTests" "Sample" report
-                    let other = TrxCounters.filteredCounters "Ghcp.CodecTests" "Other" report
-                    let absent = TrxCounters.filteredCounters "Ghcp.CodecTests" "Absent" report
+                    let sample = TrxCountsDerived.filteredCounters "Ghcp.CodecTests" "Sample" report
+                    let other = TrxCountsDerived.filteredCounters "Ghcp.CodecTests" "Other" report
+                    let absent = TrxCountsDerived.filteredCounters "Ghcp.CodecTests" "Absent" report
                     sample
                     |> Result.bind (fun (selected, counters) ->
                         if counters = { Total = 2; Passed = 2; Failed = 0 }
                            && (TrxCounters.failure 2 counters).IsNone
                            && (TrxCounters.failure 3 counters).IsSome then
                             let derivedPath = Path.Combine(directory, "derived.trx")
-                            TrxCounters.writeDerivedReport derivedPath selected
+                            TrxCountsDerived.writeDerivedReport derivedPath selected
 
                             match TrxCounters.readReport derivedPath with
                             | Ok derivedReport

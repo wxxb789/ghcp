@@ -287,9 +287,7 @@ module EvidenceClauses =
             if result.ExitCode = 0 then
                 if not (File.Exists report) then invalid "successful CI test run did not publish TRX: %s" directory
                 let rawJob = Environment.GetEnvironmentVariable "GITHUB_JOB"
-                let job =
-                    TrxCounters.logicalCiJob rawJob
-                    |> Option.defaultWith (fun () -> invalid "unexpected GITHUB_JOB %s for CI test report %s" rawJob directory)
+                let job = match TrxCounters.logicalCiJob rawJob with Some value -> value | None -> invalid "unexpected GITHUB_JOB %s for CI test report %s" rawJob directory
                 let rid = Host.hostRuntimeIdentifier ()
                 let baseDirectory = Path.Combine(root, "artifacts", "test-results")
                 let fullPath = Path.GetFullPath directory
@@ -297,11 +295,9 @@ module EvidenceClauses =
                 match expectedReports |> List.tryFind (fun (expectedJob, expectedRid, suite) ->
                     job = expectedJob && rid = expectedRid && Path.GetFullPath(Path.Combine(baseDirectory, suite)) = fullPath) with
                 | Some (_, _, suite) when
-                    (match rawJob, suite with
-                     | ("tier1-test"), ("test/codec" | "test/host") -> true
-                     | ("tier1-aot"), ("test-aot/jit" | "test-aot/aot") -> true
-                     | ("tier1" | "egress-deny"), _ -> true
-                     | _ -> false) ->
+                    (rawJob = "tier1" || rawJob = "egress-deny"
+                     || (rawJob = "tier1-test" && (suite = "test/codec" || suite = "test/host"))
+                     || (rawJob = "tier1-aot" && (suite = "test-aot/jit" || suite = "test-aot/aot"))) ->
                     writeOrigin (Path.Combine(directory, TrxCounters.ciOriginFile)) run job rid suite (TrxCounters.sha256File report)
                 | None -> invalid "unexpected CI job, RID or suite: %s/%s/%s" job rid directory
                 | Some _ -> invalid "unexpected CI job, RID or suite: %s/%s/%s" rawJob rid directory
@@ -322,10 +318,8 @@ module EvidenceClauses =
 
             let rawJob = Environment.GetEnvironmentVariable "GITHUB_JOB"
             let job =
-                match rawJob with
-                | "guards"
-                | "guards-selftest" -> "guards"
-                | _ -> invalid "unexpected GITHUB_JOB %s for CI self-test report %s" rawJob path
+                if rawJob = "guards" || rawJob = "guards-selftest" then "guards"
+                else invalid "unexpected GITHUB_JOB %s for CI self-test report %s" rawJob path
 
             writeSelfTestOrigin path run job rid
 

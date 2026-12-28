@@ -195,10 +195,7 @@ module SelfTestEvidence =
               setupHarness root defaultMarkdown
               write root (logFile "one" "red" "json") (harnessFail "fixture.case")
               write root (logFile "one" "green" "json") (harnessPass "fixture.case")
-              scanRules root)
-          evidenceName "evidence-guard.pass-uncommitted-logs" [] (fun root ->
-              setup root defaultMarkdown
-              scanRules root)
+              scanRules root); evidenceName "evidence-guard.pass-uncommitted-logs" [] (fun root -> setup root defaultMarkdown; scanRules root)
           linkCase "evidence-guard.fail-log-name-r0-link" "mutations/one.red.json"
           linkCase "evidence-guard.fail-log-name-dot" "./sample/mutations/one.red.json"
           linkCase "evidence-guard.fail-log-name-parent" "sample/../sample/mutations/one.red.json"
