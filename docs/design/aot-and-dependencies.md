@@ -52,6 +52,11 @@ Goal 0014b adds no package and no serializer context: the Decisions and System O
 and translated wire adapters, and upstream error normalizer use the BCL, `Utf8JsonWriter`/`Utf8JsonReader`
 and the kernel JSON rewriters; all types were checked by the AOT/trim analyzers in the Codec AOT test build.
 
+Goals 0021a/0021b add no package: `debug`/`selfcheck` use source-generated STJ contexts, the read-only
+msalruntime verification reuses `MsalRuntimeLoader.VerifyFile(load:false)`, and release packaging uses
+BCL `ZipArchive`/`TarWriter`/`SHA256`. `selfcheck`'s dashboard integrity probe verifies the
+`dashboard/manifest.json` resource when 0017 embeds UI and passes on builds without embedded UI.
+
 Not used: Newtonsoft.Json, MediatR, AutoMapper, Polly (recovery semantics are bespoke and
 specified), Serilog, FluentValidation, YARP (passthrough needs patch ops and SSE frame patches; a
 dedicated forwarder is a few hundred lines), any `Microsoft.Identity.Client*` package (MSAL.NET,
@@ -202,7 +207,7 @@ encodings selected through `TokenizerBackend`.
   - *Attribution (R3-4).* `MsalRuntimeNative.cs` starts with a comment carrying the full MIT notice
     ("Copyright (c) Microsoft Corporation" + permission text), the source
     `pymsalruntime-0.15.0a1.tar.gz` `build_resources/MSALRuntime*.h` and its SHA-256 `7c130097...190d`.
-    `THIRD_PARTY_NOTICES.md` (repo root, lands with 0019a) carries the same entry. `release.yml` (0021)
+    `THIRD_PARTY_NOTICES.md` (repo root, lands with 0019a) carries the same entry. `release.yml` (0021b)
     packs that file next to `ghcp[.exe]` in every release archive. That file is a text notice, not code,
     so the single-binary rule holds.
   - *Function set* (`MsalRuntimeNative`, 33 entries, all from the headers): `Startup`, `Shutdown`,
