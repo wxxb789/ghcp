@@ -1,0 +1,6 @@
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_emu_stream_incomplete","object":"response","model":"gpt-4.1","status":"in_progress","output":[]}}
+
+event: response.incomplete
+data: {"type":"response.incomplete","response":{"id":"resp_emu_stream_incomplete","object":"response","model":"gpt-4.1","status":"incomplete","output":[],"incomplete_details":{"reason":"max_output_tokens"}}}
+

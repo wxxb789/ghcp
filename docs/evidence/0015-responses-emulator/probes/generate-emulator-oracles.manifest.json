@@ -1,0 +1,27 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0015-responses-emulator.md",
+    "docs/evidence/0015-responses-emulator.md"
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/prepare.oracle.json",
+      "sha256": "a467d908727b6a479602754ef2134cb6dcc01361f836c834d15052c42aeddced"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/decorate.oracle.json",
+      "sha256": "289a4a34db975cca47eb80ae503e9e40425a0b25b3667e8be38557154edec730"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/resource.oracle.json",
+      "sha256": "116e9341a0a0bb8f7c20d244e25a82205f194fb3a38eeaf593145003f4ca09e7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/input-tokens.oracle.json",
+      "sha256": "8b8b1d23a713aaafcba84f14dcf15f42d96bfd71387c37915fa48f720be537de"
+    }
+  ]
+}

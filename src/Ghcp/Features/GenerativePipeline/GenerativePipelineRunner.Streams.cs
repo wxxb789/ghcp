@@ -1,6 +1,9 @@
 using System.Buffers;
 using System.IO.Pipelines;
 using System.Net.Sockets;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotMessagesWire;
@@ -29,7 +32,8 @@ public sealed partial class GenerativePipelineRunner
         HttpResponse response,
         List<string> effects,
         OverloadFallbackModelDisclosure? disclosure,
-        CancellationToken clientAbort)
+        CancellationToken clientAbort,
+        ResponsesEmulatorPlanContext? emulator = null)
     {
         if (protocol == ClientProtocol.OpenAiResponses && output == GenerationOutput.TranslatedResponsesBridge)
         {
@@ -49,7 +53,13 @@ public sealed partial class GenerativePipelineRunner
                 throw new OperationCanceledException(error.Message, error, exchange.Token);
             }
 
-            byte[] encoded = ResponsesClient.EncodeResponse(decoded, bridgeContext!, disclosure?.Model);
+            byte[] encoded = ResponsesClient.EncodeResponse(
+                decoded,
+                bridgeContext!,
+                disclosure?.Model,
+                timeProvider: null,
+                emulator?.Decoration,
+                emulator is null ? null : bytes => PersistEmulatorBytes(emulator, bytes));
             exchange.Token.ThrowIfCancellationRequested();
             UpstreamFailureException.CopyDiagnosticHeaders(exchange.Response, response);
             response.StatusCode = 200;
@@ -135,7 +145,13 @@ public sealed partial class GenerativePipelineRunner
                 throw new OperationCanceledException(error.Message, error, exchange.Token);
             }
 
-            byte[] encoded = ResponsesClient.EncodeResponse(result, bridgeContext!, disclosure?.Model);
+            byte[] encoded = ResponsesClient.EncodeResponse(
+                result,
+                bridgeContext!,
+                disclosure?.Model,
+                timeProvider: null,
+                emulator?.Decoration,
+                emulator is null ? null : bytes => PersistEmulatorBytes(emulator, bytes));
             exchange.Token.ThrowIfCancellationRequested();
             UpstreamFailureException.CopyDiagnosticHeaders(exchange.Response, response);
             response.StatusCode = 200;
@@ -174,7 +190,19 @@ public sealed partial class GenerativePipelineRunner
                 terminal = ResponsesTerminalObserver.ObserveNonStream(parsed.Root);
             }
 
-            body = disclosure?.RewriteJson(body, parsed) ?? body;
+            if (protocol == ClientProtocol.OpenAiResponses
+                && output == GenerationOutput.TranslatedResponsesEmulator
+                && emulator is not null
+                && JsonNode.Parse(body.Span, documentOptions: new JsonDocumentOptions { MaxDepth = 1024 }) is JsonObject upstreamObject)
+            {
+                JsonObject decorated = emulator.Decoration.Decorate(upstreamObject);
+                PersistEmulatorJson(emulator, decorated);
+                body = Encoding.UTF8.GetBytes(decorated.ToJsonString());
+            }
+            else
+            {
+                body = disclosure?.RewriteJson(body, parsed) ?? body;
+            }
         }
 
         exchange.Token.ThrowIfCancellationRequested();
@@ -208,7 +236,8 @@ public sealed partial class GenerativePipelineRunner
         HttpResponse response,
         List<string> effects,
         OverloadFallbackModelDisclosure? disclosure,
-        CancellationToken clientAbort)
+        CancellationToken clientAbort,
+        ResponsesEmulatorPlanContext? emulator = null)
     {
         CancellationToken token = exchange.Token;
         var deadlineAbort = new SseOutput.DeadlineAbort(response);
@@ -224,7 +253,8 @@ public sealed partial class GenerativePipelineRunner
                     bridgeContext!,
                     deadlineAbort,
                     token,
-                    clientAbort);
+                    clientAbort,
+                    emulator);
             }
 
             if (protocol == ClientProtocol.AnthropicMessages && output == GenerationOutput.TranslatedMessages)
@@ -276,7 +306,8 @@ public sealed partial class GenerativePipelineRunner
                     bridgeContext!,
                     deadlineAbort,
                     token,
-                    clientAbort);
+                    clientAbort,
+                    emulator);
             }
 
             Stream upstream = await exchange.Response.Content.ReadAsStreamAsync(token);
@@ -296,7 +327,7 @@ public sealed partial class GenerativePipelineRunner
                     break;
                 case ClientProtocol.OpenAiResponses:
                     return await WriteResponsesStreamAsync(
-                        upstream, response, effects, disclosure, deadlineAbort, token, clientAbort);
+                        upstream, response, effects, disclosure, deadlineAbort, token, clientAbort, emulator);
             }
         }
         catch (Exception error) when (error is OperationCanceledException or IOException or HttpRequestException
@@ -435,10 +466,17 @@ public sealed partial class GenerativePipelineRunner
         OpenAiResponsesBridgeContext bridgeContext,
         SseOutput.DeadlineAbort deadlineAbort,
         CancellationToken token,
-        CancellationToken clientAbort)
+        CancellationToken clientAbort,
+        ResponsesEmulatorPlanContext? emulator = null)
     {
         PipeWriter output = response.BodyWriter;
-        using var encoder = ResponsesClient.CreateStreamEncoder(output, bridgeContext, disclosure?.Model);
+        using var encoder = ResponsesClient.CreateStreamEncoder(
+            output,
+            bridgeContext,
+            disclosure?.Model,
+            timeProvider: null,
+            emulator?.Decoration,
+            emulator is null ? null : bytes => PersistEmulatorBytes(emulator, bytes));
         bool emitted = false;
         bool failed = await CopilotChatBridgeDecoder.DecodeSseAsync(
             ct => exchange.Response.Content.ReadAsStreamAsync(ct),
@@ -534,10 +572,17 @@ public sealed partial class GenerativePipelineRunner
         OpenAiResponsesBridgeContext bridgeContext,
         SseOutput.DeadlineAbort deadlineAbort,
         CancellationToken token,
-        CancellationToken clientAbort)
+        CancellationToken clientAbort,
+        ResponsesEmulatorPlanContext? emulator = null)
     {
         PipeWriter output = response.BodyWriter;
-        using var encoder = ResponsesClient.CreateStreamEncoder(output, bridgeContext, disclosure?.Model);
+        using var encoder = ResponsesClient.CreateStreamEncoder(
+            output,
+            bridgeContext,
+            disclosure?.Model,
+            timeProvider: null,
+            emulator?.Decoration,
+            emulator is null ? null : bytes => PersistEmulatorBytes(emulator, bytes));
         bool emitted = false;
         bool failed = await CopilotMessagesSseDecoder.DecodeAsync(
             ct => exchange.Response.Content.ReadAsStreamAsync(ct),

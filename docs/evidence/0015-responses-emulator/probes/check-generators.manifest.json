@@ -1,0 +1,14 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "inputs": [
+    "goals/0015-responses-emulator.md",
+    "docs/evidence/0015-responses-emulator.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0015-responses-emulator/probes/generators.check.json",
+      "sha256": "96e1d4773a878d7587f07f87375d1436d04dbea3b9a1505999a9ed50dc1bf0ea"
+    }
+  ]
+}

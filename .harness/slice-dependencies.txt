@@ -160,3 +160,10 @@ SystemOne -> OpenAiChatProtocol
 SystemOne -> RequestActivity
 SystemOne -> CopilotSystemOneWire
 SystemOne -> UpstreamRecovery
+ResponsesEmulator -> MessagesCountTokens
+ResponsesEmulator -> OpenAiResponsesProtocol
+ResponsesEmulator -> ModelCatalog
+ResponsesResources -> ResponsesEmulator
+ResponsesResources -> ModelCatalog
+GenerativePipeline -> ResponsesEmulator
+AccountRouting -> ResponsesEmulator

@@ -1,0 +1,133 @@
+[
+  {
+    "name": "normalized-string-input",
+    "payload": { "model": "gpt-4.1", "input": "hello world" }
+  },
+  {
+    "name": "array-input-js-json",
+    "payload": {
+      "model": "gpt-4.1",
+      "input": [
+        {
+          "content": "café é <tag> \"quote\" \\ \n",
+          "role": "user",
+          "type": "message",
+          "numbers": { "one": 1.0, "hundred": 1e2, "negativeZero": -0 },
+          "unicode": "😀"
+        },
+        {
+          "role": "user",
+          "type": "message",
+          "content": "café é <tag> \"quote\" \\ \n",
+          "numbers": { "one": 1.0, "hundred": 1e2, "negativeZero": -0 },
+          "unicode": "😀"
+        }
+      ]
+    }
+  },
+  {
+    "name": "empty-input",
+    "payload": { "model": "gpt-4.1", "input": [] }
+  },
+  {
+    "name": "continuation-previous-response-id",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_tok",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_tok" },
+          "output": [
+            {
+              "id": "msg_tok",
+              "type": "message",
+              "role": "assistant",
+              "status": "completed",
+              "content": [{ "type": "output_text", "text": "reply text", "annotations": [] }]
+            }
+          ]
+        }
+      ],
+      "inputItems": [
+        { "responseId": "resp_tok", "items": [{ "type": "message", "role": "user", "content": "hello" }] }
+      ]
+    },
+    "payload": { "model": "gpt-4.1", "previous_response_id": "resp_tok", "input": "follow up" }
+  },
+  {
+    "name": "continuation-conversation-head",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_tok_head",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_tok_head" },
+          "output": [
+            {
+              "id": "msg_tok_head",
+              "type": "message",
+              "role": "assistant",
+              "status": "completed",
+              "content": [{ "type": "output_text", "text": "head reply", "annotations": [] }]
+            }
+          ]
+        }
+      ],
+      "inputItems": [
+        { "responseId": "resp_tok_head", "items": [{ "type": "message", "role": "user", "content": "turn one" }] }
+      ]
+    },
+    "payload": { "model": "gpt-4.1", "conversation": "conv_tok_head", "input": "turn two" }
+  },
+  {
+    "name": "cl100k-tokenizer-selected",
+    "payload": {
+      "model": "claude-sonnet-5",
+      "input": "The quick brown fox jumps over the lazy dog. Internationalization, tokenization, and café characters exercise byte-level encoding. Supercalifragilisticexpialidocious antidisestablishmentarianism 0123456789 !@#$%^&*()"
+    }
+  },
+  {
+    "name": "absent-or-unknown-tokenizer-defaults-o200k",
+    "subcases": [
+      { "name": "absent", "payload": { "model": "gpt-4.1", "input": "token counting defaults to o200k when absent" } },
+      { "name": "unknown", "payload": { "model": "mock-responses-only", "input": "token counting defaults to o200k when unknown" } }
+    ]
+  },
+  {
+    "name": "legacy-tokenizer-falls-back-o200k",
+    "subcases": [
+      { "name": "p50k", "payload": { "model": "legacy-p50k", "input": "legacy tokenizer falls back to o200k" } },
+      { "name": "r50k", "payload": { "model": "legacy-r50k", "input": "legacy tokenizer falls back to o200k" } }
+    ]
+  },
+  {
+    "name": "non-responses-endpoint-model-still-counts",
+    "payload": { "model": "chat-only-token", "input": "chat-only endpoint still counts" }
+  },
+  {
+    "name": "absent-unknown-or-dashdot-model-400-model",
+    "subcases": [
+      { "name": "absent", "payload": { "input": "missing model" } },
+      { "name": "unknown", "payload": { "model": "no-such-model", "input": "unknown model" } },
+      { "name": "dashdot", "payload": { "model": "gpt-4-1", "input": "dash spelling" } }
+    ]
+  },
+  {
+    "name": "background-true-400",
+    "payload": { "model": "gpt-4.1", "background": true, "input": "hi" }
+  },
+  {
+    "name": "unknown-previous-response-or-conversation-without-head-400",
+    "subcases": [
+      { "name": "unknown-previous", "payload": { "model": "gpt-4.1", "previous_response_id": "resp_missing", "input": "hi" } },
+      { "name": "unknown-conversation", "payload": { "model": "gpt-4.1", "conversation": "conv_missing", "input": "hi" } },
+      {
+        "name": "conversation-without-head",
+        "seed": { "conversations": [{ "id": "conv_tok_headless" }] },
+        "payload": { "model": "gpt-4.1", "conversation": "conv_tok_headless", "input": "hi" }
+      }
+    ]
+  }
+]

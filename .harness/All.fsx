@@ -83,6 +83,7 @@
 #load "SmokeM365.fs"
 #load "SmokeEmbeddingsImages.fs"
 #load "SmokeDecisions.fs"
+#load "SmokeResponsesEmulator.fs"
 #load "Smoke.fs"
 #load "AotTests.fs"
 #load "BenchMacro.fs"

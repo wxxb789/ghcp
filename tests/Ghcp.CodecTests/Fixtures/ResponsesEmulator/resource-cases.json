@@ -1,0 +1,205 @@
+[
+  {
+    "name": "retrieve-stored-response",
+    "seed": {
+      "responses": [
+        { "id": "resp_ret", "object": "response", "status": "completed", "conversation": { "id": "conv_ret" }, "output": [] }
+      ]
+    },
+    "ops": [{ "op": "retrieve", "id": "resp_ret" }]
+  },
+  {
+    "name": "retrieve-unknown-404-message",
+    "ops": [
+      { "op": "retrieve", "id": "resp_unknown" },
+      { "op": "query", "query": "deletionFlag:response:resp_unknown" },
+      { "op": "query", "query": "deletionFlag:input_items:resp_unknown" }
+    ]
+  },
+  {
+    "name": "retrieve-expired-404-message",
+    "ttlSeconds": 5,
+    "seed": {
+      "responses": [
+        { "id": "resp_expire", "object": "response", "status": "completed", "conversation": { "id": "conv_expire" }, "output": [] }
+      ]
+    },
+    "ops": [
+      { "op": "retrieve", "id": "resp_expire" },
+      { "op": "advance", "ms": 5001 },
+      { "op": "retrieve", "id": "resp_expire" },
+      { "op": "query", "query": "response:resp_expire" },
+      { "op": "query", "query": "conversation:conv_expire" },
+      { "op": "query", "query": "head:conv_expire" }
+    ]
+  },
+  {
+    "name": "input-items-default-envelope-and-ids",
+    "seed": {
+      "responses": [
+        { "id": "resp_items", "object": "response", "status": "completed", "conversation": { "id": "conv_items" }, "output": [] }
+      ],
+      "inputItems": [
+        {
+          "responseId": "resp_items",
+          "items": [
+            { "type": "message", "role": "user", "content": "a", "id": "item_1" },
+            { "type": "function_call", "call_id": "call_2", "name": "f", "arguments": "{}" }
+          ]
+        }
+      ]
+    },
+    "ops": [{ "op": "list", "id": "resp_items" }]
+  },
+  {
+    "name": "input-items-desc-reverses-before-paging",
+    "seed": {
+      "inputItems": [
+        {
+          "responseId": "resp_desc",
+          "items": [
+            { "id": "item_1", "type": "message", "role": "user", "content": "1" },
+            { "id": "item_2", "type": "message", "role": "user", "content": "2" },
+            { "id": "item_3", "type": "message", "role": "user", "content": "3" },
+            { "id": "item_4", "type": "message", "role": "user", "content": "4" }
+          ]
+        }
+      ]
+    },
+    "ops": [{ "op": "list", "id": "resp_desc", "params": { "order": "desc", "limit": 2 } }]
+  },
+  {
+    "name": "input-items-after-known-cursor",
+    "seed": {
+      "inputItems": [
+        {
+          "responseId": "resp_cursor",
+          "items": [
+            { "id": "item_1", "type": "message", "role": "user", "content": "1" },
+            { "id": "item_2", "type": "message", "role": "user", "content": "2" },
+            { "id": "item_3", "type": "message", "role": "user", "content": "3" },
+            { "id": "item_4", "type": "message", "role": "user", "content": "4" }
+          ]
+        }
+      ]
+    },
+    "ops": [{ "op": "list", "id": "resp_cursor", "params": { "after": "item_2", "limit": 2 } }]
+  },
+  {
+    "name": "input-items-after-unknown-cursor-empty-page",
+    "seed": {
+      "inputItems": [
+        {
+          "responseId": "resp_unknown_cursor",
+          "items": [
+            { "id": "item_1", "type": "message", "role": "user", "content": "1" },
+            { "id": "item_2", "type": "message", "role": "user", "content": "2" },
+            { "id": "item_3", "type": "message", "role": "user", "content": "3" },
+            { "id": "item_4", "type": "message", "role": "user", "content": "4" }
+          ]
+        }
+      ]
+    },
+    "ops": [{ "op": "list", "id": "resp_unknown_cursor", "params": { "after": "missing", "limit": 2 } }]
+  },
+  {
+    "name": "input-items-after-matches-call-id",
+    "seed": {
+      "inputItems": [
+        {
+          "responseId": "resp_calls",
+          "items": [
+            { "type": "function_call", "call_id": "call_1", "name": "a", "arguments": "{}" },
+            { "type": "function_call", "call_id": "call_2", "name": "b", "arguments": "{}" }
+          ]
+        }
+      ]
+    },
+    "ops": [
+      { "op": "list", "id": "resp_calls" },
+      { "op": "list", "id": "resp_calls", "params": { "after": "call_1" } }
+    ]
+  },
+  {
+    "name": "input-items-limit-and-has-more",
+    "seed": {
+      "inputItems": [
+        {
+          "responseId": "resp_limit",
+          "items": [
+            { "id": "item_1", "type": "message", "role": "user", "content": "1" },
+            { "id": "item_2", "type": "message", "role": "user", "content": "2" },
+            { "id": "item_3", "type": "message", "role": "user", "content": "3" },
+            { "id": "item_4", "type": "message", "role": "user", "content": "4" }
+          ]
+        }
+      ]
+    },
+    "ops": [
+      { "op": "list", "id": "resp_limit", "params": { "limit": 2 } },
+      { "op": "list", "id": "resp_limit", "params": { "limit": 10 } }
+    ]
+  },
+  {
+    "name": "input-items-missing-404-message",
+    "ops": [{ "op": "list", "id": "resp_unknown" }]
+  },
+  {
+    "name": "delete-returns-deleted-removes-state",
+    "seed": {
+      "responses": [
+        { "id": "resp_del", "object": "response", "status": "completed", "conversation": { "id": "conv_del" }, "output": [] }
+      ],
+      "inputItems": [
+        { "responseId": "resp_del", "items": [{ "id": "item_1", "type": "message", "role": "user", "content": "1" }] }
+      ]
+    },
+    "ops": [
+      { "op": "delete", "id": "resp_del" },
+      { "op": "retrieve", "id": "resp_del" },
+      { "op": "list", "id": "resp_del" },
+      { "op": "query", "query": "snapshot" },
+      { "op": "query", "query": "conversation:conv_del" },
+      { "op": "query", "query": "head:conv_del" }
+    ]
+  },
+  {
+    "name": "delete-unknown-404-message",
+    "ops": [
+      { "op": "delete", "id": "resp_missing" },
+      { "op": "query", "query": "deletionFlag:response:resp_missing" },
+      { "op": "query", "query": "deletionFlag:input_items:resp_missing" },
+      { "op": "query", "query": "snapshot" }
+    ]
+  },
+  {
+    "name": "delete-clears-head-and-flags-block-reads",
+    "ttlSeconds": 5,
+    "seed": {
+      "responses": [
+        { "id": "resp_other", "object": "response", "status": "completed", "conversation": { "id": "conv_shared" }, "output": [] },
+        { "id": "resp_head", "object": "response", "status": "completed", "conversation": { "id": "conv_shared" }, "output": [] }
+      ],
+      "inputItems": [
+        { "responseId": "resp_other", "items": [] },
+        { "responseId": "resp_head", "items": [] }
+      ]
+    },
+    "ops": [
+      { "op": "query", "query": "head:conv_shared" },
+      { "op": "delete", "id": "resp_other" },
+      { "op": "query", "query": "head:conv_shared" },
+      { "op": "retrieve", "id": "resp_other" },
+      { "op": "delete", "id": "resp_head" },
+      { "op": "query", "query": "head:conv_shared" },
+      { "op": "retrieve", "id": "resp_head" },
+      { "op": "list", "id": "resp_head" },
+      { "op": "query", "query": "deletionFlag:response:resp_head" },
+      { "op": "query", "query": "deletionFlag:input_items:resp_head" },
+      { "op": "query", "query": "conversation:conv_shared" },
+      { "op": "advance", "ms": 5001 },
+      { "op": "query", "query": "deletionFlag:response:resp_head" },
+      { "op": "query", "query": "snapshot" }
+    ]
+  }
+]
