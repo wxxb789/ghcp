@@ -61,6 +61,7 @@
 #load "EgressGuard.fs"
 #load "EvidenceResults.fs"
 #load "EvidenceLifecycle.fs"
+#load "EvidenceMechanical.fs"
 #load "EvidenceGuard.fs"
 #load "DeprecatedFieldGuard.fs"
 #load "Secrets.fs"

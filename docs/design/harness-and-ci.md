@@ -43,7 +43,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `trust-guard` | Goal 0004c mechanical trust rules over C# sources under `src`, `tools`, `tests`: rule ids `TRUST.banned-store-access` (store/validation APIs and `CertificateChainPolicy` assignments including `??=`; excludes the read-only snapshot), `TRUST.banned-certificate-context` (`SslStreamCertificateContext` everywhere), `TRUST.banned-verification-flags` (`src` only), `TRUST.snapshot-allowlist` (snapshot exact-line allowlist over code-only lines, where comments and string/char literal text are blanked and interpolation holes are lexed as code: lines containing `X509Store`, `OpenFlags` or the identifier `store` must, after trim, be `using var store = new X509Store(name, location);`, `store.Open(OpenFlags.ReadOnly);` or `foreach (X509Certificate2 certificate in store.Certificates)`), `TRUST.unicode-escape` (`\uXXXX`/`\UXXXXXXXX` in code, including interpolation holes, in every scanned file; literal text stays legal), `TRUST.shadow-trust-type` (no declaration of a type named `OpenFlags`, `X509Store`, `StoreName` or `StoreLocation`, or an extension method named `Open`, in any scanned file), `TRUST.remote-callback-allowlist` (callback only in `UpstreamTrustAnchors.cs`), `TRUST.handler-factory-allowlist` (handler construction and `AddHttpClient(` only in `CopilotHttpClientSetup.cs`), `TRUST.macos-key-storage` (`PersistKeySet`/`MachineKeySet` banned). Scope (operator decision): a lint against accidental or obvious OS-store writes and trust bypasses by authors, not a sandbox against deliberate multi-file obfuscation (reflection, shadow types, string-built type names); the mandatory Opus review catches those. The shadow-type declaration ban is cheap hardening of the obvious case 0002d: Roslyn semantic model plus `TRUST.banned-name-literal` and `TRUST.create-client-constant`. | 0004c |
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
 | `egress-guard` | `EGRESS.detector-missing`: every `tests/*/*.csproj` referencing TUnit has a `ProjectReference` to `tests/Ghcp.TestEgress` 0002d: `XDocument` project items (any quoting) and evaluated fallback `Compile` item in `tests/Directory.Build.targets`. | 0002b |
-| `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); committed artifacts are validated when present, while a non-frozen row whose descriptor and both logs are all absent is an uncommitted plan entry. The detail names the merge base and source, counts canonical tables, red rows and HEAD-line fallbacks, and lists admitted shared signatures | 0002c |
+| `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); committed artifacts are validated when present, while a row whose descriptor and both logs are all absent is an uncommitted plan entry whether the goal is frozen or not. Uncommitted red rows must carry the mechanical Done-when (`MUT.mechanical-done-when`): exact evidence Done-when and base-red/must-fail headings, the goal file's mechanical Done-when heading, the hand-written `probes/parse-mutation-plan.ts`, valid threshold-covered TRX test cites and a non-empty code-span mutation coordinate. The detail names the merge base and source, counts canonical tables, red rows and HEAD-line fallbacks, and lists admitted shared signatures | 0002c |
 | `source-literal-guard [--configfile <path>] [--json <path> \| --write-unions]` | verifies protocol source rules, adapter counts and generated bindings in the 0002d analyzer host; writes the structured analyzer report to `artifacts/source-literal-guard.json`. `--json <path>` writes a separate findings-only report; `--write-unions` instead emits the canonical IR union manifest. | 0007a |
 | `oracle-regen --check` | Runs generators twice with the pinned ghc-proxy checkout and Bun; compares output bytes and provenance manifests. | 0007a |
 | `corpus-capture --cli <prefix> --install <cli-install.json> --out <dir> --method <m>` | The recorded-corpus driver (`CorpusCapture.fs`). Every precondition is checked through an API: Linux, `Environment.IsPrivilegedProcess` false, only loopback interfaces `Up`, and a TCP connect to `192.0.2.1:9` that fails within 500 ms; the enforcement record carries `{method, uid, interfacesUp, egressProbe}`. It refuses to record when `cli-install.json` disagrees with `capture/cli-pin.json` or when `claude --version` differs from the recorded `versionLine`. It starts the mock in `--messages-script` mode on a free loopback port, runs every `capture/prompts.json` entry as `claude -p ... --output-format json` with a cleared environment (`env -i` semantics: `HOME`, `USER`, `LOGNAME`, `TMPDIR`, `ANTHROPIC_BASE_URL`, a run-time dummy key, telemetry and autoupdater off, no proxy), redacts each body inside the sandbox with `CorpusRedaction` (run-time substitutions, the fixed 1x1 PNG, prose filler of identical UTF-8 byte length, and the structural raw-vs-redacted check), deletes the scratch tree, and writes `capture-record.json`. Any `served: false` line aborts the run with nothing published. | 0007b |
@@ -632,11 +632,17 @@ Design:
 - Generated artifacts are not committed for new goals (owner decision 2026-12-28). `docs/evidence/`
   keeps the goal's evidence document, `count-thresholds.json` and hand-written probes/oracles; the
   per-mutation descriptor and red/green logs are produced locally or by CI and kept as run
-  artifacts. For a goal that is not frozen, a canonical row whose descriptor and both log files are
-  all absent is an uncommitted plan entry: `MUT.log-missing` and `MUT.format` are not raised for it,
-  and the mechanical goal Done-when with its must-fail test remains the requirement. As soon as any
-  of the three files exists, the full strict checks below apply to the row. Frozen goals keep their
-  committed logs and are checked exactly as before; see the frozen-goal bullet.
+  artifacts. A canonical row whose descriptor and both log files are all absent is an uncommitted
+  plan entry, before and after the goal freezes: `MUT.log-missing` and `MUT.format` are not raised
+  for it. As soon as any of the three files exists, the full strict checks below apply to the row.
+  For an uncommitted red row, `MUT.mechanical-done-when` requires the mechanical Done-when: exact
+  `## Done when` and `## Base-red proof`/`## Must-fail` headings in the evidence document, the
+  goal file's `## Verification and mechanical Done-when` heading, the hand-written
+  `probes/parse-mutation-plan.ts`, a valid `count-thresholds.json`, a TRX cite covered by a
+  threshold class, and a non-empty code-span mutation coordinate. A fabricated red row without
+  that machinery fails. Frozen goals with existing logs keep their committed logs
+  and are checked exactly as before; frozen goals with no committed logs use the same uncommitted
+  rule, so a newly merged goal does not turn main red.
 - Table: `## Mutation proofs` with `| Id | Mutation | Test | Red log | Green log | Result |`.
   - The log cells link to `<goal>/mutations/<id>.{red,green}.{trx,json}` relative to the evidence
     file. Only these two columns may link mutation logs in non-legacy evidence.
@@ -657,7 +663,8 @@ Design:
   testName, outcome, ErrorInfo/Message)` signatures), `MUT.size`,
   `MUT.noncanonical-table`, `MUT.legacy-entry`, `MUT.lifecycle`, `MUT.base-unresolved`,
   `MUT.v1-tampered`, `MUT.v1-new`, `MUT.v1-manifest`. Each cite needs exactly one failed result in
-  the red TRX/JSON and one passed result in the green TRX/JSON. A shared signature requires
+  the red TRX/JSON and one passed result in the green TRX/JSON; `MUT.mechanical-done-when` guards
+  uncommitted red rows as above. A shared signature requires
   explicit annotations on distinct, otherwise valid single-failure proofs in the same file; it is
   never admissible for a group run.
   - A harness case needs a nonempty unique `name` and a boolean `passed` (`MUT.format`); a case
@@ -667,10 +674,11 @@ Design:
     evidence file.
 - Frozen goals, listed in `.harness/evidence-frozen.txt` and read at `git merge-base HEAD <base>`,
   keep v1 logs and skip only their per-row descriptor checks; links and hashes are still checked.
-  A frozen row is v1 exactly when both `.txt` logs are in `docs/evidence/v1-manifest.json`; every
-  other frozen row is v2 and must cite `<id>.json` plus `<id>.{red,green}.{json,trx}` exactly, with
-  the descriptor and both logs present (`MUT.log-name`/`MUT.log-missing`). This keeps a frozen v2
-  goal (including 0002e itself, read at `HEAD` on push) free of v1-name errors.
+  A frozen row is v1 exactly when both `.txt` logs are in `docs/evidence/v1-manifest.json`. Every
+  other frozen row with any committed file is v2 and must cite `<id>.json` plus
+  `<id>.{red,green}.{json,trx}` exactly, with the descriptor and both logs present
+  (`MUT.log-name`/`MUT.log-missing`). A frozen v2 row with all three absent uses the uncommitted
+  rule above, so freezing a goal without logs never fails on the merging push.
   - The base is `GHCP_EVIDENCE_BASE`, else `origin/main`, else `main`. CI sets it to the PR base SHA
     on `pull_request`, to `HEAD` (the squash commit) on push or dispatch on `main`, and to
     `origin/main` for other refs.
@@ -681,10 +689,10 @@ Design:
   - A set but unresolvable `GHCP_EVIDENCE_BASE` is `MUT.base-unresolved`. An unset one with no `main`
     freezes nothing and prints `WARN`.
   - For a goal added after the 2026-12-28 decision, a missing descriptor/log triple never fails
-    `evidence-guard` on a PR; adding generated artifacts is optional. A PR does not need to
-    regenerate committed logs for an open goal. CI still validates every artifact that is present
-    (including committed frozen evidence) and uploads test TRX, filtered counts, smoke and self-test
-    artifacts for its run.
+    `evidence-guard` on a PR or after freeze; adding generated artifacts is optional. A PR does not
+    need to regenerate committed logs for an open goal. CI still validates every artifact that is
+    present (including committed frozen evidence), enforces the uncommitted-row mechanical check,
+    and uploads test TRX, filtered counts, smoke and self-test artifacts for its run.
 - Legacy: pre-format evidence files are listed per file in `.harness/evidence-legacy.json`
   (`{schema:1, entries:[{name, reason, rejected:[<rule id>]}]}`, read with STJ; 0002e migrated it from
   the two-field text list, whose reader needed `Microsoft.VisualBasic.FileIO.TextFieldParser`) and
@@ -806,7 +814,12 @@ requirement is the acceptance gate, not committed generated logs. The goal's evi
 descriptors and red/green logs are local or CI artifacts and are not committed for new goals.
 Already-merged frozen evidence and its logs stay untouched. A PR for an open goal does not need to
 regenerate committed logs; CI validates any artifacts that are present and derives all filtered
-counts from the single Gate test TRX.
+counts from the single Gate test TRX. An uncommitted evidence row is accepted only when
+`evidence-guard` can see the mechanical Done-when machinery: the evidence `## Done when` and
+`## Base-red proof`/`## Must-fail` headings, the goal's mechanical Done-when heading, its
+`probes/parse-mutation-plan.ts`, a valid `count-thresholds.json` covering the cited test class, and
+a non-empty source coordinate. Freezing
+the goal on the merging push does not require committed logs.
 
 Every goal PR's squash title is `<type>: Goal NNNN <title> (#N)`; `evidence-guard` derives merged goals from it.
 Only the PR that delivers goal NNNN uses `Goal NNNN` after the type; other PRs refer to goals in lower case (`docs: revise goal 0004 ...`). `NNNN` includes a letter suffix (`0002b`, `0019a`). The push run prints `WARN` when the head adds a stem to the frozen list and no first-parent subject names it.
@@ -851,6 +864,7 @@ lands; the 0002c merging PR also flips 0002c itself to `Done` and appends its st
 | `BenchMacro.fs`, `BenchStatistics.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | `bench macro` orchestration, bootstrap CIs and floors, `bench compare`, `bench report` rendering, `bench micro` |
 | `TestEgress.fs`, `EgressGuard.fs` | canary run + egress report evaluation, the detector-reference guard (0002b) |
 | `EvidenceGuard.fs` | mutation evidence table and row checks over Markdig, TRX/JSON and descriptor data, plus the v1 hash freeze (0002c, 0002e) |
+| `EvidenceMechanical.fs` | uncommitted-row mechanical Done-when checks: Done-when sections, must-fail/base-red proof, threshold-covered test cites and real source coordinates (`MUT.mechanical-done-when`) |
 | `EvidenceLifecycle.fs` | evidence merge base, merged-goal selection, frozen goals, legacy JSON admission, goal-id stems and lifecycle (0002c, 0002e) |
 | `EvidenceResults.fs` | TRX endpoints through `TestTrx.fs`, harness JSON results, mutation descriptors, Markdown model (cells carry their code spans and status word) and v1 manifest readers (0002e) |
 | `TestTrx.fs` | XDocument TRX reader: counters, per-test outcomes and duplicate-output signatures (0002e) |
@@ -942,6 +956,14 @@ actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `
 | `release.yml` (0021) | tag `v*` | rebuild + gate, `ui` once, publish tier-1 (and tier-2 if green) with the same `artifacts/ui`, `dependency-guard --binaries` on every release artifact, smoke each, checksums, GitHub release |
 | `corpus-capture.yml` (0007b) | `workflow_dispatch` only (`cli-version`, required, no default) | `install` (network on: `npm install --ignore-scripts` of the pinned CLI, `cli-install.json`, uploads `corpus-capture-cli` = `cli.tar` + `cli-install.json`) -> `capture` (`needs: install`: restores the prefix, builds the mock, then runs `build.fsx corpus-capture` under `unshare --net` + `setpriv` as a non-root user; uploads `corpus-capture-redacted` and `corpus-capture-log`) |
 
+In `ci.yml` (2026-12-29 review hardening): the required `guards`, `windows-latest / win-x64`
+and `ubuntu-latest / linux-x64` aggregates run with `if: always()` and fail unless every needed
+job result is `success`; both RID aggregates also need `guards`, so a failed or skipped guard
+sub-job cannot make a required check green. `scope` also treats `*.csproj`, `packages.lock.json`
+and `bench/results/**` as self-test inputs. `guards-selftest-win` runs the Windows-specific cases
+(`dependency-guard.CL-7.*`, `corpus-capture.stdout-to-file`, `scrape.process-published-ghcp`) and
+both CLI process checks, while Ubuntu keeps the full self-test and its CLI checks.
+
 `corpus-capture.yml` lands on `main` as a precursor before Goal 0007b: GitHub offers
 `workflow_dispatch` only for workflows on the default branch, and a run dispatched with `ref:
 <goal branch>` takes both the workflow file and `build.fsx` from that branch. The precursor's
@@ -984,9 +1006,12 @@ without another MSBuild evaluation, using a private config generated from the ap
 The harness checks the emitted assets, dependency specification and restore cache before using them.
 
 From 0007a the guard and test jobs use the same code commit. `guards-selftest` uploads `selftest.json`
-with `selftest.ci-run.json` when `scope` enables self-tests; because PR self-tests are path-gated and
-may finish after the test jobs, `tier1-test` and `tier1-aot` do not depend on or download that
-artifact, and the codec coverage checks use the committed frozen evidence pair when it is absent.
+with `selftest.ci-run.json` when `scope` enables self-tests. The test jobs run their full suites in
+parallel with the guard self-tests using the committed fallback, then each of `tier1-test`,
+`tier1-aot` and `egress-deny` downloads the live `self-test` artifact and re-runs the three coverage
+test classes with `GHCP_SELFTEST_REQUIRED=1`; a missing artifact fails the job, so a PR deleting a
+listed self-test case cannot pass on the frozen fallback. The late check keeps the critical path
+inside the time budget because the live artifact is already uploaded by the time the suites finish.
 The self-test job itself still runs and is required by the `guards` aggregate whenever scope enables
 it. Each
 tier-1 test job uploads its own `test-trx-*` artifact with digest-bearing `ci-run.json` sidecars,
@@ -1014,13 +1039,16 @@ the Release/obj tree consumed by `tier1-test` and `tier1-aot`, and `tier1-publis
 `artifacts/publish/<rid>` and `artifacts/publish-tools/<rid>` for `tier1-smoke` and the release
 artifacts. `trx-counts --capture` runs once per RID in `tier1-test` and derives all 63 filtered
 counts from the single Gate test TRX, removing the 20 per-goal filtered test processes. Guard
-self-tests run on Ubuntu only, except the Windows cache-backed `guards-selftest-win` (`dependency-guard.CL-7.*`)
-and the two CLI process checks in `guards-cli`; on pull requests `scope` enables them only when
-`.harness/**`, `.github/workflows/**`, `build.fsx`, `contract/**`, `Ghcp.slnx` or the guarded
+self-tests run full on Ubuntu; Windows runs the OS-specific set in `guards-selftest-win`
+(`dependency-guard.CL-7.*`, `corpus-capture.stdout-to-file`, `scrape.process-published-ghcp` and
+the two CLI process checks), while `guards-cli` also keeps the CLI process checks on Ubuntu. On
+pull requests `scope` enables them only when `.harness/**`, `.github/workflows/**`, `build.fsx`,
+`contract/**`, `Ghcp.slnx`, `*.csproj`, `packages.lock.json`, `bench/results/**` or the guarded
 `Directory.*`, `global.json`, `nuget.config`, `.editorconfig` or `BannedSymbols.txt` files change,
 and always on push/workflow_dispatch. Required check names are preserved with aggregate jobs:
-`guards` (all five guard roles), `windows-latest / win-x64`, `ubuntu-latest / linux-x64` (both
-`tier1` aggregates) and `egress-deny`; no ruleset edit is needed.
+`guards` (all five guard roles, fail-closed with `if: always()` and a result check),
+`windows-latest / win-x64`, `ubuntu-latest / linux-x64` (both `tier1` aggregates with the same
+fail-closed shape and a dependency on `guards`) and `egress-deny`; no ruleset edit is needed.
 
 For a local tests-only gate, first run `dotnet fsi build.fsx self-test --json artifacts/selftest.json`.
 For a direct evidence test run, also generate `artifacts/smoke.json` with

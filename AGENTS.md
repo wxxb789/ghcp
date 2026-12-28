@@ -85,9 +85,13 @@ bench macro|compare|report|...                      see docs/design/performance.
     thresholds and must-fail test; commit the evidence document, `count-thresholds.json` and
     hand-written probes/oracles. Already-merged frozen evidence and its logs stay untouched; do not
     require an open PR to regenerate committed logs.
-  - `evidence-guard` validates committed artifacts when present. For a non-frozen goal, a canonical
-    row whose descriptor and both logs are all absent is an uncommitted plan entry; once any of the
-    three exists, the strict checks below apply. Frozen goals are checked exactly as before.
+  - `evidence-guard` validates committed artifacts when present. A canonical row whose descriptor
+    and both logs are all absent is an uncommitted plan entry before and after the goal freezes;
+    once any of the three exists, the strict checks below apply. Frozen goals with existing logs
+    stay checked as before. Uncommitted red rows must carry `MUT.mechanical-done-when`: evidence
+    `## Done when` and `## Base-red proof`/`## Must-fail` headings, the goal file's mechanical
+    Done-when heading, `probes/parse-mutation-plan.ts`, valid `count-thresholds.json` covering the
+    cited TRX class, and a non-empty code-span mutation coordinate.
   - When artifacts are produced, one mutation per run uses `<id>.json` plus
     `<id>.{red,green}.{trx,json}` under `docs/evidence/<goal>/mutations/` (LF/UTF-8, at most 64 KiB
     / 600 lines, no trimming marker; each log has one complete run summary per invocation with no

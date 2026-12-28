@@ -6,7 +6,7 @@ module SelfTestEvidence =
     open System.IO
     open EvidenceResults
 
-    let private write (root: string) (relative: string) (content: string) =
+    let internal write (root: string) (relative: string) (content: string) =
         let path = Path.Combine(root, relative)
         Directory.CreateDirectory(Path.GetDirectoryName path) |> ignore
         File.WriteAllText(path, content)
@@ -71,10 +71,10 @@ module SelfTestEvidence =
                   let found = flagged.Value
                   List.contains filename found = expected, String.concat ", " found) ]
 
-    let private init root =
+    let internal init root =
         git root [ "init"; "-q"; "-b"; "main" ] |> ignore
 
-    let private commit root subject =
+    let internal commit root subject =
         git root [ "add"; "-A" ] |> ignore
         git root [ "-c"; "user.name=fixture"; "-c"; "user.email=fixture@example.invalid"; "commit"; "-qm"; subject ] |> ignore
         git root [ "rev-parse"; "HEAD" ]
@@ -195,7 +195,7 @@ module SelfTestEvidence =
               setupHarness root defaultMarkdown
               write root (logFile "one" "red" "json") (harnessFail "fixture.case")
               write root (logFile "one" "green" "json") (harnessPass "fixture.case")
-              scanRules root); evidenceName "evidence-guard.pass-uncommitted-logs" [] (fun root -> setup root defaultMarkdown; scanRules root)
+              scanRules root)
           linkCase "evidence-guard.fail-log-name-r0-link" "mutations/one.red.json"
           linkCase "evidence-guard.fail-log-name-dot" "./sample/mutations/one.red.json"
           linkCase "evidence-guard.fail-log-name-parent" "sample/../sample/mutations/one.red.json"
@@ -797,4 +797,4 @@ module SelfTestEvidence =
             [ "evidence-guard.canonical-link"; "evidence-guard.distinct-assertions"
               "evidence-guard.shared-signature"; "evidence-guard.legacy-admitted"
               "evidence-guard.pass-trx-display-name"; "evidence-guard.pass-v1-manifest"
-              "evidence-guard.pass-frozen-v2"; "evidence-guard.pass-uncommitted-logs" ]
+              "evidence-guard.pass-frozen-v2" ]

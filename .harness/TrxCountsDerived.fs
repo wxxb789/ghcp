@@ -200,6 +200,10 @@ module TrxCountsDerived =
                           if selected |> Array.exists (fun result -> result.Outcome <> "Passed") then
                               invalid "filtered count for %s/%s: not all tests completed with a passing result" project name
 
+                          // writeDerivedReport below writes passed=total; the all-Passed check above keeps that honest.
+                          if counters.Passed <> counters.Total || counters.Failed <> 0 then
+                              invalid "filtered count for %s/%s: derived report requires every selected test to pass" project name
+
                           writeDerivedReport report selected
 
                           let parsed =

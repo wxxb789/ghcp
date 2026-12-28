@@ -338,24 +338,15 @@ module EvidenceGuard =
                             | _ -> false
 
                     if not workingOk || not headOk then
-                        findings.Add(
-                            finding "MUT.v1-tampered" path 0
-                                "file bytes differ from docs/evidence/v1-manifest.json or the file is missing"
-                        )
+                        findings.Add(finding "MUT.v1-tampered" path 0 "file bytes differ from docs/evidence/v1-manifest.json or the file is missing")
 
                 for relative in evidenceFiles do
                     if isV1LogPath relative && isMutationFile relative && not (manifest.ContainsKey relative) then
-                        findings.Add(
-                            finding "MUT.v1-new" relative 0
-                                "unlisted v1 mutation log appears after the v1 freeze"
-                        )
+                        findings.Add(finding "MUT.v1-new" relative 0 "unlisted v1 mutation log appears after the v1 freeze")
             else
                 for relative in evidenceFiles do
                     if isV1LogPath relative && isMutationFile relative then
-                        findings.Add(
-                            finding "MUT.v1-new" relative 0
-                                "v1 mutation log is not listed in docs/evidence/v1-manifest.json"
-                        )
+                        findings.Add(finding "MUT.v1-new" relative 0 "v1 mutation log is not listed in docs/evidence/v1-manifest.json")
 
         List.ofSeq findings
 
@@ -427,6 +418,7 @@ module EvidenceGuard =
         let mutable fallbackRows = 0
         let cleanRows = Dictionary<string, ResizeArray<Row>>()
         let redInfos = ResizeArray<Row * string * LogData>()
+        let uncommittedRows = ResizeArray<Row>()
 
         for row in rows do
             let result = row.Result
@@ -450,52 +442,58 @@ module EvidenceGuard =
             if resultRed && not redNotRun && not greenNotRun then
                 let frozen = frozenSet.Contains row.GoalStem
                 let kind = citeKind row
+                let v1Relative color = row.GoalStem + "/mutations/" + row.Id + "." + color + ".txt"
+
+                let isV1Row =
+                    frozen && manifest.ContainsKey(EvidenceDirectory + "/" + v1Relative "red")
+                    && manifest.ContainsKey(EvidenceDirectory + "/" + v1Relative "green")
+
+                let descriptorRelative = EvidenceDirectory + "/" + row.GoalStem + "/mutations/" + row.Id + ".json"
+                let descriptorFull = Path.Combine(root, descriptorRelative)
+                let expectedLog color = row.GoalStem + "/mutations/" + row.Id + logSuffix kind color
+
+                // Absent descriptor+red+green triple is an uncommitted plan entry, frozen or not; any
+                // present file forces the strict checks below.
+                let allAbsent =
+                    isLogIdValid row.Id
+                    && not (File.Exists descriptorFull)
+                    && not (File.Exists(Path.Combine(root, EvidenceDirectory + "/" + expectedLog "red")))
+                    && not (File.Exists(Path.Combine(root, EvidenceDirectory + "/" + expectedLog "green")))
 
                 // An unsafe id never becomes part of a path, frozen or not.
                 if frozen && not (isLogIdValid row.Id) then
                     add "MUT.log-name" row.EvidencePath row.Line "mutation id must be a safe file name"
-                elif frozen then
-                    // Fail closed: a frozen row whose two `.txt` logs are manifested is a v1 row; every other
-                    // frozen row is v2 and must carry its descriptor plus the v2 log names for its log kind.
-                    let v1Relative color = row.GoalStem + "/mutations/" + row.Id + "." + color + ".txt"
+                elif isV1Row then
+                    for color, cell in [ "red", row.RedCell; "green", row.GreenCell ] do
+                        let expected = v1Relative color
 
-                    let isV1Row =
-                        manifest.ContainsKey(EvidenceDirectory + "/" + v1Relative "red")
-                        && manifest.ContainsKey(EvidenceDirectory + "/" + v1Relative "green")
+                        match cell.Links with
+                        | [ target ] when target = expected ->
+                            let resolved = EvidenceDirectory + "/" + target
+                            cited.Add resolved |> ignore
+                            if not (File.Exists(Path.Combine(root, resolved))) then
+                                add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" resolved)
+                        | _ ->
+                            add "MUT.log-name" row.EvidencePath row.Line
+                                (sprintf "log link must be '%s' relative to docs/evidence" expected)
+                elif frozen && not allAbsent then
+                    // A frozen v2 row with any committed file keeps the full descriptor + log checks.
+                    let required = ResizeArray<string>([ descriptorRelative ])
 
-                    if isV1Row then
-                        for color, cell in [ "red", row.RedCell; "green", row.GreenCell ] do
-                            let expected = v1Relative color
+                    for color, cell in [ "red", row.RedCell; "green", row.GreenCell ] do
+                        let expected = expectedLog color
 
-                            match cell.Links with
-                            | [ target ] when target = expected ->
-                                let resolved = EvidenceDirectory + "/" + target
-                                cited.Add resolved |> ignore
-                                if not (File.Exists(Path.Combine(root, resolved))) then
-                                    add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" resolved)
-                            | _ ->
-                                add "MUT.log-name" row.EvidencePath row.Line
-                                    (sprintf "log link must be '%s' relative to docs/evidence" expected)
-                    else
-                        let descriptorRelative = EvidenceDirectory + "/" + row.GoalStem + "/mutations/" + row.Id + ".json"
-                        let required = ResizeArray<string>([ descriptorRelative ])
+                        match cell.Links with
+                        | [ target ] when target = expected -> required.Add(EvidenceDirectory + "/" + target)
+                        | _ ->
+                            add "MUT.log-name" row.EvidencePath row.Line
+                                (sprintf "log link must be '%s' relative to docs/evidence" expected)
 
-                        for color, cell in [ "red", row.RedCell; "green", row.GreenCell ] do
-                            let expected = row.GoalStem + "/mutations/" + row.Id + logSuffix kind color
-
-                            match cell.Links with
-                            | [ target ] when target = expected -> required.Add(EvidenceDirectory + "/" + target)
-                            | _ ->
-                                add "MUT.log-name" row.EvidencePath row.Line
-                                    (sprintf "log link must be '%s' relative to docs/evidence" expected)
-
-                        for relative in required do
-                            cited.Add relative |> ignore
-                            if not (File.Exists(Path.Combine(root, relative))) then
-                                add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" relative)
+                    for relative in required do
+                        cited.Add relative |> ignore
+                        if not (File.Exists(Path.Combine(root, relative))) then
+                            add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" relative)
                 else
-                    let descriptorRelative = EvidenceDirectory + "/" + row.GoalStem + "/mutations/" + row.Id + ".json"
-                    let descriptorFull = Path.Combine(root, descriptorRelative)
                     let descriptor =
                         if isLogIdValid row.Id then
                             cited.Add descriptorRelative |> ignore
@@ -509,12 +507,7 @@ module EvidenceGuard =
                     let redPath = redResolved |> Option.map (fun value -> Path.Combine(root, value))
                     let greenPath = greenResolved |> Option.map (fun value -> Path.Combine(root, value))
 
-                    // Absent descriptor+red+green triple is an uncommitted plan entry; presence forces strict checks.
-                    let uncommitted =
-                        isLogIdValid row.Id && not (File.Exists descriptorFull)
-                        && (match redResolved, greenResolved with
-                            | Some red, Some green -> not (File.Exists(Path.Combine(root, red))) && not (File.Exists(Path.Combine(root, green)))
-                            | _ -> false)
+                    let uncommitted = allAbsent
 
                     if not uncommitted then
                         for resolved in [ redResolved; greenResolved ] |> List.choose id do
@@ -649,6 +642,8 @@ module EvidenceGuard =
                     | _ -> ()
 
                     if findings.Count = before then
+                        if uncommitted then uncommittedRows.Add row
+
                         match redResolved with
                         | Some resolved ->
                             let hasTableFinding =
@@ -752,6 +747,11 @@ module EvidenceGuard =
                 if not (legacy.Contains legacyKey) && not (cited.Contains relative) then
                     findings.Add(finding "MUT.orphan-log" relative 0 "file is not cited by any mutation-proof row")
 
+        let claims : EvidenceMechanical.Claim list =
+            [ for row in uncommittedRows ->
+                  { GoalStem = row.GoalStem; EvidencePath = row.EvidencePath
+                    Line = row.Line; Test = row.Test; MutationCodes = row.MutationCodes } ]
+        findings.AddRange(EvidenceMechanical.findings root markdown claims)
         findings.AddRange(lifecycleFindings root designRows goalEntries headStems mergedStems)
 
         let sorted =
