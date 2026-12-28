@@ -11,7 +11,7 @@ public static class MockUpstreamProgram
         + "[--device-script <steps>] [--device-interval <s>] [--device-expires-in <s>] "
         + "[--token-refresh-in <s>] [--token-expires-at <unix>] [--omit-endpoints-api] "
         + "[--connect-proxy <port>] [--proxy-log <path>] [--socks-require-auth <user:pass>] "
-        + "[--tls-port <port> --tls-dir <dir>] [--tls-front <port> --tls-dir <dir>] [--stamp-events] [--hold-stream] "
+        + "[--tls-port <port> --tls-dir <dir>] [--tls-front <port> --tls-dir <dir>] [--stamp-events] [--hold-stream] [--bench-model-limits] "
         + "[--nuget-package <path>] [--nuget-primary-status <code>] [--nuget-redirect-count <n>] "
         + "[--nuget-redirect-scheme <scheme>] [--nuget-redirect-host <host>] [--nuget-truncate] "
         + "[--nuget-reset] [--nuget-oversize-bytes <n>] [--nuget-lying-length] [--nuget-stall] "
@@ -40,6 +40,7 @@ public static class MockUpstreamProgram
         string? proxyLogPath = null;
         bool holdStream = false;
         bool stampEvents = false;
+        bool benchModelLimits = false;
         string? nugetPackagePath = null;
         int? nugetPrimaryStatus = null;
         int nugetRedirectCount = 0;
@@ -117,6 +118,9 @@ public static class MockUpstreamProgram
                         break;
                     case "--stamp-events":
                         stampEvents = true;
+                        break;
+                    case "--bench-model-limits":
+                        benchModelLimits = true;
                         break;
                     case "--proxy-log":
                         proxyLogPath = args[++i];
@@ -230,6 +234,7 @@ public static class MockUpstreamProgram
             TlsFrontPort = tlsFrontPort,
             TlsFrontDirectory = tlsFrontPort is null ? null : tlsDirectory,
             StampEvents = stampEvents,
+            BenchModelLimits = benchModelLimits,
             RequiredSocksCredentials = requiredSocksCredentials,
             ProxyLogPath = proxyLogPath,
             HoldStreamUntilReleased = holdStream,

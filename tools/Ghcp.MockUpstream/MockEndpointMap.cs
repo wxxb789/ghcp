@@ -63,7 +63,7 @@ public static partial class MockEndpointMap
               {"id":"claude-haiku-4.5","vendor":"Anthropic","name":"Claude Haiku 4.5","supported_endpoints":["/chat/completions","/v1/messages"],"capabilities":{"limits":{"max_output_tokens":32000}}},
               {"id":"gpt-4.1","vendor":"OpenAI","name":"GPT-4.1","supported_endpoints":["/chat/completions","/responses"],"capabilities":{"supports":{"tool_calls":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}},
               {"id":"grok-4.5","vendor":"xAI","name":"Grok 4.5","supported_endpoints":["/responses"],"capabilities":{"supports":{"tool_calls":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}},
-              {"id":"mock-responses-only","name":"Mock Responses Only","supported_endpoints":["/responses"],"capabilities":{"tokenizer":"mock_unknown","supports":{"reasoning_effort":["low","medium","high"]},"limits":{"max_prompt_tokens":200000,"max_output_tokens":32000}}},
+              {"id":"mock-responses-only","name":"Mock Responses Only","supported_endpoints":["/responses"],"capabilities":{"tokenizer":"mock_unknown","supports":{"reasoning_effort":["low","medium","high"]}}},
               {"id":"mock-chat-responses","name":"Mock Chat and Responses","supported_endpoints":["/chat/completions","/responses"],"capabilities":{"tokenizer":"mock_unknown","supports":{"reasoning_effort":["low","medium","high"]}}}
             ]}
             """);
@@ -494,7 +494,8 @@ public static partial class MockEndpointMap
         HttpContext context,
         MockControlState control,
         MockCaptureWriter capture,
-        MockModelsGate gate)
+        MockModelsGate gate,
+        MockUpstreamOptions options)
     {
         MockAccount? account = control.FindAccountByBearer(context.Request.Headers.Authorization.ToString());
         bool credentialsValid = !control.HasAccounts || account is not null;
@@ -536,7 +537,7 @@ public static partial class MockEndpointMap
             return;
         }
 
-        await WriteJsonAsync(context, StatusCodes.Status200OK, ModelsBody);
+        await WriteJsonAsync(context, StatusCodes.Status200OK, options.BenchModelLimits ? BenchModelsBody() : ModelsBody);
     }
 
     private static async Task HandleMessagesAsync(

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text;
 using System.Text.Json;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.MockUpstream;
@@ -73,9 +74,8 @@ public sealed class MockTlsFrontTests
 
     private static async Task<string> PostStreamAsync(HostMockServer mock, CancellationToken ct)
     {
-        byte[] requestBytes = await File.ReadAllBytesAsync(
-            Path.Combine(HostFixture.ScenariosDirectory(), "s2", "request.json"),
-            ct);
+        byte[] requestBytes = Encoding.UTF8.GetBytes(
+            """{"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":64,"stream":true}""");
         using var client = new HttpClient();
         using var request = new HttpRequestMessage(HttpMethod.Post, mock.Url + MockEndpointMap.ChatPath)
         {

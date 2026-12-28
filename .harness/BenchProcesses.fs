@@ -245,7 +245,8 @@ module BenchProcesses =
               "--scenarios"; scenariosDirectory
               "--api-base"; url
               "--tls-front"; string frontPort
-              "--tls-dir"; tlsDirectory ]
+              "--tls-dir"; tlsDirectory
+              "--bench-model-limits" ]
             @ (if capture then [ "--capture"; captureDirectory ] else [])
             @ (if stampEvents then [ "--stamp-events" ] else [])
         let child =
