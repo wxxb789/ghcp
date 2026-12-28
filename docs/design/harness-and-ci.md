@@ -191,6 +191,17 @@ New guards and test tools follow the same parser rule.
   generators, `parse-count-thresholds`, `parse-mutation-plan`, `check-generators`), fixture manifests
   under `Fixtures/Embeddings`, `Fixtures/ImagesGenerations` and `Fixtures/ImagesEdits`,
   `count-thresholds.json`, `smoke-expected.json` and base-red artifacts under `artifacts/0014a/base/`.
+- Goal 0014b adds two smoke checks in `.harness/SmokeDecisions.fs` (called once from `Smoke.fs` after
+  `SmokeEmbeddingsImages.run`): `smoke-decisions-native` starts its own mock, sets the decisions catalog
+  and scripted `/v1/decisions` answer through `/__mock/control` before starting ghcp, and asserts the
+  native request placeholder names, restored client answer names and model; `smoke-systemone` does the
+  same for `/v1/systemone` with model rewrite, verbatim state/question forwarding and echoed answers.
+  The tier-1 matrix adds `trx-counts --capture --trx artifacts/counts/0014b --thresholds
+  docs/evidence/0014b-decisions-systemone/count-thresholds.json` after the last existing capture step.
+  Its evidence layout is `docs/evidence/0014b-decisions-systemone.md` plus its directory with schema-2
+  mutation descriptors and class-scoped red/green TRX logs, `probes/` (six pinned oracle generators,
+  `parse-count-thresholds`, `parse-mutation-plan`, `check-generators`), fixture manifests under
+  `Fixtures/Decisions` and `Fixtures/SystemOne`, `count-thresholds.json` and `smoke-expected.json`.
 - `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
 - Goal 0004c smoke adds two loopback cases: S1 succeeds over HTTPS only with the matching CA
   bundle, and succeeds over SOCKS5 with method 2 while the credentials remain absent from the

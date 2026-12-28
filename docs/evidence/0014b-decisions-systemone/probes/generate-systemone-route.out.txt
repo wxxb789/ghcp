@@ -1,0 +1,2 @@
+wrote tests/Ghcp.CodecTests/Fixtures/SystemOne/route/cases.json
+wrote tests/Ghcp.CodecTests/Fixtures/SystemOne/manifest.json

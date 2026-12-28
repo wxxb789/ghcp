@@ -1,12 +1,15 @@
 using Ghcp.Features.AccountRegistry;
 using Ghcp.Features.AccountRouting;
 using Ghcp.Features.ChatCompletions;
+using Ghcp.Features.CopilotDecisionsWire;
+using Ghcp.Features.CopilotSystemOneWire;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.DashboardAccounts;
 using Ghcp.Features.DashboardBehavior;
 using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
 using Ghcp.Features.DashboardRequests;
+using Ghcp.Features.Decisions;
 using Ghcp.Features.Embeddings;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.GhcpConfiguration;
@@ -26,6 +29,7 @@ using Ghcp.Features.RequestCorrelation;
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.Responses;
 using Ghcp.Features.ResponsesResources;
+using Ghcp.Features.SystemOne;
 using Ghcp.Features.TokenStatus;
 using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamDispatch;
@@ -232,6 +236,16 @@ public static class GhcpApplication
             sp.GetRequiredService<ModelResolver>(),
             sp.GetRequiredService<RequestActivityAccessor>()));
         builder.Services.AddSingleton<ImagesHandler>();
+        builder.Services.AddSingleton(sp => new DecisionModelAdmission(
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<ModelResolver>(),
+            sp.GetRequiredService<RequestActivityAccessor>()));
+        builder.Services.AddSingleton<DecisionsInboundAdapter>();
+        builder.Services.AddSingleton<SystemOneInboundAdapter>();
+        builder.Services.AddSingleton<CopilotDecisionsAdapter>();
+        builder.Services.AddSingleton<CopilotSystemOneAdapter>();
+        builder.Services.AddSingleton<DecisionsHandler>();
+        builder.Services.AddSingleton<SystemOneHandler>();
         builder.Services.AddSingleton(sp => new ModelsListHandler(
             sp.GetRequiredService<AccountRuntimeAccessor>(),
             sp.GetRequiredService<RequestActivityAccessor>()));

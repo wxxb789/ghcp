@@ -79,6 +79,16 @@ request decoder and client response/stream encoders plus the Chat wire strict br
 unchanged). 0010b lands the Chat client decoder/response encoders and the
 Messages wire request encoder/response decoders (the count stays 3 + 3).
 
+The Decisions family uses the separate decision IR in `Kernel/Decisions/`: 2 + 2 adapters
+(`DecisionsInboundAdapter`, `SystemOneInboundAdapter`; `CopilotDecisionsAdapter`,
+`CopilotSystemOneAdapter`) exchange `DecisionQuestionSet`/typed questions, answers and usage.
+`/decisions` takes the native `/v1/decisions` wire when the resolved model advertises it and otherwise
+translates to System One; `/systemone` is a strict keyed passthrough. Upstream shape failures are 502
+`translation_error` with code `invalid_upstream_decisions_response` (translated/native decisions
+responses) or `invalid_upstream_systemone_response` (direct System One responses); normalized upstream
+errors keep status-derived types, safe question/state paths, bounded messages/details and `retry-after`
+only.
+
 ## 3. IR outline (`Kernel/Conversation`)
 
 All IR types are sealed records or readonly structs, built by inbound decoders with

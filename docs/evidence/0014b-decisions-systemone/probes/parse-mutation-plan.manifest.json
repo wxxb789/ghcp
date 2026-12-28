@@ -1,0 +1,16 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "command": "bun docs/evidence/0014b-decisions-systemone/probes/parse-mutation-plan.ts",
+  "inputs": [
+    "goals/0014b-decisions-systemone.md",
+    "docs/evidence/0014b-decisions-systemone.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0014b-decisions-systemone/probes/mutation-plan.json",
+      "sha256": "bb488c92bb7fd3b64f81242be4d310f59a191211eaacf0c778823d46d47527e4"
+    }
+  ]
+}

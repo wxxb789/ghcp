@@ -1,0 +1,1395 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generator": "bun docs/evidence/0014b-decisions-systemone/probes/generate-decisions-translation.ts",
+  "cases": [
+    {
+      "name": "predicate-string-instructions",
+      "input": {
+        "model": "m",
+        "input": "hello",
+        "questions": [
+          {
+            "type": "predicate",
+            "name": "p",
+            "instructions": "is it ok?"
+          }
+        ]
+      },
+      "expected": {
+        "valid": true,
+        "upstream": {
+          "model": "m",
+          "state": "hello",
+          "questions": {
+            "q0": {
+              "type": "noul",
+              "instructions": "is it ok?"
+            }
+          }
+        },
+        "questions": [
+          {
+            "key": "q0",
+            "name": "p",
+            "kind": "predicate"
+          }
+        ]
+      }
+    },
+    {
+      "name": "instruction-parts-and-message-state",
+      "input": {
+        "model": "m",
+        "input": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "first"
+              },
+              {
+                "type": "input_json",
+                "data": {
+                  "k": 1
+                }
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "type": "predicate",
+            "instructions": [
+              {
+                "type": "input_text",
+                "text": "part one"
+              },
+              {
+                "type": "input_json",
+                "data": {
+                  "x": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "valid": true,
+        "upstream": {
+          "model": "m",
+          "state": [
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "input_text",
+                  "text": "first"
+                },
+                {
+                  "type": "input_json",
+                  "data": {
+                    "k": 1
+                  }
+                }
+              ]
+            }
+          ],
+          "questions": {
+            "q0": {
+              "type": "noul",
+              "instructions": "part one\n\n{\"x\":1}"
+            }
+          }
+        },
+        "questions": [
+          {
+            "key": "q0",
+            "name": null,
+            "kind": "predicate"
+          }
+        ]
+      }
+    },
+    {
+      "name": "choice-score-and-messages",
+      "input": {
+        "model": "m",
+        "input": [
+          {
+            "role": "user",
+            "content": "hello"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "answer"
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "type": "choice",
+            "name": "pick",
+            "instructions": "choose",
+            "choices": [
+              {
+                "value": "a",
+                "description": "first"
+              },
+              {
+                "value": true
+              },
+              {
+                "value": false
+              }
+            ]
+          },
+          {
+            "type": "score",
+            "name": "rate",
+            "instructions": "rate",
+            "levels": [
+              {
+                "label": "low",
+                "description": "less"
+              },
+              {
+                "label": "high"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "valid": true,
+        "upstream": {
+          "model": "m",
+          "state": [
+            {
+              "role": "user",
+              "content": "hello"
+            },
+            {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "answer"
+                }
+              ]
+            }
+          ],
+          "questions": {
+            "q0": {
+              "type": "choice",
+              "instructions": "choose",
+              "criteria": {
+                "c0": "\"a\": first",
+                "c1": "true",
+                "c2": "false"
+              }
+            },
+            "q1": {
+              "type": "score",
+              "instructions": "rate",
+              "criteria": [
+                "low: less",
+                "high"
+              ]
+            }
+          }
+        },
+        "questions": [
+          {
+            "key": "q0",
+            "name": "pick",
+            "kind": "choice",
+            "choiceValues": [
+              {
+                "key": "c0",
+                "value": "a"
+              },
+              {
+                "key": "c1",
+                "value": true
+              },
+              {
+                "key": "c2",
+                "value": false
+              }
+            ]
+          },
+          {
+            "key": "q1",
+            "name": "rate",
+            "kind": "score",
+            "scoreLabels": [
+              "low",
+              "high"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate-choice-values-rejected",
+      "input": {
+        "model": "m",
+        "input": "x",
+        "questions": [
+          {
+            "type": "choice",
+            "instructions": "q",
+            "choices": [
+              {
+                "value": "a"
+              },
+              {
+                "value": "a"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "error": {
+          "status": 400,
+          "kind": "invalid_decisions_choice",
+          "message": "Duplicate choice values are not supported."
+        }
+      }
+    },
+    {
+      "name": "image-evidence-rejected",
+      "input": {
+        "model": "m",
+        "input": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_image",
+                "image_url": "https://x",
+                "detail": "auto"
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "type": "predicate",
+            "instructions": "q"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "error": {
+          "status": 400,
+          "kind": "unsupported_decisions_image",
+          "message": "Image input is not supported by System One models."
+        }
+      }
+    },
+    {
+      "name": "tool-item-rejected",
+      "input": {
+        "model": "m",
+        "input": [
+          {
+            "type": "function_call",
+            "arguments": "{}",
+            "call_id": "c1",
+            "name": "fn"
+          }
+        ],
+        "questions": [
+          {
+            "type": "predicate",
+            "instructions": "q"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "error": {
+          "status": 400,
+          "kind": "unsupported_decisions_tool_item",
+          "message": "Tool-call and tool-output evidence is not supported by System One models."
+        }
+      }
+    },
+    {
+      "name": "question-limit-rejected",
+      "input": {
+        "model": "m",
+        "input": "x",
+        "questions": [
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "q"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "error": {
+          "status": 400,
+          "kind": "unsupported_decisions_question_count",
+          "message": "System One models accept at most 255 questions."
+        }
+      }
+    },
+    {
+      "name": "safety-identifier-rejected",
+      "input": {
+        "model": "m",
+        "input": "x",
+        "questions": [
+          {
+            "type": "predicate",
+            "instructions": "q"
+          }
+        ],
+        "safety_identifier": "s"
+      },
+      "expected": {
+        "valid": false,
+        "error": {
+          "status": 400,
+          "kind": "unsupported_decisions_safety_identifier",
+          "message": "safety_identifier is not supported by System One models."
+        }
+      }
+    }
+  ]
+}
