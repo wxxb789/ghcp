@@ -21,10 +21,41 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
 
 jobs:
-  guards:
-    name: guards
+  scope:
+    name: scope
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      self_tests: ${{ steps.paths.outputs.self_tests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: Detect guard inputs
+        id: paths
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "self_tests=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch --no-tags origin "$BASE_SHA"
+          changed="$(git diff --name-only "$BASE_SHA...$HEAD_SHA")"
+          if printf '%s\n' "$changed" | grep -Eq '^(\.harness/|\.github/workflows/|build\.fsx$|contract/|Ghcp\.slnx$|(.*/)?Directory\.(Build|Packages)\.(props|targets)$|(.*/)?global\.json$|(.*/)?nuget\.config$|(.*/)?\.editorconfig$|(.*/)?BannedSymbols\.txt$)'; then
+            echo "self_tests=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "self_tests=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  guards:
+    name: guards / core
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,6 +65,12 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Verify merge tree (PR head includes current base)
         if: github.event_name == 'pull_request'
         env:
@@ -90,31 +127,12 @@ jobs:
       - name: Gate guards
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx gate --group guards --json
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: self-test
-          path: |
-            artifacts/selftest.json
-            artifacts/selftest.ci-run.json
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 7
+        run: dotnet fsi build.fsx gate --group guards --skip self-test --skip scrape-guard --json
 
-  tier1:
-    needs: guards
-    name: ${{ matrix.os }} / ${{ matrix.rid }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            rid: win-x64
-          - os: ubuntu-latest
-            rid: linux-x64
-          # macOS CI disabled 2026-12-24: GitHub-hosted macOS runner capacity; restore by reverting this line.
+  guards-scrape:
+    name: guards / scrape
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -124,8 +142,161 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
-      - name: Guard test egress registration
-        run: dotnet fsi build.fsx egress-guard
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Gate scrape guard
+        run: dotnet fsi build.fsx gate --group guards --check scrape-guard --check analyzer-memory
+
+  guards-selftest:
+    name: guards / self-test
+    runs-on: ubuntu-latest
+    needs: scope
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.scope.outputs.self_tests == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: needs.scope.outputs.self_tests == 'true'
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: needs.scope.outputs.self_tests == 'true'
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Verify merge tree (PR head includes current base)
+        if: needs.scope.outputs.self_tests == 'true' && github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
+      - name: Guard self-tests
+        if: needs.scope.outputs.self_tests == 'true'
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx gate --group guards --check self-test --check analyzer-memory
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: needs.scope.outputs.self_tests == 'true'
+        with:
+          name: self-test
+          path: |
+            artifacts/selftest.json
+            artifacts/selftest.ci-run.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  guards-selftest-win:
+    name: guards / self-test win-x64
+    runs-on: windows-latest
+    needs: scope
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.scope.outputs.self_tests == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: needs.scope.outputs.self_tests == 'true'
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: needs.scope.outputs.self_tests == 'true'
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Fetch pinned MSALRuntime test artifacts
+        if: needs.scope.outputs.self_tests == 'true'
+        run: dotnet fsi build.fsx msalruntime-fetch
+      - name: Guard self-tests (Windows cache-backed cases)
+        if: needs.scope.outputs.self_tests == 'true'
+        run: dotnet fsi build.fsx self-test --filter-prefix dependency-guard.CL-7.
+
+  guards-cli:
+    name: guards / cli
+    runs-on: ubuntu-latest
+    needs: scope
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.scope.outputs.self_tests == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: needs.scope.outputs.self_tests == 'true'
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: needs.scope.outputs.self_tests == 'true'
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Verify CLI zero-match processes
+        if: needs.scope.outputs.self_tests == 'true'
+        run: dotnet fsi build.fsx self-test --filter cli.zero-match-filter
+      - name: Verify native test runner exit classification
+        if: needs.scope.outputs.self_tests == 'true'
+        run: dotnet fsi build.fsx self-test --filter cli.unfiltered-suite-exit-eight
+
+  guards-required:
+    name: guards
+    runs-on: ubuntu-latest
+    needs:
+      - guards
+      - guards-scrape
+      - guards-selftest
+      - guards-selftest-win
+      - guards-cli
+    timeout-minutes: 5
+    steps:
+      - run: echo "guards passed"
+
+  tier1-build:
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Verify merge tree (PR head includes current base)
         if: github.event_name == 'pull_request'
         shell: bash
@@ -135,121 +306,121 @@ jobs:
           set -euo pipefail
           git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
           git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
+      - name: Guard test egress registration
+        run: dotnet fsi build.fsx egress-guard
       - name: Gate build
-        run: dotnet fsi build.fsx gate --group build
+        run: dotnet fsi build.fsx gate --group build --check build --check harness-compile
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: |
+            .harness/**/bin/Release/**
+            .harness/**/obj/**
+            src/**/bin/Release/**
+            src/**/obj/**
+            tools/**/bin/Release/**
+            tools/**/obj/**
+            tests/**/bin/Release/**
+            tests/**/obj/**
+            bench/**/bin/Release/**
+            bench/**/obj/**
+          if-no-files-found: error
+          retention-days: 7
+
+  tier1-format:
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Format check
+        run: dotnet fsi build.fsx format
+      - name: Bench micro dry run
+        run: dotnet fsi build.fsx bench micro --job dry
+
+  tier1-scan:
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Verify analyzer host
         run: dotnet fsi build.fsx scan-host --json artifacts/scan-host/${{ matrix.rid }}.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
         with:
           name: scan-host-${{ matrix.rid }}
           path: artifacts/scan-host/${{ matrix.rid }}.json
           if-no-files-found: error
           retention-days: 7
+
+  tier1-publish:
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Publish AOT
         run: dotnet fsi build.fsx publish
       - name: Guard published files
         run: dotnet fsi build.fsx dependency-guard --binaries
-      - name: Fetch pinned MSALRuntime test artifacts
-        if: matrix.rid == 'win-x64'
-        run: dotnet fsi build.fsx msalruntime-fetch
-      - name: Guard self-tests with pinned MSALRuntime
-        if: matrix.rid == 'win-x64'
-        run: dotnet fsi build.fsx self-test
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: self-test
-          path: artifacts
-      - name: Gate tests
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx gate --group tests --no-publish
-      - name: Capture filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts --thresholds docs/evidence/0007a-canonical-ir-chat-translation/count-thresholds.json
-      - name: Capture Goal 0012 filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0012 --thresholds docs/evidence/0012-upstream-queue-recovery/count-thresholds.json
-      - name: Capture Goal 0007c filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0007c --thresholds docs/evidence/0007c-rewriter-number-hardening/count-thresholds.json
-      - name: Capture Goal 0007d filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0007d --thresholds docs/evidence/0007d-count-tokens-tokenizer/count-thresholds.json
-      - name: Capture Goal 0009 filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0009 --thresholds docs/evidence/0009-messages-responses-translation/count-thresholds.json
-      - name: Capture Goal 0007b filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0007b --thresholds docs/evidence/0007b-real-request-corpus/count-thresholds.json
-      - name: Capture Goal 0010a filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0010a --thresholds docs/evidence/0010a-responses-chat-bridge/count-thresholds.json
-      - name: Capture Goal 0010b filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0010b --thresholds docs/evidence/0010b-cross-wire-cells/count-thresholds.json
-      - name: Capture Goal 0013a filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0013a --thresholds docs/evidence/0013a-multi-account-routing/count-thresholds.json
-      - name: Capture Goal 0013b filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0013b --thresholds docs/evidence/0013b-account-registry-ghe/count-thresholds.json
-      - name: Capture Goal 0011a filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0011a --thresholds docs/evidence/0011a-model-routing-policy/count-thresholds.json
-      - name: Capture Goal 0011b filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0011b --thresholds docs/evidence/0011b-request-policies/count-thresholds.json
-      - name: Capture Goal 0011c filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0011c --thresholds docs/evidence/0011c-cross-wire-overload-fallback/count-thresholds.json
-      - name: Capture Goal 0016a filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0016a --thresholds docs/evidence/0016a-observability-dashboard-api/count-thresholds.json
-      - name: Capture Goal 0014a filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0014a --thresholds docs/evidence/0014a-embeddings-images/count-thresholds.json
-      - name: Capture Goal 0016b filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0016b --thresholds docs/evidence/0016b-dashboard-account-api-contract/count-thresholds.json
-      - name: Capture Goal 0016c filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0016c --thresholds docs/evidence/0016c-dashboard-refresh-contract/count-thresholds.json
-      - name: Capture Goal 0019b filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0019b --thresholds docs/evidence/0019b-m365-target/count-thresholds.json
-      - name: Capture Goal 0014b filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0014b --thresholds docs/evidence/0014b-decisions-systemone/count-thresholds.json
-      - name: Capture Goal 0015 filtered test counts
-        env:
-          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0015 --thresholds docs/evidence/0015-responses-emulator/count-thresholds.json
-      - name: Verify CLI zero-match processes
-        run: dotnet fsi build.fsx self-test --filter cli.zero-match-filter
-      - name: Verify native test runner exit classification
-        run: dotnet fsi build.fsx self-test --filter cli.unfiltered-suite-exit-eight
-      - name: Bench micro dry run
-        run: dotnet fsi build.fsx bench micro --job dry
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ghcp-${{ matrix.rid }}
@@ -257,19 +428,89 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publish-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: |
+            artifacts/publish/${{ matrix.rid }}/
+            artifacts/publish-tools/${{ matrix.rid }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  tier1-test:
+    timeout-minutes: 45
+    needs:
+      - scope
+      - guards-selftest
+      - tier1-build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+    runs-on: ${{ matrix.os }}
+    env:
+      GHCP_MOCK_CAPTURE_RUN: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Verify merge tree (PR head includes current base)
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: build-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: .
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        if: needs.scope.outputs.self_tests == 'true'
+        with:
+          name: self-test
+          path: artifacts
+      - name: Fetch pinned MSALRuntime test artifacts
+        if: matrix.rid == 'win-x64'
+        run: dotnet fsi build.fsx msalruntime-fetch
+      - name: Gate tests
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx gate --group tests --check test --check test-egress
+      - name: Derive filtered test counts from Gate TRX
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts --thresholds docs/evidence --source artifacts/test-results/test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: test-egress-${{ matrix.rid }}
-          path: artifacts/test-egress/
+          name: test-egress-${{ matrix.rid }}-test-${{ github.run_attempt }}
+          path: |
+            artifacts/test-egress/test/
+            artifacts/test-egress/canary/
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: test-trx-${{ matrix.rid }}-${{ github.run_attempt }}
-          path: |
-            artifacts/test-results/test/
-            artifacts/test-results/test-aot/
+          name: test-trx-${{ matrix.rid }}-test-${{ github.run_attempt }}
+          path: artifacts/test-results/test/
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -281,16 +522,201 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
+          name: test-captures-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: artifacts/mock-captures/
+          if-no-files-found: warn
+          retention-days: 7
+
+  tier1-aot:
+    timeout-minutes: 45
+    needs:
+      - scope
+      - guards-selftest
+      - tier1-build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Verify merge tree (PR head includes current base)
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: build-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: .
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        if: needs.scope.outputs.self_tests == 'true'
+        with:
+          name: self-test
+          path: artifacts
+      - name: Fetch pinned MSALRuntime test artifacts
+        if: matrix.rid == 'win-x64'
+        run: dotnet fsi build.fsx msalruntime-fetch
+      - name: NativeAOT coded tests
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx gate --group tests --check test-aot
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test-egress-${{ matrix.rid }}-aot-${{ github.run_attempt }}
+          path: artifacts/test-egress/test-aot/
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: test-trx-${{ matrix.rid }}-aot-${{ github.run_attempt }}
+          path: artifacts/test-results/test-aot/
+          if-no-files-found: error
+          retention-days: 7
+
+  tier1-smoke:
+    timeout-minutes: 25
+    needs:
+      - tier1-publish
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+    runs-on: ${{ matrix.os }}
+    env:
+      GHCP_MOCK_CAPTURE_RUN: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: publish-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: artifacts
+      - name: Smoke
+        run: dotnet fsi build.fsx gate --group tests --check smoke --no-publish
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
           name: smoke-${{ matrix.rid }}-${{ github.run_attempt }}
           path: artifacts/smoke.json
           if-no-files-found: error
           retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: smoke-captures-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: artifacts/mock-captures/
+          if-no-files-found: warn
+          retention-days: 7
+
+  tier1-captures:
+    timeout-minutes: 15
+    needs:
+      - tier1-test
+      - tier1-smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+    runs-on: ${{ matrix.os }}
+    env:
+      GHCP_MOCK_CAPTURE_RUN: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: test-captures-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: artifacts/mock-captures
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: smoke-captures-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: artifacts/mock-captures
+      - name: Guard deprecated fields in Gate test and smoke captures
+        run: dotnet fsi build.fsx gate --group tests --check deprecated-field-guard-captures
+
+  tier1:
+    name: ${{ matrix.os }} / ${{ matrix.rid }}
+    runs-on: ubuntu-latest
+    needs:
+      - tier1-build
+      - tier1-format
+      - tier1-scan
+      - tier1-publish
+      - tier1-test
+      - tier1-aot
+      - tier1-smoke
+      - tier1-captures
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+          # macOS CI disabled 2026-12-24: GitHub-hosted macOS runner capacity; restore by reverting this line.
+    steps:
+      - run: echo "tier1 ${{ matrix.rid }} passed"
 
   egress-deny:
-    needs: guards
     name: egress-deny
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -302,6 +728,12 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Verify merge tree (PR head includes current base)
         if: github.event_name == 'pull_request'
         env:
@@ -310,14 +742,12 @@ jobs:
           set -euo pipefail
           git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
           git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
+      - name: Guard test egress registration
+        run: dotnet fsi build.fsx egress-guard
       - name: Restore with network
         run: dotnet fsi build.fsx restore
       - name: Publish with network
         run: dotnet fsi build.fsx publish
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: self-test
-          path: artifacts
       - name: Gate tests inside a network namespace
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -332,7 +762,7 @@ jobs:
               DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
               GHCP_TEST_EGRESS_EXPECT_DENIED=1 \
               GHCP_CI_CODE_COMMIT="$6" GITHUB_RUN_ID="$7" GITHUB_RUN_ATTEMPT="$8" GITHUB_ACTIONS="$9" GITHUB_JOB="${10}" \
-              dotnet fsi build.fsx gate --group tests --no-publish --json
+              dotnet fsi build.fsx gate --group tests --no-publish
           ' sh "$uid" "$gid" "$path" "$home" "$root" "$GHCP_CI_CODE_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_ACTIONS" "$GITHUB_JOB"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

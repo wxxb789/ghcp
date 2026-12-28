@@ -72,6 +72,11 @@ module SelfTestTrx =
                 write "unix-only-skipped.trx"
                     (skippedReport "Ghcp.HostTests.MsalRuntimeUnsupportedCliTests" "InstallOnUnsupportedPlatformExitsOneWithoutDownloading")
             let unexpectedSkipped = write "unexpected-skipped.trx" (skippedReport "Sample.Tests" "Other")
+            let mixed =
+                write "mixed.trx"
+                    (document
+                        """<TestDefinitions><UnitTest id="1"><Execution id="1" /><TestMethod className="Ghcp.CodecTests.SampleTests" codeBase="Ghcp.CodecTests.dll" name="A" /></UnitTest><UnitTest id="2"><Execution id="2" /><TestMethod className="Ghcp.CodecTests.SampleOtherTests" codeBase="Ghcp.CodecTests.dll" name="B" /></UnitTest><UnitTest id="3"><Execution id="3" /><TestMethod className="Ghcp.CodecTests.OtherTests" codeBase="Ghcp.CodecTests.dll" name="C" /></UnitTest><UnitTest id="4"><Execution id="4" /><TestMethod className="Ghcp.CodecTests.OtherTests" codeBase="Ghcp.CodecTests.dll" name="D" /></UnitTest></TestDefinitions><Results><UnitTestResult testId="1" executionId="1" outcome="Passed" /><UnitTestResult testId="2" executionId="2" outcome="Passed" /><UnitTestResult testId="3" executionId="3" outcome="Passed" /><UnitTestResult testId="4" executionId="4" outcome="Failed" /></Results>"""
+                        """<Counters total="4" executed="4" passed="3" failed="1" />""")
 
             let detail (result: Result<TrxCounters.Counters, string>) =
                 match result with
@@ -113,6 +118,42 @@ module SelfTestTrx =
                 match failedNamesResult with
                 | Ok [ "Sample.FailedTest", "boom" ] -> true
                 | _ -> false
+            let derived =
+                match TrxCounters.readReport mixed with
+                | Ok report ->
+                    let sample = TrxCounters.filteredCounters "Ghcp.CodecTests" "Sample" report
+                    let other = TrxCounters.filteredCounters "Ghcp.CodecTests" "Other" report
+                    let absent = TrxCounters.filteredCounters "Ghcp.CodecTests" "Absent" report
+                    sample
+                    |> Result.bind (fun (selected, counters) ->
+                        if counters = { Total = 2; Passed = 2; Failed = 0 }
+                           && (TrxCounters.failure 2 counters).IsNone
+                           && (TrxCounters.failure 3 counters).IsSome then
+                            let derivedPath = Path.Combine(directory, "derived.trx")
+                            TrxCounters.writeDerivedReport derivedPath selected
+
+                            match TrxCounters.readReport derivedPath with
+                            | Ok derivedReport
+                                when derivedReport.Counters = counters
+                                     && derivedReport.SummaryOutcome = "Completed"
+                                     && derivedReport.Executed = counters.Passed
+                                     && derivedReport.Results.Length = 2 ->
+                                Ok()
+                            | Ok _ -> Error "derived report counters"
+                            | Error message -> Error message
+                        else
+                            Error "sample counters")
+                    |> Result.bind (fun () ->
+                        match other, absent with
+                        | Ok(_, failed), Ok(_, empty) ->
+                            if (TrxCounters.failure 1 failed).IsSome
+                               && (TrxCounters.failure 1 empty).IsSome then
+                                Ok()
+                            else
+                                Error "failed or empty counters"
+                        | _ -> Error "unexpected result")
+                    |> Result.isOk
+                | Error _ -> false
 
             let namesDetail (result: Result<(string * string) list, string>) =
                 match result with
@@ -179,6 +220,9 @@ module SelfTestTrx =
                Result.isError platformSkipOnWindows && Result.isError unexpectedSkipResult,
                completionDetail platformSkipOnWindows + "; " + completionDetail unexpectedSkipResult)
               ("trx-counters.failed-names", failedNamesOk, namesDetail failedNamesResult)
+              ("trx-counts.gate-trx-derived",
+               derived,
+               "one full-suite TRX yields class-prefix counters, and failed or zero-match subsets still fail")
               ("trx-counts.threshold-shape", shapeOk, shapeDetail) ]
         finally
             if Directory.Exists directory then

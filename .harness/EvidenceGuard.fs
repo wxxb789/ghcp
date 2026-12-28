@@ -509,9 +509,22 @@ module EvidenceGuard =
                     let redPath = redResolved |> Option.map (fun value -> Path.Combine(root, value))
                     let greenPath = greenResolved |> Option.map (fun value -> Path.Combine(root, value))
 
-                    for resolved in [ redResolved; greenResolved ] |> List.choose id do
-                        if not (File.Exists(Path.Combine(root, resolved))) then
-                            add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" resolved)
+                    // Generated mutation artifacts are optional for a non-frozen goal. When all three
+                    // files of a row are absent the row is an uncommitted plan entry; once any exists the
+                    // committed set is validated strictly as before.
+                    let uncommitted =
+                        isLogIdValid row.Id
+                        && not (File.Exists descriptorFull)
+                        && (match redResolved, greenResolved with
+                            | Some red, Some green ->
+                                not (File.Exists(Path.Combine(root, red)))
+                                && not (File.Exists(Path.Combine(root, green)))
+                            | _ -> false)
+
+                    if not uncommitted then
+                        for resolved in [ redResolved; greenResolved ] |> List.choose id do
+                            if not (File.Exists(Path.Combine(root, resolved))) then
+                                add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" resolved)
 
                     match redResolved with
                     | Some resolved -> checkSize (Path.Combine(root, resolved)) (fun rule line message -> add rule resolved line message)
@@ -534,7 +547,8 @@ module EvidenceGuard =
                     | Error _ -> ()
 
                     match descriptor with
-                    | Error message -> add "MUT.format" descriptorRelative 0 message
+                    | Error message when not uncommitted -> add "MUT.format" descriptorRelative 0 message
+                    | Error _ -> ()
                     | Ok value ->
                         if not (mutationPathAllowed root value.Mutation.Path) then
                             add "MUT.single-change" descriptorRelative 0

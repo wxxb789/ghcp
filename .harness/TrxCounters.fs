@@ -27,6 +27,17 @@ module TrxCounters =
 
     let tier1Rids = [ "win-x64"; "linux-x64"; "osx-arm64" ]
 
+    /// CI job ids belong to one evidence role even when the workflow splits a role into parallel jobs.
+    let logicalCiJob (raw: string) : string option =
+        match raw with
+        | "guards"
+        | "guards-selftest" -> Some "guards"
+        | "tier1"
+        | "tier1-test"
+        | "tier1-aot" -> Some "tier1"
+        | "egress-deny" -> Some "egress-deny"
+        | _ -> None
+
     let private matchesPattern (pattern: string) (name: string) =
         FileSystemName.MatchesSimpleExpression(pattern.AsSpan(), name.AsSpan(), ignoreCase = false)
 
@@ -484,53 +495,209 @@ module TrxCounters =
     let private thresholdProjects rows =
         rows |> Array.groupBy (fun (_, project, _) -> project)
 
-    /// Runs each contract filter directly so the existing class-named TRX paths are unchanged.
-    let capture root (directory: string) thresholdPath checkEgress =
+    /// Selects the results a contract class filter matches from one full Gate test report. The class
+    /// pattern, project ownership and counters follow the former filtered-run rules exactly.
+    let filteredCounters (project: string) (name: string) (report: Report) : Result<ResultRecord array * Counters, string> =
+        try
+            let pattern = classPattern name
+            let selected =
+                report.Results
+                |> Array.filter (fun result -> matchesPattern pattern (declaringClass result.ClassName).Name)
+
+            for result in selected do
+                requireProject "gate TRX" project result
+
+            let count outcome = selected |> Array.filter (fun result -> result.Outcome = outcome) |> Array.length
+
+            let counters =
+                { Total = selected.Length
+                  Passed = count "Passed"
+                  Failed = count "Failed" }
+
+            Ok(selected, counters)
+        with :? InvalidDataException as error -> Error error.Message
+
+    /// Writes a contract-filtered report from the matched results of the single Gate test run.
+    let internal writeDerivedReport (path: string) (results: ResultRecord array) : unit =
+        let settings = XmlWriterSettings(Encoding = System.Text.UTF8Encoding(false), Indent = false)
+        let trxNamespace = ns.NamespaceName
+        let total = string results.Length
+
+        use writer = XmlWriter.Create(path, settings)
+        writer.WriteStartDocument()
+        writer.WriteStartElement("TestRun", trxNamespace)
+        writer.WriteStartElement("TestDefinitions", trxNamespace)
+
+        results
+        |> Array.iteri (fun index result ->
+            writer.WriteStartElement("UnitTest", trxNamespace)
+            writer.WriteAttributeString("id", sprintf "t%d" index)
+            writer.WriteStartElement("Execution", trxNamespace)
+            writer.WriteAttributeString("id", sprintf "e%d" index)
+            writer.WriteEndElement()
+            writer.WriteStartElement("TestMethod", trxNamespace)
+            writer.WriteAttributeString("codeBase", result.CodeBase)
+            writer.WriteAttributeString("className", result.ClassName.FullName)
+            writer.WriteAttributeString("name", result.MethodName)
+            writer.WriteEndElement()
+            writer.WriteEndElement())
+
+        writer.WriteEndElement()
+        writer.WriteStartElement("Results", trxNamespace)
+
+        results
+        |> Array.iteri (fun index result ->
+            writer.WriteStartElement("UnitTestResult", trxNamespace)
+            writer.WriteAttributeString("testId", sprintf "t%d" index)
+            writer.WriteAttributeString("executionId", sprintf "e%d" index)
+            writer.WriteAttributeString("outcome", result.Outcome)
+
+            if not (String.IsNullOrEmpty result.TestName) then
+                writer.WriteAttributeString("testName", result.TestName)
+
+            writer.WriteEndElement())
+
+        writer.WriteEndElement()
+        writer.WriteStartElement("ResultSummary", trxNamespace)
+        writer.WriteAttributeString("outcome", "Completed")
+        writer.WriteStartElement("Counters", trxNamespace)
+        writer.WriteAttributeString("total", total)
+        writer.WriteAttributeString("executed", total)
+        writer.WriteAttributeString("passed", total)
+        writer.WriteAttributeString("failed", "0")
+        writer.WriteEndElement()
+        writer.WriteEndElement()
+        writer.WriteEndElement()
+        writer.WriteEndDocument()
+
+    let private sourceReportPath (sourceDirectory: string) (project: string) : string =
+        let suite =
+            match project with
+            | "Ghcp.CodecTests" -> "codec"
+            | "Ghcp.HostTests" -> "host"
+            | other -> invalid "no Gate test suite is mapped for project %s" other
+
+        Path.Combine(sourceDirectory, suite, suite + ".trx")
+
+    let private readGateReport (sourceDirectory: string) (project: string) : Report * string =
+        let path = sourceReportPath sourceDirectory project
+        let report =
+            match readReport path with
+            | Ok value -> value
+            | Error message -> invalid "Gate test TRX for %s: %s" project message
+
+        match completionError path report with
+        | Some reason -> invalid "Gate test TRX for %s: %s" project reason
+        | None -> report, path
+
+    let private goalOutputDirectory (rootOutput: string) (goalStem: string) : string =
+        // 0007a is the canonical root used by evidence-clauses; every later goal keeps its short id.
+        match goalStem with
+        | "0007a-canonical-ir-chat-translation" -> rootOutput
+        | "0007b-real-request-corpus" -> Path.Combine(rootOutput, "0007b")
+        | "0007c-rewriter-number-hardening" -> Path.Combine(rootOutput, "0007c")
+        | "0007d-count-tokens-tokenizer" -> Path.Combine(rootOutput, "0007d")
+        | "0009-messages-responses-translation" -> Path.Combine(rootOutput, "0009")
+        | "0010a-responses-chat-bridge" -> Path.Combine(rootOutput, "0010a")
+        | "0010b-cross-wire-cells" -> Path.Combine(rootOutput, "0010b")
+        | "0011a-model-routing-policy" -> Path.Combine(rootOutput, "0011a")
+        | "0011b-request-policies" -> Path.Combine(rootOutput, "0011b")
+        | "0011c-cross-wire-overload-fallback" -> Path.Combine(rootOutput, "0011c")
+        | "0012-upstream-queue-recovery" -> Path.Combine(rootOutput, "0012")
+        | "0013a-multi-account-routing" -> Path.Combine(rootOutput, "0013a")
+        | "0013b-account-registry-ghe" -> Path.Combine(rootOutput, "0013b")
+        | "0014a-embeddings-images" -> Path.Combine(rootOutput, "0014a")
+        | "0014b-decisions-systemone" -> Path.Combine(rootOutput, "0014b")
+        | "0015-responses-emulator" -> Path.Combine(rootOutput, "0015")
+        | "0016a-observability-dashboard-api" -> Path.Combine(rootOutput, "0016a")
+        | "0016b-dashboard-account-api-contract" -> Path.Combine(rootOutput, "0016b")
+        | "0016c-dashboard-refresh-contract" -> Path.Combine(rootOutput, "0016c")
+        | "0019b-m365-target" -> Path.Combine(rootOutput, "0019b")
+        | other -> invalid "no filtered-count output directory mapping for goal %s" other
+
+    let private getProjectReport
+        (reports: Dictionary<string, Report * string>)
+        (sourceDirectory: string)
+        (project: string)
+        =
+        match reports.TryGetValue project with
+        | true, value -> value
+        | false, _ ->
+            let value = readGateReport sourceDirectory project
+            reports.Add(project, value)
+            value
+
+    /// Derives every goal's filtered counts from the single Gate test run, never re-running a filter.
+    let capture root (directory: string) thresholdPath sourceDirectory =
         let origin = ciRun root
         let rid = Host.hostRuntimeIdentifier ()
         let job = Environment.GetEnvironmentVariable "GITHUB_JOB"
-        if job <> "tier1" || not (List.contains rid tier1Rids) then
-            invalid "filtered counts require a tier1 CI job; got %s/%s" job rid
+        if (job <> "tier1" && job <> "tier1-test") || not (List.contains rid tier1Rids) then
+            invalid "filtered counts require a tier1 test CI job; got %s/%s" job rid
 
-        let directory = Path.GetFullPath(directory, root)
-        for project, rules in thresholdProjects (thresholds thresholdPath) do
-            let folder = Path.Combine(directory, project, rid)
-            Directory.CreateDirectory folder |> ignore
-            File.Delete(countOriginPath folder)
-            let reports =
-                [ for name, _, threshold in rules do
-                      let report = Path.Combine(folder, name + ".trx")
-                      File.Delete report
-                      let egressDirectory = Path.Combine(root, "artifacts", "test-egress", "counts", project, rid, name)
-                      if Directory.Exists egressDirectory then Directory.Delete(egressDirectory, recursive = true)
-                      Directory.CreateDirectory egressDirectory |> ignore
-                      let projectFile = Path.Combine("tests", project, project + ".csproj")
-                      let filter = sprintf "/*/*/%s/*" (classPattern name)
-                      // The tier-1 test gate already built both projects from the approved locked restore.
-                      let result =
-                          Proc.runCapture root
-                              [ "TESTINGPLATFORM_TELEMETRY_OPTOUT", Some "1"; "GHCP_TEST_EGRESS_DIR", Some egressDirectory ]
-                              (Some(TimeSpan.FromMinutes 5.0)) "dotnet"
-                              [ "test"; projectFile; "-c"; "Release"; "--no-build"; "--no-restore"; "--results-directory"; folder
-                                "--no-artifact-post-processing"; "--"; "--treenode-filter"; filter; "--report-trx"; "--report-trx-filename"; name + ".trx" ]
-                      Proc.requireSuccess (sprintf "filtered count for %s/%s" project name) result
-                      match checkEgress egressDirectory with
-                      | Ok _ -> ()
-                      | Error reason -> invalid "filtered count for %s/%s: %s" project name reason
-                      let parsed =
-                          match readReport report with
-                          | Ok parsed -> parsed
-                          | Error reason -> invalid "filtered count for %s/%s: %s" project name reason
-                      validateReport report project name parsed
-                      match completionError report parsed with
-                      | Some reason -> invalid "filtered count for %s/%s: %s" project name reason
-                      | None -> ()
-                      match failure threshold parsed.Counters with
-                      | None -> ()
-                      | Some reason -> invalid "filtered count for %s/%s: %s" project name reason
-                      yield name, sha256File report ]
+        let fullDirectory = Path.GetFullPath(directory, root)
+        let fullThresholds = Path.GetFullPath(thresholdPath, root)
+        let source =
+            sourceDirectory
+            |> Option.map (fun path -> Path.GetFullPath(path, root))
+            |> Option.defaultValue (Path.Combine(root, "artifacts", "test-results", "test"))
 
-            writeCountOrigin folder origin job rid project reports
+        let plans, flatOutput =
+            if Directory.Exists fullThresholds then
+                Directory.EnumerateFiles(fullThresholds, "count-thresholds.json", SearchOption.AllDirectories)
+                |> Seq.sort
+                |> Seq.toList
+                |> fun files -> files, false
+            else
+                [ fullThresholds ], true
+
+        if plans.IsEmpty then invalid "no count-thresholds.json found under %s" fullThresholds
+
+        let reports = Dictionary<string, Report * string>(StringComparer.Ordinal)
+
+        for planPath in plans do
+            let goalStem = Path.GetFileName(Path.GetDirectoryName planPath)
+            let target = if flatOutput then fullDirectory else goalOutputDirectory fullDirectory goalStem
+            let rules = thresholds planPath
+
+            for project, projectRules in thresholdProjects rules do
+                let folder = Path.Combine(target, project, rid)
+                Directory.CreateDirectory folder |> ignore
+                File.Delete(countOriginPath folder)
+                let projectReport, _ = getProjectReport reports source project
+
+                let digests =
+                    [ for name, _, threshold in projectRules do
+                          let report = Path.Combine(folder, name + ".trx")
+                          File.Delete report
+
+                          let selected, counters =
+                              match filteredCounters project name projectReport with
+                              | Ok value -> value
+                              | Error message -> invalid "filtered count for %s/%s: %s" project name message
+
+                          match failure threshold counters with
+                          | None -> ()
+                          | Some reason -> invalid "filtered count for %s/%s: %s" project name reason
+
+                          if selected |> Array.exists (fun result -> result.Outcome <> "Passed") then
+                              invalid "filtered count for %s/%s: not all tests completed with a passing result" project name
+
+                          writeDerivedReport report selected
+
+                          let parsed =
+                              match readReport report with
+                              | Ok parsed -> parsed
+                              | Error message -> invalid "filtered count for %s/%s: %s" project name message
+
+                          validateReport report project name parsed
+
+                          if parsed.Counters <> counters then
+                              invalid "filtered count for %s/%s: derived counters disagree" project name
+
+                          yield name, sha256File report ]
+
+                writeCountOrigin folder origin "tier1" rid project digests
 
         0
 

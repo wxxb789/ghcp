@@ -80,19 +80,24 @@ bench macro|compare|report|...                      see docs/design/performance.
   the `[Explicit]` canary's 500 ms TEST-NET-1 SYN (`192.0.2.1:9`). For a direct `dotnet test`, set
   `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`.
 - Mutation evidence (0002c, `evidence-guard`):
-  - one mutation per run, with `<id>.red.txt` and `<id>.green.txt` committed under
-    `docs/evidence/<goal>/mutations/` (LF, UTF-8, at most 64 KiB / 600 lines; no trimming: logs
-    are complete raw output, any `[... <n> lines trimmed ...]` marker anywhere is `MUT.size`,
-    and red and green logs need one complete run summary per `dotnet test` or `build.fsx`
-    invocation, with no duplicated summary field);
-  - log headers: `commit: <40-hex SHA>`, `command: <exact command>`, then red
-    `mutation: <path>:<line>` with `- old` / `+ new` (one physical line replaced by one) or green
-    `restored: <path>:<line>`; the command uses `--output detailed` with a class-scoped
-    `--treenode-filter` for TUnit or prints `PASS|FAIL <case>` for harness checks;
-  - cite tests fully qualified (`Namespace.Class.Method`; for a parameterized case the display text
-    `Method(args)` must match the log character for character — never cite a bare method), and only
-    tests that fail in that mutation's own red log (plus `passed` in the green re-run);
-  - a mutation without logs is `not run` in both log cells and `Result`.
+  - Generated mutation descriptors and red/green logs are local or CI artifacts, not committed,
+    for new goals (owner decision 2026-12-28). Keep the mechanical goal Done-when with its command
+    thresholds and must-fail test; commit the evidence document, `count-thresholds.json` and
+    hand-written probes/oracles. Already-merged frozen evidence and its logs stay untouched; do not
+    require an open PR to regenerate committed logs.
+  - `evidence-guard` validates committed artifacts when present. For a non-frozen goal, a canonical
+    row whose descriptor and both logs are all absent is an uncommitted plan entry; once any of the
+    three exists, the strict checks below apply. Frozen goals are checked exactly as before.
+  - When artifacts are produced, one mutation per run uses `<id>.json` plus
+    `<id>.{red,green}.{trx,json}` under `docs/evidence/<goal>/mutations/` (LF/UTF-8, at most 64 KiB
+    / 600 lines, no trimming marker; each log has one complete run summary per invocation with no
+    duplicated field). Logs carry the exact commit, command, one-line mutation/restored
+    coordinates and full test display names; only tests that fail in that mutation's red run (and
+    pass in the green run) may be cited. A row without logs says `not run` in both log cells and
+    `Result`.
+  - CI still uploads and checks its generated artifacts (test TRX with `ci-run.json`, filtered
+    counts derived from the single Gate test TRX, self-test and smoke reports, and mock captures);
+    it does not require committed mutation logs.
 
   The merging PR makes `Done` the first word of the goal file's `Status:` and of its goal-table
   cell, and appends the goal stem to `.harness/evidence-frozen.txt`.
