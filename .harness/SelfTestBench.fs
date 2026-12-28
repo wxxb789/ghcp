@@ -140,12 +140,65 @@ module SelfTestBench =
     let extraCases (root: string) : (string * Lazy<bool * string>) list =
         [ "bench.baseline-pin", lazy (
               let entry = BenchBaseline.entryScript root
+              let packageOk =
+                  try
+                      use document = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "bench", "baseline", "package.json")))
+                      let dependency =
+                          BenchJson.tryProperty "dependencies" document.RootElement
+                          |> Option.bind (fun dependencies -> BenchJson.tryProperty "ghc-proxy" dependencies)
+                          |> BenchJson.stringValue
+                      dependency = Some BenchBaseline.PinnedVersion
+                  with _ -> false
+              let lockOk =
+                  try
+                      use document = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "bench", "baseline", "package-lock.json")))
+                      let rootElement = document.RootElement
+                      let declared =
+                          BenchJson.tryProperty "packages" rootElement
+                          |> Option.bind (fun packages -> BenchJson.tryProperty "" packages)
+                          |> Option.bind (fun rootPackage -> BenchJson.tryProperty "dependencies" rootPackage)
+                          |> Option.bind (fun dependencies -> BenchJson.tryProperty "ghc-proxy" dependencies)
+                          |> BenchJson.stringValue
+                      let install =
+                          BenchJson.tryProperty "packages" rootElement
+                          |> Option.bind (fun packages -> BenchJson.tryProperty "node_modules/ghc-proxy" packages)
+                      let version = install |> Option.bind (fun value -> BenchJson.tryProperty "version" value) |> BenchJson.stringValue
+                      let resolved = install |> Option.bind (fun value -> BenchJson.tryProperty "resolved" value) |> BenchJson.stringValue
+                      declared = Some BenchBaseline.PinnedVersion
+                      && version = Some BenchBaseline.PinnedVersion
+                      && (resolved |> Option.exists (fun url -> BenchJson.containsOrdinal url "registry.npmjs.org"))
+                  with _ -> false
               (BenchBaseline.PinnedVersion = "0.12.6"
+               && packageOk
+               && lockOk
                && BenchJson.containsOrdinal entry "ghc-proxy"
                && BenchJson.containsOrdinal entry "main.mjs"),
-              sprintf "pin=%s entryMatches=%b" BenchBaseline.PinnedVersion (BenchJson.containsOrdinal entry "main.mjs"))
+              sprintf "pin=%s package=%b lock=%b entryMatches=%b" BenchBaseline.PinnedVersion packageOk lockOk (BenchJson.containsOrdinal entry "main.mjs"))
           "bench.stamp-marker", lazy (
               let stripped = BenchJson.stripStampMarker "prefix[[ghcp-send=00000000000000000042]]suffix"
               let partial = BenchJson.stripStampMarker "prefix[[ghcp-send=42]]suffix"
               (stripped = "prefixsuffix" && partial = "prefix[[ghcp-send=42]]suffix"),
-              sprintf "stripped=%s partial=%s" stripped partial) ]
+              sprintf "stripped=%s partial=%s" stripped partial)
+          "bench.floor-limited", lazy (
+              let floor = 45236.0
+              let ghcp : BenchStatistics.Interval = { Estimate = 452.0; Lower = 451.0; Upper = 491.7 }
+              let other : BenchStatistics.Interval = { Estimate = 742.3; Lower = 740.0; Upper = 744.0 }
+              let limited = BenchStatistics.floorLimited ghcp.Upper floor
+              let ratio = BenchStatistics.floorLimitedRatio other.Estimate floor
+              (limited
+               && not (BenchStatistics.floorLimited 50000.0 floor)
+               && System.Math.Abs(ratio - 742.3 / floor) < 1e-9
+               && not (BenchStatistics.meetsTarget ratio)
+               && BenchStatistics.meetsTarget 100.0),
+              sprintf "limited=%b ratio=%.6f" limited ratio)
+          "bench.report-floor-limited", lazy (
+              let macroJson =
+                  """{"schema_version":2,"kind":"macro","source":{"commit":"c","dirty":false},"scenario":"S1","concurrency":1,"duration_seconds":1,"repetitions":2,"runtime_identifier":"win-x64","machine":"quiet-host","os":"Linux","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","mode":"stream","floor_us":45236.0,"comparisons":{"node":{"p50":{"estimate":742.3,"lower":1.0,"upper":2.0},"ttfb_p50":{"estimate":10.0,"lower":1.0,"upper":2.0},"event_p99":{"estimate":20.0,"lower":1.0,"upper":2.0},"ratio_p50":{"estimate":1.52,"lower":1.51,"upper":1.53},"floor_limited_p50":true,"floor_limited_ratio_p50":0.02,"target_met":false,"samples_insufficient":true,"samples_reason":"insufficient samples (2 requests < 20)"}},"targets":{"node":{"gc":{"status":"n/a","reason":"pipe-buffered"}},"bun":{}}}"""
+              let rendered = BenchReport.render [ "m.json", macroJson ]
+              let checks =
+                  [ BenchJson.containsOrdinal rendered ">= 0.02x (floor-limited)"
+                    BenchJson.containsOrdinal rendered "target not met"
+                    BenchJson.containsOrdinal rendered "n/a (insufficient samples (2 requests < 20))"
+                    BenchJson.containsOrdinal rendered "node n/a (pipe-buffered)"
+                    BenchJson.containsOrdinal rendered "bun n/a (no stable GC source)" ]
+              checks |> List.forall id, sprintf "checks=%A" checks) ]

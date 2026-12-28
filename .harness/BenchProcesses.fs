@@ -219,7 +219,7 @@ module BenchProcesses =
                 [ "NODE_USE_ENV_PROXY", Some "1"
                   "NODE_EXTRA_CA_CERTS", Some caPath ]
             | Bun ->
-                [ "NODE_EXTRA_CA_CERTS", Some caPath ]
+                [ ("NODE_EXTRA_CA_CERTS", Some caPath) ]
         cleared @ baseEnvironment @ targetEnvironment
 
     let startMock
@@ -493,39 +493,42 @@ module BenchProcesses =
             processLine current
         count, pauseTotal
 
-    let readTraceGcDelta (logPath: string) (offset: int64) : int * float =
-        if not (File.Exists logPath) then
-            0, 0.0
-        else
-            try
-                let bytes = File.ReadAllBytes logPath
-                let start = int (min offset (int64 bytes.Length))
-                let length = bytes.Length - start
-                if length <= 0 then
-                    0, 0.0
-                else
-                    parseTraceGcText (Encoding.UTF8.GetString(bytes, start, length))
-            with _ ->
-                0, 0.0
+    type AffinityPlan =
+        { Applied: bool
+          ProxyCores: int list
+          MockCores: int list
+          ClientCores: int list
+          Reason: string }
 
-    let readTraceGcRange (logPath: string) (startByte: int64) (endByte: int64) : int * float =
-        if not (File.Exists logPath) then
-            0, 0.0
-        else
-            try
-                let bytes = File.ReadAllBytes logPath
-                let start = int (min (max 0L startByte) (int64 bytes.Length))
-                let finish = int (min (max startByte endByte) (int64 bytes.Length))
-                let length = finish - start
-                if length <= 0 then
-                    0, 0.0
-                else
-                    parseTraceGcText (Encoding.UTF8.GetString(bytes, start, length))
-            with _ ->
-                0, 0.0
+    let affinityMask (cores: int list) : nativeint =
+        cores
+        |> List.fold (fun mask core -> mask ||| (1L <<< core)) 0L
+        |> nativeint
 
-    let logLength (child: Proc.ChildProcess) : int64 =
-        try
-            if File.Exists child.LogPath then FileInfo(child.LogPath).Length else 0L
-        with _ ->
-            0L
+    let planAffinity (proxyCores: int) : AffinityPlan =
+        let logical = Environment.ProcessorCount
+        let supported = OperatingSystem.IsWindows() || OperatingSystem.IsLinux()
+        if proxyCores <= 0 then
+            { Applied = false
+              ProxyCores = []
+              MockCores = []
+              ClientCores = []
+              Reason = "disabled" }
+        elif not supported then
+            { Applied = false
+              ProxyCores = []
+              MockCores = []
+              ClientCores = []
+              Reason = "unsupported platform" }
+        elif logical < proxyCores + 2 then
+            { Applied = false
+              ProxyCores = []
+              MockCores = []
+              ClientCores = []
+              Reason = sprintf "fewer than %d logical cores" (proxyCores + 2) }
+        else
+            { Applied = true
+              ProxyCores = [ 0 .. proxyCores - 1 ]
+              MockCores = [ proxyCores ]
+              ClientCores = [ proxyCores + 1 .. logical - 1 ]
+              Reason = "disjoint processor masks" }

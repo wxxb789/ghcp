@@ -13,10 +13,6 @@ module BenchJson =
         { ChatTokenField: bool
           StripStampMarkers: bool }
 
-    let defaultOptions =
-        { ChatTokenField = false
-          StripStampMarkers = false }
-
     /// Measurement-option suffix that keeps M1/M2, M2(c), M3/M4 and M5 result files distinct.
     let resultVariant
         (stampEvents: bool)

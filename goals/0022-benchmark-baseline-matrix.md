@@ -46,13 +46,15 @@ baseline, and the CI workflow landing together.
   fallback (pinned-commit patched build) stays unused and labeled.
 - **Bun:** host Bun `1.5.0` is used when present; its column is `n/a` with the observed reason when
   Bun is absent or rejects the TLS-front setup. `bench.yml` installs Bun with pinned
-  `oven-sh/setup-bun` and Node 26 with pinned `actions/setup-node`.
+  `oven-sh/setup-bun` (`bun-version: "1.5.0"`) and Node `26.15.1` with pinned
+  `actions/setup-node`.
 - **M4 sources:** ghcp `GET /_ghcp/runtime-stats` (opt-in `--runtime-stats`, loopback-only):
   `{schema_version, allocated_bytes, gen0, gen1, gen2, gc_pause_ms, working_set_bytes}` from
   `GC.GetTotalAllocatedBytes(true)`, `GC.CollectionCount(0..2)`, `GC.GetTotalPauseDuration()` and
-  `Environment.WorkingSet`; snapshots bracket the measured window in `LoadClient`. Node: GC count and
-  pause parsed from `--trace-gc` output between measured-window byte offsets. Bun: `n/a` unless a
-  stable source appears. Micro: BenchmarkDotNet `[MemoryDiagnoser]` bytes/op.
+  `Environment.WorkingSet`; snapshots bracket the measured window in `LoadClient`. Node: `n/a` with
+  the observed reason (`--trace-gc` writes to a pipe-buffered stdout; no file redirect in this
+  slice, so no fabricated zero count) until a stable capture exists. Bun: `n/a` unless a stable
+  source appears. Micro: BenchmarkDotNet `[MemoryDiagnoser]` bytes/op.
 - **Micro NativeAOT:** `bench micro --aot` passes `--runtimes nativeaot10.0` to the net10.0
   BenchmarkDotNet project (BenchmarkDotNet 0.15.8 `NativeAot10` toolchain), alongside the JIT default.
 - **Single-PR evidence policy (owner 2026-12-28):** mutation red/green logs and generated evidence
@@ -173,7 +175,7 @@ positive + missing/extra/wrong-kind/duplicate negatives).
 | M1 overhead non-stream p50/p99 | `bench macro --scenario S1,S3 --target all --concurrency 1,32 --duration 30 --warmup-seconds 10 --repetitions 5 --queue-concurrency 32 --proxy-cores 2` | 5 interleaved repetitions; `direct` first each rotation; p50/p99 overhead CIs; ratio vs Node/Bun uses `ratioIntervals` with lower bound; target met only if lower bound >= 100x; floor-limited label when ghcp p50 CI upper < floor |
 | M2 SSE TTFB/completion/per-event | `bench macro --scenario S2,S4,S5,S6,S7 --target all --concurrency 1,32 --duration 30 --warmup-seconds 10 --repetitions 5 --stamp-events --queue-concurrency 32 --proxy-cores 2`; M2(c): same with `--inter-event 5 --concurrency 1 --duration 30 --warmup-seconds 10 --repetitions 5 --stamp-events` | TTFB p50/p99 and completion (latency) intervals per target; event p99 interval when `--inter-event > 0`; mock `inter_event_ms` recorded; floor-limited rule applies |
 | M3 throughput saturation | `bench macro --scenario S1 --target all --sweep --duration 30 --warmup-seconds 10 --repetitions 5 --queue-concurrency 512 --proxy-cores 2 --runtime-stats` | one result file per `c` in 1,2,4,8,16,32,64,128,256,512; error rate < 0.1%; report max sustained req/s and req/s per proxy CPU-second; proxy pinned to 2 cores (label unpinned on macOS or <4 logical cores) |
-| M4 GC work | ghcp: `bench macro --scenario S1 --target direct,ghcp --concurrency 1 --duration 30 --warmup-seconds 10 --repetitions 5 --runtime-stats --label "M4 ghcp"`; Node: `bench macro --scenario S1 --target direct,node --concurrency 1 --duration 30 --warmup-seconds 10 --repetitions 5 --trace-gc --label "M4 node"`; micro: `bench micro --job short` and `bench micro --aot --job short` | ghcp `allocated_bytes_per_request`, GC count/pause per 100k from snapshots; Node GC count/pause per 100k from trace window; Bun n/a; zero GC prints `0 GCs in N requests` and floor-limited ratio, never divides by zero; micro thresholds S1 <= 4,096 B, S2 <= 256 B |
+| M4 GC work | ghcp: `bench macro --scenario S1 --target direct,ghcp --concurrency 1 --duration 30 --warmup-seconds 10 --repetitions 5 --runtime-stats --label "M4 ghcp"`; Node: `bench macro --scenario S1 --target direct,node --concurrency 1 --duration 30 --warmup-seconds 10 --repetitions 5 --trace-gc --label "M4 node"`; micro: `bench micro --job short` and `bench micro --aot --job short` | ghcp `allocated_bytes_per_request`, GC count/pause per 100k from snapshots; Node `gc {status:"n/a", reason}` with the observed pipe-buffering reason (no fabricated zero; file redirect is required before claiming a count); Bun n/a; zero GC prints `0 GCs in N requests` and floor-limited ratio, never divides by zero; micro thresholds S1 <= 4,096 B, S2 <= 256 B |
 | M5 steady-state RSS | `bench macro --scenario S1 --target all --concurrency 32 --duration 30 --warmup-seconds 10 --repetitions 5 --steady-seconds 60 --queue-concurrency 32 --label "M5 steady"` | `rss.idle_bytes` after startup before traffic, `rss.steady_bytes` after 60 s at c=32 on S1, `rss.final_bytes` after measured windows; report RSS ratio vs Node/Bun |
 | M6 cold start | `bench cold-start --target all --runs 20 --timeout 30` | spawn -> first 200 of S1 with 1 ms connect polling; 20 runs each; fresh isolated HOME per run; includes credential load, token exchange through TLS front, model catalog and editor-version lookup; p50/p95/min/max/errors; target >= 100x vs Node; Bun n/a if absent |
 | M7 binary / install size | `bench size [--rid <rid>] [--no-publish]` | ghcp published single-file bytes; ghc-proxy package = `node_modules` (dist + prod deps); with node; with bun; ratios; Bun n/a if absent |
@@ -205,11 +207,16 @@ absolute_candidates [{path, exists}], path_removed_directories, headline}`, `flo
 `event_latency_us` / `measured_requests`, totals `total_measured_requests`, `errors`, `events`,
 `total_elapsed_ms`, `requests_per_second`, `cpu {cpu_ms, cpu_seconds, requests_per_cpu_second}`,
 `rss {idle_bytes, final_bytes, steady_bytes}`, optional `gc {count, requests, pause_ms,
-pause_ms_per_100k_requests, gen0..2, allocated_bytes, allocated_bytes_per_request, source}` and
+pause_ms_per_100k_requests, gen0..2, allocated_bytes, allocated_bytes_per_request, source}` or `gc
+{status:"n/a", reason, source}`, and
 `status:"n/a", reason` for unavailable Bun), top-level `overhead_us {p50, p99}`,
 `baseline_overhead_us {p50, p99}` (ghcp vs direct, for `bench compare`), top-level
 `gc {count, requests}` when ghcp stats exist. Cold-start and size carry their target sections as
-defined by the commands. No timestamp fields, temp paths or host-absolute paths in JSON.
+defined by the commands. Comparison objects add `floor_limited_p50`, `floor_limited_ratio_p50`,
+`target_met` (100x only on the lower CI bound; floor-limited uses `other_overhead / floor`),
+`samples_insufficient`/`samples_reason` when either side has fewer than 20 measured requests, and
+`event_p99_status:"n/a"`/`event_p99_reason` for insufficient or negative-lower-CI event intervals.
+No timestamp fields, temp paths or host-absolute paths in JSON.
 
 Statistics (binding): 10,000 bootstrap resamples, fixed seed `20260102`, 95% CIs, stratified by
 repetition; point estimate is the raw pooled quantile difference; ratio CIs use the same resamples
@@ -240,7 +247,7 @@ and in `bench/fixtures/compare/` goldens.
   micro [--aot] | compare | report` with the options in the matrix.
 - `.github/workflows/bench.yml`: `workflow_dispatch` inputs scenario, target, concurrency, duration,
   warmup_seconds, repetitions, cold_runs; `ubuntu-latest`; pinned checkout/setup-dotnet(10.0.405)/
-  setup-node(26)/setup-bun; runs baseline-setup, equivalence all, macro (inputs, `--no-publish`),
+  setup-node(26.15.1)/setup-bun(1.5.0); runs baseline-setup, equivalence all, macro (inputs, `--no-publish`),
   cold-start (inputs, `--no-publish`), size, report; uploads `bench/results/*.json` and
   `docs/perf/report.md`; read-only permissions and telemetry opt-outs per `workflow-guard`.
 - PR CI runs `bench micro --job dry` as before; bench.yml is dispatch-only.

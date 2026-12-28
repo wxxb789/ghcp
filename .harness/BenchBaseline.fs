@@ -15,9 +15,6 @@ module BenchBaseline =
     [<Literal>]
     let ManifestDirectory = "bench/baseline"
 
-    [<Literal>]
-    let BaselineRelativeDirectory = "artifacts/baseline"
-
     let baselineDirectory (root: string) : string =
         Path.Combine(root, "artifacts", "baseline")
 

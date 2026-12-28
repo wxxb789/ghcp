@@ -86,6 +86,7 @@ module BenchMacro =
           mutable Gen2: int
           mutable Requests: int
           mutable Measured: bool
+          mutable Unavailable: string option
           Source: string }
 
     let private newGcAccumulator (source: string) : GcAccumulator =
@@ -97,6 +98,7 @@ module BenchMacro =
           Gen2 = 0
           Requests = 0
           Measured = false
+          Unavailable = None
           Source = source }
 
     let private addGhcpGc (accumulator: GcAccumulator) (before: BenchProcesses.RuntimeStatsSnapshot) (after: BenchProcesses.RuntimeStatsSnapshot) (requests: int) : unit =
@@ -109,12 +111,6 @@ module BenchMacro =
         accumulator.Count <- accumulator.Count + gen0 + gen1 + gen2
         accumulator.PauseMs <- accumulator.PauseMs + max 0.0 (after.GcPauseMs - before.GcPauseMs)
         accumulator.AllocatedBytes <- accumulator.AllocatedBytes + max 0L (after.AllocatedBytes - before.AllocatedBytes)
-        accumulator.Requests <- accumulator.Requests + requests
-        accumulator.Measured <- true
-
-    let private addNodeGc (accumulator: GcAccumulator) (count: int) (pauseMs: float) (requests: int) : unit =
-        accumulator.Count <- accumulator.Count + count
-        accumulator.PauseMs <- accumulator.PauseMs + pauseMs
         accumulator.Requests <- accumulator.Requests + requests
         accumulator.Measured <- true
 
@@ -136,46 +132,6 @@ module BenchMacro =
           Child: Proc.ChildProcess
           Port: int
           Isolation: BenchProcesses.Isolation }
-
-    type private AffinityPlan =
-        { Applied: bool
-          ProxyCores: int list
-          MockCores: int list
-          ClientCores: int list
-          Reason: string }
-
-    let private maskOf (cores: int list) : nativeint =
-        cores
-        |> List.fold (fun mask core -> mask ||| (1L <<< core)) 0L
-        |> nativeint
-
-    let private planAffinity (proxyCores: int) : AffinityPlan =
-        let logical = Environment.ProcessorCount
-        let supported = OperatingSystem.IsWindows() || OperatingSystem.IsLinux()
-        if proxyCores <= 0 then
-            { Applied = false
-              ProxyCores = []
-              MockCores = []
-              ClientCores = []
-              Reason = "disabled" }
-        elif not supported then
-            { Applied = false
-              ProxyCores = []
-              MockCores = []
-              ClientCores = []
-              Reason = "unsupported platform" }
-        elif logical < proxyCores + 2 then
-            { Applied = false
-              ProxyCores = []
-              MockCores = []
-              ClientCores = []
-              Reason = sprintf "fewer than %d logical cores" (proxyCores + 2) }
-        else
-            { Applied = true
-              ProxyCores = [ 0 .. proxyCores - 1 ]
-              MockCores = [ proxyCores ]
-              ClientCores = [ proxyCores + 1 .. logical - 1 ]
-              Reason = "disjoint processor masks" }
 
     let private directBodyPath (scenario: BenchEquivalence.Scenario) : string =
         let directory = Repo.parentDirectory scenario.RequestPath
@@ -377,6 +333,12 @@ module BenchMacro =
                     writer.WriteNull "allocated_bytes_per_request"
             writer.WriteString("source", gc.Source)
             writer.WriteEndObject()
+        | Some gc when gc.Unavailable.IsSome ->
+            writer.WriteStartObject "gc"
+            writer.WriteString("status", "n/a")
+            writer.WriteString("reason", gc.Unavailable.Value)
+            writer.WriteString("source", gc.Source)
+            writer.WriteEndObject()
         | _ -> ()
         writer.WriteStartArray "repetitions"
         for samples in run.Samples do
@@ -408,7 +370,7 @@ module BenchMacro =
         (concurrency: int)
         (queueConcurrency: int)
         (stampEvents: bool)
-        (affinityPlan: AffinityPlan)
+        (affinityPlan: BenchProcesses.AffinityPlan)
         (affinityApplied: bool)
         (isolation: BenchProcesses.Isolation)
         (runtimes: Map<string, string>)
@@ -521,9 +483,28 @@ module BenchMacro =
             match floorUs with
             | Some value -> writer.WriteNumber("floor_us", round3 value)
             | None -> writer.WriteNull "floor_us"
+            let floorValue = floorUs |> Option.defaultValue nan
+            let ghcpP50Upper =
+                comparisons
+                |> List.tryFind (fun (name, _, _, _, _) -> name = "ghcp")
+                |> Option.bind (fun (_, latency, _, _, _) -> latency)
+                |> Option.map (fun intervals -> intervals[0].Upper)
+            let requestsFor (name: string) : int =
+                targetRuns
+                |> List.tryFind (fun run -> run.Name = name)
+                |> Option.map (fun run -> run.Documents |> Seq.sumBy (fun document -> totalInteger "measured_requests" [ document ]))
+                |> Option.defaultValue 0
+            let directRequests = requestsFor "direct"
             writer.WriteStartObject "comparisons"
             for (name, latency, ttfb, eventLatency, otherLatency) in comparisons do
                 writer.WriteStartObject name
+                let targetRequests = requestsFor name
+                let minimumRequests = min targetRequests directRequests
+                if minimumRequests < BenchStatistics.MinimumRequests then
+                    writer.WriteBoolean("samples_insufficient", true)
+                    writer.WriteString(
+                        "samples_reason",
+                        sprintf "insufficient samples (%d requests < %d)" minimumRequests BenchStatistics.MinimumRequests)
                 match latency with
                 | Some intervals ->
                     writeInterval writer "p50" intervals[0]
@@ -538,11 +519,35 @@ module BenchMacro =
                 | Some intervals ->
                     writeInterval writer "event_p50" intervals[0]
                     writeInterval writer "event_p99" intervals[1]
+                    if minimumRequests < BenchStatistics.MinimumRequests then
+                        writer.WriteString("event_p99_status", "n/a")
+                        writer.WriteString(
+                            "event_p99_reason",
+                            sprintf "insufficient samples (%d requests < %d)" minimumRequests BenchStatistics.MinimumRequests)
+                    elif not (finite intervals[1].Lower) || intervals[1].Lower < 0.0 then
+                        writer.WriteString("event_p99_status", "n/a")
+                        writer.WriteString("event_p99_reason", "unstable interval (event p99 lower CI < 0)")
                 | None -> ()
                 match otherLatency with
                 | Some intervals ->
                     writeInterval writer "ratio_p50" intervals[0]
                     writeInterval writer "ratio_p99" intervals[1]
+                    if name <> "ghcp" then
+                        let floorLimited =
+                            match ghcpP50Upper with
+                            | Some upper -> BenchStatistics.floorLimited upper floorValue
+                            | None -> false
+                        let floorRatio =
+                            match latency with
+                            | Some latencyIntervals -> BenchStatistics.floorLimitedRatio latencyIntervals[0].Estimate floorValue
+                            | None -> nan
+                        writer.WriteBoolean("floor_limited_p50", floorLimited)
+                        if floorLimited && finite floorRatio then
+                            writer.WriteNumber("floor_limited_ratio_p50", round3 floorRatio)
+                        else
+                            writer.WriteNull "floor_limited_ratio_p50"
+                        let lowerBound = if floorLimited then floorRatio else intervals[0].Lower
+                        writer.WriteBoolean("target_met", BenchStatistics.meetsTarget lowerBound)
                 | None -> ()
                 writer.WriteEndObject()
             writer.WriteEndObject()
@@ -601,8 +606,8 @@ module BenchMacro =
         let sslDirectory = Path.Combine(mockRunDirectory, "tls")
         Directory.CreateDirectory sslDirectory |> ignore
         let proxyCores = options.ProxyCores
-        let affinityPlan = planAffinity proxyCores
-        let stampEvents = options.StampEvents || scenario.Mode = "stream"
+        let affinityPlan = BenchProcesses.planAffinity proxyCores
+        let stampEvents = options.StampEvents || options.InterEventMs > 0
         let children = ResizeArray<Proc.ChildProcess>()
         let mutable mock: BenchProcesses.MockProcess option = None
         let proxies = System.Collections.Generic.Dictionary<string, ProxyRuntime>()
@@ -625,7 +630,7 @@ module BenchMacro =
             children.Add mockProcess.Child
             let mutable affinityApplied = affinityPlan.Applied
             if affinityPlan.Applied then
-                let mockOk = Proc.setAffinity mockProcess.Child (maskOf affinityPlan.MockCores)
+                let mockOk = Proc.setAffinity mockProcess.Child (BenchProcesses.affinityMask affinityPlan.MockCores)
                 if not mockOk then affinityApplied <- false
             let isolationByTarget = System.Collections.Generic.Dictionary<string, BenchProcesses.Isolation>()
             let startFor (target: BenchProcesses.Target) : Result<ProxyRuntime option, string> =
@@ -638,7 +643,7 @@ module BenchMacro =
                     let child =
                         BenchProcesses.startProxy root artifacts.Ghcp target isolation mockProcess.CaPath frontPort port options.RuntimeStats options.TraceGc
                     if affinityPlan.Applied then
-                        if not (Proc.setAffinity child (maskOf affinityPlan.ProxyCores)) then affinityApplied <- false
+                        if not (Proc.setAffinity child (BenchProcesses.affinityMask affinityPlan.ProxyCores)) then affinityApplied <- false
                     children.Add child
                     isolationByTarget[BenchProcesses.targetName target] <- isolation
                     Ok(Some { Target = target; Child = child; Port = port; Isolation = isolation })
@@ -653,7 +658,7 @@ module BenchMacro =
                         let port = Proc.findFreePort ()
                         let child = BenchProcesses.startProxy root "" target isolation mockProcess.CaPath frontPort port false (target = BenchProcesses.Node && options.TraceGc)
                         if affinityPlan.Applied then
-                            if not (Proc.setAffinity child (maskOf affinityPlan.ProxyCores)) then affinityApplied <- false
+                            if not (Proc.setAffinity child (BenchProcesses.affinityMask affinityPlan.ProxyCores)) then affinityApplied <- false
                         children.Add child
                         isolationByTarget[name] <- isolation
                         Ok(Some { Target = target; Child = child; Port = port; Isolation = isolation })
@@ -690,7 +695,11 @@ module BenchMacro =
                           Gc =
                             match target with
                             | BenchProcesses.Ghcp when options.RuntimeStats -> Some(newGcAccumulator "runtime-stats")
-                            | BenchProcesses.Node when options.TraceGc -> Some(newGcAccumulator "trace-gc")
+                            | BenchProcesses.Node when options.TraceGc ->
+                                let accumulator = newGcAccumulator "trace-gc"
+                                accumulator.Unavailable <-
+                                    Some "node --trace-gc writes to a pipe-buffered stdout; not measurable without a file redirect"
+                                Some accumulator
                             | _ -> None
                           RssIdle = None
                           RssFinal = None
@@ -698,7 +707,7 @@ module BenchMacro =
                           CpuMs = 0.0
                           CpuMeasured = false })
                 let runsByName = targetRuns |> List.map (fun run -> run.Name, run) |> Map.ofList
-                let clientMask = if affinityPlan.Applied && affinityApplied then Some(maskOf affinityPlan.ClientCores) else None
+                let clientMask = if affinityPlan.Applied && affinityApplied then Some(BenchProcesses.affinityMask affinityPlan.ClientCores) else None
                 let resultDirectory = Path.Combine(tempRoot, "load")
                 Directory.CreateDirectory resultDirectory |> ignore
                 // Idle RSS after startup, before any request reaches a proxy.
@@ -735,10 +744,6 @@ module BenchMacro =
                                 BenchProcesses.fetchRuntimeStats proxies[name].Port
                             else
                                 None
-                        let logBefore =
-                            match target with
-                            | BenchProcesses.Node when options.TraceGc -> BenchProcesses.logLength proxies[name].Child
-                            | _ -> 0L
                         let cpuBefore =
                             match target with
                             | BenchProcesses.Ghcp
@@ -761,10 +766,6 @@ module BenchMacro =
                                 BenchProcesses.fetchRuntimeStats proxies[name].Port
                             else
                                 None
-                        let logAfter =
-                            match target with
-                            | BenchProcesses.Node when options.TraceGc -> BenchProcesses.logLength proxies[name].Child
-                            | _ -> 0L
                         let cpuAfter =
                             match target with
                             | BenchProcesses.Ghcp
@@ -773,12 +774,6 @@ module BenchMacro =
                             | BenchProcesses.Direct -> None
                         (match statsBefore, statsAfter, run.Gc with
                          | Some before, Some after, Some gc -> addGhcpGc gc before after requests
-                         | _ -> ())
-                        (match target, run.Gc with
-                         | BenchProcesses.Node, Some gc when options.TraceGc ->
-                             let logPath = proxies[name].Child.LogPath
-                             let (count, pause) = BenchProcesses.readTraceGcRange logPath logBefore logAfter
-                             addNodeGc gc count pause requests
                          | _ -> ())
                         (match cpuBefore, cpuAfter with
                          | Some before, Some after ->

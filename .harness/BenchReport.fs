@@ -144,6 +144,28 @@ module BenchReport =
                 (fixed2 (tryProperty "upper" interval))
         | None -> missing
 
+    let private ratioCell (comparison: JsonElement) : string =
+        match tryProperty "floor_limited_p50" comparison with
+        | Some value when value.ValueKind = JsonValueKind.True ->
+            sprintf ">= %sx (floor-limited)" (fixed2 (tryProperty "floor_limited_ratio_p50" comparison))
+        | _ -> intervalCell "ratio_p50" comparison
+
+    let private targetCell (comparison: JsonElement) : string =
+        match tryProperty "target_met" comparison with
+        | Some value when value.ValueKind = JsonValueKind.True -> "met"
+        | Some value when value.ValueKind = JsonValueKind.False -> "not met"
+        | _ -> missing
+
+    let private insufficientReason (comparison: JsonElement) : string option =
+        match tryProperty "samples_insufficient" comparison with
+        | Some value when value.ValueKind = JsonValueKind.True ->
+            let reason =
+                match tryProperty "samples_reason" comparison with
+                | Some value when value.ValueKind = JsonValueKind.String -> value.GetString()
+                | _ -> "insufficient samples"
+            Some reason
+        | _ -> None
+
     let private macroRows (rows: Row list) = rows |> List.filter (fun row -> row.Kind = "macro")
 
     let private legacyRows (rows: Row list) =
@@ -164,14 +186,22 @@ module BenchReport =
                     else
                         match tryProperty "ratio_p50" comparison with
                         | Some interval ->
+                            let ratio =
+                                if (tryProperty "floor_limited_p50" comparison |> Option.exists (fun value -> value.ValueKind = JsonValueKind.True)) then
+                                    sprintf ">= %sx (floor-limited)" (fixed2 (tryProperty "floor_limited_ratio_p50" comparison))
+                                else
+                                    sprintf
+                                        "%sx [%s, %s]"
+                                        (fixed2 (tryProperty "estimate" interval))
+                                        (fixed2 (tryProperty "lower" interval))
+                                        (fixed2 (tryProperty "upper" interval))
                             [ sprintf
-                                  "%s c=%s %s ratio p50 %sx [%s, %s]"
+                                  "%s c=%s %s ratio p50 %s, target %s"
                                   row.Scenario
                                   row.Concurrency
                                   name
-                                  (fixed2 (tryProperty "estimate" interval))
-                                  (fixed2 (tryProperty "lower" interval))
-                                  (fixed2 (tryProperty "upper" interval)) ]
+                                  ratio
+                                  (targetCell comparison) ]
                         | None -> []))
         if entries.IsEmpty then missing else String.Join("; ", entries)
 
@@ -182,17 +212,30 @@ module BenchReport =
             |> List.collect (fun row ->
                 comparisons row
                 |> List.collect (fun (name, comparison) ->
-                    let parts = ResizeArray<string>()
-                    match tryProperty "ttfb_p50" comparison with
-                    | Some _ -> parts.Add("ttfb_p50 " + intervalCell "ttfb_p50" comparison)
-                    | None -> ()
-                    match tryProperty "event_p99" comparison with
-                    | Some _ -> parts.Add("event_p99 " + intervalCell "event_p99" comparison)
-                    | None -> ()
-                    match tryProperty "p50" comparison with
-                    | Some _ -> parts.Add("completion_p50 " + intervalCell "p50" comparison)
-                    | None -> ()
-                    if parts.Count = 0 then [] else [ sprintf "%s c=%s %s %s" row.Scenario row.Concurrency name (String.Join(", ", parts)) ]))
+                    match insufficientReason comparison with
+                    | Some reason ->
+                        [ sprintf "%s c=%s %s n/a (%s)" row.Scenario row.Concurrency name reason ]
+                    | None ->
+                        let parts = ResizeArray<string>()
+                        match tryProperty "ttfb_p50" comparison with
+                        | Some _ -> parts.Add("ttfb_p50 " + intervalCell "ttfb_p50" comparison)
+                        | None -> ()
+                        match tryProperty "event_p99" comparison with
+                        | Some _ ->
+                            match tryProperty "event_p99_status" comparison with
+                            | Some status when text (Some status) = "n/a" ->
+                                let reason =
+                                    match tryProperty "event_p99_reason" comparison with
+                                    | Some value when value.ValueKind = JsonValueKind.String -> value.GetString()
+                                    | _ -> "not measurable"
+                                parts.Add(
+                                    "event_p99 n/a (" + reason + ")")
+                            | _ -> parts.Add("event_p99 " + intervalCell "event_p99" comparison)
+                        | None -> ()
+                        match tryProperty "p50" comparison with
+                        | Some _ -> parts.Add("completion_p50 " + intervalCell "p50" comparison)
+                        | None -> ()
+                        if parts.Count = 0 then [] else [ sprintf "%s c=%s %s %s" row.Scenario row.Concurrency name (String.Join(", ", parts)) ]))
         if entries.IsEmpty then missing else String.Join("; ", entries)
 
     let private measuredM3 (rows: Row list) : string =
@@ -214,14 +257,25 @@ module BenchReport =
             macroRows rows
             |> List.choose (fun row ->
                 let parts = ResizeArray<string>()
+                let hasGc = targetEntries row |> List.exists (fun (_, target) -> tryProperty "gc" target |> Option.isSome)
                 for (name, target) in targetEntries row do
                     match tryProperty "gc" target with
                     | Some gc when gc.ValueKind = JsonValueKind.Object ->
-                        let count = fixed0 (tryProperty "count" gc)
-                        let requests = fixed0 (tryProperty "requests" gc)
-                        let pause = fixed2 (tryProperty "pause_ms_per_100k_requests" gc)
-                        let allocated = fixed1 (tryProperty "allocated_bytes_per_request" gc)
-                        parts.Add(sprintf "%s %s GC/%s req (pause %s ms/100k, alloc %s B/req)" name count requests pause allocated)
+                        match tryProperty "status" gc with
+                        | Some status when text (Some status) = "n/a" ->
+                            let reason =
+                                match tryProperty "reason" gc with
+                                | Some value when value.ValueKind = JsonValueKind.String -> value.GetString()
+                                | _ -> "not measurable"
+                            parts.Add(sprintf "%s n/a (%s)" name reason)
+                        | _ ->
+                            let count = fixed0 (tryProperty "count" gc)
+                            let requests = fixed0 (tryProperty "requests" gc)
+                            let pause = fixed2 (tryProperty "pause_ms_per_100k_requests" gc)
+                            let allocated = fixed1 (tryProperty "allocated_bytes_per_request" gc)
+                            parts.Add(sprintf "%s %s GC/%s req (pause %s ms/100k, alloc %s B/req)" name count requests pause allocated)
+                    | _ when hasGc && name = "bun" ->
+                        parts.Add("bun n/a (no stable GC source)")
                     | _ -> ()
                 if parts.Count = 0 then None else Some(sprintf "%s c=%s %s" row.Scenario row.Concurrency (String.Join("; ", parts))))
         if entries.IsEmpty then missing else String.Join("; ", entries)
@@ -368,7 +422,7 @@ module BenchReport =
         appendLine builder ""
         appendTable
             builder
-            [ "file"; "scenario"; "concurrency"; "target"; "p50"; "p99"; "ttfb_p50"; "event_p99"; "ratio_p50"; "ratio_p99"; "floor_us" ]
+            [ "file"; "scenario"; "concurrency"; "target"; "samples"; "p50"; "p99"; "ttfb_p50"; "event_p99"; "ratio_p50"; "ratio_p99"; "target"; "floor_us" ]
             (macroRows rows
              |> List.collect (fun row ->
                  let floor = text (tryProperty "floor_us" row.Json)
@@ -378,12 +432,14 @@ module BenchReport =
                        row.Scenario
                        row.Concurrency
                        name
+                       (defaultArg (insufficientReason comparison) "ok")
                        intervalCell "p50" comparison
                        intervalCell "p99" comparison
                        intervalCell "ttfb_p50" comparison
                        intervalCell "event_p99" comparison
-                       intervalCell "ratio_p50" comparison
+                       ratioCell comparison
                        intervalCell "ratio_p99" comparison
+                       targetCell comparison
                        floor ])))
         appendLine builder ""
         appendLine builder "## Legacy rows"

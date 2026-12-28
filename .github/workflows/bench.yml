@@ -65,10 +65,10 @@ jobs:
           dotnet-version: 10.0.405
       - uses: actions/setup-node@1e60f620b9541d16bece96c5465dc8ee9832be0b # v4.0.3
         with:
-          node-version: "26"
+          node-version: "26.15.1"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: latest
+          bun-version: "1.5.0"
       - name: Install pinned ghc-proxy baseline
         run: dotnet fsi build.fsx -- bench baseline-setup
       - name: Equivalence check (S1-S7)

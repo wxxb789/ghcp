@@ -269,6 +269,23 @@ module BenchStatistics =
 
     let ratio (baseline: float) (value: float) : float = baseline / value
 
+    [<Literal>]
+    let MinimumRequests = 20
+
+    let private finite (value: float) : bool =
+        not (Double.IsNaN value) && not (Double.IsInfinity value)
+
+    /// True when the ghcp overhead CI upper bound is below the resolution floor.
+    let floorLimited (ghcpOverheadUpper: float) (floor: float) : bool =
+        floor > 0.0 && finite ghcpOverheadUpper && ghcpOverheadUpper < floor
+
+    /// Lower-bound ratio when ghcp overhead is floor-limited: other overhead / floor.
+    let floorLimitedRatio (otherOverhead: float) (floor: float) : float =
+        if floor > 0.0 && finite otherOverhead then otherOverhead / floor else nan
+
+    /// The 100x target is met only when the ratio CI lower bound reaches it.
+    let meetsTarget (lowerBound: float) : bool = finite lowerBound && lowerBound >= 100.0
+
     let perHundredThousand (count: int) (requests: int) : float =
         if requests <= 0 then
             invalidArg (nameof requests) "requests must be positive"
