@@ -1,0 +1,82 @@
+[
+  {
+    "class": "DecisionsValidationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 28
+  },
+  {
+    "class": "DecisionsNativeTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 20
+  },
+  {
+    "class": "DecisionsRequestTranslationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 16
+  },
+  {
+    "class": "DecisionsResponseTranslationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 16
+  },
+  {
+    "class": "DecisionsErrorNormalizationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 16
+  },
+  {
+    "class": "SystemOneValidationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 12
+  },
+  {
+    "class": "SystemOneResponseTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 6
+  },
+  {
+    "class": "DecisionsModelAdmissionTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 7
+  },
+  {
+    "class": "DecisionsAdapterCountTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DecisionsFixtureManifestTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DecisionsThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DecisionsMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DecisionsProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DecisionsMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DecisionsRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 18
+  },
+  {
+    "class": "SystemOneRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 16
+  }
+]

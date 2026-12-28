@@ -82,6 +82,7 @@
 #load "SmokeDashboardRefresh.fs"
 #load "SmokeM365.fs"
 #load "SmokeEmbeddingsImages.fs"
+#load "SmokeDecisions.fs"
 #load "Smoke.fs"
 #load "AotTests.fs"
 #load "BenchMacro.fs"

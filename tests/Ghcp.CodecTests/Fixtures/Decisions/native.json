@@ -1,0 +1,252 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generator": "bun docs/evidence/0014b-decisions-systemone/probes/generate-decisions-translation.ts",
+  "cases": [
+    {
+      "name": "missing-name",
+      "input": {
+        "model": "old",
+        "input": "x",
+        "questions": [
+          {
+            "type": "predicate",
+            "instructions": "q"
+          }
+        ]
+      },
+      "model": "resolved",
+      "expected": {
+        "upstream": {
+          "model": "resolved",
+          "input": "x",
+          "questions": [
+            {
+              "type": "predicate",
+              "instructions": "q",
+              "name": "q0"
+            }
+          ]
+        },
+        "placeholders": [
+          [
+            "q0",
+            null
+          ]
+        ],
+        "restored": {
+          "model": "resolved",
+          "usage": {
+            "input_tokens": 1,
+            "output_tokens": 2
+          },
+          "answers": [
+            {
+              "type": "predicate",
+              "name": null,
+              "probability": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "duplicate-name",
+      "input": {
+        "model": "old",
+        "input": "x",
+        "questions": [
+          {
+            "type": "predicate",
+            "name": "dup",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "name": "dup",
+            "instructions": "p"
+          }
+        ]
+      },
+      "model": "resolved",
+      "expected": {
+        "upstream": {
+          "model": "resolved",
+          "input": "x",
+          "questions": [
+            {
+              "type": "predicate",
+              "name": "dup",
+              "instructions": "q"
+            },
+            {
+              "type": "predicate",
+              "name": "q1",
+              "instructions": "p"
+            }
+          ]
+        },
+        "placeholders": [
+          [
+            "q1",
+            "dup"
+          ]
+        ],
+        "restored": {
+          "model": "resolved",
+          "usage": {
+            "input_tokens": 1,
+            "output_tokens": 2
+          },
+          "answers": [
+            {
+              "type": "predicate",
+              "name": "dup",
+              "probability": 0.5
+            },
+            {
+              "type": "predicate",
+              "name": "dup",
+              "probability": 0.25
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "collision",
+      "input": {
+        "model": "old",
+        "input": "x",
+        "questions": [
+          {
+            "type": "predicate",
+            "name": "q1",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "instructions": "p"
+          },
+          {
+            "type": "predicate",
+            "name": "_q1",
+            "instructions": "r"
+          }
+        ]
+      },
+      "model": "resolved",
+      "expected": {
+        "upstream": {
+          "model": "resolved",
+          "input": "x",
+          "questions": [
+            {
+              "type": "predicate",
+              "name": "q1",
+              "instructions": "q"
+            },
+            {
+              "type": "predicate",
+              "instructions": "p",
+              "name": "__q1"
+            },
+            {
+              "type": "predicate",
+              "name": "_q1",
+              "instructions": "r"
+            }
+          ]
+        },
+        "placeholders": [
+          [
+            "__q1",
+            null
+          ]
+        ],
+        "restored": {
+          "model": "resolved",
+          "usage": {
+            "input_tokens": 1,
+            "output_tokens": 2
+          },
+          "answers": [
+            {
+              "type": "predicate",
+              "name": "q1",
+              "probability": 0.1
+            },
+            {
+              "type": "predicate",
+              "name": null,
+              "probability": 0.2
+            },
+            {
+              "type": "predicate",
+              "name": "_q1",
+              "probability": 0.3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "kept-unchanged",
+      "input": {
+        "model": "old",
+        "input": "x",
+        "questions": [
+          {
+            "type": "predicate",
+            "name": "alpha",
+            "instructions": "q"
+          },
+          {
+            "type": "predicate",
+            "name": "beta",
+            "instructions": "p"
+          }
+        ]
+      },
+      "model": "resolved",
+      "expected": {
+        "upstream": {
+          "model": "resolved",
+          "input": "x",
+          "questions": [
+            {
+              "type": "predicate",
+              "name": "alpha",
+              "instructions": "q"
+            },
+            {
+              "type": "predicate",
+              "name": "beta",
+              "instructions": "p"
+            }
+          ]
+        },
+        "placeholders": [],
+        "restored": {
+          "model": "resolved",
+          "usage": {
+            "input_tokens": 1,
+            "output_tokens": 2
+          },
+          "answers": [
+            {
+              "type": "predicate",
+              "name": "alpha",
+              "probability": 0.1
+            },
+            {
+              "type": "predicate",
+              "name": "beta",
+              "probability": 0.2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

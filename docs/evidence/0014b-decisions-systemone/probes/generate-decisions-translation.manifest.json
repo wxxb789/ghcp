@@ -1,0 +1,24 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "command": "bun docs/evidence/0014b-decisions-systemone/probes/generate-decisions-translation.ts",
+  "inputs": [
+    "goals/0014b-decisions-systemone.md",
+    "docs/evidence/0014b-decisions-systemone.md"
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Decisions/request-translation.json",
+      "sha256": "e2c391fcad0109e838cc32b60ecd712ff4ef3ae2bf46bac326ad64168c9dd7f1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Decisions/response-translation.json",
+      "sha256": "02d4285c8d7b769c1d67597324f0270698588132330ea51154cc860d737acb11"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Decisions/native.json",
+      "sha256": "791c30f966bd5a9305dd90b240c73576a6765e79886d3a5b645d9a73e81b0779"
+    }
+  ]
+}

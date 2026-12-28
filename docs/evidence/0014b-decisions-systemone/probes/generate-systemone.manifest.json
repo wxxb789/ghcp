@@ -1,0 +1,20 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "command": "bun docs/evidence/0014b-decisions-systemone/probes/generate-systemone.ts",
+  "inputs": [
+    "goals/0014b-decisions-systemone.md",
+    "docs/evidence/0014b-decisions-systemone.md"
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SystemOne/validation.json",
+      "sha256": "1a933bc299474df847d6cb6248abec0590f2d9a85b4e6f0cc055f4322253369b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SystemOne/response.json",
+      "sha256": "fefd3ed5fea753c01856f60a8af10ed3948f167cc4c872cc4ef7129526e7054b"
+    }
+  ]
+}

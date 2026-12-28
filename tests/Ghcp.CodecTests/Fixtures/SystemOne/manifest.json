@@ -1,0 +1,44 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generators": [
+    "bun docs/evidence/0014b-decisions-systemone/probes/generate-systemone.ts",
+    "bun docs/evidence/0014b-decisions-systemone/probes/generate-systemone-route.ts"
+  ],
+  "inputs": [
+    {
+      "path": "goals/0014b-decisions-systemone.md",
+      "sha256": "04fc3ed613d65260b54201b381a9a8c9be4f78a4a29dddd6c980fdcf840b31c0"
+    },
+    {
+      "path": "docs/evidence/0014b-decisions-systemone.md",
+      "sha256": "db02148b35d3bc940faa908b1387ea9db477ba62c2deedb33838fbb070a50bbd"
+    },
+    {
+      "path": "docs/evidence/0014b-decisions-systemone/probes/oracle-run.ts",
+      "sha256": "79edc40fd2760e794ffb042e535669147e8e9dbd165903a5726ac0070538e790"
+    },
+    {
+      "path": "docs/evidence/0014b-decisions-systemone/probes/generate-systemone.ts",
+      "sha256": "e2f2b0b7c3955d41e3e0f9825e8bbe822762fd87d6afb2cb6d96440c8695f904"
+    },
+    {
+      "path": "docs/evidence/0014b-decisions-systemone/probes/generate-systemone-route.ts",
+      "sha256": "50a548e672714a9d6a7932134475b8784909587f441be647d9ea1d555984c231"
+    }
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SystemOne/response.json",
+      "sha256": "fefd3ed5fea753c01856f60a8af10ed3948f167cc4c872cc4ef7129526e7054b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SystemOne/route/cases.json",
+      "sha256": "a998e730859e8ffec9ef2361136c6f5d3e65c429e9e9c8ff0961110387d50f3f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SystemOne/validation.json",
+      "sha256": "1a933bc299474df847d6cb6248abec0590f2d9a85b4e6f0cc055f4322253369b"
+    }
+  ]
+}

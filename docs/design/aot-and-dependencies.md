@@ -48,6 +48,10 @@ The analyzer host uses the selected SDK's own copies of Roslyn (`<RoslynTargetsP
 and FSharp.Compiler.Service (`<sdk>/FSharp/FSharp.Compiler.Service.dll`); neither is a NuGet package.
 `Markdig` is the only third-party parser package linked by the analyzer project.
 
+Goal 0014b adds no package and no serializer context: the Decisions and System One validators, native
+and translated wire adapters, and upstream error normalizer use the BCL, `Utf8JsonWriter`/`Utf8JsonReader`
+and the kernel JSON rewriters; all types were checked by the AOT/trim analyzers in the Codec AOT test build.
+
 Not used: Newtonsoft.Json, MediatR, AutoMapper, Polly (recovery semantics are bespoke and
 specified), Serilog, FluentValidation, YARP (passthrough needs patch ops and SSE frame patches; a
 dedicated forwarder is a few hundred lines), any `Microsoft.Identity.Client*` package (MSAL.NET,

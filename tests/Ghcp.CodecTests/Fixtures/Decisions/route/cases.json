@@ -1,0 +1,191 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generator": "bun docs/evidence/0014b-decisions-systemone/probes/generate-decisions-route.ts",
+  "cases": [
+    {
+      "name": "native-route-forwards-native-request",
+      "input": {
+        "model": "mock-decisions",
+        "input": "x",
+        "questions": [
+          {
+            "type": "predicate",
+            "instructions": "q"
+          }
+        ]
+      },
+      "resolvedModel": "mock.decisions",
+      "expected": {
+        "wire": "/v1/decisions",
+        "method": "POST",
+        "upstream": {
+          "model": "mock.decisions",
+          "input": "x",
+          "questions": [
+            {
+              "type": "predicate",
+              "instructions": "q",
+              "name": "q0"
+            }
+          ]
+        },
+        "placeholders": [
+          [
+            "q0",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "name": "translated-route-forwards-systemone-request",
+      "input": {
+        "model": "mock-systemone",
+        "input": "x",
+        "questions": [
+          {
+            "type": "choice",
+            "name": "pick",
+            "instructions": "q",
+            "choices": [
+              {
+                "value": "a",
+                "description": "first"
+              },
+              {
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "resolvedModel": "mock.systemone",
+      "expected": {
+        "wire": "/v1/systemone",
+        "method": "POST",
+        "upstream": {
+          "model": "mock-systemone",
+          "state": "x",
+          "questions": {
+            "q0": {
+              "type": "choice",
+              "instructions": "q",
+              "criteria": {
+                "c0": "\"a\": first",
+                "c1": "true"
+              }
+            }
+          }
+        },
+        "questions": [
+          {
+            "key": "q0",
+            "name": "pick",
+            "kind": "choice",
+            "choiceValues": [
+              {
+                "key": "c0",
+                "value": "a"
+              },
+              {
+                "key": "c1",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "validation-error-envelope",
+      "input": {
+        "model": "",
+        "input": "x",
+        "questions": []
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.decisions",
+            "details": [
+              {
+                "path": [
+                  "model"
+                ],
+                "message": "Too small: expected string to have >=1 characters",
+                "code": "too_small"
+              },
+              {
+                "path": [
+                  "questions"
+                ],
+                "message": "Too small: expected array to have >=1 items",
+                "code": "too_small"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "policy-error-envelope",
+      "input": {
+        "model": "mock-decisions",
+        "input": "x",
+        "questions": [
+          {
+            "type": "predicate",
+            "instructions": "q"
+          }
+        ],
+        "safety_identifier": "s"
+      },
+      "expected": {
+        "status": 400,
+        "kind": "unsupported_decisions_safety_identifier",
+        "message": "safety_identifier is not supported by System One models."
+      }
+    },
+    {
+      "name": "upstream-normalized-error",
+      "input": {
+        "model": "mock-systemone",
+        "input": "x",
+        "questions": [
+          {
+            "type": "choice",
+            "name": "pick",
+            "instructions": "q",
+            "choices": [
+              {
+                "value": "a",
+                "description": "first"
+              },
+              {
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "status": 400,
+      "body": "{\"error\":{\"message\":\"bad\",\"param\":\"questions.q0.criteria.c0\",\"code\":\"bad_choice\"}}",
+      "expected": {
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "bad",
+            "type": "invalid_request_error",
+            "param": "questions[0].choices[0]",
+            "code": "bad_choice"
+          }
+        },
+        "retryAfter": null
+      }
+    }
+  ]
+}

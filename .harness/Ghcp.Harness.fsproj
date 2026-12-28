@@ -95,6 +95,7 @@
     <Compile Include="SmokeDashboardRefresh.fs" />
     <Compile Include="SmokeM365.fs" />
     <Compile Include="SmokeEmbeddingsImages.fs" />
+    <Compile Include="SmokeDecisions.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />
     <Compile Include="BenchMacro.fs" />

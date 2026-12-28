@@ -147,3 +147,16 @@ ImagesGenerations -> ModelCatalog
 ImagesGenerations -> ModelResolution
 ImagesGenerations -> RequestActivity
 ImagesEdits -> ImagesGenerations
+Decisions -> CopilotDecisionsWire
+Decisions -> CopilotSystemOneWire
+Decisions -> ModelCatalog
+Decisions -> ModelResolution
+Decisions -> OpenAiChatProtocol
+Decisions -> RequestActivity
+Decisions -> UpstreamRecovery
+SystemOne -> ModelCatalog
+SystemOne -> ModelResolution
+SystemOne -> OpenAiChatProtocol
+SystemOne -> RequestActivity
+SystemOne -> CopilotSystemOneWire
+SystemOne -> UpstreamRecovery

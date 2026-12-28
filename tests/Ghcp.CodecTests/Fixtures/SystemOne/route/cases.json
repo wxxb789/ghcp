@@ -1,0 +1,236 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generator": "bun docs/evidence/0014b-decisions-systemone/probes/generate-systemone-route.ts",
+  "cases": [
+    {
+      "name": "direct-forward-rewrites-model",
+      "input": {
+        "model": "mock-systemone",
+        "state": {
+          "b": 100,
+          "a": [
+            true,
+            null
+          ]
+        },
+        "questions": {
+          "q0": {
+            "type": "noul",
+            "instructions": "q"
+          }
+        }
+      },
+      "resolvedModel": "mock.systemone",
+      "expected": {
+        "wire": "/v1/systemone",
+        "method": "POST",
+        "upstream": {
+          "model": "mock.systemone",
+          "state": {
+            "b": 100,
+            "a": [
+              true,
+              null
+            ]
+          },
+          "questions": {
+            "q0": {
+              "type": "noul",
+              "instructions": "q"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "validation-error-envelope",
+      "input": {
+        "model": "m",
+        "state": "s",
+        "questions": {
+          "q0": {
+            "type": "noul"
+          }
+        },
+        "extra": true
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "systemone",
+            "details": [
+              {
+                "path": [],
+                "message": "Unrecognized key: \"extra\"",
+                "code": "unrecognized_keys"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "response-valid-preserves-raw",
+      "input": {
+        "model": "mock-systemone",
+        "state": {
+          "b": 100,
+          "a": [
+            true,
+            null
+          ]
+        },
+        "questions": {
+          "q0": {
+            "type": "noul",
+            "instructions": "q"
+          }
+        }
+      },
+      "response": {
+        "model": "mock.systemone",
+        "answers": {
+          "q0": {
+            "type": "noul",
+            "noul": 0.5
+          }
+        },
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 2
+        }
+      },
+      "expected": {
+        "valid": true,
+        "response": {
+          "model": "mock.systemone",
+          "answers": {
+            "q0": {
+              "type": "noul",
+              "noul": 0.5
+            }
+          },
+          "usage": {
+            "input_tokens": 1,
+            "output_tokens": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "response-invalid-box",
+      "input": {
+        "model": "mock-systemone",
+        "state": {
+          "b": 100,
+          "a": [
+            true,
+            null
+          ]
+        },
+        "questions": {
+          "q0": {
+            "type": "noul",
+            "instructions": "q"
+          }
+        }
+      },
+      "response": {
+        "model": "mock.systemone",
+        "answers": {
+          "q0": {
+            "type": "box",
+            "box": {
+              "top": 10,
+              "bottom": 5,
+              "left": 0,
+              "right": 1
+            },
+            "confidence": null
+          }
+        },
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 2
+        }
+      },
+      "expected": {
+        "valid": false,
+        "status": 502,
+        "kind": "invalid_upstream_systemone_response",
+        "message": "Upstream System One response has an invalid answer."
+      }
+    },
+    {
+      "name": "upstream-error-normalized",
+      "input": {
+        "model": "mock-systemone",
+        "state": {
+          "b": 100,
+          "a": [
+            true,
+            null
+          ]
+        },
+        "questions": {
+          "q0": {
+            "type": "noul",
+            "instructions": "q"
+          }
+        }
+      },
+      "status": 400,
+      "body": "{\"detail\":[{\"loc\":[\"state\",\"secret\"],\"msg\":\"bad state\",\"type\":\"state_error\",\"evidence\":{\"drop\":true}}]}",
+      "expected": {
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Failed to create System One response",
+            "type": "invalid_request_error",
+            "param": "state.secret",
+            "code": "upstream_validation_error",
+            "details": [
+              {
+                "path": "state.secret",
+                "message": "bad state",
+                "code": "state_error"
+              }
+            ]
+          }
+        },
+        "retryAfter": "6",
+        "copiedDiagnostics": [
+          "retry-after"
+        ]
+      }
+    },
+    {
+      "name": "unsupported-model-message",
+      "input": {
+        "model": "mock-decisions",
+        "state": {
+          "b": 100,
+          "a": [
+            true,
+            null
+          ]
+        },
+        "questions": {
+          "q0": {
+            "type": "noul",
+            "instructions": "q"
+          }
+        }
+      },
+      "expected": {
+        "status": 400,
+        "param": "model",
+        "message": "The selected model does not support the systemone endpoint."
+      }
+    }
+  ]
+}

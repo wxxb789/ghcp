@@ -104,6 +104,7 @@ public static partial class MockEndpointMap
         app.MapGet(NuGetRedirectPattern, HandleNuGetRedirectAsync);
         MapEmbeddings(app);
         MapImages(app);
+        MapDecisions(app);
     }
 
     private static async Task HandleNuGetPrimaryAsync(
