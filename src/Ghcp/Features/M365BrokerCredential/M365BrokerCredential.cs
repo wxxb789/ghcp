@@ -41,6 +41,61 @@ public sealed partial class M365BrokerCredential : IUpstreamBearerSource, IDispo
 
     public string? LastServingBackend { get; private set; }
 
+    public string? Username
+    {
+        get
+        {
+            lock (sync)
+            {
+                return identity.Username;
+            }
+        }
+    }
+
+    public string? Tenant
+    {
+        get
+        {
+            lock (sync)
+            {
+                return identity.Tenant;
+            }
+        }
+    }
+
+    public string? HomeAccountId
+    {
+        get
+        {
+            lock (sync)
+            {
+                return identity.HomeAccountId;
+            }
+        }
+    }
+
+    public DateTimeOffset? TokenExpiresAt
+    {
+        get
+        {
+            lock (sync)
+            {
+                return identity.Token?.ExpiresAt;
+            }
+        }
+    }
+
+    public M365BrokerOptions Options
+    {
+        get
+        {
+            lock (sync)
+            {
+                return options;
+            }
+        }
+    }
+
     public static M365BrokerCredential Create(IServiceProvider services, M365BrokerOptions options,
         Action<string>? notice = null, CancellationToken stopping = default) =>
         new(services.GetServices<IM365TokenBroker>(), options, services.GetRequiredService<TimeProvider>(),
@@ -226,6 +281,7 @@ public sealed partial class M365BrokerCredential : IUpstreamBearerSource, IDispo
             {
                 identity = new Identity();
                 flight = null;
+                AdoptIdentityLocked(token);
                 LastServingBackend = token.ServingBackend;
             }
         }
@@ -257,6 +313,7 @@ public sealed partial class M365BrokerCredential : IUpstreamBearerSource, IDispo
                     if (result.Value is { } token)
                     {
                         identity.Token = token;
+                        AdoptIdentityLocked(token);
                         LastServingBackend = token.ServingBackend;
                     }
                 }
@@ -285,10 +342,31 @@ public sealed partial class M365BrokerCredential : IUpstreamBearerSource, IDispo
     private static M365BrokerResult<M365BrokerToken> Cancelled() =>
         M365BrokerResults.Fail<M365BrokerToken>(M365FailureText.Aggregate(M365FailureClass.Cancelled, []));
 
+    private void AdoptIdentityLocked(M365BrokerToken token)
+    {
+        if (token.Username is not null)
+        {
+            identity.Username = token.Username;
+        }
+
+        if (token.Tenant is not null)
+        {
+            identity.Tenant = token.Tenant;
+        }
+
+        if (token.HomeAccountId is not null)
+        {
+            identity.HomeAccountId = token.HomeAccountId;
+        }
+    }
+
     private sealed class Identity
     {
         internal string? Pin;
         internal M365BrokerToken? Token;
+        internal string? Username;
+        internal string? Tenant;
+        internal string? HomeAccountId;
     }
 
     private sealed class Flight(M365BrokerOptions options, Identity identity)

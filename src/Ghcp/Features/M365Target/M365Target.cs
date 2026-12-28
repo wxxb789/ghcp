@@ -2,6 +2,7 @@ using Ghcp.Features.M365BrokerCredential;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.UpstreamCredentials;
+using Ghcp.Platform;
 using CatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
 using Credential = Ghcp.Features.M365BrokerCredential.M365BrokerCredential;
 
@@ -44,16 +45,35 @@ public sealed class M365Target : IUpstreamBearerSource, IAsyncDisposable
 
     public string? CurrentToken => _credential.CurrentToken;
 
+    public M365BrokerOptions Options => _credential.Options;
+
+    public string? Username => _credential.Username ?? State.Username;
+
+    public string? Tenant => _credential.Tenant ?? State.Tenant;
+
+    public DateTimeOffset? TokenExpiresAt => _credential.TokenExpiresAt ?? State.TokenExpiresAt;
+
+    public string? LastServingBackend => _credential.LastServingBackend ?? State.ServingBackend;
+
+    public IReadOnlyList<CopilotModel>? Models => Catalog.Models ?? State.Models;
+
+    public M365BackendInstallState GetInstallState() => _credential.GetInstallState();
+
     public void UpdateOptions(M365BrokerOptions replacement) => _credential.UpdateOptions(replacement);
 
-    public Task InitializeAsync(CancellationToken cancellationToken) =>
-        _initializer.InitializeAsync(cancellationToken);
+    public async Task InitializeAsync(CancellationToken cancellationToken)
+    {
+        await _initializer.InitializeAsync(cancellationToken);
+        SyncState();
+    }
 
     public async ValueTask<UpstreamBearer> GetBearerAsync(CancellationToken cancellationToken)
     {
         try
         {
-            return await _credential.GetBearerAsync(cancellationToken);
+            UpstreamBearer bearer = await _credential.GetBearerAsync(cancellationToken);
+            SyncState();
+            return bearer;
         }
         catch (UpstreamTargetUnavailableException ex)
         {
@@ -63,7 +83,21 @@ public sealed class M365Target : IUpstreamBearerSource, IAsyncDisposable
             }
 
             State.MarkUnavailable(ex.Cause);
+            SyncState();
             throw;
+        }
+    }
+
+    private void SyncState()
+    {
+        State.RecordIdentity(
+            _credential.Username,
+            _credential.Tenant,
+            _credential.TokenExpiresAt,
+            _credential.LastServingBackend);
+        if (!ReferenceEquals(State.Models, Catalog.Models))
+        {
+            State.RecordModels(Catalog.Models);
         }
     }
 

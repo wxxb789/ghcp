@@ -4,6 +4,8 @@ public sealed class UnsupportedM365TokenBroker(string name, string cause) : IM36
 {
     public string Name => name;
 
+    public bool PlatformSupported => false;
+
     public ValueTask<M365BackendAvailability> GetAvailabilityAsync(CancellationToken cancellationToken) =>
         ValueTask.FromResult(new M365BackendAvailability(M365AvailabilityKind.Unavailable, cause));
 

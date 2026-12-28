@@ -497,6 +497,7 @@ public static partial class StartCommand
             LegacyAccountName = legacyResolved?.RuntimeAccountName,
             EditorVersion = editorVersion,
             ModelFallback = options.ModelFallback,
+            M365Config = options.File.M365,
             OverloadFallbacks = options.OverloadFallbacks,
             UpstreamTimeoutSeconds = options.UpstreamTimeoutSeconds.Value,
             IdleTimeoutSeconds = options.IdleTimeoutSeconds.Value,

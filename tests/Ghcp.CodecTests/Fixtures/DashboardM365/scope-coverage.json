@@ -1,0 +1,34 @@
+{
+  "surfaces": [
+    {
+      "surface": "F1",
+      "coverage": [
+        "class:ConfigFileStoreTests",
+        "mutation:c01",
+        "mutation:c02"
+      ]
+    },
+    {
+      "surface": "F2",
+      "coverage": [
+        "class:M365DashboardApiTests",
+        "mutation:m01",
+        "mutation:m02",
+        "mutation:m03"
+      ]
+    },
+    {
+      "surface": "F3",
+      "coverage": [
+        "class:M365DashboardApiTests",
+        "class:M365DashboardThresholdsTests",
+        "class:M365DashboardMutationPlanTests",
+        "class:M365DashboardProvenanceTests",
+        "class:M365DashboardMatrixCoverageTests",
+        "smoke:Goal 0019c m365 dashboard unregistered",
+        "mutation:d01",
+        "mutation:d02"
+      ]
+    }
+  ]
+}

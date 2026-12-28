@@ -186,6 +186,11 @@ public sealed partial class AccountRegistry
         return await RunMutationAsync(async () =>
         {
             ThrowIfStopped();
+            if (string.Equals(accountName, AccountRoutingCompiler.ReservedM365Target, StringComparison.Ordinal))
+            {
+                return await RemoveM365TargetCoreAsync(cancellationToken);
+            }
+
             if (IsAccountReserved(accountName))
             {
                 throw new AccountManagementException(

@@ -233,7 +233,7 @@ public static class GhcpConfigKeyRegistry
         return efforts;
     }
 
-    private static M365Config ParseM365(JsonElement value)
+    internal static M365Config ParseM365(JsonElement value)
     {
         ConfigJson.EnsureObject(value, "m365");
         ConfigJson.EnsureReadableNames(value, "m365");

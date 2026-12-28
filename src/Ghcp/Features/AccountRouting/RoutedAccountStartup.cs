@@ -89,7 +89,30 @@ public sealed class RoutedAccountStartup
                 credential.GheDomain));
         }
 
-        return new RoutedAccountStartupInput(compiled, targets);
+        return new RoutedAccountStartupInput(compiled, targets, m365Settings);
+    }
+
+    /// <summary>
+    /// Builds a replacement M365 runtime for the dashboard account operations (Goal 0019c), using
+    /// the same composition as startup so an endpoint change keeps the admission/dispatcher wiring.
+    /// </summary>
+    public AccountRuntime CreateM365Runtime(
+        RoutedM365Settings settings,
+        string? hostname,
+        bool isDefault,
+        GhcpRuntimeOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(options);
+        var target = new RoutedAccountDescriptor(
+            AccountRoutingCompiler.ReservedM365Target,
+            null,
+            null,
+            options.AccountType,
+            null,
+            AccountTargetKind.M365,
+            settings);
+        return BuildM365Runtime(target, hostname, isDefault, options);
     }
 
     public async Task BuildLegacyAsync(
