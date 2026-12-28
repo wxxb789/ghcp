@@ -44,30 +44,51 @@ public sealed class DashboardMetadataRefresher
         ArgumentNullException.ThrowIfNull(quotaCache);
         AccountSnapshotEntry[] input = [.. accounts];
         string fingerprint = AccountFingerprint(input);
+        PendingRefresh? forwardPending = null;
+        Task<DashboardMetadataRefreshResult>? forwardNext = null;
+        Task<DashboardMetadataRefreshResult> result;
         lock (_gate)
         {
+            while (_inFlight is { } completed && completed.Task.IsCompleted)
+            {
+                (PendingRefresh? pending, Task<DashboardMetadataRefreshResult>? next) =
+                    SettleInFlightLocked(completed.Task);
+                if (pending is not null && next is not null)
+                {
+                    forwardPending = pending;
+                    forwardNext = next;
+                }
+            }
+
             if (_inFlight is { } inFlight
                 && string.Equals(inFlight.Fingerprint, fingerprint, StringComparison.Ordinal)
                 && SameRuntimes(inFlight.Accounts, input))
             {
-                return inFlight.Task;
+                result = inFlight.Task;
             }
-
-            if (_pending is { } pending)
+            else if (_pending is { } pending)
             {
                 pending.Replace(input, fingerprint, quotaCache);
-                return pending.Task;
+                result = pending.Task;
             }
-
-            if (_inFlight is not null)
+            else if (_inFlight is not null)
             {
                 var queued = new PendingRefresh(input, fingerprint, quotaCache);
                 _pending = queued;
-                return queued.Task;
+                result = queued.Task;
             }
-
-            return StartRefreshLocked(accounts, quotaCache, fingerprint);
+            else
+            {
+                result = StartRefreshLocked(accounts, quotaCache, fingerprint);
+            }
         }
+
+        if (forwardPending is not null && forwardNext is not null)
+        {
+            _ = ForwardAsync(forwardNext, forwardPending);
+        }
+
+        return result;
     }
 
     internal static string AggregateStatus(IReadOnlyList<DashboardMetadataRefreshAccount> accounts)
@@ -110,30 +131,40 @@ public sealed class DashboardMetadataRefresher
 
     private void StartPendingCompleted(Task<DashboardMetadataRefreshResult> completed)
     {
-        PendingRefresh? pending;
-        Task<DashboardMetadataRefreshResult>? next;
+        PendingRefresh? pending = null;
+        Task<DashboardMetadataRefreshResult>? next = null;
         lock (_gate)
         {
-            if (_inFlight is null || !ReferenceEquals(_inFlight.Task, completed))
-            {
-                return;
-            }
-
-            _inFlight = null;
-            pending = _pending;
-            _pending = null;
-            if (pending is null)
-            {
-                return;
-            }
-
-            next = StartRefreshLocked(pending.Accounts, pending.QuotaCache, pending.Fingerprint);
+            (pending, next) = SettleInFlightLocked(completed);
         }
 
         if (pending is not null && next is not null)
         {
             _ = ForwardAsync(next, pending);
         }
+    }
+
+    private (
+        PendingRefresh? Pending,
+        Task<DashboardMetadataRefreshResult>? Next) SettleInFlightLocked(
+        Task<DashboardMetadataRefreshResult> completed)
+    {
+        if (_inFlight is null || !ReferenceEquals(_inFlight.Task, completed))
+        {
+            return (null, null);
+        }
+
+        _inFlight = null;
+        PendingRefresh? pending = _pending;
+        _pending = null;
+        if (pending is null)
+        {
+            return (null, null);
+        }
+
+        Task<DashboardMetadataRefreshResult> next =
+            StartRefreshLocked(pending.Accounts, pending.QuotaCache, pending.Fingerprint);
+        return (pending, next);
     }
 
     private static async Task ForwardAsync(
@@ -242,31 +273,16 @@ public sealed class DashboardMetadataRefresher
         }
 
         Task winner = await Task.WhenAny(sourceTask, timeoutTask).ConfigureAwait(false);
-        if (!ReferenceEquals(winner, sourceTask))
-        {
-            _ = ObserveAsync(sourceTask);
-            return false;
-        }
+        bool timedOut = !ReferenceEquals(winner, sourceTask);
 
         try
         {
             await sourceTask.ConfigureAwait(false);
-            return true;
+            return !timedOut;
         }
         catch (Exception)
         {
             return false;
-        }
-    }
-
-    private static async Task ObserveAsync(Task task)
-    {
-        try
-        {
-            await task.ConfigureAwait(false);
-        }
-        catch (Exception)
-        {
         }
     }
 
