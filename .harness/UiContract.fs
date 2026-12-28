@@ -9,7 +9,7 @@ module UiContract =
 
     let private toolProject = "tools/Ghcp.ContractExport/Ghcp.ContractExport.csproj"
 
-    let execute (root: string) (check: bool) (directory: string option) : int * string * string =
+    let execute (root: string) (check: bool) (directory: string option) : ProcCapture =
         let arguments =
             [ if check then yield "--check"
               match directory with
@@ -22,13 +22,13 @@ module UiContract =
             Proc.runCapture root DotNet.environment (Some(TimeSpan.FromMinutes(10.0))) "dotnet"
                 ([ "run"; "--project"; toolProject; "-c"; "Release"; "--no-restore"; "--" ] @ arguments)
 
-        result.ExitCode, result.Stdout, result.Stderr
+        result
 
     let run (root: string) (check: bool) (directory: string option) : int =
-        let code, stdout, stderr = execute root check directory
-        if stdout.Length > 0 then Console.Out.Write stdout
-        if stderr.Length > 0 then Console.Error.Write stderr
-        code
+        let result = execute root check directory
+        if result.Stdout.Length > 0 then Console.Out.Write result.Stdout
+        if result.Stderr.Length > 0 then Console.Error.Write result.Stderr
+        result.ExitCode
 
     let driftCase (root: string) : bool * string =
         let directory = Directory.CreateTempSubdirectory("ghcp-ui-contract-drift-")
@@ -40,29 +40,31 @@ module UiContract =
                 File.Copy(file, Path.Combine(directory.FullName, Path.GetFileName file))
 
             let targetPath = Path.Combine(directory.FullName, target)
-            let parsed = JsonNode.Parse(File.ReadAllText targetPath)
+            let original = File.ReadAllText targetPath
+            let parsed = JsonNode.Parse original
             if isNull parsed then failwith "dashboard-overview schema did not parse"
             let node = parsed
             node.["title"] <- JsonValue.Create("dashboard-overview.drifted")
             let options = JsonSerializerOptions(WriteIndented = true)
-            File.WriteAllText(targetPath, node.ToJsonString(options))
-            let mutated = File.ReadAllBytes targetPath
+            let mutated = node.ToJsonString(options)
+            File.WriteAllText(targetPath, mutated)
 
-            let driftCode, driftOut, driftErr = execute root true (Some directory.FullName)
-            let driftText = driftOut + driftErr
-            let located = driftCode <> 0 && driftText.Contains(target, StringComparison.Ordinal)
-            let unchanged = (File.ReadAllBytes(targetPath)).AsSpan().SequenceEqual(mutated.AsSpan())
-            let repoCode, repoOut, repoErr = execute root true None
-            let passed = located && unchanged && repoCode = 0
+            let drift = execute root true (Some directory.FullName)
+            let located =
+                drift.ExitCode <> 0
+                && drift.Stdout = target + Environment.NewLine
+            let unchanged = File.ReadAllText targetPath = mutated
+            let repo = execute root true None
+            let passed = located && unchanged && repo.ExitCode = 0
             let detail =
                 sprintf
                     "drift exit=%d named=%b unchanged=%b; repo exit=%d%s%s"
-                    driftCode
-                    (driftText.Contains(target, StringComparison.Ordinal))
+                    drift.ExitCode
+                    located
                     unchanged
-                    repoCode
-                    (if String.IsNullOrWhiteSpace(driftText) then "" else "; drift " + driftText.Trim())
-                    (if String.IsNullOrWhiteSpace(repoErr) then "" else "; repo stderr " + repoErr.Trim())
+                    repo.ExitCode
+                    (if String.IsNullOrWhiteSpace drift.Stdout then "" else "; drift " + drift.Stdout)
+                    (if String.IsNullOrWhiteSpace repo.Stderr then "" else "; repo stderr " + repo.Stderr)
             passed, detail
         finally
             if Directory.Exists directory.FullName then

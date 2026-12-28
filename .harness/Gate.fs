@@ -245,14 +245,14 @@ module Gate =
                         allLines
                 | "secrets" -> runSecrets root
                 | "ui-contract" ->
-                    let exitCode, stdout, stderr = UiContract.execute root true None
+                    let result = UiContract.execute root true None
                     let lines =
-                        [ if not (String.IsNullOrWhiteSpace stdout) then yield stdout.Trim()
-                          if not (String.IsNullOrWhiteSpace stderr) then yield stderr.Trim() ]
-                    if exitCode = 0 then
+                        [ if not (String.IsNullOrWhiteSpace result.Stdout) then yield result.Stdout
+                          if not (String.IsNullOrWhiteSpace result.Stderr) then yield result.Stderr ]
+                    if result.ExitCode = 0 then
                         Pass, "10 dashboard schema files match", []
                     else
-                        Fail, sprintf "ui-contract --check exited %d" exitCode, lines
+                        Fail, sprintf "ui-contract --check exited %d" result.ExitCode, lines
                 | "test" ->
                     let suites =
                         [ "codec", "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj"

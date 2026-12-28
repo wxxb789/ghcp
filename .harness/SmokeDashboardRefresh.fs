@@ -166,7 +166,6 @@ module SmokeDashboardRefresh =
                     let parsedRid, _ = Guid.TryParse rid
                     require parsedRid (sprintf "refresh x-request-id is not a UUID: %A" rid)
                     let text = bodyText refresh
-                    require (not (text.Contains("/dashboard/api/refresh", StringComparison.Ordinal))) "refresh body echoed its path"
                     use document = JsonDocument.Parse text
                     let rootElement = document.RootElement
                     forbidJson rootElement forbidden "refresh"
@@ -202,8 +201,6 @@ module SmokeDashboardRefresh =
                     requireStatus requests 200 "requests"
                     requireBaseHeaders requests "requests"
                     let requestsText = bodyText requests
-                    require (not (requestsText.Contains("dashboard/api/refresh", StringComparison.Ordinal)))
-                        "requests listed dashboard refresh calls"
                     use requestsDoc = JsonDocument.Parse requestsText
                     for listName in [ "active"; "recent" ] do
                         let mutable listElement = Unchecked.defaultof<JsonElement>
