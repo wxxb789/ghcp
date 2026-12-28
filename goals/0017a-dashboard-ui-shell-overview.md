@@ -291,7 +291,9 @@ the first usable product surface and the contract seam for 0017b/0018/0020.
 - `.harness/Ghcp.Harness.fsproj` + `.harness/All.fsx`: add `Ui.fs` and `SmokeDashboardUi.fs`; `Smoke.fs` calls
   `SmokeDashboardUi.run root ghcp.Executable results` after `SmokeDashboardRefresh.run` (existing order kept).
 - `.harness/Cli.fs`/`CliUsage.fs`: add `ui [--check]`; extend `ui-contract` args with `--ts`; update usage/help rows;
-  exit 2 on bad args; `build.fsx list` output updated.
+  add `--require-ui` to `parseSmoke`/`SmokeCommand` and its dispatch (`.harness/Cli.fs:169-180` rejects it with
+  exit 2 today; `SmokeCommand` carries `RequireUi: bool` into `Smoke.run`/`Gate` smoke invocation); exit 2 on bad
+  args; `build.fsx list` output updated.
 - `.harness/Gate.fs`: add group `ui`; move `ui-contract` check from `guards` to `ui` with title covering schemas + TS
   and detail from its output; add `ui` check invoking `Ui.run root check=true` with detail reporting artifact-free
   validation of the exact 4 dist files, budgets and 13-file manifest in temp. Gate `ui` group contains exactly
@@ -415,8 +417,9 @@ resources; `DashboardShellRouteTests` injects an in-memory `DashboardAssetIndex`
   - `base-red.json`: commands/exit codes/zero-match evidence on the implementation base commit.
 - Base-red proof (on the implementation base commit; no UI code exists): new TUnit classes are absent or filtered
   exit 8; `dotnet fsi build.fsx -- ui` exits 2 (unknown command); `ui-contract --check` (schemas) passes on base but
-  generated TS absent -> the extended check fails red; new Vitest suites absent; `smoke --require-ui` exits non-zero
-  because `/dashboard` is 404/not mapped; existing 0016c `DashboardContractExportTests.CheckModeFailsOnDrift` fails
+  generated TS absent -> the extended check fails red; new Vitest suites absent; `smoke --require-ui` exits 2
+  (`unknown option: --require-ui`, parser added by 0017a); existing 0016c
+  `DashboardContractExportTests.CheckModeFailsOnDrift` fails
   after 0017a adds `ui/` unless updated — expected base red is only the new-contract surface, existing suites green
   on base.
 - Mutations (one per run, complete raw logs, schema 2 descriptors; proofs must fail only in the mutated run and pass
@@ -444,7 +447,8 @@ Base-red (implementation base commit):
 - `dotnet fsi build.fsx -- ui` -> exit 2 unknown command; `dotnet fsi build.fsx -- test --filter
   "/*/*/DashboardAssetIndexTests/*"` -> exit 8 (zero matches, no tests; `--filter` is forwarded to TUnit
   `--treenode-filter`, never VSTest syntax).
-- `dotnet fsi build.fsx -- smoke --require-ui` -> fails (`/dashboard` not 200/404).
+- `dotnet fsi build.fsx -- smoke --require-ui` -> exit 2 `unknown option: --require-ui` on base (parser added by
+  0017a; `/dashboard` is not mapped yet, so after adding the flag the serving check fails too).
 - Record commands/exit codes in `base-red.json`.
 
 Done when (implementation PR, after last edit):
@@ -486,9 +490,9 @@ artifact wiring. Split from 0017 (~18.5 h) makes both contracts <= 12 h; no owne
 |---|---|---:|
 | A | `DashboardShell` slice, manifest/hash validation, variant selection/headers/CSP/503, csproj embedding, DI, startup banner line + updated banner pins | 2.5 h |
 | B | `ui` package/configs, Vite multi-entry output, theme-init, generated contract TS via `json2ts`, `ui-contract --ts`, `Ui.fs` build/policy/budgets/precompression/manifest | 2.0 h |
-| C | Shell + Overview + 19 shared primitives + store/router/poller/theme/shortcuts/insights/samples/format/tone/styles (reference ~2,900 lines TS/Svelte/CSS adapted, ghcp product naming) | 4.0 h |
+| C | Shell + Overview + 19 shared primitives + store/router/poller/theme/shortcuts/insights/samples/format/tone/styles (reference ~2,900 lines TS/Svelte/CSS adapted, ghcp product naming) | 3.5 h |
 | D | Harness `ui` group, Gate regrouping, smoke `--require-ui` + guard check, Naming R8, CI `ui` job + artifact wiring + 0017a capture, self-test TS drift | 1.5 h |
-| E | 13 Codec + 13 Host cases, 15 Vitest suites/102 cases, fixtures/probes/evidence, 5 mutation logs, size tables, docs | 1.5 h |
+| E | 13 Codec + 13 Host cases, 15 Vitest suites/102 cases, fixtures/probes/evidence, 5 mutation runs/logs, asset/binary-size tables, docs | 2.0 h |
 | | **Total** | **~11.5 h (10.5-12.5 h)** |
 
 ## Section G - Design-doc edits the implementation PR makes (same PR)
@@ -539,8 +543,9 @@ artifact wiring. Split from 0017 (~18.5 h) makes both contracts <= 12 h; no owne
    and the schema drift matrix intact.
 7. **`.harness/Ghcp.Harness.fsproj`, `.harness/All.fsx`, `.harness/Cli.fs`, `.harness/CliUsage.fs`, `.harness/Gate.fs`,
    `.harness/SelfTest.fs`, `.harness/Smoke.fs`, `.harness/NamingGuard.fs`, new `.harness/Ui.fs` +
-   `.harness/SmokeDashboardUi.fs`**: add commands/groups/checks as above; preserve existing command output where not
-   changed; `ui-contract` removed from `guards` in Gate (docs row matches) while `self-test` still runs
+   `.harness/SmokeDashboardUi.fs`**: add commands/groups/checks as above, including `parseSmoke`/`SmokeCommand`
+   `--require-ui` parsing and plumbing; preserve existing command output where not changed; `ui-contract` removed
+   from `guards` in Gate (docs row matches) while `self-test` still runs
    `ui-contract.drift` with its Node/pnpm prerequisite documented and installed in CI `guards` and windows
    `self-test`; no scrape/regex outside typed primitives (policy checks in TS use parser APIs; F# harness delegates
    parsing to TypeScript tool and reads JSON).
@@ -571,6 +576,9 @@ artifact wiring. Split from 0017 (~18.5 h) makes both contracts <= 12 h; no owne
   tier-1 self-test for `ui-contract.drift`; reconciled delta IDs with the four activation rows; corrected anchors and
   harness tags on `79ba81b0` (slice-map 166/390, LoopbackCors path, StartupBannerInput, CI 0015 tail, reference
   embedded-ui 1-59); switched probes to mdast+GFM TS convention.
+- **Review fix r3 (2026-12-28).** Contracted `parseSmoke --require-ui` parsing/plumbing and corrected base-red to
+  exit 2 on the unknown option; updated `goals/0018` prerequisite to 0017b; rebalanced size (C 3.5 h, E 2.0 h;
+  total unchanged 11.5 h).
 - **Activation r1 (2026-12-28, contract lane).** Split former 0017 stub at the Requests view seam under D19 into
   0017a (~11.5 h, band 10.5-12.5, <=12 no waiver) and 0017b (~7.0 h, band 6.0-8.0); 0017a owns embedded serving,
   build/contract TS pipeline, shell + Overview, banner line, harness/CI embedding, 13 Codec + 13 Host + 102 Vitest

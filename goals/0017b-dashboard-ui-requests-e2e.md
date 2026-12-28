@@ -172,15 +172,17 @@ in jsdom. 0017a's smoke checks prove serving/headers; 0017b proves the actual UI
   - All URLs/hosts loopback `127.0.0.1`; Playwright never calls external origins; page CSP allows only self.
 - `.harness/UiE2e.fs` + `.harness/Cli.fs`/`CliUsage.fs`/`Ghcp.Harness.fsproj`/`All.fsx`: command
   `ui-e2e [--json [<path>]]`.
-  - Preconditions: `artifacts/ui` exists and is complete (13 files/manifest) else controlled exit 1 naming
-    `build.fsx ui`; Node/pnpm/Playwright installed (controlled failure if browser missing, naming
-    `pnpm exec playwright install chromium`).
-  - Uses existing harness `publish` path for ghcp + mock on the host RID with embedded `artifacts/ui` (or reuses
-    current `artifacts/publish/<host-rid>` if built with UI; publish deterministic), starts ghcp (`--port 0` or
-    ephemeral, `--host 127.0.0.1`, mock upstream) and mock on ephemeral loopback ports with temp `GHCP_HOME`,
-    waits for banner/health, runs `pnpm exec playwright test --reporter=json` with env, always stops child processes
-    and cleans temp dirs in `finally` (no orphans; use egress safe loopback only). Does not contact non-loopback
-    hosts; no token/prompt logging.
+  - Self-contained fresh build (no stale-bundle path): every `ui-e2e` invocation first runs the 0017a `ui` build
+    (frozen install, policy, Vite build, Vitest, svelte-check, budgets, precompression, fresh
+    `artifacts/ui/manifest.json`) and then publishes ghcp + mock for the host RID with those freshly embedded
+    assets; it never reuses an existing `artifacts/publish/<rid>` binary or stale `artifacts/ui`. Preconditions:
+    Node/pnpm/Playwright installed (controlled failure if browser missing, naming
+    `pnpm exec playwright install chromium`); no pre-existing `artifacts/ui` required. `CliUsage`,
+    harness-and-ci.md and mutation `command` fields state this build-then-e2e behavior.
+  - Starts the freshly published ghcp (`--host 127.0.0.1`, ephemeral port, mock upstream) and mock on ephemeral
+    loopback ports with temp `GHCP_HOME`, waits for banner/health, runs `pnpm exec playwright test --reporter=json`
+    with env, always stops child processes and cleans temp dirs in `finally` (no orphans; egress safe loopback
+    only). Does not contact non-loopback hosts; no token/prompt logging.
   - Verifies Playwright report has exactly the 3 logical cases, each with both `dark` and `light` project results
     passed, 0 skipped/flaky; requires the 4 screenshot files exist non-empty; copies screenshots to
     `artifacts/ui-e2e/screenshots/` and writes `artifacts/ui-e2e/results.json` schema 1:
@@ -196,11 +198,12 @@ in jsdom. 0017a's smoke checks prove serving/headers; 0017b proves the actual UI
 - CI `.github/workflows/ci.yml`: new `ui-e2e` job on `ubuntu-latest`, `needs: [ui]`, `permissions: contents: read`,
   `timeout-minutes: 30`:
   checkout, setup dotnet (`global.json` + 10.0.405), setup Node + pnpm pinned SHAs, `pnpm install --frozen-lockfile`
-  and `pnpm exec playwright install --with-deps chromium` in `ui/` (cache optional), download artifact `ui` to
-  `artifacts`, `dotnet fsi build.fsx ui-e2e --json artifacts/ui-e2e/results.json`, upload artifact `ui-e2e-main`
-  `artifacts/ui-e2e/` (`if: always()`, `if-no-files-found: warn`), retention 7 days. E2E job is blocking for PR
-  CI (non-`continue-on-error`); tier2 remains the only non-blocking flag. `ui-e2e` does not run inside `gate`
-  groups (local `build.fsx ui-e2e` is the entry); harness-and-ci CI table updated.
+  and `pnpm exec playwright install --with-deps chromium` in `ui/` (cache optional),
+  `dotnet fsi build.fsx ui-e2e --json artifacts/ui-e2e/results.json` (`ui-e2e` runs `ui` + `publish` itself; no
+  artifact download needed), upload artifact `ui-e2e-main` `artifacts/ui-e2e/` (`if: always()`,
+  `if-no-files-found: warn`), retention 7 days. E2E job is blocking for PR CI (non-`continue-on-error`); tier2
+  remains the only non-blocking flag. `ui-e2e` does not run inside `gate` groups (local `build.fsx ui-e2e` is the
+  entry); harness-and-ci CI table updated.
 - No backend changes, no new endpoints, no config/env, no new smoke checks (0017a smoke remains the serving proof;
   `ui-e2e` is the browser proof). `ui/playwright.config.ts` is `.ts`; `filetype-guard` passes; `ui/test-results`,
   `ui/playwright-report`, `artifacts/ui-e2e/screenshots` are generated/ignored (no tracked JS/config; Playwright TS
@@ -261,7 +264,9 @@ Vitest total: **37 cases** across 5 suites; plus Playwright **3 logical cases x 
   0017a suites/smoke green. Record commands/exit codes in `base-red.json`.
 - Mutations (one per run, complete raw logs; descriptor `path` under `ui/`, line replaced one-for-one; proof
   `harness:requests-filters-detail`; command `dotnet fsi build.fsx -- ui-e2e --json <evidence>/mutations/<id>.red.json`
-  and the same with `.green.json` after restore; red JSON must have `requests-filters-detail` `passed:false` and the
+  and the same with `.green.json` after restore; because `ui-e2e` always rebuilds `ui` and republishes ghcp, this
+  command compiles and embeds the mutated source, so u01-u03 genuinely go red; red JSON must have
+  `requests-filters-detail` `passed:false` and the
   other two cases `passed:true`, green JSON all `passed:true`; `detail` differs across u01/u02/u03 because each
   carries the distinct failing expectation message, so `EvidenceResults.harnessSignature` includes `detail` and
   `MUT.duplicate-output` does not fire — `DashboardRequestsMutationPlanTests` asserts the three red signatures
@@ -293,10 +298,11 @@ Done when (implementation PR, after last edit):
 2. `dotnet fsi build.fsx -- test` and `-- test --aot` green with the 5 new Codec cases (existing 0017a cases
    unchanged except 0017a router/VIEWS expectations updated where they asserted only Overview); targeted
    `dotnet fsi build.fsx -- test --filter "/*/*/DashboardRequests*/*"` passes (5 cases).
-3. `dotnet fsi build.fsx -- ui-e2e` passes on the host RID with `artifacts/ui` present: 3/3 logical cases in both
-   themes, 4 screenshots produced; `build.fsx ui-e2e --json artifacts/ui-e2e/results.json` writes schema-1 JSON
-   with boolean `passed` per case; `ui-e2e` with `artifacts/ui` absent fails controlled (exit 1) naming `build.fsx
-   ui`; repeated run leaves no ghcp/mock/chromium child processes.
+3. `dotnet fsi build.fsx -- ui-e2e` passes on the host RID from any clean tree (it runs the `ui` build and
+   publishes fresh ghcp + mock itself, never reusing an old `artifacts/ui` or published binary): 3/3 logical cases
+   in both themes, 4 screenshots produced; `build.fsx ui-e2e --json artifacts/ui-e2e/results.json` writes schema-1
+   JSON with boolean `passed` per case; a mutated source (u01 proof) rebuilds and fails the cited case through the
+   plain `ui-e2e` command; repeated run leaves no ghcp/mock/chromium child processes.
 4. CI `ui-e2e` job green and uploads `artifacts/ui-e2e/` (results + 4 screenshots); existing `guards`, `ui`,
    `tier1` win-x64/linux-x64, `egress-deny`, `tier2` jobs remain green; `gate --group all` green.
 5. Evidence: `docs/evidence/0017b-dashboard-ui-requests-e2e.md` + folder complete; `u01..u03` red/green logs clean
@@ -330,8 +336,9 @@ cases both themes + screenshots ~1.5 h; `ui-e2e` harness + CI job + evidence/mut
 - **`docs/design/dashboard-ui.md`**: Requests view architecture (state/filters/selection/URL mirroring, list/detail/
   insights, fitViewport, effects/raw JSON), keyboard/responsive behavior, `ui-e2e` command/case contract, screenshot
   artifacts, CI job and ownership boundary with 0018/0020.
-- **`docs/design/harness-and-ci.md`**: canonical `ui-e2e [--json [<path>]]` row; CI `ui`/`ui-e2e` job table;
-  evidence layout and mutation path rule (`ui` allowed for UI mutations); e2e does not join `gate` groups.
+- **`docs/design/harness-and-ci.md`**: canonical `ui-e2e [--json [<path>]]` row (runs `ui` + fresh `publish`
+  itself before Playwright); CI `ui-e2e` job (no artifact download); evidence layout and mutation path rule (`ui`
+  allowed for UI mutations); e2e does not join `gate` groups.
 - **`docs/design/parity-matrix.md`**: Requests row tag 0017b already set by activation; implementation records UI
   deltas if any (expected none beyond the activation rows `dashboard-ui-tooling`, `dashboard-ui-embedded-build`,
   `dashboard-ui-brand`, `dashboard-ui-e2e-harness`; no new delta IDs).
@@ -383,6 +390,10 @@ cases both themes + screenshots ~1.5 h; `ui-e2e` harness + CI job + evidence/mut
   distinct `detail`; made Playwright project/theme and CI job declarations non-conditional; changed `test --filter`
   examples to TUnit treenode globs; aligned probes with the mdast+GFM TS convention; pinned `e2e-results.json`
   commit to the PR code commit; reconciled Section G delta IDs with activation rows.
+- **Review fix r3 (2026-12-28).** Made `ui-e2e` self-contained: every invocation runs the `ui` build and publishes
+  fresh ghcp + mock with the fresh manifest, so the plain `ui-e2e --json` mutation command truly builds and embeds
+  u01-u03 mutations; removed prebuilt-artifact reuse and artifact download from the CI job; aligned CliUsage,
+  harness docs and Done-when 3.
 - **Activation r1 (2026-12-28, contract lane).** Split former 0017 stub into 0017b (~7.0 h, band 6.0-8.0, <=12 no
   waiver): Requests view, router/poller/shortcut integration, 3 Playwright e2e cases in both themes with 4
   screenshots, `ui-e2e` harness/CI job, 5 Codec cases + 37 Vitest cases, 3 mutations (`u01..u03`) proofed by
