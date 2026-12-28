@@ -1,0 +1,67 @@
+[
+  {
+    "class": "M365ConfigurationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 22
+  },
+  {
+    "class": "M365CatalogTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 18
+  },
+  {
+    "class": "M365HeaderTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 12
+  },
+  {
+    "class": "M365ModelResolutionTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 10
+  },
+  {
+    "class": "M365TargetGateTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 24
+  },
+  {
+    "class": "M365TargetThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "M365TargetMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "M365TargetProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 2
+  },
+  {
+    "class": "M365TargetMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 2
+  },
+  {
+    "class": "M365TargetCredentialAdapterTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 18
+  },
+  {
+    "class": "M365TargetTrafficTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 20
+  },
+  {
+    "class": "M365TargetGateRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 18
+  },
+  {
+    "class": "M365TargetStartTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 20
+  }
+]

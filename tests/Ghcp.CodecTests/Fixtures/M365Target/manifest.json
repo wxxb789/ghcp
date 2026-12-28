@@ -1,0 +1,14 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/M365Target/m365-oracle.json",
+      "sha256": "e5f46fe3121f70946e356fa93c70e8da83d65997a1b7cabb71be9da86a19d14b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/M365Target/scope-coverage.json",
+      "sha256": "311d92b66bcf593ba8c39229584fba1337ed731b325dd62bf341eb698d1abcb9"
+    }
+  ]
+}

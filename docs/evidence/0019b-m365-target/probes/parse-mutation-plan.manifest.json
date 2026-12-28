@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0019b-m365-target.md",
+    "docs/evidence/0019b-m365-target.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0019b-m365-target/probes/mutation-plan.json",
+      "sha256": "e219b318d90dc872412e39c42fa66a0c3232868f2dc231b61e728c2946c1d31a"
+    }
+  ]
+}

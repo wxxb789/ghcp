@@ -39,6 +39,11 @@ public sealed class CopilotUsageClient
         if (_accessor is not null)
         {
             AccountRuntime runtime = _accessor.Current;
+            if (runtime.GitHubApiBaseUrl is null || string.IsNullOrEmpty(runtime.GitHubToken))
+            {
+                throw new InvalidOperationException("The selected target has no GitHub credential.");
+            }
+
             return runtime.Dispatcher.GetGitHubAsync(
                 runtime.GitHubApiBaseUrl,
                 UsagePath,

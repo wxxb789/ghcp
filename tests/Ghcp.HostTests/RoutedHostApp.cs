@@ -49,6 +49,9 @@ internal sealed class RoutedHostApp : IAsyncDisposable
 
     public AccountRuntimeTable Table => _graph.Services.GetRequiredService<AccountRuntimeTable>();
 
+    public AccountRegistry Registry => _graph.Services.GetRequiredService<AccountRegistryAccessor>().Current
+        ?? throw new InvalidOperationException("No routed AccountRegistry is attached.");
+
     public string CaptureDirectory => _captureDirectory;
 
     public Uri? ListenUri { get; }
@@ -64,11 +67,22 @@ internal sealed class RoutedHostApp : IAsyncDisposable
         bool wait = false,
         bool manual = false,
         string? captureDirectory = null,
-        bool kestrel = false)
+        bool kestrel = false,
+        IReadOnlyList<MockAccount>? extraMockAccounts = null,
+        string? deviceScript = null,
+        IOwnerOnlyFileStore? ownerOnlyFileStore = null,
+        IProcessLiveness? processLiveness = null,
+        bool registryRoutingEnabled = true)
     {
         string capture = captureDirectory
             ?? Path.Combine(Path.GetTempPath(), "ghcp-routed-capture-" + Guid.NewGuid().ToString("N"));
-        HostMockServer mock = await HostMockServer.StartAsync(accounts: accounts, captureDirectory: capture);
+        IReadOnlyList<MockAccount> mockAccounts = extraMockAccounts is null
+            ? accounts
+            : [.. accounts, .. extraMockAccounts];
+        HostMockServer mock = await HostMockServer.StartAsync(
+            accounts: mockAccounts,
+            captureDirectory: capture,
+            deviceScript: deviceScript);
         try
         {
             AccountRoutingConfig config = routing ?? DefaultRouting(accounts);
@@ -89,6 +103,8 @@ internal sealed class RoutedHostApp : IAsyncDisposable
                 Port = 4141,
                 GitHubToken = string.Empty,
                 GitHubApiBaseUrl = new Uri(mock.Url + "/"),
+                GitHubBaseUrlOverride = new Uri(mock.Url + "/"),
+                GitHubApiBaseUrlOverride = new Uri(mock.Url + "/"),
                 EditorVersion = CopilotHeaders.FallbackEditorVersion,
                 ModelFallback = ModelFallbackSelection.CreateDefault(),
                 UseFunctionApplyPatch = true,
@@ -125,8 +141,8 @@ internal sealed class RoutedHostApp : IAsyncDisposable
                 CancellationToken.None);
             try
             {
-                ServiceProvider platform = BuildPlatform(capture);
-                AttachRegistry(graph, input, capture, platform);
+                ServiceProvider platform = BuildPlatform(capture, ownerOnlyFileStore, processLiveness);
+                AttachRegistry(graph, input, capture, platform, accounts, config, registryRoutingEnabled);
                 await graph.StartAsync();
                 if (kestrel)
                 {
@@ -185,13 +201,26 @@ internal sealed class RoutedHostApp : IAsyncDisposable
         return new AccountRoutingConfig("base.localhost", accounts[0].Name, hostnames);
     }
 
-    private static ServiceProvider BuildPlatform(string appDirectory)
+    private static ServiceProvider BuildPlatform(
+        string appDirectory,
+        IOwnerOnlyFileStore? ownerOnlyFileStore,
+        IProcessLiveness? processLiveness)
     {
         var environment = new TestHostEnvironment(
             appDirectory,
             new Dictionary<string, string>(StringComparer.Ordinal) { ["GHCP_HOME"] = appDirectory });
         var services = new ServiceCollection();
         PlatformRegistration.AddGhcpPlatform(services, environment, TimeProvider.System);
+        if (ownerOnlyFileStore is not null)
+        {
+            services.AddSingleton(ownerOnlyFileStore);
+        }
+
+        if (processLiveness is not null)
+        {
+            services.AddSingleton(processLiveness);
+        }
+
         return services.BuildServiceProvider();
     }
 
@@ -199,7 +228,10 @@ internal sealed class RoutedHostApp : IAsyncDisposable
         WebApplication graph,
         RoutedAccountStartupInput input,
         string appDirectory,
-        IServiceProvider platform)
+        IServiceProvider platform,
+        IReadOnlyList<MockAccount> accounts,
+        AccountRoutingConfig routing,
+        bool registryRoutingEnabled)
     {
         AccountRuntimeTable table = graph.Services.GetRequiredService<AccountRuntimeTable>();
         AccountManagementPaths paths = AccountManagementPaths.FromAppDirectory(appDirectory);
@@ -208,15 +240,43 @@ internal sealed class RoutedHostApp : IAsyncDisposable
             store,
             platform.GetRequiredService<ICredentialProtector>());
         var configStore = new ConfigFileStore(paths.ConfigPath, store, _ => { });
+        foreach (MockAccount account in accounts)
+        {
+            tokenStore.SaveAccountAsync(
+                paths.CredentialsPath,
+                account.Name,
+                account.GitHubToken,
+                gheDomain: null,
+                onRepairWarning: null,
+                CancellationToken.None).GetAwaiter().GetResult();
+        }
+
+        var hostnames = new System.Text.Json.Nodes.JsonObject();
+        foreach ((string hostname, string accountName) in routing.Hostnames)
+        {
+            hostnames[hostname] = accountName;
+        }
+
+        configStore.UpdateFieldAsync(
+            "accountRouting",
+            _ => new System.Text.Json.Nodes.JsonObject
+            {
+                ["baseHostname"] = routing.BaseHostname,
+                ["defaultAccount"] = routing.DefaultAccount,
+                ["hostnames"] = hostnames,
+            },
+            failOnReadError: false,
+            CancellationToken.None).GetAwaiter().GetResult();
         AccountRegistry registry = AccountRegistryFactory.Create(
             input.Routing,
-            routingEnabled: true,
+            routingEnabled: registryRoutingEnabled,
             table.Runtimes.Values,
             paths,
             store,
             platform.GetRequiredService<IProcessLiveness>(),
             configStore,
-            tokenStore);
+            tokenStore,
+            applyRuntime: (nextRouting, runtimes) => table.Configure(nextRouting, runtimes));
         graph.Services.GetRequiredService<AccountRegistryAccessor>().Attach(registry);
     }
 

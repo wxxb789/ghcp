@@ -1,5 +1,6 @@
 using Ghcp.Features.AccountRouting;
 using Ghcp.Features.GhcpConfiguration;
+using Ghcp.Features.M365Target;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Kernel.Wire;
 using Catalog = Ghcp.Features.ModelCatalog.ModelCatalog;
@@ -44,6 +45,21 @@ public sealed class ModelResolver
                 catalog.FindById(normalized),
                 ModelResolutionReason.Normalized,
                 [new ModelTraceStep(ModelTraceTag.AutoCorrect, requestedModel, normalized)]);
+        }
+
+        if (_accessor.Current.TargetKind == AccountTargetKind.M365)
+        {
+            if (M365CatalogFallbacks.TryResolve(requestedModel, out string m365Mapped))
+            {
+                return new ModelResolutionResult(
+                    requestedModel,
+                    m365Mapped,
+                    catalog.FindById(m365Mapped),
+                    ModelResolutionReason.Family,
+                    [new ModelTraceStep(ModelTraceTag.ModelResolve, requestedModel, m365Mapped)]);
+            }
+
+            return new ModelResolutionResult(requestedModel, requestedModel, null, ModelResolutionReason.Exact);
         }
 
         if (ClaudeFamilyTable.TryResolve(requestedModel, out ClaudeFamily family))

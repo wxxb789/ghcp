@@ -45,7 +45,11 @@ module GuardRegistry =
     let deprecatedFindings (findings: DeprecatedFieldGuard.DeprecatedFinding list) : GuardFinding list =
         findings |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
 
-    let private scanCore (root: string) (guard: string) includeTracked : GuardFinding list =
+    let private scanCore (root: string) (guard: string) includeTracked (batch: Map<string, HostFinding list>) : GuardFinding list =
+        let scanHost () =
+            match batch.TryFind guard with
+            | Some findings -> findings |> List.map ofHost
+            | None -> AnalyzerHost.scan root guard |> List.map ofHost
         match guard with
         | "loc-guard" ->
             LocGuard.scan root
@@ -53,9 +57,7 @@ module GuardRegistry =
         | "naming-guard" ->
             NamingGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
-        | "platform-guard" ->
-            AnalyzerHost.scan root "platform-guard"
-            |> List.map ofHost
+        | "platform-guard" -> scanHost ()
         | "slice-deps-guard" ->
             SliceDepsGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
@@ -69,23 +71,20 @@ module GuardRegistry =
             LockfileGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | "dependency-guard" ->
-            (AnalyzerHost.scan root "dependency-guard" |> List.map ofHost)
+            scanHost ()
             @ (if includeTracked then
                    DependencyGuard.trackedFindings root
                    |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
                else [])
-        | "secret-log-guard" ->
-            AnalyzerHost.scan root "secret-log-guard" |> List.map ofHost
-        | "trust-guard" ->
-            AnalyzerHost.scan root "trust-guard" |> List.map ofHost
+        | "secret-log-guard"
+        | "trust-guard" -> scanHost ()
         | "egress-guard" ->
             EgressGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | "scrape-guard" ->
             AnalyzerHost.scan root "scrape-guard" |> List.map ofHost
         | "banned"
-        | "banned-api" ->
-            AnalyzerHost.scan root guard |> List.map ofHost
+        | "banned-api" -> scanHost ()
         | "evidence-guard" ->
             EvidenceGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
@@ -93,7 +92,7 @@ module GuardRegistry =
             (DeprecatedFieldGuard.scan root).Findings |> deprecatedFindings
         | other -> failwithf "unknown guard: %s (expected one of: %s)" other (String.Join(", ", names))
 
-    let scan root guard = scanCore root guard true
+    let scan root guard = scanCore root guard true Map.empty
 
     /// One-line scope note for the gate report, so a zero-finding pass still shows what was scanned.
     let private summary (root: string) (guard: string) : string =
@@ -112,13 +111,15 @@ module GuardRegistry =
         | "deprecated-field-guard" -> DeprecatedFieldGuard.summary root
         | _ -> ""
 
-    let evaluate root guard : GuardFinding list * string =
+    let evaluateBatch batch root guard : GuardFinding list * string =
         match guard with
         | "source-literal-guard" ->
             let report = SourceLiteralGuard.inspect root
             (report.Findings |> Array.toList |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)),
             SourceLiteralGuard.summary report
-        | _ -> scan root guard, summary root guard
+        | _ -> scanCore root guard true batch, summary root guard
+
+    let evaluate root guard = evaluateBatch Map.empty root guard
 
     let format (finding: GuardFinding) : string =
         sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message
@@ -181,4 +182,4 @@ module GuardRegistry =
             finally
                 IO.Directory.Delete(temp, recursive = true)
         else
-            scanCore root guard false
+            scanCore root guard false Map.empty

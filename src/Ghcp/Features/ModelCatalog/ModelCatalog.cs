@@ -1,8 +1,5 @@
-using System.Net.Sockets;
-using System.Text.Json;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Features.UpstreamRecovery;
-using Ghcp.Kernel.JsonText;
 using Ghcp.Kernel.UpstreamCredentials;
 
 namespace Ghcp.Features.ModelCatalog;
@@ -18,15 +15,26 @@ public sealed class ModelCatalog
 
     private readonly UpstreamDispatcher _dispatcher;
     private readonly IUpstreamBearerSource _bearerSource;
+    private readonly IModelCatalogSource _source;
     private Index? _index;
     private Task? _pending;
 
     public ModelCatalog(UpstreamDispatcher dispatcher, IUpstreamBearerSource bearerSource)
+        : this(dispatcher, bearerSource, new GitHubModelCatalogSource())
+    {
+    }
+
+    public ModelCatalog(
+        UpstreamDispatcher dispatcher,
+        IUpstreamBearerSource bearerSource,
+        IModelCatalogSource source)
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
         ArgumentNullException.ThrowIfNull(bearerSource);
+        ArgumentNullException.ThrowIfNull(source);
         _dispatcher = dispatcher;
         _bearerSource = bearerSource;
+        _source = source;
     }
 
     public bool IsLoaded => Volatile.Read(ref _index) is not null;
@@ -42,6 +50,13 @@ public sealed class ModelCatalog
     {
         Index index = await LoadAsync(cancellationToken);
         Volatile.Write(ref _index, index);
+    }
+
+    /// <summary>Publishes a preloaded catalog (for example a target's static fallback).</summary>
+    public void Publish(IReadOnlyList<CopilotModel> models)
+    {
+        ArgumentNullException.ThrowIfNull(models);
+        Volatile.Write(ref _index, BuildIndex(models));
     }
 
     public async Task<IReadOnlyList<CopilotModel>> GetModelsAsync(
@@ -132,86 +147,24 @@ public sealed class ModelCatalog
         List<string>? effects = null,
         Action<UpstreamRecoveryRecord>? configureRecovery = null)
     {
-        UpstreamRecoveryRecord recovery = _dispatcher.CreateRecovery(null, effects);
-        configureRecovery?.Invoke(recovery);
-        await using UpstreamExchange exchange = await _dispatcher.SendAsync(
-            new UpstreamAttempt(
-                _bearerSource,
-                HttpMethod.Get,
-                "models",
-                null,
-                null,
-                UpstreamRetryClass.EffectFree,
-                Recovery: recovery,
-                Timeout: timeout,
-                ApiVersion: ModelsApiVersion,
-                DefaultError: "Failed to get models"),
-            cancellationToken);
-
-        CopilotModelsResponse? payload;
-        try
-        {
-            await using Stream stream = await exchange.Response.Content.ReadAsStreamAsync(exchange.Token);
-            payload = await JsonSerializer.DeserializeAsync(
-                stream,
-                CopilotModelsJsonContext.Default.CopilotModelsResponse,
-                exchange.Token);
-        }
-        catch (Exception ex) when (ex is IOException or HttpRequestException or ObjectDisposedException or SocketException
-            && exchange.Token.IsCancellationRequested
-            && !cancellationToken.IsCancellationRequested)
-        {
-            throw new OperationCanceledException(ex.Message, ex, exchange.Token);
-        }
-        catch (JsonException ex)
-        {
-            // The deadline may have expired while the catalog was deserialized: report the timeout,
-            // never a local catalog error for a body that arrived in time.
-            exchange.Token.ThrowIfCancellationRequested();
-            throw new ModelCatalogException($"the model catalog is not valid JSON: {ex.Message}");
-        }
-
-        Index index;
-        try
-        {
-            index = BuildIndex(payload);
-        }
-        catch (ModelCatalogException) when (exchange.Token.IsCancellationRequested)
-        {
-            // An index rejected after the deadline expired is a timeout, not a malformed catalog.
-            throw new OperationCanceledException(exchange.Token);
-        }
-
-        // Never publish an index built after the deadline expired.
-        exchange.Token.ThrowIfCancellationRequested();
-        return index;
+        ModelCatalogLoadResult result = await _source.LoadAsync(
+            _dispatcher,
+            _bearerSource,
+            timeout,
+            cancellationToken,
+            effects,
+            configureRecovery is null ? null : new ModelCatalogRecovery(configureRecovery));
+        return BuildIndex(result.Models);
     }
 
-    private static Index BuildIndex(CopilotModelsResponse? payload)
+    private static Index BuildIndex(IReadOnlyList<CopilotModel> models)
     {
-        if (payload?.Data is null)
-        {
-            throw new ModelCatalogException("the model catalog has no data array");
-        }
-
-        if (payload.Data.Exists(static model => model is null))
-        {
-            throw new ModelCatalogException("the model catalog has a null entry");
-        }
-
         var byId = new Dictionary<string, CopilotModel>(StringComparer.Ordinal);
         var byNormalizedId = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        foreach (CopilotModel model in payload.Data)
+        foreach (CopilotModel model in models)
         {
-            if (model.Id.ValueKind != JsonValueKind.String)
-            {
-                throw new ModelCatalogException("the model catalog has an entry without a string id");
-            }
-
-            string id = ReadCatalogString(model.Id, "an id");
-            ValidateCatalogStrings(model.Vendor, "a vendor");
-            ValidateCatalogStrings(model.Name, "a name");
+            string id = model.Id.GetString() ?? string.Empty;
             byId[id] = model;
 
             string normalized = Normalize(id);
@@ -221,50 +174,8 @@ public sealed class ModelCatalog
             }
         }
 
-        return new Index(payload.Data, byId, byNormalizedId, byId.Keys.ToHashSet(StringComparer.Ordinal));
+        return new Index(models, byId, byNormalizedId, byId.Keys.ToHashSet(StringComparer.Ordinal));
     }
-
-    // STJ accepts a lone surrogate while parsing but throws on the first unescape (`id` here, the raw
-    // vendor/name the projection writes later). Unescape both here so a bad catalog becomes a
-    // ModelCatalogException instead of poisoning the cache.
-    private static string ReadCatalogString(JsonElement value, string description)
-    {
-        return JsonText.TryReadString(value, out string text) ? text : throw InvalidUtf16(description);
-    }
-
-    private static void ValidateCatalogStrings(JsonElement value, string description)
-    {
-        switch (value.ValueKind)
-        {
-            case JsonValueKind.String:
-                _ = ReadCatalogString(value, description);
-                break;
-
-            case JsonValueKind.Object:
-                foreach (JsonProperty property in value.EnumerateObject())
-                {
-                    if (!JsonText.TryReadName(property, out _))
-                    {
-                        throw InvalidUtf16(description);
-                    }
-
-                    ValidateCatalogStrings(property.Value, description);
-                }
-
-                break;
-
-            case JsonValueKind.Array:
-                foreach (JsonElement item in value.EnumerateArray())
-                {
-                    ValidateCatalogStrings(item, description);
-                }
-
-                break;
-        }
-    }
-
-    private static ModelCatalogException InvalidUtf16(string description) =>
-        new($"the model catalog has {description} that is not valid UTF-16");
 
     private static string Normalize(string modelId) => modelId.Replace('.', '-');
 

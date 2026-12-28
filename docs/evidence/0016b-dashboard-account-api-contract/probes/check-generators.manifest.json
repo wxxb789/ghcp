@@ -1,0 +1,18 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "inputs": [
+    "goals/0016b-dashboard-account-api-contract.md",
+    "docs/evidence/0016b-dashboard-account-api-contract.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0016b-dashboard-account-api-contract/probes/generators.check.json",
+      "sha256": "3245f305cce676d1bf982e5e37aebef4a9a2bb1596e55a1775774e7204447247"
+    },
+    {
+      "path": "docs/evidence/0016b-dashboard-account-api-contract/probes/fixtures.manifest.json",
+      "sha256": "2f9c144667634c34a23426be86806bbfe21bc79720d2eb96bfa0eada78292ec9"
+    }
+  ]
+}

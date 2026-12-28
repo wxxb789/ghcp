@@ -1,6 +1,5 @@
 using Ghcp.Features.AccountRegistry;
 using Ghcp.Features.AccountRouting;
-using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.RequestActivity;
 using Ghcp.Features.UpstreamAdmission;
@@ -111,45 +110,6 @@ public sealed class DashboardOverviewHandler
     private async Task<DashboardAccountHealth> BuildAccountHealthAsync(
         AccountRuntime runtime,
         DateTimeOffset now,
-        CancellationToken cancellationToken)
-    {
-        bool modelsLoaded = runtime.Catalog.IsLoaded;
-        CopilotBearerSource? bearer = runtime.Bearer as CopilotBearerSource;
-        bool copilotConfigured = bearer?.CurrentToken is not null;
-        DateTimeOffset? expiresAt = bearer?.ExpiresAt;
-        bool copilotExpired = expiresAt is { } expiry && expiry <= now;
-        bool? lastRefreshSucceeded = bearer?.LastRefreshSucceeded;
-        bool copilotHealthy = copilotConfigured
-            && modelsLoaded
-            && !copilotExpired
-            && lastRefreshSucceeded != false;
-
-        bool githubConfigured = !string.IsNullOrEmpty(runtime.GitHubToken);
-        string githubStatus = githubConfigured
-            ? runtime.GitHubValidatedAt is not null ? "ok" : "unknown"
-            : "missing";
-        DashboardGithubHealth github = new()
-        {
-            Status = githubStatus,
-            Login = runtime.GitHubLogin,
-            LastValidatedAt = DashboardEnvelope.FormatTimestamp(runtime.GitHubValidatedAt),
-            AccountType = string.IsNullOrEmpty(runtime.AccountType) ? "individual" : runtime.AccountType,
-        };
-        DashboardCopilotHealth copilot = new()
-        {
-            Status = copilotConfigured ? (copilotHealthy ? "ok" : "degraded") : "missing",
-            ModelsLoaded = modelsLoaded,
-            ExpiresAt = DashboardEnvelope.FormatTimestamp(expiresAt),
-            LastRefreshAt = DashboardEnvelope.FormatTimestamp(bearer?.LastRefreshAt),
-            LastRefreshSucceeded = lastRefreshSucceeded,
-        };
-        DashboardQuota quota = githubConfigured
-            ? await _quotaCache.GetAsync(runtime, cancellationToken)
-            : new DashboardQuota { Status = "unavailable" };
-        return new DashboardAccountHealth(
-            copilotHealthy ? "ok" : "degraded",
-            github,
-            copilot,
-            quota);
-    }
+        CancellationToken cancellationToken) =>
+        await DashboardAccountHealthProjection.BuildAsync(runtime, now, _quotaCache, cancellationToken);
 }

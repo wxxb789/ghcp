@@ -34,7 +34,11 @@ public sealed class MockBaseGuard : DelegatingHandler
         CancellationToken cancellationToken)
     {
         Uri uri = request.RequestUri!;
-        string expectedHost = GitHubApiPaths.Contains(uri.AbsolutePath, StringComparer.Ordinal)
+        bool m365Path = uri.AbsolutePath.StartsWith("/api/v1/llmapi/", StringComparison.Ordinal);
+        bool m365Host = uri.Host is "loki.delve.office.com" or "df.loki.delve.office.com" or "msit.loki.delve.office.com";
+        string expectedHost = m365Path && m365Host
+            ? uri.Host
+            : GitHubApiPaths.Contains(uri.AbsolutePath, StringComparer.Ordinal)
             ? HostFixture.GitHubApiHost
             : EditorPaths.Contains(uri.AbsolutePath, StringComparer.Ordinal)
                 ? HostFixture.EditorApiHost

@@ -1,0 +1,99 @@
+[
+  {
+    "file": "parse-count-thresholds.ts",
+    "kind": "markdown",
+    "sha256": "b4274b1b8145fd067345c39ab8a17ba02a035af2ddd9754de2333e14a267aa18",
+    "imports": [
+      "./oracle-run",
+      "mdast-util-from-markdown",
+      "mdast-util-gfm",
+      "micromark-extension-gfm",
+      "node:fs"
+    ],
+    "calls": [
+      "Error",
+      "Number.isInteger",
+      "Number.parseInt",
+      "found.push",
+      "fromMarkdown",
+      "gfm",
+      "gfmFromMarkdown",
+      "name.trim",
+      "oracle",
+      "parse",
+      "project.trim",
+      "readFileSync",
+      "rows.map",
+      "run.finish",
+      "run.json",
+      "run.module",
+      "section.push",
+      "tablesIn",
+      "textOf",
+      "threshold.replaceAll"
+    ],
+    "inputs": [
+      "docs/evidence/0016b-dashboard-account-api-contract.md",
+      "goals/0016b-dashboard-account-api-contract.md"
+    ]
+  },
+  {
+    "file": "parse-mutation-plan.ts",
+    "kind": "markdown",
+    "sha256": "31236b1c08c4f4aae0d992caf3d3331f1f8ec9096a5ad4a7b008f754f559eab5",
+    "imports": [
+      "./oracle-run",
+      "mdast-util-from-markdown",
+      "mdast-util-gfm",
+      "micromark-extension-gfm",
+      "node:fs",
+      "node:path"
+    ],
+    "calls": [
+      "Error",
+      "Map",
+      "blocks.push",
+      "cell.trim",
+      "children.findIndex",
+      "children.slice",
+      "current.push",
+      "deriveResult",
+      "entries.filter",
+      "entries.push",
+      "entryNodes.find",
+      "existsSync",
+      "found.push",
+      "fromMarkdown",
+      "gfm",
+      "gfmFromMarkdown",
+      "hasLog",
+      "heads.every",
+      "link.includes",
+      "links.push",
+      "nodes.forEach",
+      "oracle",
+      "parse",
+      "planned.map",
+      "planned.push",
+      "planned.some",
+      "readFileSync",
+      "recorded.get",
+      "recorded.has",
+      "recorded.keys",
+      "recorded.set",
+      "resolve",
+      "run.finish",
+      "run.json",
+      "run.module",
+      "section",
+      "splitEntries",
+      "tablesIn",
+      "textOf",
+      "walk"
+    ],
+    "inputs": [
+      "docs/evidence/0016b-dashboard-account-api-contract.md",
+      "goals/0016b-dashboard-account-api-contract.md"
+    ]
+  }
+]

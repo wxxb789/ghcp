@@ -105,6 +105,11 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   shape. `RuntimeIdentifiers`, lock files, CI matrices and the toolchain are unchanged. Every RID publishes
   exactly one file (`ghcp[.exe]` + pdb). `Ghcp.csproj` gains only `AllowUnsafeBlocks` (function pointers,
   `LibraryImport`).
+- **M365 route target and header profile (0019b).** `M365Target`, `M365TargetGate`,
+  `CopilotRequestHeaders.M365Headers` and the `UpstreamHeaderProfile` switch add no package and no
+  reflection: catalog payloads use the source-generated `M365CatalogJsonContext` (STJ only), and
+  target headers/state are plain typed code. NativeAOT/trimming warnings stay at zero, including
+  the AOT Codec test run.
 - **Reachability.** Both backends live in `Platform/Windows/` behind `[SupportedOSPlatform("windows")]`,
   selected in `PlatformRegistration` behind `OperatingSystem.IsWindows()`. ILC folds that check per RID,
   and evidence "Fold test" shows a guarded MSAL graph removed from a win-x64 binary. Goal 0019 measures

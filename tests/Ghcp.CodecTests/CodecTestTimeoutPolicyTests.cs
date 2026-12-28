@@ -67,6 +67,13 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(DashboardMonitorThresholdsTests), violations);
         Inspect(typeof(DashboardMonitorMutationPlanTests), violations);
         Inspect(typeof(DashboardMonitorProvenanceTests), violations);
+        Inspect(typeof(DashboardAccountMutationTests), violations);
+        Inspect(typeof(DashboardAccountReviewTests), violations);
+        Inspect(typeof(GitHubTokenStoreMutationTests), violations);
+        Inspect(typeof(DashboardAccountSessionTests), violations);
+        Inspect(typeof(DashboardAccountThresholdsTests), violations);
+        Inspect(typeof(DashboardAccountMutationPlanTests), violations);
+        Inspect(typeof(DashboardAccountProvenanceTests), violations);
         Inspect(typeof(ModelRewritePolicyTests), violations);
         Inspect(typeof(ModelFamilyFallbackScopeTests), violations);
         Inspect(typeof(CompactModelRoutingTests), violations);
@@ -76,6 +83,14 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(ModelRoutingMutationPlanTests), violations);
         Inspect(typeof(ModelRoutingProvenanceTests), violations);
         Inspect(typeof(ModelRoutingMatrixCoverageTests), violations);
+        Inspect(typeof(M365CatalogTests), violations);
+        Inspect(typeof(M365HeaderTests), violations);
+        Inspect(typeof(M365ModelResolutionTests), violations);
+        Inspect(typeof(M365TargetGateTests), violations);
+        Inspect(typeof(M365TargetThresholdsTests), violations);
+        Inspect(typeof(M365TargetMutationPlanTests), violations);
+        Inspect(typeof(M365TargetProvenanceTests), violations);
+        Inspect(typeof(M365TargetMatrixCoverageTests), violations);
         Inspect(typeof(CrossWireOverloadEligibilityTests), violations);
         Inspect(typeof(CrossWireOverloadTraceTests), violations);
         Inspect(typeof(CrossWireOverloadThresholdsTests), violations);

@@ -16,5 +16,6 @@ public sealed record RoutedHostingContext(
     string EditorVersion,
     bool ShowToken,
     TextWriter ConsoleOut,
+    IServiceProvider Services,
     IUpstreamAdmissionObserver? AdmissionObserver,
-    ManualApprovalGate? ApprovalGate);
+    ManualApprovalGate? ApprovalGate = null);

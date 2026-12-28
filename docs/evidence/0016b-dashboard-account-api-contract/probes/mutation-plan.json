@@ -1,0 +1,86 @@
+[
+  {
+    "area": "Account registry add/remove/default",
+    "entry": "src/Ghcp/Features/AccountRegistry/AccountRegistry.Persistence.cs:70 — skip credential write in add journal",
+    "id": "a01",
+    "result": "caught"
+  },
+  {
+    "area": "Account registry add/remove/default",
+    "entry": "src/Ghcp/Features/AccountRegistry/AccountRegistry.Persistence.cs:96 — skip credential rollback when routing write fails",
+    "id": "a02",
+    "result": "caught"
+  },
+  {
+    "area": "Account registry add/remove/default",
+    "entry": "src/Ghcp/Features/AccountRegistry/AccountRegistry.Mutations.cs:44 — accept reserved m365 in add validation",
+    "id": "a03",
+    "result": "caught"
+  },
+  {
+    "area": "Account registry add/remove/default",
+    "entry": "src/Ghcp/Features/AccountRegistry/AccountRegistry.Mutations.cs:132 — allow removing the default account",
+    "id": "a04",
+    "result": "caught"
+  },
+  {
+    "area": "Account registry add/remove/default",
+    "entry": "src/Ghcp/Features/AccountRegistry/AccountRegistry.Mutations.cs:118 — keep the removed account's hostname mapping in routing",
+    "id": "a05",
+    "result": "caught"
+  },
+  {
+    "area": "Account registry add/remove/default",
+    "entry": "src/Ghcp/Features/AccountRegistry/AccountRegistry.Mutations.cs:158 — stop refresh cleanup before journal commit",
+    "id": "a06",
+    "result": "caught"
+  },
+  {
+    "area": "Account registry add/remove/default",
+    "entry": "src/Ghcp/Features/AccountRouting/RebaseAccountRoutingUpdate.cs:64 — drop removedTargets hostname filtering",
+    "id": "a07",
+    "result": "caught"
+  },
+  {
+    "area": "In-journal publish/republish",
+    "entry": "src/Ghcp/Features/AccountRegistry/AccountRegistry.Persistence.cs:118 — skip RepublishCommittedTable after a failed in-journal publish",
+    "id": "d01",
+    "result": "caught"
+  },
+  {
+    "area": "Dashboard content-type guard",
+    "entry": "src/Ghcp/Features/DashboardAccessGuard/DashboardAccessGuardFilter.cs:112 — skip the JSON-body Content-Type requirement",
+    "id": "g01",
+    "result": "caught"
+  },
+  {
+    "area": "Credential create-only/remove",
+    "entry": "src/Ghcp/Features/GitHubTokenStore/GitHubTokenStore.cs:118 — ignore create-only and overwrite an existing account",
+    "id": "c01",
+    "result": "caught"
+  },
+  {
+    "area": "Credential create-only/remove",
+    "entry": "src/Ghcp/Features/GitHubTokenStore/GitHubTokenStore.cs:168 — choose last remaining name instead of first sorted",
+    "id": "c02",
+    "result": "caught"
+  },
+  {
+    "area": "Credential create-only/remove",
+    "entry": "src/Ghcp/Features/GitHubTokenStore/GitHubTokenStore.cs:102 — accept an empty/whitespace token",
+    "id": "c03",
+    "result": "caught"
+  },
+  {
+    "area": "Device-auth sessions",
+    "entry": "src/Ghcp/Features/DashboardAccounts/AccountAuthenticationOrchestrator.cs:142 — allow 33 in-progress sessions (<= cap off-by-one)",
+    "id": "s01",
+    "result": "caught"
+  },
+  {
+    "area": "Device-auth sessions",
+    "entry": "src/Ghcp/Features/DashboardAccounts/AccountAuthenticationOrchestrator.cs:226 — skip reservation release in completion finally",
+    "id": "s02",
+    "result": "caught"
+  }
+]

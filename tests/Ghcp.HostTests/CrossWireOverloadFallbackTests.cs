@@ -436,12 +436,12 @@ public sealed class CrossWireOverloadFallbackTests
                 new MockScriptStep(Body: ResponsesJson));
             long checkpoint = clock.TimerSequence;
             Task<HttpResponseMessage> pending = PostAsync(app, ChatPath, ct, Chat(Source));
-            await AdvanceZeroRetriesAsync(clock, checkpoint, ct, retries: 2);
-            long after = clock.TimerSequence;
-            Task timer = clock.WaitForTimerAsync(TimeSpan.Zero, after);
+            long after = await AdvanceZeroRetriesAsync(clock, checkpoint, ct, retries: 2);
+            Task<long> timer = clock.WaitForNextTimerAsync(TimeSpan.Zero, after);
             Task first = await Task.WhenAny(pending, timer);
             if (ReferenceEquals(first, timer))
             {
+                _ = await timer;
                 clock.Advance(TimeSpan.Zero);
             }
 

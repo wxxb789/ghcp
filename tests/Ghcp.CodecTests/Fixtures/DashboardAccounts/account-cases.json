@@ -1,0 +1,85 @@
+{
+  "reference": {
+    "commit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+    "sources": [
+      "src/accounts/manager.ts",
+      "src/accounts/persistence.ts",
+      "src/lib/credentials.ts",
+      "src/routes/dashboard/route.ts"
+    ]
+  },
+  "accountErrors": [
+    {
+      "id": "addExistingAccount",
+      "status": 409,
+      "message": "Account \"{account}\" already exists or is being authenticated."
+    },
+    {
+      "id": "addExistingHostname",
+      "status": 409,
+      "message": "Hostname \"{hostname}\" is already configured or reserved."
+    },
+    {
+      "id": "addBaseHostname",
+      "status": 400,
+      "message": "A dedicated account hostname must differ from the base hostname."
+    },
+    {
+      "id": "addReservedM365",
+      "status": 409,
+      "message": "The account name \"m365\" is reserved for the Microsoft 365 gateway."
+    },
+    {
+      "id": "invalidAccountName",
+      "status": 400,
+      "message": "Invalid account name."
+    },
+    {
+      "id": "invalidHostname",
+      "status": 400,
+      "message": "Invalid account hostname."
+    },
+    {
+      "id": "invalidGheDomain",
+      "status": 400,
+      "message": "Invalid GHE tenant."
+    },
+    {
+      "id": "removeDefaultOrOnly",
+      "status": 409,
+      "message": "Choose another default target before removing this account."
+    },
+    {
+      "id": "removeMissing",
+      "status": 404,
+      "message": "Account \"{account}\" does not exist."
+    },
+    {
+      "id": "defaultMissing",
+      "status": 404,
+      "message": "Account \"{account}\" does not exist."
+    }
+  ],
+  "failureMessages": {
+    "add": "Could not add the account.",
+    "remove": "Could not remove the account.",
+    "default": "Could not switch the default account.",
+    "unavailable": "Account management is unavailable for this process configuration.",
+    "shuttingDown": "Account management is shutting down."
+  },
+  "credentials": {
+    "existingAccount": "credentials.json at {path} already contains account \"{account}\". The file was left unchanged.",
+    "emptyToken": "Refusing to persist an empty GitHub token.",
+    "reservedM365": "The account name \"m365\" is reserved for the Microsoft 365 gateway and cannot hold a GitHub credential.",
+    "missingAccount": "credentials.json at {path} does not contain account \"{account}\". The file was left unchanged.",
+    "missingActive": "credentials.json at {path} selects missing account \"{active}\". The file was left unchanged."
+  },
+  "session": {
+    "cap": 32,
+    "notFound": "Account authentication session was not found.",
+    "genericFailure": "Account authentication failed.",
+    "tooMany": "Too many account authentication sessions are in progress.",
+    "startFailure": "Could not start account authentication.",
+    "shuttingDown": "Account management is shutting down."
+  }
+}

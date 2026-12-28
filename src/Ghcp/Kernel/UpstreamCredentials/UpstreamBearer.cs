@@ -2,7 +2,11 @@ namespace Ghcp.Kernel.UpstreamCredentials;
 
 public sealed record UpstreamBearer
 {
-    public UpstreamBearer(Uri apiBase, string token, DateTimeOffset expiresAt)
+    public UpstreamBearer(
+        Uri apiBase,
+        string token,
+        DateTimeOffset expiresAt,
+        UpstreamHeaderProfile profile = UpstreamHeaderProfile.Copilot)
     {
         ArgumentNullException.ThrowIfNull(apiBase);
 
@@ -19,6 +23,7 @@ public sealed record UpstreamBearer
         ApiBase = EnsureTrailingSlash(apiBase);
         Token = token;
         ExpiresAt = expiresAt;
+        Profile = profile;
     }
 
     public Uri ApiBase { get; }
@@ -26,6 +31,8 @@ public sealed record UpstreamBearer
     public string Token { get; }
 
     public DateTimeOffset ExpiresAt { get; }
+
+    public UpstreamHeaderProfile Profile { get; }
 
     public override string ToString() => $"UpstreamBearer({ApiBase}, expiresAt={ExpiresAt:O})";
 

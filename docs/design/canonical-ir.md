@@ -42,6 +42,15 @@ M365 is a route target, not a wire: it serves the Messages and Responses wires w
 URL, credential source, header profile and gates. Targets and wires are orthogonal (`RouteTarget`
 x `UpstreamWire`), so M365 adds zero translators.
 
+The M365 target uses the same three inbound adapters and three outbound wire adapters as GitHub:
+`UpstreamBearer.Profile` selects the `M365Headers` header profile in `UpstreamDispatcher`
+(Bearer, `Content-Type: application/json`, versioned M365 host headers, fresh conversation/call
+UUIDs, overlay only `anthropic-beta`; no Copilot identity headers), and the merged 0010b Responses
+-> Messages cross-wire cell is reused unchanged for M365 (no new translator). Path gates normalize
+one trailing slash and choose their error dialect through `ErrorDialect.ForPath` (Messages family
+Anthropic; all other paths OpenAI); Responses creation paths are `/responses` and `/v1/responses`
+only, while resource paths are refused before routing.
+
 The six adapter entry points the counts above rely on (`IInboundConversationAdapter` x 3 inbound,
 `IOutboundConversationWire` x 3 outbound):
 
@@ -384,9 +393,9 @@ ships the candidate if the probe accepts it and the fallback otherwise, and reco
 | Chat, Responses, Messages on Copilot | `X-GitHub-Api-Version` (all generative calls) | deferred (0006, 2026-12-17), fallback in effect: probe P-V is deferred by operator Q2; generative POSTs stay on `2025-04-01`, models listing on `2026-08-01` | `2025-04-01` (`api-config.ts:20`); models listing `2026-08-01` | 0006c (after probe) |
 | Chat, Responses (OpenAI bodies) | none: unversioned, current field names only | - | - | - |
 | Messages on Copilot | `anthropic-version` | `2026-10-21` | deferred (0006, 2026-12-17), fallback in effect: no header is sent | 0006c (after probe P-M) |
-| Messages on M365 | `anthropic-version` | `2026-10-21` | `2023-06-01` (`m365-upstream.ts:17`) | 0019b |
-| Messages, Responses on M365 | `X-Llm-Api-Version` | newest value the M365 gateway documents at activation | `2026-10-16` (`m365-upstream.ts:18`) | 0019b |
-| Messages (either target), per request | `anthropic-version` fallback | - | deferred (0006, 2026-12-17), fallback in effect: no `2026-10-21` actions run; the document-version fallback arrives with 0006c / 0019b | 0006c / 0019b |
+| Messages on M365 | `anthropic-version` | `2026-10-21` (probe deferred by owner decision #3, 2026-12-17; fallback in effect) | `2023-06-01` (`m365-upstream.ts:17`) | 0019b (fallback shipped; candidate probe deferred to 0006c) |
+| Messages, Responses on M365 | `X-Llm-Api-Version` | newest value the M365 gateway documents at activation (probe deferred by owner decision #3, 2026-12-17; fallback in effect) | `2026-10-16` (`m365-upstream.ts:18`) | 0019b (fallback shipped; candidate probe deferred to 0006c) |
+| Messages (either target), per request | `anthropic-version` fallback | - | probe deferred (0006, 2026-12-17), fallback in effect: no `2026-10-21` actions run; the document-version fallback arrives with 0006c | 0006c |
 
 An inbound client `anthropic-version` is accepted with any value and never forwarded (ghc-proxy
 forwards only `anthropic-beta`); the body is upgraded to current names as for every client.

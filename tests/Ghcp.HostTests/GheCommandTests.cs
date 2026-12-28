@@ -173,14 +173,14 @@ public sealed class GheCommandTests
             gitHubApiBaseUrlOverridden: false);
         RoutedAccountDescriptor promotedDescriptor = promoted.Targets.Single();
         await Assert.That(promotedDescriptor.AccountType).IsEqualTo("enterprise");
-        await Assert.That(promotedDescriptor.GitHubApiBaseUrl.AbsoluteUri).IsEqualTo("https://api.company.ghe.com/");
+        await Assert.That(promotedDescriptor.GitHubApiBaseUrl!.AbsoluteUri).IsEqualTo("https://api.company.ghe.com/");
         RoutedAccountStartupInput business = RoutedAccountStartup.Prepare(routing,
             individual,
             GitHubEnterpriseUrls.PublicApiBaseUrl,
             accountType: "business",
             gitHubApiBaseUrlOverridden: false);
         await Assert.That(business.Targets.Single().AccountType).IsEqualTo("business");
-        await Assert.That(business.Targets.Single().GitHubApiBaseUrl.AbsoluteUri).IsEqualTo("https://api.company.ghe.com/");
+        await Assert.That(business.Targets.Single().GitHubApiBaseUrl!.AbsoluteUri).IsEqualTo("https://api.company.ghe.com/");
     }
     [Test]
     public async Task GithubTokenPlusGheDomainAllowedWithoutRouting(CancellationToken ct)

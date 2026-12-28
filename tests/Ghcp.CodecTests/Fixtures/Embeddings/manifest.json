@@ -11,7 +11,7 @@
     },
     {
       "path": "docs/evidence/0014a-embeddings-images.md",
-      "sha256": "03f3f007b48e7bf8f707c8ed08918497aac0f8705e80b56193c9c0fa49f4e68d"
+      "sha256": "8884bdd315e80a466fee9ec82161080ead8f922c545cb16f390379bdd735f80c"
     },
     {
       "path": "docs/evidence/0014a-embeddings-images/probes/generate-embeddings-oracle.ts",

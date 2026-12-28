@@ -18,7 +18,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ImagesEdits/manifest.json",
-      "sha256": "7348960203ac2ef3f06e028416d82ba6d2e6ff006ba7a554e3df4cdfdd87929f"
+      "sha256": "d41669a56337e42946ce1604e290aab23f41a7182f01b828b13312176f1c704a"
     }
   ]
 }

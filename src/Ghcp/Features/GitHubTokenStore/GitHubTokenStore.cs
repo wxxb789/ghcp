@@ -147,6 +147,147 @@ public sealed class GitHubTokenStore : IDisposable
         }
     }
 
+    /// <summary>
+    /// Create-only credential write (<c>src/lib/credentials.ts:148-198,200-251</c>): rejects an
+    /// existing account or the reserved m365 target without touching the file, preserves every
+    /// unknown root/account field, sets or clears <c>gheDomain</c>, writes canonical Base64 through
+    /// the platform protector and keeps the remaining accounts and active selection.
+    /// </summary>
+    public async Task WriteNewAccountAsync(
+        string credentialsPath,
+        string accountName,
+        string githubToken,
+        string? gheDomain,
+        Action<string>? onRepairWarning,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(credentialsPath);
+        string trimmedToken = GitHubTokenCodec.TrimEcmaScriptWhitespace(githubToken ?? string.Empty);
+        if (trimmedToken.Length == 0)
+        {
+            throw new GitHubTokenStoreException("Refusing to persist an empty GitHub token.");
+        }
+
+        if (!GitHubAccountName.TryNormalize(accountName, out string selectedAccount, out string? nameError))
+        {
+            throw new GitHubTokenStoreException(nameError!);
+        }
+
+        await _writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            JsonObject? existing = await ReadValidatedDocumentAsync(credentialsPath, onRepairWarning, cancellationToken);
+            JsonObject? existingAccounts = existing is null ? null : (JsonObject)existing["accounts"]!;
+            bool createOnlyConflict = existingAccounts is not null && existingAccounts.ContainsKey(selectedAccount);
+            if (createOnlyConflict)
+            {
+                throw new GitHubTokenStoreException(
+                    $"credentials.json at {credentialsPath} already contains account \"{selectedAccount}\". The file was left unchanged.");
+            }
+
+            JsonObject root;
+            JsonObject accountsNode;
+            if (existing is null)
+            {
+                root = new JsonObject
+                {
+                    ["version"] = SchemaVersion,
+                    ["activeAccount"] = selectedAccount,
+                };
+                accountsNode = new JsonObject();
+                root["accounts"] = accountsNode;
+            }
+            else
+            {
+                root = existing;
+                accountsNode = (JsonObject)root["accounts"]!;
+                ReprotectAccounts(accountsNode, credentialsPath, _protector);
+            }
+
+            string canonical = Convert.ToBase64String(Utf8NoBom.GetBytes(trimmedToken));
+            var accountObj = new JsonObject
+            {
+                ["githubToken"] = _protector.Protect(canonical, selectedAccount),
+            };
+            if (!string.IsNullOrEmpty(gheDomain))
+            {
+                accountObj["gheDomain"] = gheDomain;
+            }
+
+            accountsNode[selectedAccount] = accountObj;
+            byte[] bytes = Serialize(root);
+            await _fileStore.WriteAtomicallyAsync(
+                credentialsPath,
+                (stream, ct) => stream.WriteAsync(bytes, ct).AsTask(),
+                cancellationToken);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Removes one credential entry (<c>src/lib/credentials.ts:170-198</c>): missing account or
+    /// active selection leaves the file unchanged, surviving fields stay byte-identical in shape,
+    /// the last entry deletes the file, and removing the active account selects the first remaining
+    /// name in code-unit order.
+    /// </summary>
+    public async Task RemoveAccountAsync(
+        string credentialsPath,
+        string accountName,
+        Action<string>? onRepairWarning,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(credentialsPath);
+        ArgumentNullException.ThrowIfNull(accountName);
+
+        await _writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            JsonObject? existing = await ReadValidatedDocumentAsync(credentialsPath, onRepairWarning, cancellationToken);
+            var accountsNode = existing is null ? null : (JsonObject)existing["accounts"]!;
+            if (existing is null || accountsNode is null || !accountsNode.ContainsKey(accountName))
+            {
+                throw new GitHubTokenStoreException(
+                    $"credentials.json at {credentialsPath} does not contain account \"{accountName}\". The file was left unchanged.");
+            }
+
+            string activeAccount = existing["activeAccount"]!.GetValue<string>();
+            if (!accountsNode.ContainsKey(activeAccount))
+            {
+                throw new GitHubTokenStoreException(
+                    $"credentials.json at {credentialsPath} selects missing account \"{activeAccount}\". The file was left unchanged.");
+            }
+
+            accountsNode.Remove(accountName);
+            var remaining = new List<string>(accountsNode.Count);
+            foreach (KeyValuePair<string, JsonNode?> pair in accountsNode)
+            {
+                remaining.Add(pair.Key);
+            }
+
+            remaining.Sort(StringComparer.Ordinal);
+            if (remaining.Count == 0)
+            {
+                await _fileStore.DeleteIfExistsAsync(credentialsPath, cancellationToken);
+                return;
+            }
+
+            string nextActive = string.Equals(activeAccount, accountName, StringComparison.Ordinal) ? remaining[0] : activeAccount;
+            existing["activeAccount"] = nextActive;
+            byte[] bytes = Serialize(existing);
+            await _fileStore.WriteAtomicallyAsync(
+                credentialsPath,
+                (stream, ct) => stream.WriteAsync(bytes, ct).AsTask(),
+                cancellationToken);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+    }
+
     public async Task<byte[]> PrepareImportBytesAsync(
         string sourcePath,
         ICredentialProtector sourceProtector,

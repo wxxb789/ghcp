@@ -1,11 +1,15 @@
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubEnterpriseDomain;
+using Ghcp.Features.M365BrokerCredential;
+using Ghcp.Features.M365Target;
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.UpstreamCredentials;
+using Credential = Ghcp.Features.M365BrokerCredential.M365BrokerCredential;
 using ModelCatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
+using Target = Ghcp.Features.M365Target.M365Target;
 
 namespace Ghcp.Features.AccountRouting;
 
@@ -16,9 +20,6 @@ namespace Ghcp.Features.AccountRouting;
 /// </summary>
 public sealed class RoutedAccountStartup
 {
-    public const string M365NotAvailableMessage =
-        "accountRouting target \"m365\" is not available until Goal 0019b.";
-
     private readonly RoutedHostingContext _context;
     private readonly RoutedHostingFactories _factories;
 
@@ -40,24 +41,32 @@ public sealed class RoutedAccountStartup
         IReadOnlyDictionary<string, RoutedAccountCredential> credentials,
         Uri gitHubApiBaseUrl,
         string accountType,
-        bool gitHubApiBaseUrlOverridden = true)
+        bool gitHubApiBaseUrlOverridden = true,
+        RoutedM365Settings? m365 = null)
     {
         ArgumentNullException.ThrowIfNull(routing);
         ArgumentNullException.ThrowIfNull(credentials);
         ArgumentNullException.ThrowIfNull(gitHubApiBaseUrl);
 
         CompiledAccountRouting compiled = AccountRoutingCompiler.Compile(routing, credentials.Keys);
-        foreach ((string target, AccountTargetKind kind) in compiled.Kinds)
-        {
-            if (kind == AccountTargetKind.M365)
-            {
-                throw new InvalidOperationException(M365NotAvailableMessage);
-            }
-        }
+        RoutedM365Settings m365Settings = m365 ?? new(M365BrokerOptions.Default, M365TargetEndpoints.Default);
 
         var targets = new List<RoutedAccountDescriptor>();
         foreach (string target in compiled.Kinds.Keys)
         {
+            if (compiled.Kinds[target] == AccountTargetKind.M365)
+            {
+                targets.Add(new RoutedAccountDescriptor(
+                    target,
+                    null,
+                    null,
+                    accountType,
+                    null,
+                    AccountTargetKind.M365,
+                    m365Settings));
+                continue;
+            }
+
             RoutedAccountCredential credential = credentials[target];
             CopilotAccountType parsedAccountType =
                 CopilotAccountTypeDefaults.ParseOrDefault(accountType, onInvalidWarning: null);
@@ -197,6 +206,11 @@ public sealed class RoutedAccountStartup
         GhcpRuntimeOptions options,
         AccountRuntime? firstRuntime)
     {
+        if (kind == AccountTargetKind.M365)
+        {
+            return BuildM365Runtime(target, hostname, isDefault, options);
+        }
+
         IUpstreamBearerSource bearer = CreateBearer(target);
         UpstreamAdmissionQueue queue = CreateQueue(target, options);
         UpstreamDispatcher dispatcher = CreateDispatcher(queue);
@@ -221,12 +235,55 @@ public sealed class RoutedAccountStartup
         };
     }
 
+    private AccountRuntime BuildM365Runtime(
+        RoutedAccountDescriptor target,
+        string? hostname,
+        bool isDefault,
+        GhcpRuntimeOptions options)
+    {
+        RoutedM365Settings settings = target.M365
+            ?? new RoutedM365Settings(M365BrokerOptions.Default, M365TargetEndpoints.Default);
+        UpstreamAdmissionQueue queue = CreateQueue(target, options);
+        UpstreamDispatcher dispatcher = CreateDispatcher(queue);
+        Credential credential = Credential.Create(_context.Services, settings.Options);
+        var m365Target = new Target(credential, settings.Endpoint, dispatcher);
+        RequestRateLimiter? limiter = CreateRateLimiter(target, options);
+        return new AccountRuntime
+        {
+            Name = target.AccountName,
+            TargetKind = AccountTargetKind.M365,
+            Hostname = hostname,
+            IsDefault = isDefault,
+            AccountType = target.AccountType,
+            GitHubToken = null,
+            GitHubApiBaseUrl = null,
+            GheDomain = null,
+            Bearer = m365Target,
+            Catalog = m365Target.Catalog,
+            Queue = queue,
+            Dispatcher = dispatcher,
+            Limiter = limiter,
+            Guard = CreateGuard(limiter),
+            M365 = m365Target.State,
+        };
+    }
+
     private static async Task InitializeAsync(
         AccountRuntime runtime,
         AccountRuntimeAccessor accessor,
         CancellationToken cancellationToken)
     {
         using IDisposable scope = accessor.Bind(runtime);
+        if (runtime.TargetKind == AccountTargetKind.M365)
+        {
+            if (runtime.Bearer is Target m365Target)
+            {
+                await m365Target.InitializeAsync(cancellationToken);
+            }
+
+            return;
+        }
+
         await ((CopilotBearerSource)runtime.Bearer).InitializeAsync(cancellationToken);
         await runtime.Catalog.InitializeAsync(cancellationToken);
     }
@@ -241,8 +298,8 @@ public sealed class RoutedAccountStartup
     {
         var accountType = CopilotTokenExchange.CopilotAccountTypeDefaults.ParseOrDefault(target.AccountType, onInvalidWarning: null);
         return new CopilotBearerSource(
-            target.GitHubApiBaseUrl,
-            target.GitHubToken,
+            target.GitHubApiBaseUrl!,
+            target.GitHubToken!,
             accountType,
             _context.EditorVersion,
             _context.HttpClientFactory,

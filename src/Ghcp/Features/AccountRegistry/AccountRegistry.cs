@@ -13,7 +13,7 @@ namespace Ghcp.Features.AccountRegistry;
 /// <c>src/accounts/persistence.ts</c>). Goal 0013b ships the startup migration bootstrap path;
 /// dashboard add/remove/default mutations and in-journal publication are Goal 0016's.
 /// </summary>
-public sealed class AccountRegistry
+public sealed partial class AccountRegistry
 {
     public const string EnableRoutingFailureMessage = "Could not enable named-account routing.";
 
@@ -28,9 +28,19 @@ public sealed class AccountRegistry
     private readonly ConfigFileStore _configStore;
     private readonly TokenStore _tokenStore;
     private readonly Action<string>? _warn;
-    private readonly Dictionary<string, AccountRuntime> _runtimes;
+    private readonly Action<CompiledAccountRouting, IReadOnlyCollection<AccountRuntime>>? _applyRuntime;
+    private readonly Dictionary<string, Action> _refreshCleanups;
+    private readonly HashSet<string> _knownAccountNames;
+    private readonly HashSet<string> _reservedAccountNames = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _reservedHostnames = new(StringComparer.Ordinal);
+    private readonly Lock _stateGate = new();
+    private readonly Lock _reservationGate = new();
+    private readonly Lock _mutationGate = new();
+    private Dictionary<string, AccountRuntime> _runtimes;
     private CompiledAccountRouting _routing;
     private bool _routingEnabled;
+    private Task _mutationTail = Task.CompletedTask;
+    private volatile bool _stopped;
 
     public AccountRegistry(
         CompiledAccountRouting routing,
@@ -41,7 +51,9 @@ public sealed class AccountRegistry
         IProcessLiveness processLiveness,
         ConfigFileStore configStore,
         TokenStore tokenStore,
-        Action<string>? warn = null)
+        Action<string>? warn = null,
+        Action<CompiledAccountRouting, IReadOnlyCollection<AccountRuntime>>? applyRuntime = null,
+        IReadOnlyDictionary<string, Action>? refreshCleanups = null)
     {
         ArgumentNullException.ThrowIfNull(routing);
         ArgumentNullException.ThrowIfNull(runtimes);
@@ -59,11 +71,69 @@ public sealed class AccountRegistry
         _configStore = configStore;
         _tokenStore = tokenStore;
         _warn = warn;
+        _applyRuntime = applyRuntime;
+        _refreshCleanups = CreateRefreshCleanups(_runtimes.Values);
+        if (refreshCleanups is not null)
+        {
+            foreach ((string accountName, Action cleanup) in refreshCleanups)
+            {
+                _refreshCleanups[accountName] = cleanup;
+            }
+        }
+        _knownAccountNames = new HashSet<string>(
+            _runtimes.Keys.Where(name => !string.Equals(name, AccountRoutingCompiler.ReservedM365Target, StringComparison.Ordinal)),
+            StringComparer.Ordinal);
         AssertManagedRoutingInvariant();
     }
 
-    public AccountRoutingSummary GetRoutingSummary() =>
-        new(_routing.BaseHostname, _routing.DefaultAccount, _routingEnabled);
+    internal static Dictionary<string, Action> CreateRefreshCleanups(IEnumerable<AccountRuntime> runtimes)
+    {
+        var cleanups = new Dictionary<string, Action>(StringComparer.Ordinal);
+        foreach (AccountRuntime runtime in runtimes)
+        {
+            if (RefreshCleanupFor(runtime) is { } cleanup)
+            {
+                cleanups[runtime.Name] = cleanup;
+            }
+        }
+
+        return cleanups;
+    }
+
+    internal static Action? RefreshCleanupFor(AccountRuntime runtime) =>
+        runtime.Bearer is IAsyncDisposable disposable
+            ? () => disposable.DisposeAsync().AsTask().GetAwaiter().GetResult()
+            : null;
+
+    public AccountRoutingSummary GetRoutingSummary()
+    {
+        lock (_stateGate)
+        {
+            return new(_routing.BaseHostname, _routing.DefaultAccount, _routingEnabled);
+        }
+    }
+
+    public bool RoutingEnabled
+    {
+        get
+        {
+            lock (_stateGate)
+            {
+                return _routingEnabled;
+            }
+        }
+    }
+
+    public string BaseHostname
+    {
+        get
+        {
+            lock (_stateGate)
+            {
+                return _routing.BaseHostname;
+            }
+        }
+    }
 
     /// <summary>
     /// Read-only snapshot of the attached account routing and runtimes sorted by account name with
@@ -71,21 +141,26 @@ public sealed class AccountRegistry
     /// </summary>
     public AccountSnapshot GetSnapshot()
     {
-        var hostnameByAccount = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach ((string hostname, string account) in _routing.Hostnames)
+        lock (_stateGate)
         {
-            hostnameByAccount[account] = hostname;
-        }
+            var hostnameByAccount = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach ((string hostname, string account) in _routing.Hostnames)
+            {
+                hostnameByAccount[account] = hostname;
+            }
 
-        List<AccountSnapshotEntry> accounts = _runtimes.Values
-            .OrderBy(runtime => runtime.Name, StringComparer.InvariantCulture)
-            .Select(runtime => new AccountSnapshotEntry(
-                runtime.Name,
-                hostnameByAccount[runtime.Name],
-                string.Equals(runtime.Name, _routing.DefaultAccount, StringComparison.Ordinal),
-                runtime))
-            .ToList();
-        return new AccountSnapshot(GetRoutingSummary(), accounts);
+            List<AccountSnapshotEntry> accounts = _runtimes.Values
+                .OrderBy(runtime => runtime.Name, StringComparer.InvariantCulture)
+                .Select(runtime => new AccountSnapshotEntry(
+                    runtime.Name,
+                    hostnameByAccount[runtime.Name],
+                    string.Equals(runtime.Name, _routing.DefaultAccount, StringComparison.Ordinal),
+                    runtime))
+                .ToList();
+            return new AccountSnapshot(
+                new AccountRoutingSummary(_routing.BaseHostname, _routing.DefaultAccount, _routingEnabled),
+                accounts);
+        }
     }
 
     /// <summary>
@@ -100,24 +175,37 @@ public sealed class AccountRegistry
         ArgumentNullException.ThrowIfNull(table);
 
         string normalized = DnsHostname.Normalize(hostname);
+        CompiledAccountRouting currentRouting;
+        List<AccountRuntime> currentRuntimes;
+        lock (_stateGate)
+        {
+            currentRouting = _routing;
+            currentRuntimes = [.. _runtimes.Values];
+        }
+
         var nextConfig = new AccountRoutingConfig(
-            _routing.BaseHostname,
-            _routing.DefaultAccount,
+            currentRouting.BaseHostname,
+            currentRouting.DefaultAccount,
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
-                [normalized] = _routing.DefaultAccount,
+                [normalized] = currentRouting.DefaultAccount,
             });
-        List<string> knownAccounts = _runtimes.Keys
+        List<string> knownAccounts = currentRuntimes
+            .Select(runtime => runtime.Name)
             .Where(name => !string.Equals(name, AccountRoutingCompiler.ReservedM365Target, StringComparison.Ordinal))
             .ToList();
         CompiledAccountRouting nextRouting = AccountRoutingCompiler.Compile(nextConfig, knownAccounts);
 
         await PersistRoutingOrFailAsync(new AccountRoutingUpdate(nextConfig), cancellationToken);
-        _routing = nextRouting;
-        _routingEnabled = true;
-        AssertManagedRoutingInvariant();
-        table.Configure(_routing, _runtimes.Values);
-        return _routing;
+        lock (_stateGate)
+        {
+            _routing = nextRouting;
+            _routingEnabled = true;
+            AssertManagedRoutingInvariantLocked();
+        }
+
+        table.Configure(nextRouting, currentRuntimes);
+        return nextRouting;
     }
 
     private async Task PersistRoutingOrFailAsync(AccountRoutingUpdate update, CancellationToken cancellationToken)
@@ -125,7 +213,7 @@ public sealed class AccountRegistry
         try
         {
             await RunPersistedAccountMutationAsync(
-                () => WriteAccountRoutingAsync(update, cancellationToken),
+                () => WriteAccountRoutingAsync(update),
                 cancellationToken);
         }
         catch (AccountManagementException)
@@ -145,13 +233,13 @@ public sealed class AccountRegistry
         try
         {
             await mutation();
-            await _transaction.CommitAsync(_paths, cancellationToken);
+            await _transaction.CommitAsync(_paths, CancellationToken.None);
         }
         catch (Exception error)
         {
             try
             {
-                await _transaction.RollbackAsync(_paths, cancellationToken);
+                await _transaction.RollbackAsync(_paths, CancellationToken.None);
                 _configStore.RestoreSnapshot(previousSnapshot);
             }
             catch (Exception rollbackError)
@@ -164,11 +252,9 @@ public sealed class AccountRegistry
         }
     }
 
-    private async Task WriteAccountRoutingAsync(AccountRoutingUpdate update, CancellationToken cancellationToken)
+    private async Task WriteAccountRoutingAsync(AccountRoutingUpdate update)
     {
-        GitHubCredentialSnapshot? snapshot = await _tokenStore.ReadAsync(_paths.CredentialsPath, _warn, cancellationToken);
-        List<string> accountNames = snapshot is null ? [] : [.. snapshot.Accounts.Keys];
-
+        IReadOnlyCollection<string> knownAccounts = await ReadCredentialAccountNamesAsync(CancellationToken.None);
         await _configStore.UpdateFieldAsync(
             "accountRouting",
             stored =>
@@ -178,8 +264,8 @@ public sealed class AccountRegistry
                     AccountRoutingConfig? storedConfig = stored is { } element
                         ? AccountRoutingSchema.Parse(element)
                         : null;
-                    AccountRoutingConfig rebased = RebaseAccountRoutingUpdate(storedConfig, update);
-                    AccountRoutingCompiler.Compile(rebased, accountNames);
+                    AccountRoutingConfig rebased = RebaseAccountRoutingUpdate.Apply(storedConfig, update);
+                    AccountRoutingCompiler.Compile(rebased, knownAccounts);
                     return ToJson(rebased);
                 }
                 catch (Exception ex)
@@ -188,79 +274,13 @@ public sealed class AccountRegistry
                 }
             },
             failOnReadError: true,
-            cancellationToken);
+            CancellationToken.None);
     }
 
-    private static AccountRoutingConfig RebaseAccountRoutingUpdate(
-        AccountRoutingConfig? stored,
-        AccountRoutingUpdate update)
+    private async Task<IReadOnlyCollection<string>> ReadCredentialAccountNamesAsync(CancellationToken cancellationToken)
     {
-        AccountRoutingConfig next = update.Next;
-        if (stored is null)
-        {
-            return next;
-        }
-
-        AccountRoutingConfig previous = update.Previous
-            ?? new AccountRoutingConfig(next.BaseHostname, next.DefaultAccount, new Dictionary<string, string>(StringComparer.Ordinal));
-        var hostnames = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach ((string hostname, string target) in stored.Hostnames)
-        {
-            hostnames[hostname] = target;
-        }
-
-        var touched = new List<string>();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (string hostname in previous.Hostnames.Keys)
-        {
-            if (seen.Add(hostname))
-            {
-                touched.Add(hostname);
-            }
-        }
-
-        foreach (string hostname in next.Hostnames.Keys)
-        {
-            if (seen.Add(hostname))
-            {
-                touched.Add(hostname);
-            }
-        }
-
-        foreach (string hostname in touched)
-        {
-            previous.Hostnames.TryGetValue(hostname, out string? before);
-            next.Hostnames.TryGetValue(hostname, out string? after);
-            if (string.Equals(before, after, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            stored.Hostnames.TryGetValue(hostname, out string? current);
-            if (!string.Equals(current, before, StringComparison.Ordinal)
-                && !string.Equals(current, after, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException(
-                    $"accountRouting hostname {AccountRoutingCompiler.Quote(hostname)} was changed by another process.");
-            }
-
-            if (after is null)
-            {
-                hostnames.Remove(hostname);
-            }
-            else
-            {
-                hostnames[hostname] = after;
-            }
-        }
-
-        string baseHostname = string.Equals(next.BaseHostname, previous.BaseHostname, StringComparison.Ordinal)
-            ? stored.BaseHostname
-            : next.BaseHostname;
-        string defaultAccount = string.Equals(next.DefaultAccount, previous.DefaultAccount, StringComparison.Ordinal)
-            ? stored.DefaultAccount
-            : next.DefaultAccount;
-        return new AccountRoutingConfig(baseHostname, defaultAccount, hostnames);
+        GitHubCredentialSnapshot? snapshot = await _tokenStore.ReadAsync(_paths.CredentialsPath, _warn, cancellationToken);
+        return snapshot is null ? [] : [.. snapshot.Accounts.Keys];
     }
 
     private static JsonObject ToJson(AccountRoutingConfig config)
@@ -280,6 +300,14 @@ public sealed class AccountRegistry
     }
 
     private void AssertManagedRoutingInvariant()
+    {
+        lock (_stateGate)
+        {
+            AssertManagedRoutingInvariantLocked();
+        }
+    }
+
+    private void AssertManagedRoutingInvariantLocked()
     {
         var dedicated = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach ((string hostname, string accountName) in _routing.Hostnames)

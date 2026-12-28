@@ -205,6 +205,13 @@ and replaces the file.
     chosen by `Accept-Encoding`.
 - M365 target gates: path allowlist (Messages family, Responses create, `/`, `/health`, `/models`,
   `/dashboard*`). `/token`, `/usage` and Responses resources are refused.
+- Goal 0019b implements the M365 gates and bind: `M365TargetGate` refuses non-loopback peers (403),
+  disallowed paths (400) and an unavailable target's inference paths (503 after one single-flight
+  reacquire), using the path's error dialect; an M365-only process ignores a non-loopback `--host`
+  and binds `127.0.0.1` with the exact warning. The M365 credential keeps tokens in memory only,
+  `M365TargetState` stores no token, and bounded causes redact Bearer/JWT values (never logged or
+  persisted); no M365 token is written to `config.json` or credentials and `--show-token` does not
+  apply to it.
 - Hostname routing rejects unknown or invalid `Host` values with 421 before any route, guard, body read
   or upstream work, which also defeats DNS rebinding. Only the request `Host` authority participates:
   `X-Forwarded-Host`, `Forwarded`, `X-Original-Host` and `X-Host` are ignored. The selection input is
@@ -225,7 +232,24 @@ and replaces the file.
   success/error/guard response carries the five base headers (`Cache-Control: no-store`,
   `Cross-Origin-Resource-Policy: same-origin`, `Referrer-Policy: no-referrer`,
   `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`). Preflights and dashboard routes are
-  excluded from the activity ring and console log. The mutation Content-Type rule remains 0016b.
+  excluded from the activity ring and console log. Goal 0016b adds the mutation Content-Type rule:
+  any `POST`/`PUT`/`PATCH`/`DELETE` on `/dashboard/api/*` that sends a `Content-Type` must use
+  `application/json`; `accounts`, `accounts/bootstrap` and `accounts/default` also require it, while
+  bodyless mutations (`refresh`, `m365/probe`, `DELETE accounts/:name`) may omit it. All dashboard
+  API mutations (account add/remove/default, bootstrap) are serialized behind one registry queue and
+  resolved inside the registry/journal transaction before a response is sent; failures roll the
+  journal back, and a failed in-journal publish republishes the last committed runtime table (no
+  `disableAccountRouting` branch is ported). Strict account API bodies accept only the contract keys:
+  `accounts` requires `accountName` + `hostname` and optional trimmed `gheDomain`, `accounts/default`
+  requires `accountName`, `accounts/bootstrap` requires `hostname`; unknown or duplicate keys are
+  rejected. Credential create-only writes preserve other accounts, active selection and unknown
+  fields and leave the file unchanged on conflict, empty token or reserved `m365`; remove deletes the
+  entry, selects the first remaining code-unit-sorted account when the active one is removed, and
+  deletes the file when the last entry goes. Account responses never contain GitHub tokens, Copilot
+  tokens, prompts, device codes or controller/session internals; device-auth sessions expose only
+  `{id,state,accountName,hostname,authorization,message?}`, are capped at 32 pending, reject reserved
+  `m365` names, and shutdown cancels pending controllers and rejects new begins with 503
+  `Account management is shutting down.`.
 - Kestrel's default 30,000,000-byte request body limit is raised to 33,554,432 (32 MiB) for all JSON
   routes; multipart image edits get 64 MiB through the per-request feature, and handlers additionally
   use explicit bounded reads with `413 invalid_request_error` "Request body too large." before dispatch
