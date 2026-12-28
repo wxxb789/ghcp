@@ -34,7 +34,10 @@ public sealed class HostMockServer : IAsyncDisposable
         IReadOnlyList<MockAccount>? accounts = null,
         string? captureDirectory = null,
         string? deviceScript = null,
-        bool omitEndpointsApi = false)
+        bool omitEndpointsApi = false,
+        int? tlsFrontPort = null,
+        string? tlsFrontDirectory = null,
+        bool stampEvents = false)
     {
         var options = new MockUpstreamOptions
         {
@@ -47,6 +50,9 @@ public sealed class HostMockServer : IAsyncDisposable
             CaptureDirectory = captureDirectory,
             DeviceScript = deviceScript,
             OmitEndpointsApi = omitEndpointsApi,
+            TlsFrontPort = tlsFrontPort,
+            TlsFrontDirectory = tlsFrontDirectory,
+            StampEvents = stampEvents,
         };
 
         WebApplication app = MockUpstreamApplication.Create(options, configureBuilder: null);

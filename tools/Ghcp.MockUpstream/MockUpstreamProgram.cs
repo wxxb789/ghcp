@@ -11,7 +11,7 @@ public static class MockUpstreamProgram
         + "[--device-script <steps>] [--device-interval <s>] [--device-expires-in <s>] "
         + "[--token-refresh-in <s>] [--token-expires-at <unix>] [--omit-endpoints-api] "
         + "[--connect-proxy <port>] [--proxy-log <path>] [--socks-require-auth <user:pass>] "
-        + "[--tls-port <port> --tls-dir <dir>] [--hold-stream] "
+        + "[--tls-port <port> --tls-dir <dir>] [--tls-front <port> --tls-dir <dir>] [--stamp-events] [--hold-stream] "
         + "[--nuget-package <path>] [--nuget-primary-status <code>] [--nuget-redirect-count <n>] "
         + "[--nuget-redirect-scheme <scheme>] [--nuget-redirect-host <host>] [--nuget-truncate] "
         + "[--nuget-reset] [--nuget-oversize-bytes <n>] [--nuget-lying-length] [--nuget-stall] "
@@ -34,10 +34,12 @@ public static class MockUpstreamProgram
         bool omitEndpointsApi = false;
         int? connectProxyPort = null;
         int? tlsPort = null;
+        int? tlsFrontPort = null;
         string? tlsDirectory = null;
         string? requiredSocksCredentials = null;
         string? proxyLogPath = null;
         bool holdStream = false;
+        bool stampEvents = false;
         string? nugetPackagePath = null;
         int? nugetPrimaryStatus = null;
         int nugetRedirectCount = 0;
@@ -107,8 +109,14 @@ public static class MockUpstreamProgram
                     case "--tls-port":
                         tlsPort = NextInt(args, ref i);
                         break;
+                    case "--tls-front":
+                        tlsFrontPort = NextInt(args, ref i);
+                        break;
                     case "--tls-dir":
                         tlsDirectory = args[++i];
+                        break;
+                    case "--stamp-events":
+                        stampEvents = true;
                         break;
                     case "--proxy-log":
                         proxyLogPath = args[++i];
@@ -167,10 +175,15 @@ public static class MockUpstreamProgram
             return 2;
         }
 
-        if (tlsPort is < 1 or > 65535 || tlsPort == port
-            || (tlsPort is not null) != !string.IsNullOrWhiteSpace(tlsDirectory))
+        bool hasTlsDirectory = !string.IsNullOrWhiteSpace(tlsDirectory);
+        bool wantsTls = tlsPort is not null || tlsFrontPort is not null;
+
+        if (tlsPort is < 1 or > 65535 || tlsFrontPort is < 1 or > 65535
+            || tlsPort == port || tlsFrontPort == port
+            || (tlsPort is not null && tlsFrontPort is not null)
+            || wantsTls != hasTlsDirectory)
         {
-            Console.Error.WriteLine("ghcp-mock: --tls-port must be distinct from --port and paired with --tls-dir");
+            Console.Error.WriteLine("ghcp-mock: --tls-port or --tls-front must be distinct from --port and paired with --tls-dir");
             return 2;
         }
 
@@ -214,6 +227,9 @@ public static class MockUpstreamProgram
             ApiBaseOverride = apiBaseOverride,
             ConnectProxyPort = connectProxyPort,
             TlsPort = tlsPort,
+            TlsFrontPort = tlsFrontPort,
+            TlsFrontDirectory = tlsFrontPort is null ? null : tlsDirectory,
+            StampEvents = stampEvents,
             RequiredSocksCredentials = requiredSocksCredentials,
             ProxyLogPath = proxyLogPath,
             HoldStreamUntilReleased = holdStream,
@@ -233,7 +249,7 @@ public static class MockUpstreamProgram
             CaptureDirectory = captureDirectory ?? Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR"),
         };
 
-        using X509Certificate2? tlsLeaf = tlsDirectory is null ? null : TestCertificateAuthority.CreateTlsBundle(tlsDirectory);
+        using X509Certificate2? tlsLeaf = tlsPort is null || tlsDirectory is null ? null : TestCertificateAuthority.CreateTlsBundle(tlsDirectory);
         WebApplication app = MockUpstreamApplication.Create(options, configureBuilder: null, tlsLeaf);
         if (holdStream)
         {

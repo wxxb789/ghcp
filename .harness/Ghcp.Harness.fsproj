@@ -99,8 +99,14 @@
     <Compile Include="SmokeResponsesEmulator.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />
-    <Compile Include="BenchMacro.fs" />
+    <Compile Include="BenchJson.fs" />
+    <Compile Include="BenchBaseline.fs" />
+    <Compile Include="BenchProcesses.fs" />
+    <Compile Include="BenchEquivalence.fs" />
     <Compile Include="BenchStatistics.fs" />
+    <Compile Include="BenchMacro.fs" />
+    <Compile Include="BenchColdStart.fs" />
+    <Compile Include="BenchSize.fs" />
     <Compile Include="BenchCompare.fs" />
     <Compile Include="BenchReport.fs" />
     <Compile Include="FilterOutcome.fs" />

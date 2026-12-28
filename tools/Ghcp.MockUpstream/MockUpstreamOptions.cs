@@ -52,6 +52,12 @@ public sealed record MockUpstreamOptions
 
     public int? TlsPort { get; init; }
 
+    public int? TlsFrontPort { get; init; }
+
+    public string? TlsFrontDirectory { get; init; }
+
+    public bool StampEvents { get; init; }
+
     public string? RequiredSocksCredentials { get; init; }
 
     public string? ProxyLogPath { get; init; }

@@ -1,1 +1,4 @@
 # Ratcheted files: path<TAB>line count. A listed file may shrink but not grow.
+.harness/BenchMacro.fs	987
+.harness/SelfTest.fs	865
+tools/Ghcp.MockUpstream/MockEndpointMap.cs	818

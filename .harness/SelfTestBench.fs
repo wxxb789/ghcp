@@ -136,3 +136,16 @@ module SelfTestBench =
               1
               [ skipS1; skipS2; "FAIL " + sse + " (no benchmark row)"; fail ]
           "bench.micro-parse-report", parseReportCase ]
+
+    let extraCases (root: string) : (string * Lazy<bool * string>) list =
+        [ "bench.baseline-pin", lazy (
+              let entry = BenchBaseline.entryScript root
+              (BenchBaseline.PinnedVersion = "0.12.6"
+               && BenchJson.containsOrdinal entry "ghc-proxy"
+               && BenchJson.containsOrdinal entry "main.mjs"),
+              sprintf "pin=%s entryMatches=%b" BenchBaseline.PinnedVersion (BenchJson.containsOrdinal entry "main.mjs"))
+          "bench.stamp-marker", lazy (
+              let stripped = BenchJson.stripStampMarker "prefix[[ghcp-send=00000000000000000042]]suffix"
+              let partial = BenchJson.stripStampMarker "prefix[[ghcp-send=42]]suffix"
+              (stripped = "prefixsuffix" && partial = "prefix[[ghcp-send=42]]suffix"),
+              sprintf "stripped=%s partial=%s" stripped partial) ]

@@ -1,5 +1,8 @@
 using System.Net;
 using System.Security.Cryptography.X509Certificates;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Ghcp.MockUpstream;
@@ -58,6 +61,18 @@ public static class MockUpstreamApplication
 
         WebApplication app = builder.Build();
 
+        MockTlsFront? tlsFront = null;
+        if (options.TlsFrontPort is int tlsFrontPort)
+        {
+            string frontDirectory = options.TlsFrontDirectory
+                ?? throw new InvalidOperationException("--tls-front requires --tls-dir");
+            tlsFront = MockTlsFront.Start(
+                tlsFrontPort,
+                frontDirectory,
+                () => MockPort(app),
+                options.TimeProvider);
+        }
+
         if (options.MessagesScriptPath is not null)
         {
             // The script mode is terminal: the endpoint map below never sees a request.
@@ -69,11 +84,33 @@ public static class MockUpstreamApplication
             app.Lifetime.ApplicationStopping.Register(() => _ = proxy.DisposeAsync().AsTask());
         }
 
+        if (tlsFront is not null)
+        {
+            app.Lifetime.ApplicationStopping.Register(() => _ = tlsFront.DisposeAsync().AsTask());
+        }
+
         MockEndpointMap.Map(app);
         return app;
     }
 
     public static string BuildUrl(int port) => $"http://127.0.0.1:{port}";
+
+    private static int MockPort(WebApplication app)
+    {
+        IServerAddressesFeature addresses = app.Services
+            .GetRequiredService<IServer>()
+            .Features
+            .Get<IServerAddressesFeature>()!;
+        foreach (string address in addresses.Addresses)
+        {
+            if (Uri.TryCreate(address, UriKind.Absolute, out Uri? uri) && uri.Port > 0)
+            {
+                return uri.Port;
+            }
+        }
+
+        throw new InvalidOperationException("mock listener has no bound address");
+    }
 
     private static string DefaultProxyLogPath(MockUpstreamOptions options, int port)
     {

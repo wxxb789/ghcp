@@ -30,6 +30,9 @@ public static partial class MockEndpointMap
 
     public const string EditorVersionPath = "/__mock/editor-version";
 
+    /// <summary>The AUR PKGBUILD URL ghc-proxy and ghcp fetch by default for the editor version.</summary>
+    public const string AurPkgbuildPath = "/cgit/aur.git/plain/PKGBUILD";
+
     public const string ControlPath = "/__mock/control";
 
     public const string NuGetFlatContainerPattern = "/v3-flatcontainer/{**path}";
@@ -60,7 +63,7 @@ public static partial class MockEndpointMap
               {"id":"claude-haiku-4.5","vendor":"Anthropic","name":"Claude Haiku 4.5","supported_endpoints":["/chat/completions","/v1/messages"],"capabilities":{"limits":{"max_output_tokens":32000}}},
               {"id":"gpt-4.1","vendor":"OpenAI","name":"GPT-4.1","supported_endpoints":["/chat/completions","/responses"],"capabilities":{"supports":{"tool_calls":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}},
               {"id":"grok-4.5","vendor":"xAI","name":"Grok 4.5","supported_endpoints":["/responses"],"capabilities":{"supports":{"tool_calls":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}},
-              {"id":"mock-responses-only","name":"Mock Responses Only","supported_endpoints":["/responses"],"capabilities":{"tokenizer":"mock_unknown","supports":{"reasoning_effort":["low","medium","high"]}}},
+              {"id":"mock-responses-only","name":"Mock Responses Only","supported_endpoints":["/responses"],"capabilities":{"tokenizer":"mock_unknown","supports":{"reasoning_effort":["low","medium","high"]},"limits":{"max_prompt_tokens":200000,"max_output_tokens":32000}}},
               {"id":"mock-chat-responses","name":"Mock Chat and Responses","supported_endpoints":["/chat/completions","/responses"],"capabilities":{"tokenizer":"mock_unknown","supports":{"reasoning_effort":["low","medium","high"]}}}
             ]}
             """);
@@ -98,6 +101,7 @@ public static partial class MockEndpointMap
         app.MapGet(ModelsPath, HandleModelsAsync);
         app.MapGet(UsagePath, HandleUsageAsync);
         app.MapGet(EditorVersionPath, HandleEditorVersionAsync);
+        app.MapGet(AurPkgbuildPath, HandleEditorVersionAsync);
         app.MapPost(ControlPath, HandleControlAsync);
         app.MapGet(NuGetFlatContainerPattern, HandleNuGetPrimaryAsync);
         app.MapGet(NuGetV2Pattern, HandleNuGetV2Async);
@@ -213,8 +217,12 @@ public static partial class MockEndpointMap
         await context.Response.Body.WriteAsync(body, context.RequestAborted);
     }
 
-    private static async Task HandleEditorVersionAsync(HttpContext context, MockControlState control)
+    private static async Task HandleEditorVersionAsync(
+        HttpContext context,
+        MockControlState control,
+        MockCaptureWriter capture)
     {
+        capture.Append(context.Request.Path.Value ?? EditorVersionPath, [], context.Request, credentialsValid: true);
         control.IncrementPath(EditorVersionPath);
         if (await TryWriteScriptAsync(context, control, EditorVersionPath))
         {
@@ -474,7 +482,7 @@ public static partial class MockEndpointMap
 
         if (IsStreaming(requestBody, readChatModel: true, out bool s5Model))
         {
-            await WriteSseAsync(context, scenarios.Require(s5Model ? "S5" : "S2").Response, options, gate);
+            await WriteSseAsync(context, scenarios.Require(s5Model ? "S5" : "S2").Response, options, gate, s5Model ? "S5" : "S2");
         }
         else
         {
@@ -572,7 +580,7 @@ public static partial class MockEndpointMap
 
         if (IsStreaming(requestBody))
         {
-            await WriteSseAsync(context, scenarios.Require("S4").Response, options, gate);
+            await WriteSseAsync(context, scenarios.Require("S4").Response, options, gate, "S4");
         }
         else
         {
@@ -756,7 +764,8 @@ public static partial class MockEndpointMap
         HttpContext context,
         byte[] response,
         MockUpstreamOptions options,
-        MockStreamGate gate)
+        MockStreamGate gate,
+        string scenario)
     {
         context.Response.StatusCode = StatusCodes.Status200OK;
         context.Response.ContentType = "text/event-stream";
@@ -768,7 +777,17 @@ public static partial class MockEndpointMap
         while (start < response.Length)
         {
             int end = FindFrameEnd(response, start);
-            await body.WriteAsync(response.AsMemory(start, end - start), context.RequestAborted);
+            if (options.StampEvents)
+            {
+                byte[] frame = response.AsMemory(start, end - start).ToArray();
+                long ticks = (options.TimeProvider ?? TimeProvider.System).GetTimestamp();
+                await body.WriteAsync(MockEventStamper.StampFrame(frame, scenario, ticks), context.RequestAborted);
+            }
+            else
+            {
+                await body.WriteAsync(response.AsMemory(start, end - start), context.RequestAborted);
+            }
+
             await body.FlushAsync(context.RequestAborted);
             start = end;
 

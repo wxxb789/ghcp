@@ -13,8 +13,8 @@ ghcp/
   tools/Ghcp.LoadClient/         macro load client (AOT exe)
   tools/Ghcp.ContractExport/     net11 console: exports dashboard contract JSON Schemas (run by `ui-contract`)
   bench/Ghcp.Benchmarks/         BenchmarkDotNet micro suite
-  bench/scenarios/               scenario definitions + canned upstream fixtures (JSON/SSE)
-  bench/baseline/                pinned ghc-proxy baseline manifest (package.json + lockfile only)
+  bench/scenarios/               scenario definitions, known-deltas.json + canned upstream fixtures (JSON/SSE)
+  bench/baseline/                pinned ghc-proxy 0.12.6 baseline manifest (package.json + lockfile only)
   bench/results/                 checked-in result sets (JSON) consumed by docs/perf/report.md
   tests/Ghcp.CodecTests/         TUnit, IsAotCompatible, PublishAot: IR codecs, SSE, rewriter, patch lists, fidelity
   tests/Ghcp.HostTests/          TUnit, JIT only: in-memory host (TestHost) + in-process mock
@@ -142,6 +142,8 @@ src/Ghcp/
     Decisions/  SystemOne/
     ModelsList/  Health/  TokenStatus/  UsageStatus/ (Goal 0004; CopilotUsageClient, Goal 0004b)
     LoopbackPeerGuard/                 LoopbackPeerGuardFilter (403 endpoint filter, Goal 0004)
+    RuntimeStats/                      RuntimeStatsEndpoint RuntimeStatsHandler (opt-in --runtime-stats
+                                       loopback GET /_ghcp/runtime-stats for M4, 0022)
     # --- upstream access ---
     UpstreamDispatch/                  UpstreamDispatcher CopilotHttpClientSetup UpstreamTrustAnchors
                                        UpstreamRetryClass UpstreamAttempt UpstreamExchange TerminalCapacityException UpstreamTimeoutPolicy
@@ -201,6 +203,7 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `AccountRouting` (0013a) | `GhcpConfiguration`, `CopilotTokenExchange`, `ModelCatalog`, `UpstreamAdmission`, `RequestGuard` (`UpstreamDispatch` through the existing `Any -> UpstreamDispatch` row; `Hosting` supplies per-target dispatcher/limiter factories, so no `UpstreamRecovery` edge is needed); 0013b adds `GitHubEnterpriseDomain` (per-account GHE URLs/account-type promotion); 0019b adds `M365Target` and `M365BrokerCredential` (M365 runtime build, nullable GitHub token/API fields on `AccountRuntime`, descriptors and routed startup). `GenerativePipeline`, `ModelResolution` and `UsageStatus` reach the current runtime through the `Any -> AccountRouting` row |
 | `M365Target` (0019b) | `M365BrokerCredential` (credential entry point, throw-only `IUpstreamBearerSource`), `ModelCatalog` (`IModelCatalogSource` seam), `GhcpConfiguration` (`M365Config` endpoint/authBackends/account/upn binding); owns the endpoint allowlist/built-ins, typed catalog and static fallback, state/initializer, routed runtime and family rewrites |
 | `M365TargetGate` (0019b) | `AccountRouting` (`AccountRuntime`/accessor and `AccountTargetKind.M365`), `M365Target` (availability state and single-flight reinitialize); pure path/peer/dialect/bind policy plus the HTTP gate middleware |
+| `RuntimeStats` (0022) | `LoopbackPeerGuard` (loopback-only peer filter), BCL counters only (`GC.GetTotalAllocatedBytes(true)`, `GC.CollectionCount(0..2)`, `GC.GetTotalPauseDuration()`, `Environment.WorkingSet`); mapped by `Hosting` only when `--runtime-stats` is on |
 | `AccountRegistry` (0013b) | `GhcpConfiguration` (`ConfigFileStore`), `GitHubTokenStore` (read current account names in the routing journal; 0016b adds create-only write and remove-account operations), `AccountRouting` through the `Any -> AccountRouting` row (0016b adds `AccountRoutingUpdate` and rebase); 0016b owns the add/remove/default mutations, mutation serialization queue, in-journal publish/republish and bootstrap route backing. The `m365` methods are 0019c's |
 | `Dashboard*` | read-only snapshot types published by the slice they project (`AccountRegistry.GetSnapshot()`, `RequestActivityStore`, `ModelCatalog`, `CopilotUsage`/`CopilotBearerSource` status, admission queue snapshot) and `DashboardAccessGuard` base headers/error helpers. `DashboardOverview`/`DashboardRequests`/`DashboardModels`/`DashboardBehavior` stay read-only; `DashboardRefresh` and `DashboardContract` (0016c) own metadata refresh and the schema snapshots; `DashboardM365` and the M365 accounts/models/overview/refresh branches are 0019c's |
 | `DashboardAccounts` (0016b) | `AccountRegistry` (list snapshot, mutations, bootstrap), `DashboardOverview` (`DashboardQuotaCache`, `DashboardGithubHealth`/`DashboardCopilotHealth`/`DashboardQuota`), `DashboardAccessGuard` (base headers, error responses, endpoint filter); `DashboardAccountHealthProjection` reuses the 0016a health projection and `GitHubDeviceFlow` through `Hosting`'s `IAccountAuthenticationFlow` adapter |
