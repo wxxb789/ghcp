@@ -293,8 +293,9 @@ documented one-line `GITHUB_API_BASE_URL` env override patch, labeled as a devia
 
 ## Where runs happen
 
-- Results are JSON under `bench/results/<date>-<shortsha>[-dirty]-<host>-<scenario>-c<conc>.json`
-  (macro), `...-coldstart.json` and `...-size.json`; legacy 0001 rows use
+- Results are JSON under `bench/results/<date>-<shortsha>[-dirty]-<host>-<scenario>-c<conc>[-events|-steady|-stats|-gc].json`
+  (macro; option suffixes keep M1/M2, M2(c), M3/M4 and M5 runs distinct), `...-coldstart.json` and
+  `...-size.json`; legacy 0001 rows use
   `<date>-<shortsha>[-dirty]-<host>.json`. `source{commit,dirty}` records the measured HEAD and
   whether tracked files had uncommitted changes. 0001 rows record
   `machine` (lower-case host name), `os` (`RuntimeInformation.OSDescription`), `logical_cores` and

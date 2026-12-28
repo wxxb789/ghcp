@@ -186,8 +186,10 @@ settings; the report prints the label. Full headline runs use the matrix command
 
 ## 4. Result JSON schema, fingerprint, statistics and data hygiene
 
-Result files under `bench/results/<date>-<shortsha>[-dirty]-<host>-<scenario>-c<conc>.json`
-(macro), `...-coldstart.json`, `...-size.json` are `schema_version: 2`, `kind: "macro" | "cold-start" | "size"`.
+Result files under `bench/results/<date>-<shortsha>[-dirty]-<host>-<scenario>-c<conc>[-events|-steady|-stats|-gc].json`
+(macro; suffixes combine in order `events`, `steady`, `stats`, `gc` when inter-event/stamp, steady
+phase, runtime-stats and trace-gc are on), `...-coldstart.json`, `...-size.json` are
+`schema_version: 2`, `kind: "macro" | "cold-start" | "size"`.
 Common fields: `fingerprint` (SHA-256 of schema kind, scenario, concurrency, duration/warmup,
 repetitions, inter-event, stamp, runtime-stats trace-gc flags, steady seconds, proxy cores, source
 commit/dirty, scenario request SHA-256 and runtimes), `source {commit, dirty}`, `runtime_identifier`,
@@ -259,8 +261,9 @@ dotnet fsi build.fsx -- bench report
 dotnet fsi build.fsx -- bench compare bench/fixtures/compare/before-stable.json bench/fixtures/compare/after-stable.json
 ```
 
-Expected outputs: `bench/results/<date>-<sha>[-dirty]-<host>-S1..S7-c1|c32.json`,
-`...-S1..S7-c1.json` (M2c), `...-S1-c32.json` (M5), `...-coldstart.json`, `...-size.json`, and
+Expected outputs: `bench/results/<date>-<sha>[-dirty]-<host>-S1..S7-c1|c32-stats-gc.json` (first
+numbers M1/M2), `...-S2,S4..S7-c1-events.json` (M2c), `...-S1-c32-steady.json` (M5),
+`...-coldstart.json`, `...-size.json`, and
 `docs/perf/report.md`; every result has `fingerprint`, source commit/dirty, pinned settings,
 isolation block, target samples/CIs/floor labels; the report's Measured vs predicted table lists
 ghcp vs Node/Bun ratios per scenario and labels reduced runs. Commit `bench/results/*.json` and
