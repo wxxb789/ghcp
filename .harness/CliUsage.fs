@@ -6,7 +6,7 @@ module CliUsage =
 
     let usage (writer: TextWriter) : unit =
         writer.WriteLine "Usage:"
-        writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--check <id>]... [--skip <id>]... [--json [<path>]] [--no-publish]"
+        writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--check <id>]... [--skip <id>]... [--json [<path>]] [--no-publish] [--skip-restore-preflight]"
         writer.WriteLine "  dotnet fsi build.fsx -- list [--json]"
         writer.WriteLine "  dotnet fsi build.fsx -- build [--configuration Release]"
         writer.WriteLine "  dotnet fsi build.fsx -- restore [--configfile <path>]"

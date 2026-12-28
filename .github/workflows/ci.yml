@@ -669,12 +669,6 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: test-captures-${{ matrix.rid }}-${{ github.run_attempt }}
@@ -684,7 +678,7 @@ jobs:
           name: smoke-captures-${{ matrix.rid }}-${{ github.run_attempt }}
           path: artifacts/mock-captures
       - name: Guard deprecated fields in Gate test and smoke captures
-        run: dotnet fsi build.fsx gate --group tests --check deprecated-field-guard-captures
+        run: dotnet fsi build.fsx gate --group tests --check deprecated-field-guard-captures --skip-restore-preflight
 
   tier1:
     name: ${{ matrix.os }} / ${{ matrix.rid }}

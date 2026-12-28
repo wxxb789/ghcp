@@ -993,7 +993,9 @@ tier-1 test job uploads its own `test-trx-*` artifact with digest-bearing `ci-ru
 `egress-deny` uploads one for its full test group, `tier1-smoke` uploads `smoke.json` and
 `smoke-captures`, and `tier1-test` uploads the TRX and filtered counts derived from that same run.
 `tier1-captures` downloads the test and smoke capture artifacts and runs
-`deprecated-field-guard-captures` over both sources. To collect clause evidence, unpack `self-test`
+`deprecated-field-guard-captures` over both sources; it skips the repository-wide restore preflight
+and NuGet cache because that check only reads JSON artifacts, while `guards` and `tier1-build`
+always run the preflight. To collect clause evidence, unpack `self-test`
 and the `test-trx-*` artifacts into separate subdirectories of one directory, then pass it to
 `evidence-clauses --trx`. Use a single CI run and attempt. The receipt names passing test mappings;
 commands in the clause map are recorded separately and require their own judging artifacts. Merge
