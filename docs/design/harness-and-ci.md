@@ -984,8 +984,11 @@ without another MSBuild evaluation, using a private config generated from the ap
 The harness checks the emitted assets, dependency specification and restore cache before using them.
 
 From 0007a the guard and test jobs use the same code commit. `guards-selftest` uploads `selftest.json`
-with `selftest.ci-run.json` when `scope` enables self-tests; `tier1-test` and `tier1-aot` download it
-when present (otherwise the codec coverage checks use the committed frozen evidence pair). Each
+with `selftest.ci-run.json` when `scope` enables self-tests; because PR self-tests are path-gated and
+may finish after the test jobs, `tier1-test` and `tier1-aot` do not depend on or download that
+artifact, and the codec coverage checks use the committed frozen evidence pair when it is absent.
+The self-test job itself still runs and is required by the `guards` aggregate whenever scope enables
+it. Each
 tier-1 test job uploads its own `test-trx-*` artifact with digest-bearing `ci-run.json` sidecars,
 `egress-deny` uploads one for its full test group, `tier1-smoke` uploads `smoke.json` and
 `smoke-captures`, and `tier1-test` uploads the TRX and filtered counts derived from that same run.

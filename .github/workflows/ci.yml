@@ -443,7 +443,6 @@ jobs:
     timeout-minutes: 45
     needs:
       - scope
-      - guards-selftest
       - tier1-build
     strategy:
       fail-fast: false
@@ -487,11 +486,6 @@ jobs:
       - name: Restore executable bits
         if: matrix.rid == 'linux-x64'
         run: find src tools tests bench .harness -path '*/bin/Release/*' -type f -exec chmod +x {} +
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        if: needs.scope.outputs.self_tests == 'true'
-        with:
-          name: self-test
-          path: artifacts
       - name: Fetch pinned MSALRuntime test artifacts
         if: matrix.rid == 'win-x64'
         run: dotnet fsi build.fsx msalruntime-fetch
@@ -537,7 +531,6 @@ jobs:
     timeout-minutes: 45
     needs:
       - scope
-      - guards-selftest
       - tier1-build
     strategy:
       fail-fast: false
@@ -579,11 +572,6 @@ jobs:
       - name: Restore executable bits
         if: matrix.rid == 'linux-x64'
         run: find src tools tests bench .harness -path '*/bin/Release/*' -type f -exec chmod +x {} +
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        if: needs.scope.outputs.self_tests == 'true'
-        with:
-          name: self-test
-          path: artifacts
       - name: Fetch pinned MSALRuntime test artifacts
         if: matrix.rid == 'win-x64'
         run: dotnet fsi build.fsx msalruntime-fetch
