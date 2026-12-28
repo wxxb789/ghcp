@@ -401,16 +401,6 @@ module BenchMacro =
         writer.WriteEndArray()
         writer.WriteEndObject()
 
-    let private resultVariant (options: BenchMacroOptions) (stampEvents: bool) : string =
-        let parts =
-            [ if stampEvents || options.InterEventMs > 0 then yield "events"
-              if options.SteadySeconds > 0 then yield "steady"
-              if options.RuntimeStats then yield "stats"
-              if options.TraceGc then yield "gc" ]
-        match parts with
-        | [] -> ""
-        | _ -> "-" + String.Join("-", parts)
-
     let private writeResult
         (root: string)
         (options: BenchMacroOptions)
@@ -432,7 +422,6 @@ module BenchMacro =
         let directory = Path.Combine(root, "bench", "results")
         Directory.CreateDirectory directory |> ignore
         let dirty = Repo.isDirty root
-        let variant = resultVariant options stampEvents
         let fileName =
             sprintf
                 "%s-%s%s-%s-%s-c%d%s.json"
@@ -441,8 +430,7 @@ module BenchMacro =
                 (if dirty then "-dirty" else "")
                 (Host.machineLabel())
                 scenario.Id
-                concurrency
-                variant
+                concurrency (BenchJson.resultVariant stampEvents options.InterEventMs options.SteadySeconds options.RuntimeStats options.TraceGc)
         let path = Path.Combine(directory, fileName)
         use stream = new MemoryStream()
         do

@@ -17,6 +17,23 @@ module BenchJson =
         { ChatTokenField = false
           StripStampMarkers = false }
 
+    /// Measurement-option suffix that keeps M1/M2, M2(c), M3/M4 and M5 result files distinct.
+    let resultVariant
+        (stampEvents: bool)
+        (interEventMs: int)
+        (steadySeconds: int)
+        (runtimeStats: bool)
+        (traceGc: bool)
+        : string =
+        let parts =
+            [ if stampEvents || interEventMs > 0 then yield "events"
+              if steadySeconds > 0 then yield "steady"
+              if runtimeStats then yield "stats"
+              if traceGc then yield "gc" ]
+        match parts with
+        | [] -> ""
+        | _ -> "-" + String.Join("-", parts)
+
     let private stampPrefix = [ '['; '['; 'g'; 'h'; 'c'; 'p'; '-'; 's'; 'e'; 'n'; 'd'; '=' ]
     let private stampDigits = 20
     let private stampSuffix = [ ']'; ']' ]
