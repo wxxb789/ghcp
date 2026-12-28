@@ -1,0 +1,2 @@
+wrote tests/Ghcp.CodecTests/Fixtures/SystemOne/validation.json
+wrote tests/Ghcp.CodecTests/Fixtures/SystemOne/response.json

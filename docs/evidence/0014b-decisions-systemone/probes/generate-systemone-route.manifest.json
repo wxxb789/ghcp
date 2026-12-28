@@ -1,0 +1,20 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "command": "bun docs/evidence/0014b-decisions-systemone/probes/generate-systemone-route.ts",
+  "inputs": [
+    "goals/0014b-decisions-systemone.md",
+    "docs/evidence/0014b-decisions-systemone.md"
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SystemOne/route/cases.json",
+      "sha256": "a998e730859e8ffec9ef2361136c6f5d3e65c429e9e9c8ff0961110387d50f3f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SystemOne/manifest.json",
+      "sha256": "40025f79849e8bdd3a8057feafd514a094ffbb646404bcfe55b84c0c8f28e207"
+    }
+  ]
+}

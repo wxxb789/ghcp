@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dashboard-account-authentication.schema",
+  "type": "object",
+  "properties": {
+    "authentication": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "succeeded",
+            "failed"
+          ]
+        },
+        "accountName": {
+          "type": "string"
+        },
+        "hostname": {
+          "type": "string"
+        },
+        "authorization": {
+          "type": "object",
+          "properties": {
+            "expiresAt": {
+              "type": "string"
+            },
+            "pollIntervalSeconds": {
+              "type": "integer"
+            },
+            "userCode": {
+              "type": "string"
+            },
+            "verificationUri": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "expiresAt",
+            "pollIntervalSeconds",
+            "userCode",
+            "verificationUri"
+          ]
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "state",
+        "accountName",
+        "hostname",
+        "authorization"
+      ]
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "authentication",
+    "schemaVersion",
+    "generatedAt"
+  ]
+}

@@ -74,6 +74,11 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(DashboardAccountThresholdsTests), violations);
         Inspect(typeof(DashboardAccountMutationPlanTests), violations);
         Inspect(typeof(DashboardAccountProvenanceTests), violations);
+        Inspect(typeof(DashboardMetadataRefreshTests), violations);
+        Inspect(typeof(DashboardContractExportTests), violations);
+        Inspect(typeof(DashboardContractThresholdsTests), violations);
+        Inspect(typeof(DashboardContractMutationPlanTests), violations);
+        Inspect(typeof(DashboardContractProvenanceTests), violations);
         Inspect(typeof(ModelRewritePolicyTests), violations);
         Inspect(typeof(ModelFamilyFallbackScopeTests), violations);
         Inspect(typeof(CompactModelRoutingTests), violations);
@@ -128,6 +133,20 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(ResponsesEmulatorThresholdsTests), violations);
         Inspect(typeof(ResponsesEmulatorMutationPlanTests), violations);
         Inspect(typeof(ResponsesEmulatorMatrixCoverageTests), violations);
+        Inspect(typeof(DecisionsValidationTests), violations);
+        Inspect(typeof(DecisionsNativeTests), violations);
+        Inspect(typeof(DecisionsRequestTranslationTests), violations);
+        Inspect(typeof(DecisionsResponseTranslationTests), violations);
+        Inspect(typeof(DecisionsErrorNormalizationTests), violations);
+        Inspect(typeof(SystemOneValidationTests), violations);
+        Inspect(typeof(SystemOneResponseTests), violations);
+        Inspect(typeof(DecisionsModelAdmissionTests), violations);
+        Inspect(typeof(DecisionsAdapterCountTests), violations);
+        Inspect(typeof(DecisionsFixtureManifestTests), violations);
+        Inspect(typeof(DecisionsThresholdsTests), violations);
+        Inspect(typeof(DecisionsMutationPlanTests), violations);
+        Inspect(typeof(DecisionsProvenanceTests), violations);
+        Inspect(typeof(DecisionsMatrixCoverageTests), violations);
 
         await Assert.That(violations).IsEmpty();
     }

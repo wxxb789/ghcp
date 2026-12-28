@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dashboard-behavior.schema",
+  "type": "object",
+  "properties": {
+    "modelRouting": {
+      "type": "object",
+      "properties": {
+        "rewrites": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          }
+        },
+        "autoCorrect": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "compact": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "smallModel": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "familyFallbacks": {
+          "type": "object",
+          "properties": {
+            "claudeOpus": {
+              "type": "string"
+            },
+            "claudeSonnet": {
+              "type": "string"
+            },
+            "claudeHaiku": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claudeOpus",
+            "claudeSonnet",
+            "claudeHaiku"
+          ]
+        },
+        "overloadFallbacks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "rewrites",
+        "autoCorrect",
+        "compact",
+        "familyFallbacks",
+        "overloadFallbacks"
+      ]
+    },
+    "strategies": {
+      "type": "object",
+      "properties": {
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "responses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "chatCompletions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "messages",
+        "responses",
+        "chatCompletions"
+      ]
+    },
+    "parameterHandling": {
+      "type": "object",
+      "properties": {
+        "responsesFiltersReplaceDefault": {
+          "type": "boolean"
+        },
+        "responsesFilters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "models": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "params": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "models",
+              "params"
+            ]
+          }
+        },
+        "responsesOutputTokenFloor": {
+          "type": "integer"
+        },
+        "chatMaxCompletionTokenModels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "responsesFilters",
+        "chatMaxCompletionTokenModels"
+      ]
+    },
+    "contextManagement": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "autoCompactInput": {
+          "type": "boolean"
+        },
+        "defaultCompactThreshold": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "models"
+      ]
+    },
+    "toolCompatibility": {
+      "type": "object",
+      "properties": {
+        "responsesChatCompletionsFallback": {
+          "type": "boolean"
+        },
+        "functionApplyPatch": {
+          "type": "boolean"
+        },
+        "remoteResponsesImageUrlsRejected": {
+          "type": "boolean"
+        },
+        "unresolvableResponsesItemsFiltered": {
+          "type": "boolean"
+        }
+      }
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "label"
+        ]
+      }
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "modelRouting",
+    "strategies",
+    "parameterHandling",
+    "contextManagement",
+    "toolCompatibility",
+    "effects",
+    "schemaVersion",
+    "generatedAt"
+  ]
+}

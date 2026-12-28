@@ -1,0 +1,322 @@
+{
+  "reference": {
+    "commit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+    "sources": [
+      "src/routes/dashboard/contract.ts",
+      "tests/dashboard-contract.test.ts"
+    ]
+  },
+  "dictionary": {
+    "schema": "https://json-schema.org/draft/2020-12/schema",
+    "schemaVersionConst": 1,
+    "errorTypeConst": "invalid_request_error",
+    "metadataStatuses": [
+      "ok",
+      "stale",
+      "unavailable",
+      "not_applicable"
+    ],
+    "refreshStatuses": [
+      "ok",
+      "partial",
+      "unavailable"
+    ],
+    "sessionStates": [
+      "pending",
+      "succeeded",
+      "failed"
+    ],
+    "observedRequestStates": [
+      "in_flight",
+      "streaming",
+      "completed",
+      "failed",
+      "aborted"
+    ],
+    "observedPaths": [
+      "forward-raw",
+      "passthrough-patched",
+      "translated"
+    ],
+    "upstreams": [
+      "github",
+      "m365"
+    ]
+  },
+  "schemas": [
+    {
+      "file": "dashboard-envelope.schema.json",
+      "title": "dashboard-envelope.schema",
+      "root": "DashboardEnvelope",
+      "required": [
+        "schemaVersion",
+        "generatedAt"
+      ],
+      "properties": [
+        "schemaVersion",
+        "generatedAt"
+      ]
+    },
+    {
+      "file": "dashboard-error.schema.json",
+      "title": "dashboard-error.schema",
+      "root": "DashboardErrorBody",
+      "required": [
+        "error"
+      ],
+      "properties": [
+        "error"
+      ]
+    },
+    {
+      "file": "dashboard-overview.schema.json",
+      "title": "dashboard-overview.schema",
+      "root": "DashboardOverviewResponse",
+      "required": [
+        "status",
+        "version",
+        "startedAt",
+        "auth",
+        "quota",
+        "activity",
+        "schemaVersion",
+        "generatedAt"
+      ],
+      "properties": [
+        "status",
+        "version",
+        "startedAt",
+        "uptimeMs",
+        "auth",
+        "quota",
+        "activity",
+        "schemaVersion",
+        "generatedAt"
+      ]
+    },
+    {
+      "file": "dashboard-requests.schema.json",
+      "title": "dashboard-requests.schema",
+      "root": "RequestsResponse",
+      "required": [
+        "active",
+        "recent",
+        "totals",
+        "effectCounts",
+        "schemaVersion",
+        "generatedAt"
+      ],
+      "properties": [
+        "capacity",
+        "active",
+        "recent",
+        "totals",
+        "effectCounts",
+        "schemaVersion",
+        "generatedAt"
+      ]
+    },
+    {
+      "file": "dashboard-models.schema.json",
+      "title": "dashboard-models.schema",
+      "root": "DashboardModelsResponse",
+      "required": [
+        "target",
+        "targets",
+        "models",
+        "schemaVersion",
+        "generatedAt"
+      ],
+      "properties": [
+        "target",
+        "targets",
+        "models",
+        "schemaVersion",
+        "generatedAt"
+      ]
+    },
+    {
+      "file": "dashboard-behavior.schema.json",
+      "title": "dashboard-behavior.schema",
+      "root": "BehaviorResponse",
+      "required": [
+        "modelRouting",
+        "strategies",
+        "parameterHandling",
+        "contextManagement",
+        "toolCompatibility",
+        "effects",
+        "schemaVersion",
+        "generatedAt"
+      ],
+      "properties": [
+        "modelRouting",
+        "strategies",
+        "parameterHandling",
+        "contextManagement",
+        "toolCompatibility",
+        "effects",
+        "schemaVersion",
+        "generatedAt"
+      ]
+    },
+    {
+      "file": "dashboard-accounts.schema.json",
+      "title": "dashboard-accounts.schema",
+      "root": "DashboardAccountsResponse",
+      "required": [
+        "baseHostname",
+        "defaultAccount",
+        "accounts",
+        "schemaVersion",
+        "generatedAt"
+      ],
+      "properties": [
+        "baseHostname",
+        "defaultAccount",
+        "routingEnabled",
+        "accounts",
+        "schemaVersion",
+        "generatedAt"
+      ],
+      "defs": [
+        "AddAccountBody",
+        "BootstrapRoutingBody",
+        "SetDefaultAccountBody"
+      ]
+    },
+    {
+      "file": "dashboard-account-authentication.schema.json",
+      "title": "dashboard-account-authentication.schema",
+      "root": "DashboardAccountAuthenticationResponse",
+      "required": [
+        "authentication",
+        "schemaVersion",
+        "generatedAt"
+      ],
+      "properties": [
+        "authentication",
+        "schemaVersion",
+        "generatedAt"
+      ]
+    },
+    {
+      "file": "dashboard-account-routing.schema.json",
+      "title": "dashboard-account-routing.schema",
+      "root": "DashboardRoutingSummaryResponse",
+      "required": [
+        "baseHostname",
+        "defaultAccount",
+        "schemaVersion",
+        "generatedAt"
+      ],
+      "properties": [
+        "baseHostname",
+        "defaultAccount",
+        "routingEnabled",
+        "schemaVersion",
+        "generatedAt"
+      ]
+    },
+    {
+      "file": "dashboard-metadata-refresh.schema.json",
+      "title": "dashboard-metadata-refresh.schema",
+      "root": "MetadataRefreshResponse",
+      "required": [
+        "status",
+        "accounts",
+        "schemaVersion",
+        "generatedAt"
+      ],
+      "properties": [
+        "status",
+        "accounts",
+        "schemaVersion",
+        "generatedAt"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "file": "dashboard-overview.schema.json",
+      "property": "status",
+      "expected": [
+        "ok",
+        "degraded"
+      ]
+    },
+    {
+      "file": "dashboard-overview.schema.json",
+      "property": "auth.github.status",
+      "expected": [
+        "ok",
+        "unknown",
+        "missing",
+        "not_applicable"
+      ]
+    },
+    {
+      "file": "dashboard-overview.schema.json",
+      "property": "auth.copilot.status",
+      "expected": [
+        "ok",
+        "degraded",
+        "missing"
+      ]
+    },
+    {
+      "file": "dashboard-overview.schema.json",
+      "property": "quota.status",
+      "expected": [
+        "ok",
+        "stale",
+        "unavailable",
+        "not_applicable"
+      ]
+    },
+    {
+      "file": "dashboard-account-authentication.schema.json",
+      "property": "authentication.state",
+      "expected": [
+        "pending",
+        "succeeded",
+        "failed"
+      ]
+    },
+    {
+      "file": "dashboard-metadata-refresh.schema.json",
+      "property": "status",
+      "expected": [
+        "ok",
+        "partial",
+        "unavailable"
+      ]
+    },
+    {
+      "file": "dashboard-metadata-refresh.schema.json",
+      "property": "accounts[].github.status",
+      "expected": [
+        "ok",
+        "stale",
+        "unavailable",
+        "not_applicable"
+      ]
+    }
+  ],
+  "driftCases": [
+    {
+      "name": "changedField",
+      "file": "dashboard-overview.schema.json",
+      "field": "title",
+      "value": "drifted"
+    },
+    {
+      "name": "missingFile",
+      "file": "dashboard-error.schema.json"
+    },
+    {
+      "name": "extraFile",
+      "file": "dashboard-extra.schema.json"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ using System.Net;
 using Ghcp.Features.AccountRegistry;
 using Ghcp.Features.AccountRouting;
 using Ghcp.Features.CopilotRequestHeaders;
+using Ghcp.Features.DashboardRefresh;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubTokenStore;
 using Ghcp.Hosting;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Ghcp.HostTests;
 
@@ -74,7 +76,12 @@ internal sealed class RoutedHostApp : IAsyncDisposable
         IProcessLiveness? processLiveness = null,
         bool registryRoutingEnabled = true,
         bool responsesOfficialEmulator = false,
-        int responsesOfficialEmulatorTtlSeconds = 14400)
+        int responsesOfficialEmulatorTtlSeconds = 14400,
+        IAccountIdentityRefresher? identityRefresher = null,
+        IAccountModelRefresher? modelRefresher = null,
+        TextWriter? consoleOut = null,
+        TextWriter? consoleError = null,
+        bool verbose = false)
     {
         string capture = captureDirectory
             ?? Path.Combine(Path.GetTempPath(), "ghcp-routed-capture-" + Guid.NewGuid().ToString("N"));
@@ -117,8 +124,9 @@ internal sealed class RoutedHostApp : IAsyncDisposable
                 Wait = wait,
                 Manual = manual,
                 ShowToken = false,
-                ConsoleOut = TextWriter.Null,
-                ConsoleError = TextWriter.Null,
+                Verbose = verbose,
+                ConsoleOut = consoleOut ?? TextWriter.Null,
+                ConsoleError = consoleError ?? TextWriter.Null,
                 ResponsesOfficialEmulator = responsesOfficialEmulator,
                 ResponsesOfficialEmulatorTtlSeconds = responsesOfficialEmulatorTtlSeconds,
             };
@@ -141,6 +149,17 @@ internal sealed class RoutedHostApp : IAsyncDisposable
                     builder.Services.AddSingleton(peer);
                     builder.Services.AddSingleton<IStartupFilter, RemoteIpStartupFilter>();
                     configureBuilder?.Invoke(builder);
+                    if (identityRefresher is not null)
+                    {
+                        builder.Services.RemoveAll<IAccountIdentityRefresher>();
+                        builder.Services.AddSingleton(identityRefresher);
+                    }
+
+                    if (modelRefresher is not null)
+                    {
+                        builder.Services.RemoveAll<IAccountModelRefresher>();
+                        builder.Services.AddSingleton(modelRefresher);
+                    }
                 },
                 CancellationToken.None);
             try

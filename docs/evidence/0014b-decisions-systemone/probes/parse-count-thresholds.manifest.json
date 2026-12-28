@@ -1,0 +1,16 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "command": "bun docs/evidence/0014b-decisions-systemone/probes/parse-count-thresholds.ts",
+  "inputs": [
+    "goals/0014b-decisions-systemone.md",
+    "docs/evidence/0014b-decisions-systemone.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0014b-decisions-systemone/probes/count-thresholds.oracle.json",
+      "sha256": "ddb131db16cad0cac464a04dcebb2474b037859e4013840e23261a514615da2e"
+    }
+  ]
+}

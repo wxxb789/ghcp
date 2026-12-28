@@ -26,6 +26,7 @@ module CliUsage =
         writer.WriteLine "  dotnet fsi build.fsx -- scan-parity --old <json> --new <json> [--reconcile <json>] [--old-root <dir>] [--json <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case> | --filter-prefix <prefix>] [--json [<path>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- self-test --list-expected | source-literal-guard [--write-unions]"
+        writer.WriteLine "  dotnet fsi build.fsx -- ui-contract [--check] [--dir <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- oracle-regen --check | evidence-clauses (--trx <dir> | --verify)"
         writer.WriteLine "  dotnet fsi build.fsx -- trx-counts --trx <dir> --thresholds <path> --out <path>"
         writer.WriteLine "  dotnet fsi build.fsx -- trx-counts --capture --trx <dir> --thresholds <path> (tier-1 CI only)"

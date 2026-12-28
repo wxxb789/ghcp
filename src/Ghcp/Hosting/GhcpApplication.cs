@@ -1,12 +1,16 @@
 using Ghcp.Features.AccountRegistry;
 using Ghcp.Features.AccountRouting;
 using Ghcp.Features.ChatCompletions;
+using Ghcp.Features.CopilotDecisionsWire;
+using Ghcp.Features.CopilotSystemOneWire;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.DashboardAccounts;
 using Ghcp.Features.DashboardBehavior;
 using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
+using Ghcp.Features.DashboardRefresh;
 using Ghcp.Features.DashboardRequests;
+using Ghcp.Features.Decisions;
 using Ghcp.Features.Embeddings;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.GhcpConfiguration;
@@ -26,6 +30,7 @@ using Ghcp.Features.RequestCorrelation;
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.Responses;
 using Ghcp.Features.ResponsesResources;
+using Ghcp.Features.SystemOne;
 using Ghcp.Features.TokenStatus;
 using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamDispatch;
@@ -233,6 +238,16 @@ public static class GhcpApplication
             sp.GetRequiredService<ModelResolver>(),
             sp.GetRequiredService<RequestActivityAccessor>()));
         builder.Services.AddSingleton<ImagesHandler>();
+        builder.Services.AddSingleton(sp => new DecisionModelAdmission(
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<ModelResolver>(),
+            sp.GetRequiredService<RequestActivityAccessor>()));
+        builder.Services.AddSingleton<DecisionsInboundAdapter>();
+        builder.Services.AddSingleton<SystemOneInboundAdapter>();
+        builder.Services.AddSingleton<CopilotDecisionsAdapter>();
+        builder.Services.AddSingleton<CopilotSystemOneAdapter>();
+        builder.Services.AddSingleton<DecisionsHandler>();
+        builder.Services.AddSingleton<SystemOneHandler>();
         builder.Services.AddSingleton(sp => new ModelsListHandler(
             sp.GetRequiredService<AccountRuntimeAccessor>(),
             sp.GetRequiredService<RequestActivityAccessor>()));
@@ -321,6 +336,25 @@ public static class GhcpApplication
             sp.GetRequiredService<AccountRegistryAccessor>(),
             sp.GetRequiredService<AccountAuthenticationOrchestrator>(),
             sp.GetRequiredService<AccountRuntimeTable>(),
+            sp.GetRequiredService<DashboardQuotaCache>(),
+            timeProvider));
+        builder.Services.AddSingleton(sp => new AccountIdentityRefresher(
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<IHttpClientFactory>(),
+            timeProvider,
+            sp.GetRequiredService<ILoggerFactory>()));
+        builder.Services.AddSingleton<IAccountIdentityRefresher>(sp => sp.GetRequiredService<AccountIdentityRefresher>());
+        builder.Services.AddSingleton<IAccountModelRefresher>(sp =>
+            new AccountModelRefresher(sp.GetRequiredService<AccountRuntimeAccessor>()));
+        builder.Services.AddSingleton(sp => new DashboardMetadataRefresher(
+            new DashboardMetadataRefreshDependencies(
+                sp.GetRequiredService<IAccountIdentityRefresher>(),
+                sp.GetRequiredService<IAccountModelRefresher>()),
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            timeProvider));
+        builder.Services.AddSingleton(sp => new DashboardRefreshHandler(
+            sp.GetRequiredService<AccountRegistryAccessor>(),
+            sp.GetRequiredService<DashboardMetadataRefresher>(),
             sp.GetRequiredService<DashboardQuotaCache>(),
             timeProvider));
 

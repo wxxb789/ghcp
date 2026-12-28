@@ -81,6 +81,7 @@
     <Compile Include="GuardRegistry.fs" />
     <Compile Include="HarnessCompile.fs" />
     <Compile Include="Publish.fs" />
+    <Compile Include="UiContract.fs" />
     <Compile Include="SmokeSupport.fs" />
     <Compile Include="SmokeChat.fs" />
     <Compile Include="SmokeRecovery.fs" />
@@ -91,8 +92,10 @@
     <Compile Include="SmokeCrossWireFallback.fs" />
     <Compile Include="SmokeObservability.fs" />
     <Compile Include="SmokeDashboardAccounts.fs" />
+    <Compile Include="SmokeDashboardRefresh.fs" />
     <Compile Include="SmokeM365.fs" />
     <Compile Include="SmokeEmbeddingsImages.fs" />
+    <Compile Include="SmokeDecisions.fs" />
     <Compile Include="SmokeResponsesEmulator.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />

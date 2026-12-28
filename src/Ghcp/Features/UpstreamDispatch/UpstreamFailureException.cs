@@ -19,6 +19,7 @@ public sealed class UpstreamFailureException : Exception
         string message,
         int statusCode,
         string body,
+        string rawBody,
         string? retryAfter,
         UpstreamRecoveryRecord? recovery,
         Dictionary<string, StringValues>? diagnostics)
@@ -26,6 +27,7 @@ public sealed class UpstreamFailureException : Exception
     {
         StatusCode = statusCode;
         Body = body;
+        RawBody = rawBody;
         RetryAfter = retryAfter;
         Recovery = recovery;
         _diagnostics = diagnostics;
@@ -36,6 +38,9 @@ public sealed class UpstreamFailureException : Exception
     public int StatusCode { get; }
 
     public string Body { get; }
+
+    /// <summary>The decoded upstream error body before the shared structured/fallback normalization.</summary>
+    public string RawBody { get; }
 
     public string? RetryAfter { get; }
 
@@ -74,7 +79,7 @@ public sealed class UpstreamFailureException : Exception
         Dictionary<string, StringValues>? diagnostics = null;
         CaptureDiagnostics(response.Headers, ref diagnostics);
         CaptureDiagnostics(response.Content.Headers, ref diagnostics);
-        return new UpstreamFailureException(message, status, body, ReadRetryAfter(response), recovery, diagnostics);
+        return new UpstreamFailureException(message, status, body, rawText, ReadRetryAfter(response), recovery, diagnostics);
     }
 
     public static void CopyDiagnosticHeaders(Exception error, HttpResponse response)

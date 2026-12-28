@@ -1,0 +1,181 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="f79f3433-a7f6-4641-befc-efbb21aecd70" name="lhan@CPC-lhan-AWGGLB 2026-12-28 02:56:44.1557452" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-28T02:56:42.9357957Z" queuing="2026-12-28T02:56:42.9357957Z" start="2026-12-28T02:56:42.9357957Z" finish="2026-12-28T02:56:44.1567708Z" />
+  <TestSettings name="default" id="9126fb54-6716-4ff5-9a74-dc487120d81b">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-28_02_56_44.1557452" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="cfdab7c8-ef45-4b27-b698-69f2f214254d" testId="dd82e26f-d73f-602f-1baf-9fa5e4816628" testName="PlaceholderRestoredInAnswers" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0408531" startTime="2026-12-28T02:56:43.3845359+00:00" endTime="2026-12-28T02:56:43.4253890+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cfdab7c8-ef45-4b27-b698-69f2f214254d" />
+    <UnitTestResult executionId="91c57bcf-1f67-4bc4-b958-47ac0f73c867" testId="b35185c9-f637-8d17-dada-60c634bae47d" testName="PlaceholderNamesKeptUnchanged" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0454916" startTime="2026-12-28T02:56:43.3843295+00:00" endTime="2026-12-28T02:56:43.4298211+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="91c57bcf-1f67-4bc4-b958-47ac0f73c867" />
+    <UnitTestResult executionId="63a34d79-0d0c-4a48-b841-d95ed9f173e2" testId="2af7e878-e3b6-d39f-0912-9fb2f9e0366c" testName="OmittedNameRestoresNull" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0420004" startTime="2026-12-28T02:56:43.3842519+00:00" endTime="2026-12-28T02:56:43.4262523+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="63a34d79-0d0c-4a48-b841-d95ed9f173e2" />
+    <UnitTestResult executionId="2cc4c352-a7e5-4707-b3b9-71567c6c8ac4" testId="15e851d7-81a9-5d8d-b91b-79a7aec3a9b0" testName="NativeResponseInvalidAnswerTypeRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0486256" startTime="2026-12-28T02:56:43.3844807+00:00" endTime="2026-12-28T02:56:43.4331063+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2cc4c352-a7e5-4707-b3b9-71567c6c8ac4" />
+    <UnitTestResult executionId="fa08c64b-a8ae-48fc-a11c-fdfcff15fe43" testId="23bc6c00-07b1-c19d-6657-8a64f796e654" testName="PlaceholderMissingNameAssignedQuestionIndex" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0431740" startTime="2026-12-28T02:56:43.3843133+00:00" endTime="2026-12-28T02:56:43.4274873+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fa08c64b-a8ae-48fc-a11c-fdfcff15fe43" />
+    <UnitTestResult executionId="8f50009e-d77d-44e3-b7b9-ad1b9bfa0065" testId="a4a58a41-e1aa-79e0-9746-ca93910bf33b" testName="NativeResponseMissingModelRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0491016" startTime="2026-12-28T02:56:43.3840807+00:00" endTime="2026-12-28T02:56:43.4331823+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8f50009e-d77d-44e3-b7b9-ad1b9bfa0065" />
+    <UnitTestResult executionId="0818a7d7-3bda-4cc3-a49c-b25082df5bc9" testId="8485211d-b622-2fce-d298-ba087f93781d" testName="NativeResponsePreservesUnknownFieldsRaw" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0378645" startTime="2026-12-28T02:56:43.3841121+00:00" endTime="2026-12-28T02:56:43.4219766+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0818a7d7-3bda-4cc3-a49c-b25082df5bc9" />
+    <UnitTestResult executionId="6d2dfbba-e2c7-4b80-8c1a-8fe8f200b22d" testId="3e373241-7e38-458c-cc7a-75156e96af83" testName="PlaceholderEmptyNameAssigned" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0025550" startTime="2026-12-28T02:56:43.4492019+00:00" endTime="2026-12-28T02:56:43.4517569+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6d2dfbba-e2c7-4b80-8c1a-8fe8f200b22d" />
+    <UnitTestResult executionId="2d27d0a1-dcc2-443a-81c9-098654a9aeec" testId="78e47c7b-ca77-54cb-7127-9c3c55dafd1d" testName="PlaceholderDuplicateNameAssignedUnique" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0431983" startTime="2026-12-28T02:56:43.3842250+00:00" endTime="2026-12-28T02:56:43.4274233+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2d27d0a1-dcc2-443a-81c9-098654a9aeec" />
+    <UnitTestResult executionId="18d3b0c5-80e4-4c1e-bf08-19c5b6b86bb3" testId="40b52bf0-1618-0e13-5d76-aa481ca59112" testName="NativeAnswerWithoutNameUntouched" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0011410" startTime="2026-12-28T02:56:43.4486361+00:00" endTime="2026-12-28T02:56:43.4497771+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="18d3b0c5-80e4-4c1e-bf08-19c5b6b86bb3" />
+    <UnitTestResult executionId="e24a0e00-019d-468f-bd10-f7a3e0ef8c75" testId="d89421ea-b604-1d18-4596-7bbf3fcf34e8" testName="NativeRequestPreservesPublicFields" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0409515" startTime="2026-12-28T02:56:43.3844160+00:00" endTime="2026-12-28T02:56:43.4253675+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e24a0e00-019d-468f-bd10-f7a3e0ef8c75" />
+    <UnitTestResult executionId="b6dbbc62-3869-4b78-b4fc-462b468dd7dc" testId="1952b7dd-f7fd-4a5a-7362-87b2a1741350" testName="NativeRequestRewritesModelOnly" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0409306" startTime="2026-12-28T02:56:43.3844498+00:00" endTime="2026-12-28T02:56:43.4253804+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b6dbbc62-3869-4b78-b4fc-462b468dd7dc" />
+    <UnitTestResult executionId="075224c7-d262-4f72-90b4-fde0f11bba22" testId="be8a1ab4-acf2-a767-41fe-8b9a5cec95da" testName="NativeAnswerOrderPreserved" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0378257" startTime="2026-12-28T02:56:43.3841877+00:00" endTime="2026-12-28T02:56:43.4220134+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="075224c7-d262-4f72-90b4-fde0f11bba22" />
+    <UnitTestResult executionId="03866ba5-5467-4b11-80d4-3463f5526021" testId="df900e22-b267-0ef1-4240-ab60027f9ffb" testName="PlaceholderCollisionPrefixesUnderscoreUntilUnique" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0429927" startTime="2026-12-28T02:56:43.3845120+00:00" endTime="2026-12-28T02:56:43.4275047+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="03866ba5-5467-4b11-80d4-3463f5526021" />
+    <UnitTestResult executionId="b9d38c07-da22-406d-a17c-316475375184" testId="f0b7b49c-4a75-187f-b604-6134e513b368" testName="NativeRefusalAnswerRestored" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0408388" startTime="2026-12-28T02:56:43.3845590+00:00" endTime="2026-12-28T02:56:43.4253978+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b9d38c07-da22-406d-a17c-316475375184" />
+    <UnitTestResult executionId="dce17f60-6502-44aa-b567-414b46e4e32c" testId="2d55bf77-ac39-4e8b-f9fc-8bea9e3cdf26" testName="NativeResponseUsageInvalidRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0490468" startTime="2026-12-28T02:56:43.3841346+00:00" endTime="2026-12-28T02:56:43.4331814+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dce17f60-6502-44aa-b567-414b46e4e32c" />
+    <UnitTestResult executionId="1bdf6fdc-ee56-4cc5-8896-1ad9b53878f0" testId="be4bd7f4-af1b-fb56-1b12-e3d24c1d6446" testName="NativeResponseMalformedJsonIs502" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0032979" startTime="2026-12-28T02:56:43.4495049+00:00" endTime="2026-12-28T02:56:43.4528028+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1bdf6fdc-ee56-4cc5-8896-1ad9b53878f0" />
+    <UnitTestResult executionId="7a2d3c1f-8423-4be7-83a6-af7bfd2f3884" testId="14111490-71b1-3b1e-6b9d-1e8cfb7d5e79" testName="NativeResponseMissingAnswerRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0587393" startTime="2026-12-28T02:56:43.3843490+00:00" endTime="2026-12-28T02:56:43.4430883+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7a2d3c1f-8423-4be7-83a6-af7bfd2f3884">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: expected an upstream response error</Message>
+          <StackTrace>   at Ghcp.CodecTests.DecisionsNativeTests.RequireDecodeError(DecisionRequest request, String upstreamJson) in /_/tests/Ghcp.CodecTests/DecisionsNativeTests.cs:line 37
+   at Ghcp.CodecTests.DecisionsNativeTests.NativeResponseMissingAnswerRejected(CancellationToken ct) in /_/tests/Ghcp.CodecTests/DecisionsNativeTests.cs:line 157
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9b8ebf4a-3ebe-43d7-9c0b-1645ffb46c89" testId="a98a8d87-3265-fbbf-3a0e-18b97a42c9c0" testName="NativeResponseExtraAnswerRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0589550" startTime="2026-12-28T02:56:43.3841639+00:00" endTime="2026-12-28T02:56:43.4431189+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9b8ebf4a-3ebe-43d7-9c0b-1645ffb46c89">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: expected an upstream response error</Message>
+          <StackTrace>   at Ghcp.CodecTests.DecisionsNativeTests.RequireDecodeError(DecisionRequest request, String upstreamJson) in /_/tests/Ghcp.CodecTests/DecisionsNativeTests.cs:line 37
+   at Ghcp.CodecTests.DecisionsNativeTests.NativeResponseExtraAnswerRejected(CancellationToken ct) in /_/tests/Ghcp.CodecTests/DecisionsNativeTests.cs:line 167
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b407de68-b024-4638-806c-f964bed0cd34" testId="4372901d-2ee6-c6bd-1ed2-6954ae5a485d" testName="NativeResponseEmptyAnswersRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0587431" startTime="2026-12-28T02:56:43.3843830+00:00" endTime="2026-12-28T02:56:43.4431261+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b407de68-b024-4638-806c-f964bed0cd34">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: expected an upstream response error</Message>
+          <StackTrace>   at Ghcp.CodecTests.DecisionsNativeTests.RequireDecodeError(DecisionRequest request, String upstreamJson) in /_/tests/Ghcp.CodecTests/DecisionsNativeTests.cs:line 37
+   at Ghcp.CodecTests.DecisionsNativeTests.NativeResponseEmptyAnswersRejected(CancellationToken ct) in /_/tests/Ghcp.CodecTests/DecisionsNativeTests.cs:line 197
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="PlaceholderRestoredInAnswers" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="dd82e26f-d73f-602f-1baf-9fa5e4816628">
+      <Execution id="cfdab7c8-ef45-4b27-b698-69f2f214254d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="PlaceholderRestoredInAnswers" />
+    </UnitTest>
+    <UnitTest name="PlaceholderNamesKeptUnchanged" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b35185c9-f637-8d17-dada-60c634bae47d">
+      <Execution id="91c57bcf-1f67-4bc4-b958-47ac0f73c867" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="PlaceholderNamesKeptUnchanged" />
+    </UnitTest>
+    <UnitTest name="OmittedNameRestoresNull" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2af7e878-e3b6-d39f-0912-9fb2f9e0366c">
+      <Execution id="63a34d79-0d0c-4a48-b841-d95ed9f173e2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="OmittedNameRestoresNull" />
+    </UnitTest>
+    <UnitTest name="NativeResponseInvalidAnswerTypeRejected" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="15e851d7-81a9-5d8d-b91b-79a7aec3a9b0">
+      <Execution id="2cc4c352-a7e5-4707-b3b9-71567c6c8ac4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeResponseInvalidAnswerTypeRejected" />
+    </UnitTest>
+    <UnitTest name="PlaceholderMissingNameAssignedQuestionIndex" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="23bc6c00-07b1-c19d-6657-8a64f796e654">
+      <Execution id="fa08c64b-a8ae-48fc-a11c-fdfcff15fe43" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="PlaceholderMissingNameAssignedQuestionIndex" />
+    </UnitTest>
+    <UnitTest name="NativeResponseMissingModelRejected" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a4a58a41-e1aa-79e0-9746-ca93910bf33b">
+      <Execution id="8f50009e-d77d-44e3-b7b9-ad1b9bfa0065" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeResponseMissingModelRejected" />
+    </UnitTest>
+    <UnitTest name="NativeResponsePreservesUnknownFieldsRaw" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8485211d-b622-2fce-d298-ba087f93781d">
+      <Execution id="0818a7d7-3bda-4cc3-a49c-b25082df5bc9" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeResponsePreservesUnknownFieldsRaw" />
+    </UnitTest>
+    <UnitTest name="PlaceholderEmptyNameAssigned" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3e373241-7e38-458c-cc7a-75156e96af83">
+      <Execution id="6d2dfbba-e2c7-4b80-8c1a-8fe8f200b22d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="PlaceholderEmptyNameAssigned" />
+    </UnitTest>
+    <UnitTest name="PlaceholderDuplicateNameAssignedUnique" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="78e47c7b-ca77-54cb-7127-9c3c55dafd1d">
+      <Execution id="2d27d0a1-dcc2-443a-81c9-098654a9aeec" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="PlaceholderDuplicateNameAssignedUnique" />
+    </UnitTest>
+    <UnitTest name="NativeAnswerWithoutNameUntouched" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="40b52bf0-1618-0e13-5d76-aa481ca59112">
+      <Execution id="18d3b0c5-80e4-4c1e-bf08-19c5b6b86bb3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeAnswerWithoutNameUntouched" />
+    </UnitTest>
+    <UnitTest name="NativeRequestPreservesPublicFields" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d89421ea-b604-1d18-4596-7bbf3fcf34e8">
+      <Execution id="e24a0e00-019d-468f-bd10-f7a3e0ef8c75" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeRequestPreservesPublicFields" />
+    </UnitTest>
+    <UnitTest name="NativeRequestRewritesModelOnly" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1952b7dd-f7fd-4a5a-7362-87b2a1741350">
+      <Execution id="b6dbbc62-3869-4b78-b4fc-462b468dd7dc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeRequestRewritesModelOnly" />
+    </UnitTest>
+    <UnitTest name="NativeAnswerOrderPreserved" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="be8a1ab4-acf2-a767-41fe-8b9a5cec95da">
+      <Execution id="075224c7-d262-4f72-90b4-fde0f11bba22" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeAnswerOrderPreserved" />
+    </UnitTest>
+    <UnitTest name="PlaceholderCollisionPrefixesUnderscoreUntilUnique" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="df900e22-b267-0ef1-4240-ab60027f9ffb">
+      <Execution id="03866ba5-5467-4b11-80d4-3463f5526021" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="PlaceholderCollisionPrefixesUnderscoreUntilUnique" />
+    </UnitTest>
+    <UnitTest name="NativeRefusalAnswerRestored" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f0b7b49c-4a75-187f-b604-6134e513b368">
+      <Execution id="b9d38c07-da22-406d-a17c-316475375184" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeRefusalAnswerRestored" />
+    </UnitTest>
+    <UnitTest name="NativeResponseUsageInvalidRejected" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2d55bf77-ac39-4e8b-f9fc-8bea9e3cdf26">
+      <Execution id="dce17f60-6502-44aa-b567-414b46e4e32c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeResponseUsageInvalidRejected" />
+    </UnitTest>
+    <UnitTest name="NativeResponseMalformedJsonIs502" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="be4bd7f4-af1b-fb56-1b12-e3d24c1d6446">
+      <Execution id="1bdf6fdc-ee56-4cc5-8896-1ad9b53878f0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeResponseMalformedJsonIs502" />
+    </UnitTest>
+    <UnitTest name="NativeResponseMissingAnswerRejected" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="14111490-71b1-3b1e-6b9d-1e8cfb7d5e79">
+      <Execution id="7a2d3c1f-8423-4be7-83a6-af7bfd2f3884" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeResponseMissingAnswerRejected" />
+    </UnitTest>
+    <UnitTest name="NativeResponseExtraAnswerRejected" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a98a8d87-3265-fbbf-3a0e-18b97a42c9c0">
+      <Execution id="9b8ebf4a-3ebe-43d7-9c0b-1645ffb46c89" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeResponseExtraAnswerRejected" />
+    </UnitTest>
+    <UnitTest name="NativeResponseEmptyAnswersRejected" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4372901d-2ee6-c6bd-1ed2-6954ae5a485d">
+      <Execution id="b407de68-b024-4638-806c-f964bed0cd34" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsNativeTests" name="NativeResponseEmptyAnswersRejected" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="dd82e26f-d73f-602f-1baf-9fa5e4816628" executionId="cfdab7c8-ef45-4b27-b698-69f2f214254d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b35185c9-f637-8d17-dada-60c634bae47d" executionId="91c57bcf-1f67-4bc4-b958-47ac0f73c867" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2af7e878-e3b6-d39f-0912-9fb2f9e0366c" executionId="63a34d79-0d0c-4a48-b841-d95ed9f173e2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="15e851d7-81a9-5d8d-b91b-79a7aec3a9b0" executionId="2cc4c352-a7e5-4707-b3b9-71567c6c8ac4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="23bc6c00-07b1-c19d-6657-8a64f796e654" executionId="fa08c64b-a8ae-48fc-a11c-fdfcff15fe43" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a4a58a41-e1aa-79e0-9746-ca93910bf33b" executionId="8f50009e-d77d-44e3-b7b9-ad1b9bfa0065" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8485211d-b622-2fce-d298-ba087f93781d" executionId="0818a7d7-3bda-4cc3-a49c-b25082df5bc9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3e373241-7e38-458c-cc7a-75156e96af83" executionId="6d2dfbba-e2c7-4b80-8c1a-8fe8f200b22d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="78e47c7b-ca77-54cb-7127-9c3c55dafd1d" executionId="2d27d0a1-dcc2-443a-81c9-098654a9aeec" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="40b52bf0-1618-0e13-5d76-aa481ca59112" executionId="18d3b0c5-80e4-4c1e-bf08-19c5b6b86bb3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d89421ea-b604-1d18-4596-7bbf3fcf34e8" executionId="e24a0e00-019d-468f-bd10-f7a3e0ef8c75" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1952b7dd-f7fd-4a5a-7362-87b2a1741350" executionId="b6dbbc62-3869-4b78-b4fc-462b468dd7dc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="be8a1ab4-acf2-a767-41fe-8b9a5cec95da" executionId="075224c7-d262-4f72-90b4-fde0f11bba22" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="df900e22-b267-0ef1-4240-ab60027f9ffb" executionId="03866ba5-5467-4b11-80d4-3463f5526021" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f0b7b49c-4a75-187f-b604-6134e513b368" executionId="b9d38c07-da22-406d-a17c-316475375184" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2d55bf77-ac39-4e8b-f9fc-8bea9e3cdf26" executionId="dce17f60-6502-44aa-b567-414b46e4e32c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="be4bd7f4-af1b-fb56-1b12-e3d24c1d6446" executionId="1bdf6fdc-ee56-4cc5-8896-1ad9b53878f0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="14111490-71b1-3b1e-6b9d-1e8cfb7d5e79" executionId="7a2d3c1f-8423-4be7-83a6-af7bfd2f3884" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a98a8d87-3265-fbbf-3a0e-18b97a42c9c0" executionId="9b8ebf4a-3ebe-43d7-9c0b-1645ffb46c89" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4372901d-2ee6-c6bd-1ed2-6954ae5a485d" executionId="b407de68-b024-4638-806c-f964bed0cd34" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="20" executed="20" passed="17" failed="3" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-28T02:56:44.1743454">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using Ghcp.Features.AccountRouting;
 using Ghcp.Features.CopilotRequestHeaders;
+using Ghcp.Features.DashboardRefresh;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Hosting;
 using Ghcp.Kernel.Wire;
@@ -252,6 +253,8 @@ public static class HostFixture
         Action<WebApplication>? configureApp = null,
         bool responsesOfficialEmulator = false,
         int responsesOfficialEmulatorTtlSeconds = 14400,
+        IAccountIdentityRefresher? identityRefresher = null,
+        IAccountModelRefresher? modelRefresher = null,
         [CallerFilePath] string sourcePath = "")
     {
         if (timeProvider is null && HostTestTimeoutPolicyTests.MustInjectTimeProvider(sourcePath))
@@ -305,6 +308,17 @@ public static class HostFixture
                         }
                     }
                     configureBuilder?.Invoke(builder);
+                    if (identityRefresher is not null)
+                    {
+                        builder.Services.RemoveAll<IAccountIdentityRefresher>();
+                        builder.Services.AddSingleton(identityRefresher);
+                    }
+
+                    if (modelRefresher is not null)
+                    {
+                        builder.Services.RemoveAll<IAccountModelRefresher>();
+                        builder.Services.AddSingleton(modelRefresher);
+                    }
                 };
             WebApplication ghcp = routed is null
                 ? await GhcpApplication.CreateAsync(options, builderAction, CancellationToken.None)

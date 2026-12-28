@@ -1,0 +1,22 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "inputs": [
+    "goals/0016c-dashboard-refresh-contract.md",
+    "docs/evidence/0016c-dashboard-refresh-contract.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0016c-dashboard-refresh-contract/probes/generators.check.json",
+      "sha256": "7e4f3f2a0e0c5df2eb9eb13737f149682c4063fb750d64ff0aafb4fbda90257c"
+    },
+    {
+      "path": "docs/evidence/0016c-dashboard-refresh-contract/probes/fixtures.manifest.json",
+      "sha256": "bf8aca6da55b6c96129ea0b8fdccb87c0420a78d08b68742005c25bb21e8f578"
+    },
+    {
+      "path": "docs/evidence/0016c-dashboard-refresh-contract/probes/schemas.manifest.json",
+      "sha256": "ba61a5e46f5f763a7ce4abd9ad4479d67f967a31ea8792683a583cccf5378389"
+    }
+  ]
+}

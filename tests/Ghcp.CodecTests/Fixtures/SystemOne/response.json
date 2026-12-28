@@ -1,0 +1,212 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generator": "bun docs/evidence/0014b-decisions-systemone/probes/generate-systemone.ts",
+  "questions": {
+    "q0": {
+      "type": "noul",
+      "instructions": "q"
+    },
+    "q1": {
+      "type": "score",
+      "instructions": "box",
+      "criteria": [
+        "low",
+        "high"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "valid-unknown-fields",
+      "raw": {
+        "model": "m",
+        "answers": {
+          "q0": {
+            "type": "noul",
+            "noul": 0.5,
+            "extra": 1
+          },
+          "q1": {
+            "type": "box",
+            "box": {
+              "top": 0,
+              "bottom": 1,
+              "left": 0,
+              "right": 1
+            },
+            "confidence": null
+          }
+        },
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 2,
+          "extra": true
+        },
+        "unknownRoot": "x"
+      },
+      "expected": {
+        "valid": true,
+        "response": {
+          "model": "m",
+          "answers": {
+            "q0": {
+              "type": "noul",
+              "noul": 0.5,
+              "extra": 1
+            },
+            "q1": {
+              "type": "box",
+              "box": {
+                "top": 0,
+                "bottom": 1,
+                "left": 0,
+                "right": 1
+              },
+              "confidence": null
+            }
+          },
+          "usage": {
+            "input_tokens": 1,
+            "output_tokens": 2,
+            "extra": true
+          },
+          "unknownRoot": "x"
+        }
+      }
+    },
+    {
+      "name": "missing-answer",
+      "raw": {
+        "model": "m",
+        "answers": {
+          "q0": {
+            "type": "noul",
+            "noul": 0.5
+          }
+        },
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 2
+        }
+      },
+      "expected": {
+        "valid": false,
+        "error": {
+          "status": 502,
+          "kind": "invalid_upstream_systemone_response",
+          "message": "Upstream System One response has missing or extra answers."
+        }
+      }
+    },
+    {
+      "name": "extra-answer",
+      "raw": {
+        "model": "m",
+        "answers": {
+          "q0": {
+            "type": "noul",
+            "noul": 0.5
+          },
+          "q1": {
+            "type": "refusal"
+          },
+          "extra": {
+            "type": "refusal"
+          }
+        },
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 2
+        }
+      },
+      "expected": {
+        "valid": false,
+        "error": {
+          "status": 502,
+          "kind": "invalid_upstream_systemone_response",
+          "message": "Upstream System One response has missing or extra answers."
+        }
+      }
+    },
+    {
+      "name": "invalid-response-shape",
+      "raw": {
+        "answers": {},
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 2
+        }
+      },
+      "expected": {
+        "valid": false,
+        "error": {
+          "status": 502,
+          "kind": "invalid_upstream_systemone_response",
+          "message": "Upstream System One response has an invalid shape."
+        }
+      }
+    },
+    {
+      "name": "invalid-answer-probability",
+      "raw": {
+        "model": "m",
+        "answers": {
+          "q0": {
+            "type": "noul",
+            "noul": 1.5
+          },
+          "q1": {
+            "type": "refusal"
+          }
+        },
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 2
+        }
+      },
+      "expected": {
+        "valid": false,
+        "error": {
+          "status": 502,
+          "kind": "invalid_upstream_systemone_response",
+          "message": "Upstream System One response has an invalid answer."
+        }
+      }
+    },
+    {
+      "name": "inverted-box",
+      "raw": {
+        "model": "m",
+        "answers": {
+          "q0": {
+            "type": "noul",
+            "noul": 0.5
+          },
+          "q1": {
+            "type": "box",
+            "box": {
+              "top": 10,
+              "bottom": 5,
+              "left": 0,
+              "right": 1
+            },
+            "confidence": null
+          }
+        },
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 2
+        }
+      },
+      "expected": {
+        "valid": false,
+        "error": {
+          "status": 502,
+          "kind": "invalid_upstream_systemone_response",
+          "message": "Upstream System One response has an invalid answer."
+        }
+      }
+    }
+  ]
+}

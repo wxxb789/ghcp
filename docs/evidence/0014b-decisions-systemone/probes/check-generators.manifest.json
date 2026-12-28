@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "command": "bun docs/evidence/0014b-decisions-systemone/probes/check-generators.ts",
+  "inputs": [
+    "goals/0014b-decisions-systemone.md",
+    "docs/evidence/0014b-decisions-systemone.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0014b-decisions-systemone/probes/generators.check.json",
+      "sha256": "f9412beabca7005eeca27b83873a57186627c75e35a92ad96f91a82d8c48b521"
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generator": "bun docs/evidence/0014b-decisions-systemone/probes/generate-decisions-errors.ts",
+  "cases": [
+    {
+      "name": "structured-choice-param",
+      "wire": "decisions",
+      "status": 400,
+      "headers": {},
+      "body": "{\"error\":{\"message\":\"bad choice\",\"type\":\"invalid_request_error\",\"param\":\"questions.q0.criteria.c1\",\"code\":\"bad_choice\"}}",
+      "expected": {
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "bad choice",
+            "type": "invalid_request_error",
+            "param": "questions[0].choices[1]",
+            "code": "bad_choice"
+          }
+        },
+        "retryAfter": null
+      }
+    },
+    {
+      "name": "detail-array-question-paths",
+      "wire": "decisions",
+      "status": 400,
+      "headers": {},
+      "body": "{\"detail\":[{\"loc\":[\"questions\",\"q1\",\"criteria\",\"1\"],\"msg\":\"bad level\",\"type\":\"value_error\"},{\"loc\":[\"state\",\"x\"],\"msg\":\"bad state\",\"type\":\"value_error\"}]}",
+      "expected": {
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Failed to create decisions response",
+            "type": "invalid_request_error",
+            "param": "questions[1].levels[1]",
+            "code": "upstream_validation_error",
+            "details": [
+              {
+                "path": "questions[1].levels[1]",
+                "message": "bad level",
+                "code": "value_error"
+              },
+              {
+                "path": "body",
+                "message": "bad state",
+                "code": "value_error"
+              }
+            ]
+          }
+        },
+        "retryAfter": null
+      }
+    },
+    {
+      "name": "rate-limit-retry-after",
+      "wire": "decisions",
+      "status": 429,
+      "headers": {
+        "retry-after": "7",
+        "x-github-request-id": "gh-0014b",
+        "x-request-id": "mock-correlation-0001"
+      },
+      "body": "{\"error\":{\"message\":\"slow down\",\"type\":\"rate_limit_error\"}}",
+      "expected": {
+        "status": 429,
+        "body": {
+          "error": {
+            "message": "slow down",
+            "type": "rate_limit_error"
+          }
+        },
+        "retryAfter": "7"
+      }
+    },
+    {
+      "name": "status-500-server-error",
+      "wire": "decisions",
+      "status": 500,
+      "headers": {},
+      "body": "{\"error\":{\"message\":\"upstream failed\"}}",
+      "expected": {
+        "status": 500,
+        "body": {
+          "error": {
+            "message": "upstream failed",
+            "type": "server_error"
+          }
+        },
+        "retryAfter": null
+      }
+    },
+    {
+      "name": "body-over-64k-fallback",
+      "wire": "decisions",
+      "status": 400,
+      "headers": {},
+      "body": "over-64k-placeholder",
+      "expected": {
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Failed to create decisions response",
+            "type": "invalid_request_error"
+          }
+        },
+        "retryAfter": null
+      }
+    },
+    {
+      "name": "non-json-fallback",
+      "wire": "decisions",
+      "status": 502,
+      "headers": {},
+      "body": "not-json",
+      "expected": {
+        "status": 502,
+        "body": {
+          "error": {
+            "message": "Failed to create decisions response",
+            "type": "server_error"
+          }
+        },
+        "retryAfter": null
+      }
+    },
+    {
+      "name": "systemone-native-state-path",
+      "wire": "systemone",
+      "status": 400,
+      "headers": {},
+      "body": "{\"detail\":[{\"loc\":[\"state\",\"secret\"],\"msg\":\"bad state\",\"type\":\"state_error\",\"evidence\":{\"drop\":true}}]}",
+      "expected": {
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Failed to create System One response",
+            "type": "invalid_request_error",
+            "param": "state.secret",
+            "code": "upstream_validation_error",
+            "details": [
+              {
+                "path": "state.secret",
+                "message": "bad state",
+                "code": "state_error"
+              }
+            ]
+          }
+        },
+        "retryAfter": null
+      }
+    },
+    {
+      "name": "systemone-structured-param",
+      "wire": "systemone",
+      "status": 400,
+      "headers": {},
+      "body": "{\"error\":{\"message\":\"bad state\",\"param\":\"state.secret\",\"code\":\"bad_state\"}}",
+      "expected": {
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "bad state",
+            "type": "invalid_request_error",
+            "param": "state.secret",
+            "code": "bad_state"
+          }
+        },
+        "retryAfter": null
+      }
+    }
+  ]
+}
