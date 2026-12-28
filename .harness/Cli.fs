@@ -18,7 +18,7 @@ module Cli =
         | PublishCommand of rid: string option
         | SmokeCommand of rid: string option * reusePublished: bool * json: string option option
         | MockCommand of arguments: string list
-        | GateCommand of group: string option * json: string option option * reusePublished: bool
+        | GateCommand of group: string option * checks: string list * skip: string list * json: string option option * reusePublished: bool * skipRestorePreflight: bool
         | ListCommand of asJson: bool
         | GuardCommand of name: string * json: string option option
         | DeprecatedFieldGuardCommand of captures: string option * json: string option
@@ -39,7 +39,7 @@ module Cli =
         | EvidenceClausesCommand of trxDirectory: string
         | VerifyEvidenceClausesCommand
         | TrxCountsCommand of trxDirectory: string * thresholdsPath: string * outputPath: string
-        | CaptureTrxCountsCommand of trxDirectory: string * thresholdsPath: string
+        | CaptureTrxCountsCommand of trxDirectory: string * thresholdsPath: string * sourceDirectory: string option
         | ScanHostCommand of json: string option
         | ScrapeBaselineCommand
         | ScanParityCommand of oldPath: string * newPath: string * reconciliation: string option * oldRoot: string option * json: string option
@@ -104,17 +104,30 @@ module Cli =
         | Ok values -> Ok(ListCommand(flag "--json" values))
 
     let private parseGate (arguments: string list) : Result<Command, string> =
-        let rec options group json reuse = function
-            | ("--group" | "-g") :: value :: tail -> options (Some value) json reuse tail
+        let rec options group checks skip json reuse skipRestorePreflight = function
+            | ("--group" | "-g") :: value :: tail -> options (Some value) checks skip json reuse skipRestorePreflight tail
             | ["--group"] | ["-g"] -> Error "missing value for --group"
-            | "--no-publish" :: tail -> options group json true tail
+            | "--no-publish" :: tail -> options group checks skip json true skipRestorePreflight tail
+            | "--skip-restore-preflight" :: tail -> options group checks skip json reuse true tail
+            | "--check" :: ("--group" | "-g" | "--no-publish" | "--skip-restore-preflight" | "--check" | "--skip" | "--json") :: _
+            | [ "--check" ] -> Error "missing value for --check"
+            | "--check" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
+                options group (checks @ [ value ]) skip json reuse skipRestorePreflight tail
+            | "--check" :: _ -> Error "missing value for --check"
+            | "--skip" :: ("--group" | "-g" | "--no-publish" | "--skip-restore-preflight" | "--check" | "--skip" | "--json") :: _
+            | [ "--skip" ] -> Error "missing value for --skip"
+            | "--skip" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
+                options group checks (skip @ [ value ]) json reuse skipRestorePreflight tail
+            | "--skip" :: _ -> Error "missing value for --skip"
             | "--json" :: _ when Option.isSome json -> Error "--json may only appear once"
-            | "--json" :: ("--group" | "-g" | "--no-publish") :: _ as args -> options group (Some None) reuse args.Tail
-            | "--json" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options group (Some(Some value)) reuse tail
-            | ["--json"] -> options group (Some None) reuse []
+            | "--json" :: ("--group" | "-g" | "--no-publish" | "--skip-restore-preflight" | "--check" | "--skip") :: _ as args ->
+                options group checks skip (Some None) reuse skipRestorePreflight args.Tail
+            | "--json" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
+                options group checks skip (Some(Some value)) reuse skipRestorePreflight tail
+            | ["--json"] -> options group checks skip (Some None) reuse skipRestorePreflight []
             | unknown :: _ -> Error("unknown option: " + unknown)
-            | [] -> Ok(GateCommand(group, json, reuse))
-        options None None false arguments
+            | [] -> Ok(GateCommand(group, checks, skip, json, reuse, skipRestorePreflight))
+        options None [] [] None false false arguments
 
     let private parseSelfTest arguments =
         let rec options filter filterPrefix json = function
@@ -180,12 +193,27 @@ module Cli =
         options None None false arguments
 
     let private parseTrxCounts arguments =
-        parseOptions [ [ "--trx" ], true; [ "--thresholds" ], true; [ "--out" ], true; [ "--capture" ], false ] arguments
+        parseOptions
+            [ [ "--trx" ], true
+              [ "--thresholds" ], true
+              [ "--out" ], true
+              [ "--source" ], true
+              [ "--capture" ], false ]
+            arguments
         |> Result.bind (fun values ->
-            match find "--trx" values, find "--thresholds" values, find "--out" values, flag "--capture" values with
-            | Some directory, Some thresholds, Some output, false -> Ok(TrxCountsCommand(directory, thresholds, output))
-            | Some directory, Some thresholds, None, true -> Ok(CaptureTrxCountsCommand(directory, thresholds))
-            | _ -> Error "trx-counts requires --trx <dir>, --thresholds <path> and either --out <path> or --capture")
+            match
+                find "--trx" values,
+                find "--thresholds" values,
+                find "--out" values,
+                find "--source" values,
+                flag "--capture" values
+            with
+            | Some directory, Some thresholds, Some output, None, false ->
+                Ok(TrxCountsCommand(directory, thresholds, output))
+            | Some directory, Some thresholds, None, source, true ->
+                Ok(CaptureTrxCountsCommand(directory, thresholds, source))
+            | _ ->
+                Error "trx-counts requires --trx <dir>, --thresholds <path> and either --out <path> or --capture [--source <dir>]")
 
     let private parseBenchMacro (arguments: string list) : Result<Command, string> =
         let specs =
@@ -280,8 +308,8 @@ module Cli =
         | ListCommand asJson ->
             Gate.writeList Console.Out asJson
             0
-        | GateCommand(group, json, reusePublished) ->
-            Gate.runWithOptions root (Host.hostRuntimeIdentifier ()) group json reusePublished (SelfTest.runGuards root splitList)
+        | GateCommand(group, checks, skip, json, reusePublished, skipRestorePreflight) ->
+            Gate.runWithOptions root (Host.hostRuntimeIdentifier ()) group checks skip json reusePublished skipRestorePreflight (SelfTest.runGuards root splitList)
         | BuildCommand configuration ->
             let result = DotNet.build root configuration
 
@@ -434,7 +462,7 @@ module Cli =
         | EvidenceClausesCommand directory -> EvidenceClauses.run root directory
         | VerifyEvidenceClausesCommand -> EvidenceClauses.verify root
         | TrxCountsCommand(directory, thresholds, output) -> TrxCounters.run root directory thresholds output
-        | CaptureTrxCountsCommand(directory, thresholds) -> TrxCounters.capture root directory thresholds TestEgress.checkSuiteReport
+        | CaptureTrxCountsCommand(directory, thresholds, source) -> TrxCountsDerived.capture root directory thresholds source
         | ScanHostCommand jsonPath -> CliRuns.runScanHost root jsonPath
         | ScrapeBaselineCommand -> AnalyzerHost.scrapeBaseline root
         | ScanParityCommand(oldPath, newPath, reconciliation, oldRoot, jsonPath) ->

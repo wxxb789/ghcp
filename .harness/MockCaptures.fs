@@ -11,9 +11,19 @@ module MockCaptures =
     let runsDirectory (root: string) : string = Path.Combine(directory root, "runs")
 
     /// Allocates a fresh capture directory for one gate or CLI invocation so stale files from old or
-    /// renamed suites can neither fail the scan nor mask missing coverage.
+    /// renamed suites can neither fail the scan nor mask missing coverage. CI can pin one run id
+    /// across parallel jobs so their uploaded test and smoke captures merge under the same run.
     let createRun (root: string) : string =
-        let run = Path.Combine(runsDirectory root, Guid.NewGuid().ToString("N"))
+        let identifier =
+            match Environment.GetEnvironmentVariable "GHCP_MOCK_CAPTURE_RUN" with
+            | null
+            | "" -> Guid.NewGuid().ToString("N")
+            | value when String.Equals(Path.GetFileName value, value, StringComparison.Ordinal)
+                         && value <> "."
+                         && value <> ".." -> value
+            | value -> invalidArg "GHCP_MOCK_CAPTURE_RUN" (sprintf "unexpected run directory name: %s" value)
+
+        let run = Path.Combine(runsDirectory root, identifier)
         Directory.CreateDirectory run |> ignore
         run
 
