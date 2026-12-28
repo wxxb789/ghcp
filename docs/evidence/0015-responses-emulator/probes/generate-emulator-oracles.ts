@@ -1,7 +1,18 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { setSystemTime } from 'bun:test'
+import { mock, setSystemTime } from 'bun:test'
 import { codecFixtures, oracle } from './oracle-run'
+
+const realCrypto = await import('node:crypto')
+let uuidSequence = 0
+mock.module('node:crypto', () => ({
+  ...realCrypto,
+  randomUUID: () => {
+    uuidSequence += 1
+    const suffix = uuidSequence.toString(16).padStart(12, '0')
+    return `00000000-0000-4000-8000-${suffix}`
+  },
+}))
 
 /**
  * Drives the pinned ghc-proxy emulator modules at ee0b3d56 with a scripted clock and writes the
@@ -35,6 +46,7 @@ const START = Date.parse('2026-04-02T00:00:00.000Z')
 const plain = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
 
 function reset(ttlSeconds = 14400, at = START) {
+  uuidSequence = 0
   cachedConfig.responsesOfficialEmulatorTtlSeconds = ttlSeconds
   setSystemTime(new Date(at))
   state.clear()

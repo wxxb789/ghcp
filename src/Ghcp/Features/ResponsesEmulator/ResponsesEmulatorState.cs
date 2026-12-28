@@ -17,12 +17,12 @@ public sealed class ResponsesEmulatorState : IDisposable
     private readonly int _ttlSeconds;
     private readonly TimeSpan _sweepInterval;
     private readonly TimeProvider _timeProvider;
-    private readonly EntryMap<JsonObject> _responses = new();
-    private readonly EntryMap<JsonObject> _conversations = new();
-    private readonly EntryMap<string> _conversationHeads = new();
-    private readonly EntryMap<JsonArray> _inputItems = new();
-    private readonly EntryMap<ResponsesEmulatorDeletionFlag> _responseDeletionFlags = new();
-    private readonly EntryMap<ResponsesEmulatorDeletionFlag> _inputItemDeletionFlags = new();
+    private readonly ResponsesEmulatorEntryMap<JsonObject> _responses = new();
+    private readonly ResponsesEmulatorEntryMap<JsonObject> _conversations = new();
+    private readonly ResponsesEmulatorEntryMap<string> _conversationHeads = new();
+    private readonly ResponsesEmulatorEntryMap<JsonArray> _inputItems = new();
+    private readonly ResponsesEmulatorEntryMap<ResponsesEmulatorDeletionFlag> _responseDeletionFlags = new();
+    private readonly ResponsesEmulatorEntryMap<ResponsesEmulatorDeletionFlag> _inputItemDeletionFlags = new();
     private long _sequence;
     private ITimer? _sweepTimer;
 
@@ -195,7 +195,7 @@ public sealed class ResponsesEmulatorState : IDisposable
     {
         lock (_gate)
         {
-            EntryMap<ResponsesEmulatorDeletionFlag> map = kind == ResponsesEmulatorDeletionKind.Response
+            ResponsesEmulatorEntryMap<ResponsesEmulatorDeletionFlag> map = kind == ResponsesEmulatorDeletionKind.Response
                 ? _responseDeletionFlags
                 : _inputItemDeletionFlags;
             return ReadDeletionFlag(map, id, NowMs());
@@ -282,7 +282,7 @@ public sealed class ResponsesEmulatorState : IDisposable
     }
 
     private void WriteEntry<T>(
-        EntryMap<T> map,
+        ResponsesEmulatorEntryMap<T> map,
         string key,
         T value,
         double? ttlSeconds,
@@ -296,7 +296,7 @@ public sealed class ResponsesEmulatorState : IDisposable
     }
 
     private void PutDeletionFlag(
-        EntryMap<ResponsesEmulatorDeletionFlag> map,
+        ResponsesEmulatorEntryMap<ResponsesEmulatorDeletionFlag> map,
         string id,
         double? ttlSeconds,
         long now)
@@ -314,7 +314,7 @@ public sealed class ResponsesEmulatorState : IDisposable
     }
 
     private static ResponsesEmulatorDeletionFlag? ReadDeletionFlag(
-        EntryMap<ResponsesEmulatorDeletionFlag> map,
+        ResponsesEmulatorEntryMap<ResponsesEmulatorDeletionFlag> map,
         string id,
         long now) =>
         map.TryRead(id, now, static value => value, out ResponsesEmulatorDeletionFlag flag)
@@ -353,7 +353,7 @@ public sealed class ResponsesEmulatorState : IDisposable
         PruneExpiredCore(now);
         while (SumEntries() >= _maxTotalEntries)
         {
-            EntryMap? largest = LargestMap();
+            ResponsesEmulatorStateMap? largest = LargestMap();
             if (largest is null || largest.Count == 0 || !largest.TryEvictOldest())
             {
                 break;
@@ -369,11 +369,11 @@ public sealed class ResponsesEmulatorState : IDisposable
         + _responseDeletionFlags.Count
         + _inputItemDeletionFlags.Count;
 
-    private EntryMap? LargestMap()
+    private ResponsesEmulatorStateMap? LargestMap()
     {
-        EntryMap? largest = null;
+        ResponsesEmulatorStateMap? largest = null;
         int largestSize = 0;
-        foreach (EntryMap map in Maps())
+        foreach (ResponsesEmulatorStateMap map in Maps())
         {
             if (map.Count > largestSize)
             {
@@ -385,7 +385,7 @@ public sealed class ResponsesEmulatorState : IDisposable
         return largest;
     }
 
-    private IEnumerable<EntryMap> Maps()
+    private IEnumerable<ResponsesEmulatorStateMap> Maps()
     {
         yield return _responses;
         yield return _conversations;
@@ -417,7 +417,7 @@ public sealed class ResponsesEmulatorState : IDisposable
 
     private long NowMs() => _timeProvider.GetUtcNow().ToUnixTimeMilliseconds();
 
-    private abstract class EntryMap
+    internal abstract class ResponsesEmulatorStateMap
     {
         public abstract int Count { get; }
 
@@ -430,9 +430,9 @@ public sealed class ResponsesEmulatorState : IDisposable
         public abstract void Clear();
     }
 
-    private sealed class EntryMap<T> : EntryMap
+    internal sealed class ResponsesEmulatorEntryMap<T> : ResponsesEmulatorStateMap
     {
-        private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, ResponsesEmulatorEntry> _entries = new(StringComparer.Ordinal);
         private readonly SortedSet<Expiry> _expiry = new(ExpiryComparer.Instance);
 
         public override int Count => _entries.Count;
@@ -441,7 +441,7 @@ public sealed class ResponsesEmulatorState : IDisposable
 
         public bool TryRead(string key, long now, Func<T, T> clone, out T value)
         {
-            if (!_entries.TryGetValue(key, out Entry? entry))
+            if (!_entries.TryGetValue(key, out ResponsesEmulatorEntry? entry))
             {
                 value = default!;
                 return false;
@@ -460,7 +460,7 @@ public sealed class ResponsesEmulatorState : IDisposable
 
         public void Write(string key, T value, long expiresAt, long sequence, Func<T, T> clone)
         {
-            if (_entries.TryGetValue(key, out Entry? existing))
+            if (_entries.TryGetValue(key, out ResponsesEmulatorEntry? existing))
             {
                 _expiry.Remove(new Expiry(existing.ExpiresAt, existing.Sequence, key));
                 existing.ExpiresAt = expiresAt;
@@ -469,13 +469,13 @@ public sealed class ResponsesEmulatorState : IDisposable
                 return;
             }
 
-            _entries[key] = new Entry(expiresAt, sequence, clone(value));
+            _entries[key] = new ResponsesEmulatorEntry(expiresAt, sequence, clone(value));
             _expiry.Add(new Expiry(expiresAt, sequence, key));
         }
 
         public bool Remove(string key)
         {
-            if (!_entries.Remove(key, out Entry? entry))
+            if (!_entries.Remove(key, out ResponsesEmulatorEntry? entry))
             {
                 return false;
             }
@@ -517,7 +517,7 @@ public sealed class ResponsesEmulatorState : IDisposable
             _expiry.Clear();
         }
 
-        private sealed class Entry(long expiresAt, long sequence, T value)
+        internal sealed class ResponsesEmulatorEntry(long expiresAt, long sequence, T value)
         {
             public long ExpiresAt { get; set; } = expiresAt;
 

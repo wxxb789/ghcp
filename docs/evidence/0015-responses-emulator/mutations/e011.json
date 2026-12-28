@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "1ac9b7f0af5343496a952a382fbc2c2d76011494",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --no-restore -- --output detailed --treenode-filter \"/*/*/ResponsesEmulatorDecorateTests/*\" --report-trx --report-trx-filename e011.red.trx --results-directory docs/evidence/0015-responses-emulator/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs",
+    "line": 198,
+    "old": "            PreviousResponseId: previousResponseId,",
+    "new": "            PreviousResponseId: null,"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs",
+    "line": 198
+  }
+}

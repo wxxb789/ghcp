@@ -12,18 +12,20 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using static Ghcp.HostTests.RecoveryRouteProbe;
+using CaptureEntry = Ghcp.HostTests.ResponsesEmulatorParityTests.ResponsesEmulatorCaptureEntry;
+using Harness = Ghcp.HostTests.ResponsesEmulatorParityTests.ResponsesEmulatorHarness;
 
 namespace Ghcp.HostTests;
 
 [Timeout(10_000)]
 public sealed partial class ResponsesEmulatorParityTests
 {
-    private sealed record CaptureEntry(string Path, string Body, string Method)
+    internal sealed record ResponsesEmulatorCaptureEntry(string Path, string Body, string Method)
     {
         public JsonNode Json => JsonNode.Parse(Body)!;
     }
 
-    private sealed class Harness : IAsyncDisposable
+    internal sealed class ResponsesEmulatorHarness : IAsyncDisposable
     {
         public required TestApp App { get; init; }
 

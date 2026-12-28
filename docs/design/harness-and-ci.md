@@ -179,6 +179,15 @@ New guards and test tools follow the same parser rule.
   503 in OpenAI dialect, and 400 refusals for `/responses/resp_1`, `/token` and `/usage`. The tier-1
   matrix adds `trx-counts --capture --trx artifacts/counts/0019b --thresholds
   docs/evidence/0019b-m365-target/count-thresholds.json` after the 0016b capture step.
+- Goal 0015 adds three smoke checks in `.harness/SmokeResponsesEmulator.fs` (called once from
+  `Smoke.fs`): `emulator-create-continuation-local-resources` (create, continuation expansion, local
+  retrieve/input_items/delete/input_tokens), `emulator-stream-and-bridge-cells` (stream decoration and
+  bridge/messages cells with `store:true`) and `emulator-default-off-passthrough` (default-off wire
+  parity and 400 continuation). The tier-1 matrix adds `trx-counts --capture --trx
+  artifacts/counts/0015 --thresholds docs/evidence/0015-responses-emulator/count-thresholds.json`
+  after the 0019b capture step. Evidence root: `docs/evidence/0015-responses-emulator.md` and
+  `docs/evidence/0015-responses-emulator/` (probes, fixtures manifest, 19 mutation pairs, smoke
+  expectation). 0015 adds no new guard or self-test case.
 - `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
 - Goal 0004c smoke adds two loopback cases: S1 succeeds over HTTPS only with the matching CA
   bundle, and succeeds over SOCKS5 with method 2 while the credentials remain absent from the

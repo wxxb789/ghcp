@@ -12,6 +12,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using static Ghcp.HostTests.RecoveryRouteProbe;
+using CaptureEntry = Ghcp.HostTests.ResponsesEmulatorParityTests.ResponsesEmulatorCaptureEntry;
+using Harness = Ghcp.HostTests.ResponsesEmulatorParityTests.ResponsesEmulatorHarness;
 
 namespace Ghcp.HostTests;
 

@@ -5,6 +5,8 @@ module SmokeResponsesEmulator =
     open System
     open System.IO
     open System.Net.Http
+    open System.Net.Http.Headers
+    open System.Net.ServerSentEvents
     open System.Text
     open System.Text.Json
     open SmokeSupport
@@ -13,7 +15,7 @@ module SmokeResponsesEmulator =
         use request = new HttpRequestMessage(method, url)
         match body with
         | Some bytes ->
-            let content = ByteArrayContent(bytes)
+            let content = new ByteArrayContent(bytes)
             content.Headers.ContentType <- MediaTypeHeaderValue("application/json")
             request.Content <- content
         | None -> ()
@@ -38,15 +40,18 @@ module SmokeResponsesEmulator =
         use document = JsonDocument.Parse body
         document.RootElement.GetProperty("store").GetBoolean()
 
-    let private streamConversation (body: byte[]) : string =
-        let lines = Encoding.UTF8.GetString(body).Split('\n')
-        let frame =
-            lines
-            |> Array.tryFind (fun line -> line.StartsWith("data: ", StringComparison.Ordinal) && line.Contains("\"response.created\"", StringComparison.Ordinal))
+    let private streamCreated (body: byte[]) : string * string =
+        use stream = new MemoryStream(body, writable = false)
+        let created =
+            SseParser.Create(stream).Enumerate()
+            |> Seq.tryFind (fun item -> item.EventType = "response.created")
             |> Option.defaultWith (fun () -> failwith "missing response.created frame")
-        let json = frame.Substring("data: ".Length)
-        use document = JsonDocument.Parse json
-        document.RootElement.GetProperty("response").GetProperty("conversation").GetProperty("id").GetString()
+        use document = JsonDocument.Parse created.Data
+        let response = document.RootElement.GetProperty("response")
+        response.GetProperty("id").GetString(), response.GetProperty("conversation").GetProperty("id").GetString()
+
+    let private hasConvShape (conversation: string) : bool =
+        conversation.Length = 37
 
     let private responsesCaptures (captureDirectory: string) =
         capturedRequests captureDirectory
@@ -99,7 +104,7 @@ module SmokeResponsesEmulator =
                         require (id = "resp_mock") (sprintf "unexpected id %s" id)
                         require (storeFlag created.Body) "create response must decorate store:true"
                         let conversation = conversationId created.Body
-                        require (conversation.StartsWith("conv_", StringComparison.Ordinal)) (sprintf "bad conversation %s" conversation)
+                        require (hasConvShape conversation) (sprintf "bad conversation %s" conversation)
 
                         let retrieved = sendJson HttpMethod.Get ("/v1/responses/" + id) None
                         require (retrieved.Status = 200) (sprintf "retrieve status %d, body %s" retrieved.Status (truncate retrieved.Body))
@@ -131,7 +136,8 @@ module SmokeResponsesEmulator =
                         require (tokenCount > 0) (sprintf "input_tokens %d" tokenCount)
 
                         let paths = capturedPaths capture
-                        require (paths |> Array.forall (fun path -> path <> "/responses/input_tokens" && not (path.StartsWith("/responses/", StringComparison.Ordinal))))
+                        require (paths |> Array.forall (fun path ->
+                            path = "/copilot_internal/v2/token" || path = "/models" || path = "/responses"))
                             (sprintf "resource route reached upstream: %A" paths)
                         "create, retrieve, input_items, continuation, delete, local input_tokens; 2 upstream /responses only"))
             finally
@@ -159,9 +165,9 @@ module SmokeResponsesEmulator =
                                 (Some(Encoding.UTF8.GetBytes """{"model":"gpt-4.1","input":"stream hello","stream":true}"""))
                         require (streamed.Status = 200)
                             (sprintf "stream status %d, body %s" streamed.Status (truncate streamed.Body))
-                        let conversation = streamConversation streamed.Body
-                        require (conversation.StartsWith("conv_", StringComparison.Ordinal)) (sprintf "bad streamed conversation %s" conversation)
-                        let streamedRetrieve = sendJson HttpMethod.Get "/v1/responses/resp_s7_b" None
+                        let streamId, conversation = streamCreated streamed.Body
+                        require (hasConvShape conversation) (sprintf "bad streamed conversation %s" conversation)
+                        let streamedRetrieve = sendJson HttpMethod.Get ("/v1/responses/" + streamId) None
                         require (streamedRetrieve.Status = 200)
                             (sprintf "stream retrieve status %d, body %s" streamedRetrieve.Status (truncate streamedRetrieve.Body))
                         let continued =
@@ -181,14 +187,14 @@ module SmokeResponsesEmulator =
                             (sprintf "bridge status %d, body %s" bridged.Status (truncate bridged.Body))
                         require (storeFlag bridged.Body) "bridge response must decorate store:true"
                         let bridgeId = responseId bridged.Body
-                        require ((conversationId bridged.Body).StartsWith("conv_", StringComparison.Ordinal)) "bridge conversation missing"
+                        require (hasConvShape (conversationId bridged.Body)) "bridge conversation missing"
                         let bridgeRetrieve = sendJson HttpMethod.Get ("/v1/responses/" + bridgeId) None
                         require (bridgeRetrieve.Status = 200)
                             (sprintf "bridge retrieve status %d, body %s" bridgeRetrieve.Status (truncate bridgeRetrieve.Body))
 
                         let messages =
                             sendJson HttpMethod.Post "/v1/responses"
-                                (Some(Encoding.UTF8.GetBytes """{"model":"claude-sonnet-4.5","input":"messages hello"}"""))
+                                (Some(Encoding.UTF8.GetBytes """{"model":"claude-sonnet-4.5","input":"messages hello","max_output_tokens":128}"""))
                         require (messages.Status = 200)
                             (sprintf "messages status %d, body %s" messages.Status (truncate messages.Body))
                         require (storeFlag messages.Body) "messages response must decorate store:true"
@@ -228,11 +234,11 @@ module SmokeResponsesEmulator =
                                 (Some(Encoding.UTF8.GetBytes """{"model":"gpt-4.1","input":"hello"}"""))
                         require (created.Status = 200)
                             (sprintf "create status %d, body %s" created.Status (truncate created.Body))
-                        let bodyText = Encoding.UTF8.GetString(created.Body)
-                        require (not (bodyText.Contains("\"conversation\"", StringComparison.Ordinal)))
-                            (sprintf "default-off response gained conversation: %s" bodyText)
-                        require (not (bodyText.Contains("\"store\"", StringComparison.Ordinal)))
-                            (sprintf "default-off response gained store: %s" bodyText)
+                        use createdDoc = JsonDocument.Parse created.Body
+                        require (not (fst (createdDoc.RootElement.TryGetProperty("conversation"))))
+                            "default-off response gained conversation"
+                        require (not (fst (createdDoc.RootElement.TryGetProperty("store"))))
+                            "default-off response gained store"
                         let responses = responsesCaptures capture
                         require (responses.Length = 1) (sprintf "expected 1 /responses capture, saw %d" responses.Length)
                         use createDoc = JsonDocument.Parse (responses.[0].GetProperty("body").GetString())

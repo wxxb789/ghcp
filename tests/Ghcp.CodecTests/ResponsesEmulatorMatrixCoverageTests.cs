@@ -45,7 +45,7 @@ public sealed class ResponsesEmulatorMatrixCoverageTests
         string source = await File.ReadAllTextAsync(
             ResponsesEmulatorEvidence.FilePath("tests/Ghcp.HostTests/ResponsesEmulatorParityTests.cs"), ct);
         string sourceCells = await File.ReadAllTextAsync(
-            ResponsesEmulatorEvidence.FilePath("tests/Ghcp.HostTests/ResponsesEmulatorParityTests.Cells.cs"), ct);
+            ResponsesEmulatorEvidence.FilePath("tests/Ghcp.HostTests/ResponsesEmulatorParityTests.CellsTests.cs"), ct);
         string[] methods = [.. ExtractTestMethodNames(source), .. ExtractTestMethodNames(sourceCells)];
         await Assert.That(table.Length).IsEqualTo(24);
         await Assert.That(methods.Length).IsEqualTo(24);

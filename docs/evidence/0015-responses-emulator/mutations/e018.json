@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "1ac9b7f0af5343496a952a382fbc2c2d76011494",
+  "command": "dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-build --no-restore -- --output detailed --treenode-filter \"/*/*/ResponsesEmulatorParityTests/*\" --report-trx --report-trx-filename e018.red.trx --results-directory docs/evidence/0015-responses-emulator/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs",
+    "line": 106,
+    "old": "            if (active.Emulator is not null)",
+    "new": "            if (false && active.Emulator is not null)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs",
+    "line": 106
+  }
+}

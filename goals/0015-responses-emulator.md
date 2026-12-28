@@ -1,6 +1,6 @@
 # 0015 - Responses official emulator
 
-Status: Ready (2026-12-27 owner waiver: 13.0 h, band 12-14.5 h; split analysis found no clean <=12 h split; approved under owner decision item 78 and the standing <=24 h no-clean-split rule)
+Status: Done (2026-12-27 owner waiver: 13.0 h, band 12-14.5 h; split analysis found no clean <=12 h split; approved under owner decision item 78 and the standing <=24 h no-clean-split rule)
 
 Prerequisite: **0010a merged** (PR #39, `2de43cb9`), **0010b merged** (PR #45, `462beb2c`), **0008 merged**
 (PR #20), **0005 merged** (PR #15), **0012 merged** (PR #22), **0013a/0013b merged** (PR #38/#41). **Verified on

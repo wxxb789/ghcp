@@ -59,6 +59,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
 `ui/src/theme-init.ts` and emitted by Vite as a separate entry at the fixed path
 `/dashboard/theme-init.js` (no hand-written `.js` is tracked). Svelte plugin options live inline in `ui/vite.config.ts` (`svelte({ compilerOptions })`); there is no `svelte.config.js`. Vitest uses `ui/vitest.config.ts` and Playwright `ui/playwright.config.ts`, so every config is `.ts` and `filetype-guard` needs no waiver.
 
+The Goal 0015 Responses emulator adds no package: its 60 s lazy sweep timer uses `TimeProvider`
+(`CreateTimer`) and its `input_tokens` estimator reuses the embedded `Microsoft.ML.Tokenizers`
+encodings selected through `TokenizerBackend`.
+
 ## Feed, toolchain pins and 0001 verification
 
 - `nuget.config` lists one source, `https://api.nuget.org/v3/index.json`, with `packageSourceMapping`

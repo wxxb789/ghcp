@@ -192,7 +192,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0013b](../goals/0013b-account-registry-ghe.md) | Account registry, ConfigFileStore, legacy migration and GHE Cloud (split from 0013) | Done (PR #41) | 0013a |
 | [0014a](../goals/0014a-embeddings-images.md) | Embeddings and images passthrough (split from 0014) | Ready | 0012, 0016a |
 | [0014b](../goals/0014b-decisions-systemone.md) | Decisions and System One (split from 0014) | Ready | 0012, 0016a, 0014a |
-| [0015](../goals/0015-responses-emulator.md) | Responses official emulator | Ready (2026-12-27 owner waiver: 13.0 h, band 12-14.5 h; no clean <= 12 h split, D19) | 0008, 0010a, 0010b, 0012, 0013a |
+| [0015](../goals/0015-responses-emulator.md) | Responses official emulator | Done (2026-12-27 owner waiver: 13.0 h, band 12-14.5 h; no clean <= 12 h split, D19) | 0008, 0010a, 0010b, 0012, 0013a |
 | [0016a](../goals/0016a-observability-dashboard-api.md) | Observability, correlation, CORS and dashboard monitor API (split from 0016) | Done (PR #48) | 0013a, 0013b |
 | [0016b](../goals/0016b-dashboard-account-api-contract.md) | Dashboard account API, account mutations and device auth (split from 0016) | Done (2026-12-27) | 0016a |
 | [0016c](../goals/0016c-dashboard-refresh-contract.md) | Dashboard metadata refresh and contract export (split from 0016) | Ready | 0016a, 0016b |

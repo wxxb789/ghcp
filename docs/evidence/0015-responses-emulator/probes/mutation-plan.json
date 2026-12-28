@@ -1,0 +1,116 @@
+[
+  {
+    "area": "Config default off",
+    "entry": "src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:56 — EffectiveResponsesOfficialEmulator => ResponsesOfficialEmulator ?? false -> ?? true (the line after the :55 property)",
+    "id": "e001",
+    "result": "caught"
+  },
+  {
+    "area": "TTL default 14400",
+    "entry": "src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:73 — EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400 -> ?? 60 (the line after the TTL property, which shifts :71 -> :72 after the :56 insert)",
+    "id": "e002",
+    "result": "caught"
+  },
+  {
+    "area": "Registry applied flag",
+    "entry": "src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:103 — AppliedInThisBuild true -> false",
+    "id": "e003",
+    "result": "caught"
+  },
+  {
+    "area": "Emulator forces translated tier",
+    "entry": "src/Ghcp/Features/WireSelection/WireSelector.cs:86 — native /responses branch tier options.ResponsesEmulator ? PassthroughTier.Translated : PassthroughTier.PassthroughPatched -> PassthroughTier.PassthroughPatched (one physical line)",
+    "id": "e004",
+    "result": "caught"
+  },
+  {
+    "area": "Reject background",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:40 — remove the background === true throw (return normally)",
+    "id": "e005",
+    "result": "caught"
+  },
+  {
+    "area": "Unknown previous_response_id",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:118 — resolvePreviousResponse throw -> return null",
+    "id": "e006",
+    "result": "caught"
+  },
+  {
+    "area": "Unknown conversation",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:142 — resolveConversation throw -> return null",
+    "id": "e007",
+    "result": "caught"
+  },
+  {
+    "area": "Continuation history conversion",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:158 — drop the converted-output append in buildContinuationHistory (keep only stored input items)",
+    "id": "e008",
+    "result": "caught"
+  },
+  {
+    "area": "Upstream state-field strip",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:68 — do not remove store from the expanded payload",
+    "id": "e009",
+    "result": "caught"
+  },
+  {
+    "area": "store default true",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:66 — store ?? true -> store ?? false",
+    "id": "e010",
+    "result": "caught"
+  },
+  {
+    "area": "Decoration previous_response_id/fields",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:96 — decorate previous_response_id with null instead of previousResponseId",
+    "id": "e011",
+    "result": "caught"
+  },
+  {
+    "area": "Persist effective input items",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:110 — skip SetInputItems in Persist",
+    "id": "e012",
+    "result": "caught"
+  },
+  {
+    "area": "TTL expiry boundary",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:170 — ExpiresAtMs <= nowMs -> ExpiresAtMs < nowMs",
+    "id": "e013",
+    "result": "caught"
+  },
+  {
+    "area": "Cap eviction order",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:236 — totalEntries() < MaxTotalEntries -> totalEntries() <= MaxTotalEntries (allows cap + 1)",
+    "id": "e014",
+    "result": "caught"
+  },
+  {
+    "area": "60 s sweep timer",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:262 — sweep period TimeSpan.FromSeconds(60) -> TimeSpan.FromSeconds(600)",
+    "id": "e015",
+    "result": "caught"
+  },
+  {
+    "area": "Bridge Chat store rule waived",
+    "entry": "src/Ghcp/Features/GenerativePipeline/ResponsesChatBridgeRequest.cs:37 — skip check only when emulatorPrepared -> always enforce store === false",
+    "id": "e016",
+    "result": "caught"
+  },
+  {
+    "area": "Bridge Messages store rule waived",
+    "entry": "src/Ghcp/Features/GenerativePipeline/ResponsesMessagesRequest.cs:39 — same emulatorPrepared bypass removed",
+    "id": "e017",
+    "result": "caught"
+  },
+  {
+    "area": "Local resource branch",
+    "entry": "src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:56 — disable emulator local branch (always dispatch upstream)",
+    "id": "e018",
+    "result": "caught"
+  },
+  {
+    "area": "input_tokens continuation history",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorResources.cs:180 — drop continuation history in the effective-input helper",
+    "id": "e019",
+    "result": "caught"
+  }
+]

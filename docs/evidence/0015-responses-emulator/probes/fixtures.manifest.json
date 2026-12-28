@@ -7,7 +7,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/decorate.oracle.json",
-      "sha256": "2e16f2f323d4bd2bdad0d5ab5ffbf1a0c9d02850ee803e80e47220ef963a91d0"
+      "sha256": "289a4a34db975cca47eb80ae503e9e40425a0b25b3667e8be38557154edec730"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/input-tokens-cases.json",
@@ -23,7 +23,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/prepare.oracle.json",
-      "sha256": "6f9fe4fd9fb02a4edfe1d6f637b1f53f293e42e1368606240770740fc143cb52"
+      "sha256": "a467d908727b6a479602754ef2134cb6dcc01361f836c834d15052c42aeddced"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/resource-cases.json",
