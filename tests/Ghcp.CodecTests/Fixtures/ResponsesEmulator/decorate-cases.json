@@ -1,0 +1,360 @@
+[
+  {
+    "name": "decorate-all-fields",
+    "seed": {
+      "responses": [
+        { "id": "resp_prev", "object": "response", "status": "completed", "conversation": { "id": "conv_prev" }, "output": [] }
+      ],
+      "inputItems": [{ "responseId": "resp_prev", "items": [] }]
+    },
+    "steps": [
+      {
+        "op": "decorate",
+        "payload": {
+          "model": "gpt-4.1",
+          "previous_response_id": "resp_prev",
+          "truncation": "auto",
+          "user": "u1",
+          "service_tier": "priority",
+          "input": "hi"
+        },
+        "response": {
+          "id": "resp_dec",
+          "object": "response",
+          "status": "completed",
+          "model": "upstream-model",
+          "output": [],
+          "usage": null
+        },
+        "servedModel": "gpt-4.1"
+      }
+    ]
+  },
+  {
+    "name": "decorate-defaults-to-null",
+    "steps": [
+      {
+        "op": "decorate",
+        "payload": { "model": "gpt-4.1", "input": "hi" },
+        "response": { "id": "resp_dec2", "object": "response", "status": "completed", "output": [] },
+        "servedModel": "gpt-4.1"
+      }
+    ]
+  },
+  {
+    "name": "decorate-nonstring-user-becomes-null",
+    "steps": [
+      {
+        "op": "decorate",
+        "payload": { "model": "gpt-4.1", "user": 123, "input": "hi" },
+        "response": { "id": "resp_u1", "object": "response", "status": "completed", "output": [] },
+        "servedModel": "gpt-4.1"
+      },
+      {
+        "op": "decorate",
+        "payload": { "model": "gpt-4.1", "user": "", "input": "hi" },
+        "response": { "id": "resp_u2", "object": "response", "status": "completed", "output": [] },
+        "servedModel": "gpt-4.1"
+      }
+    ]
+  },
+  {
+    "name": "decorate-valid-service-tier",
+    "steps": [
+      {
+        "op": "decorate",
+        "payload": { "model": "gpt-4.1", "service_tier": "priority", "input": "hi" },
+        "response": { "id": "resp_st1", "object": "response", "status": "completed", "output": [] },
+        "servedModel": "gpt-4.1"
+      },
+      {
+        "op": "decorate",
+        "payload": { "model": "gpt-4.1", "service_tier": "auto", "input": "hi" },
+        "response": { "id": "resp_st2", "object": "response", "status": "completed", "output": [] },
+        "servedModel": "gpt-4.1"
+      },
+      {
+        "op": "decorate",
+        "payload": { "model": "gpt-4.1", "service_tier": "default", "input": "hi" },
+        "response": { "id": "resp_st3", "object": "response", "status": "completed", "output": [] },
+        "servedModel": "gpt-4.1"
+      },
+      {
+        "op": "decorate",
+        "payload": { "model": "gpt-4.1", "service_tier": "flex", "input": "hi" },
+        "response": { "id": "resp_st4", "object": "response", "status": "completed", "output": [] },
+        "servedModel": "gpt-4.1"
+      },
+      {
+        "op": "decorate",
+        "payload": { "model": "gpt-4.1", "service_tier": "scale", "input": "hi" },
+        "response": { "id": "resp_st5", "object": "response", "status": "completed", "output": [] },
+        "servedModel": "gpt-4.1"
+      }
+    ]
+  },
+  {
+    "name": "decorate-invalid-service-tier-becomes-null",
+    "steps": [
+      {
+        "op": "decorate",
+        "payload": { "model": "gpt-4.1", "service_tier": "turbo", "input": "hi" },
+        "response": { "id": "resp_st6", "object": "response", "status": "completed", "output": [] },
+        "servedModel": "gpt-4.1"
+      },
+      {
+        "op": "decorate",
+        "payload": { "model": "gpt-4.1", "service_tier": 5, "input": "hi" },
+        "response": { "id": "resp_st7", "object": "response", "status": "completed", "output": [] },
+        "servedModel": "gpt-4.1"
+      }
+    ]
+  },
+  {
+    "name": "decorate-preserves-other-fields-and-clones",
+    "steps": [
+      {
+        "op": "decorate",
+        "payload": { "model": "gpt-4.1", "input": "hi" },
+        "response": {
+          "id": "resp_keep",
+          "object": "response",
+          "created_at": 1765939200,
+          "model": "upstream",
+          "status": "completed",
+          "output": [{ "id": "msg_keep", "type": "message", "role": "assistant", "content": [] }],
+          "usage": { "input_tokens": 1, "output_tokens": 2, "total_tokens": 3 },
+          "extra": { "nested": [1, 2, 3] }
+        },
+        "servedModel": "gpt-4.1"
+      }
+    ]
+  },
+  {
+    "name": "output-message-phase-and-output-text-conversion",
+    "steps": [
+      {
+        "op": "convert",
+        "output": [
+          {
+            "id": "msg_1",
+            "type": "message",
+            "role": "assistant",
+            "status": "completed",
+            "phase": "commentary",
+            "content": [
+              { "type": "output_text", "text": "hello", "annotations": [] },
+              { "type": "refusal", "refusal": "no" },
+              { "type": "custom_thing", "x": 1 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "output-function-call-namespace-conversion",
+    "steps": [
+      {
+        "op": "convert",
+        "output": [
+          {
+            "type": "function_call",
+            "id": "fc_1",
+            "call_id": "call_1",
+            "name": "lookup",
+            "namespace": "tools",
+            "arguments": "{\"q\":1}",
+            "status": "completed"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_2",
+            "name": "other",
+            "namespace": 5,
+            "arguments": "{}",
+            "status": "incomplete"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "output-custom-tool-call-cloned",
+    "steps": [
+      {
+        "op": "convert",
+        "output": [
+          {
+            "type": "custom_tool_call",
+            "id": "ctc_1",
+            "call_id": "call_custom",
+            "name": "apply_patch",
+            "input": "*** Begin Patch",
+            "status": "completed",
+            "extra": { "kept": true }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "output-reasoning-encrypted-only",
+    "steps": [
+      {
+        "op": "convert",
+        "output": [
+          {
+            "id": "rs_1",
+            "type": "reasoning",
+            "summary": [
+              { "type": "summary_text", "text": "kept" },
+              { "type": "summary_text", "text": 5 },
+              { "type": "other", "text": "typed" }
+            ],
+            "encrypted_content": "enc_1"
+          },
+          {
+            "id": "rs_2",
+            "type": "reasoning",
+            "summary": [{ "type": "summary_text", "text": "no encrypted" }]
+          },
+          {
+            "id": "rs_3",
+            "type": "reasoning",
+            "summary": [],
+            "encrypted_content": "enc_3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "output-compaction-and-unknown-omitted",
+    "steps": [
+      {
+        "op": "convert",
+        "output": [
+          { "id": "cmp_1", "type": "compaction", "encrypted_content": "enc_1", "extra": "dropped" },
+          { "id": "ws_1", "type": "web_search_call", "status": "completed" },
+          {
+            "type": "function_call",
+            "call_id": "call_3",
+            "name": "f",
+            "arguments": "{}",
+            "status": "completed"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "persist-stores-response-conversation-head-and-input-items",
+    "steps": [
+      {
+        "op": "persist",
+        "payload": { "model": "gpt-4.1", "input": "hello" },
+        "response": {
+          "id": "resp_p1",
+          "object": "response",
+          "status": "completed",
+          "model": "upstream",
+          "output": []
+        },
+        "servedModel": "gpt-4.1",
+        "effectiveInput": [{ "type": "message", "role": "user", "content": "hello" }]
+      }
+    ],
+    "final": [
+      "snapshot",
+      "stepResponse:0",
+      "stepInputItems:0",
+      "stepConversation:0",
+      "stepHead:0"
+    ]
+  },
+  {
+    "name": "persist-same-id-replaces-and-clears-deletion-flags",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_same",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_same" },
+          "output": []
+        }
+      ],
+      "inputItems": [
+        { "responseId": "resp_same", "items": [{ "type": "message", "role": "user", "content": "old" }] }
+      ]
+    },
+    "steps": [
+      {
+        "op": "delete",
+        "id": "resp_same"
+      },
+      {
+        "op": "persistRaw",
+        "response": {
+          "id": "resp_same",
+          "object": "response",
+          "status": "completed",
+          "model": "upstream",
+          "conversation": { "id": "conv_same" },
+          "output": []
+        },
+        "effectiveInput": [{ "type": "message", "role": "user", "content": "second" }]
+      }
+    ],
+    "final": [
+      "snapshot",
+      "response:resp_same",
+      "inputItems:resp_same",
+      "conversation:conv_same",
+      "head:conv_same",
+      "deletionFlag:response:resp_same",
+      "deletionFlag:input_items:resp_same"
+    ]
+  },
+  {
+    "name": "persist-advances-conversation-head",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_initial",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_head" },
+          "output": []
+        }
+      ],
+      "inputItems": [{ "responseId": "resp_initial", "items": [] }]
+    },
+    "steps": [
+      {
+        "op": "persist",
+        "payload": { "model": "gpt-4.1", "previous_response_id": "resp_initial", "input": "second" },
+        "response": {
+          "id": "resp_second",
+          "object": "response",
+          "status": "completed",
+          "model": "upstream",
+          "output": []
+        },
+        "servedModel": "gpt-4.1",
+        "effectiveInput": [{ "type": "message", "role": "user", "content": "second" }]
+      },
+      { "op": "delete", "id": "resp_initial" }
+    ],
+    "final": [
+      "snapshot",
+      "response:resp_second",
+      "inputItems:resp_second",
+      "conversation:conv_head",
+      "head:conv_head",
+      "deletionFlag:response:resp_initial",
+      "deletionFlag:input_items:resp_initial"
+    ]
+  }
+]

@@ -306,6 +306,19 @@ with the offline `egress-deny` CI job. The single carve-out is the `[Explicit]` 
 500 ms timeout, used to prove that the guard fires. Its reverse-DNS case runs only inside the
 offline job.
 
+## Responses emulator state (Goal 0015)
+
+When `responsesOfficialEmulator` is on, each `AccountRuntime` owns one memory-only emulator state
+store (no disk, database or cross-runtime sharing). Six bounded maps hold response JSON,
+conversation heads, input items, conversations, tombstones and the sweep deadline, capped at
+10,000 entries in total, with a lazy 60 s sweep (`TimeProvider`) and a default 4 h TTL
+(`responsesOfficialEmulatorTtlSeconds`). Response and input-item bodies stay in bounded process
+memory only: they are never logged, never persisted, and never served across accounts. No tokens
+or credentials are stored. The existing rate-limit and manual-approval guards apply to the local
+resource routes; every resource miss is answered locally without upstream dispatch. Removing a
+dashboard-added account disposes its emulator state after the removal commits, clearing entries and
+stopping its sweep timer; remaining runtimes are disposed at application stop.
+
 ## Repository hygiene
 
 No secrets in the repo. The `secrets` check (gitleaks) is required in CI, fixtures use obviously fake

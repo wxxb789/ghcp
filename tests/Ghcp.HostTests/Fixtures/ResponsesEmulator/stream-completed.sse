@@ -1,0 +1,9 @@
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_emu_stream","object":"response","model":"gpt-4.1","status":"in_progress","output":[]}}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"content_index":0,"delta":"ok"}
+
+event: response.completed
+data: {"type":"response.completed","response":{"id":"resp_emu_stream","object":"response","model":"gpt-4.1","status":"completed","output":[{"id":"msg_emu_stream","type":"message","role":"assistant","status":"completed","content":[{"type":"output_text","text":"ok","annotations":[]}]}]}}
+

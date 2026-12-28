@@ -1,0 +1,93 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="bc9b9b13-b50d-4394-b6a0-9c5cbf87c563" name="lhan@CPC-lhan-AWGGLB 2026-12-28 05:47:23.8909123" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-28T05:47:23.0600711Z" queuing="2026-12-28T05:47:23.0600711Z" start="2026-12-28T05:47:23.0600711Z" finish="2026-12-28T05:47:23.8914634Z" />
+  <TestSettings name="default" id="6732c207-59fe-40c1-9752-cd4c6cff7069">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-28_05_47_23.8909123" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="4bb1ead2-21ab-48e0-b4a0-295794cc3cf2" testId="7e08a372-6648-c647-4879-f0ec882a7516" testName="EmulatorOnUnresolvedModelStillRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0239367" startTime="2026-12-28T05:47:23.4003892+00:00" endTime="2026-12-28T05:47:23.4243259+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4bb1ead2-21ab-48e0-b4a0-295794cc3cf2" />
+    <UnitTestResult executionId="04334afe-7047-446b-bd1e-517effe6e990" testId="eddcc5de-2443-280f-ee0b-c5a891ba0e8a" testName="RuntimeOptionsDefaultsMatchContract" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0238338" startTime="2026-12-28T05:47:23.4003419+00:00" endTime="2026-12-28T05:47:23.4241757+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="04334afe-7047-446b-bd1e-517effe6e990" />
+    <UnitTestResult executionId="133751ec-97f8-4611-9181-ec038d41a046" testId="edb4f611-4015-baa2-a7bf-c62d1d7e5c89" testName="EmulatorOffKeepsPassthroughPatched" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0279398" startTime="2026-12-28T05:47:23.4002564+00:00" endTime="2026-12-28T05:47:23.4281962+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="133751ec-97f8-4611-9181-ec038d41a046" />
+    <UnitTestResult executionId="86c733ac-5a51-4ce7-9a01-b940ff38f8dd" testId="8fe05546-ec39-2b36-cde8-654c02f5cb44" testName="EmulatorOnBridgeAndMessagesSelectionsUnchanged" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0279881" startTime="2026-12-28T05:47:23.4002221+00:00" endTime="2026-12-28T05:47:23.4282102+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="86c733ac-5a51-4ce7-9a01-b940ff38f8dd" />
+    <UnitTestResult executionId="8f72c8ae-a3f7-4bc2-b54f-a2e562326157" testId="22402591-c37a-f285-d113-de231ceb9a12" testName="DefaultOptionsKeepEmulatorOff" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0182492" startTime="2026-12-28T05:47:23.4004231+00:00" endTime="2026-12-28T05:47:23.4186723+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8f72c8ae-a3f7-4bc2-b54f-a2e562326157" />
+    <UnitTestResult executionId="0905b281-352b-49cf-b2c8-034a368184ae" testId="ac390f0f-4693-7bcd-23c9-b90448a31bc2" testName="ConfigDefaultsAreOffAndFourHourTtl" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0392367" startTime="2026-12-28T05:47:23.4004057+00:00" endTime="2026-12-28T05:47:23.4396424+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0905b281-352b-49cf-b2c8-034a368184ae" />
+    <UnitTestResult executionId="b58ee841-0dc9-4989-9b88-83da6e0ea915" testId="fa8b537b-9e15-b0f8-7d23-65f5c29e0700" testName="RegistryKeysAreAppliedWithOwner0015AndNotPending" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0375072" startTime="2026-12-28T05:47:23.4003088+00:00" endTime="2026-12-28T05:47:23.4378160+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b58ee841-0dc9-4989-9b88-83da6e0ea915" />
+    <UnitTestResult executionId="0d671684-4494-45e2-b26f-d6bc30ea13b2" testId="d80d7486-2365-2742-7479-c7f2025e624b" testName="EmulatorOnNativeResponsesModelSelectsTranslatedTier" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0539948" startTime="2026-12-28T05:47:23.4003695+00:00" endTime="2026-12-28T05:47:23.4543643+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0d671684-4494-45e2-b26f-d6bc30ea13b2">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to Translated
+but received PassthroughPatched
+
+at Assert.That(selection.Decision.Tier).IsEqualTo(PassthroughTier.Translated)</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesEmulatorSelectionTests.EmulatorOnNativeResponsesModelSelectsTranslatedTier(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesEmulatorSelectionTests.cs:line 43
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="EmulatorOnUnresolvedModelStillRejected" storage="q:\repos\ghcp-wt\g0015impl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7e08a372-6648-c647-4879-f0ec882a7516">
+      <Execution id="4bb1ead2-21ab-48e0-b4a0-295794cc3cf2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0015impl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesEmulatorSelectionTests" name="EmulatorOnUnresolvedModelStillRejected" />
+    </UnitTest>
+    <UnitTest name="RuntimeOptionsDefaultsMatchContract" storage="q:\repos\ghcp-wt\g0015impl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="eddcc5de-2443-280f-ee0b-c5a891ba0e8a">
+      <Execution id="04334afe-7047-446b-bd1e-517effe6e990" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0015impl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesEmulatorSelectionTests" name="RuntimeOptionsDefaultsMatchContract" />
+    </UnitTest>
+    <UnitTest name="EmulatorOffKeepsPassthroughPatched" storage="q:\repos\ghcp-wt\g0015impl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="edb4f611-4015-baa2-a7bf-c62d1d7e5c89">
+      <Execution id="133751ec-97f8-4611-9181-ec038d41a046" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0015impl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesEmulatorSelectionTests" name="EmulatorOffKeepsPassthroughPatched" />
+    </UnitTest>
+    <UnitTest name="EmulatorOnBridgeAndMessagesSelectionsUnchanged" storage="q:\repos\ghcp-wt\g0015impl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8fe05546-ec39-2b36-cde8-654c02f5cb44">
+      <Execution id="86c733ac-5a51-4ce7-9a01-b940ff38f8dd" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0015impl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesEmulatorSelectionTests" name="EmulatorOnBridgeAndMessagesSelectionsUnchanged" />
+    </UnitTest>
+    <UnitTest name="DefaultOptionsKeepEmulatorOff" storage="q:\repos\ghcp-wt\g0015impl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="22402591-c37a-f285-d113-de231ceb9a12">
+      <Execution id="8f72c8ae-a3f7-4bc2-b54f-a2e562326157" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0015impl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesEmulatorSelectionTests" name="DefaultOptionsKeepEmulatorOff" />
+    </UnitTest>
+    <UnitTest name="ConfigDefaultsAreOffAndFourHourTtl" storage="q:\repos\ghcp-wt\g0015impl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ac390f0f-4693-7bcd-23c9-b90448a31bc2">
+      <Execution id="0905b281-352b-49cf-b2c8-034a368184ae" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0015impl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesEmulatorSelectionTests" name="ConfigDefaultsAreOffAndFourHourTtl" />
+    </UnitTest>
+    <UnitTest name="RegistryKeysAreAppliedWithOwner0015AndNotPending" storage="q:\repos\ghcp-wt\g0015impl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fa8b537b-9e15-b0f8-7d23-65f5c29e0700">
+      <Execution id="b58ee841-0dc9-4989-9b88-83da6e0ea915" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0015impl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesEmulatorSelectionTests" name="RegistryKeysAreAppliedWithOwner0015AndNotPending" />
+    </UnitTest>
+    <UnitTest name="EmulatorOnNativeResponsesModelSelectsTranslatedTier" storage="q:\repos\ghcp-wt\g0015impl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d80d7486-2365-2742-7479-c7f2025e624b">
+      <Execution id="0d671684-4494-45e2-b26f-d6bc30ea13b2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0015impl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesEmulatorSelectionTests" name="EmulatorOnNativeResponsesModelSelectsTranslatedTier" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="7e08a372-6648-c647-4879-f0ec882a7516" executionId="4bb1ead2-21ab-48e0-b4a0-295794cc3cf2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="eddcc5de-2443-280f-ee0b-c5a891ba0e8a" executionId="04334afe-7047-446b-bd1e-517effe6e990" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="edb4f611-4015-baa2-a7bf-c62d1d7e5c89" executionId="133751ec-97f8-4611-9181-ec038d41a046" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8fe05546-ec39-2b36-cde8-654c02f5cb44" executionId="86c733ac-5a51-4ce7-9a01-b940ff38f8dd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="22402591-c37a-f285-d113-de231ceb9a12" executionId="8f72c8ae-a3f7-4bc2-b54f-a2e562326157" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ac390f0f-4693-7bcd-23c9-b90448a31bc2" executionId="0905b281-352b-49cf-b2c8-034a368184ae" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fa8b537b-9e15-b0f8-7d23-65f5c29e0700" executionId="b58ee841-0dc9-4989-9b88-83da6e0ea915" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d80d7486-2365-2742-7479-c7f2025e624b" executionId="0d671684-4494-45e2-b26f-d6bc30ea13b2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="8" executed="8" passed="7" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-28T05:47:23.902983">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,192 @@
+[
+  {
+    "name": "normalized-string-input",
+    "kind": "value",
+    "value": {
+      "object": "response.input_tokens",
+      "input_tokens": 16
+    },
+    "o200kInputTokens": 16
+  },
+  {
+    "name": "array-input-js-json",
+    "kind": "value",
+    "value": {
+      "object": "response.input_tokens",
+      "input_tokens": 89
+    },
+    "o200kInputTokens": 89
+  },
+  {
+    "name": "empty-input",
+    "kind": "value",
+    "value": {
+      "object": "response.input_tokens",
+      "input_tokens": 1
+    },
+    "o200kInputTokens": 1
+  },
+  {
+    "name": "continuation-previous-response-id",
+    "kind": "value",
+    "value": {
+      "object": "response.input_tokens",
+      "input_tokens": 55
+    },
+    "o200kInputTokens": 55
+  },
+  {
+    "name": "continuation-conversation-head",
+    "kind": "value",
+    "value": {
+      "object": "response.input_tokens",
+      "input_tokens": 56
+    },
+    "o200kInputTokens": 56
+  },
+  {
+    "name": "cl100k-tokenizer-selected",
+    "kind": "value",
+    "value": {
+      "object": "response.input_tokens",
+      "input_tokens": 67
+    },
+    "o200kInputTokens": 66
+  },
+  {
+    "name": "absent-or-unknown-tokenizer-defaults-o200k",
+    "subcases": [
+      {
+        "name": "absent",
+        "kind": "value",
+        "value": {
+          "object": "response.input_tokens",
+          "input_tokens": 23
+        },
+        "o200kInputTokens": 23
+      },
+      {
+        "name": "unknown",
+        "kind": "value",
+        "value": {
+          "object": "response.input_tokens",
+          "input_tokens": 23
+        },
+        "o200kInputTokens": 23
+      }
+    ]
+  },
+  {
+    "name": "legacy-tokenizer-falls-back-o200k",
+    "subcases": [
+      {
+        "name": "p50k",
+        "kind": "value",
+        "value": {
+          "object": "response.input_tokens",
+          "input_tokens": 22
+        },
+        "o200kInputTokens": 22
+      },
+      {
+        "name": "r50k",
+        "kind": "value",
+        "value": {
+          "object": "response.input_tokens",
+          "input_tokens": 22
+        },
+        "o200kInputTokens": 22
+      }
+    ]
+  },
+  {
+    "name": "non-responses-endpoint-model-still-counts",
+    "kind": "value",
+    "value": {
+      "object": "response.input_tokens",
+      "input_tokens": 19
+    },
+    "o200kInputTokens": 19
+  },
+  {
+    "name": "absent-unknown-or-dashdot-model-400-model",
+    "subcases": [
+      {
+        "name": "absent",
+        "kind": "error",
+        "status": 400,
+        "error": {
+          "message": "The selected model could not be resolved.",
+          "type": "invalid_request_error",
+          "param": "model"
+        }
+      },
+      {
+        "name": "unknown",
+        "kind": "error",
+        "status": 400,
+        "error": {
+          "message": "The selected model could not be resolved.",
+          "type": "invalid_request_error",
+          "param": "model"
+        }
+      },
+      {
+        "name": "dashdot",
+        "kind": "error",
+        "status": 400,
+        "error": {
+          "message": "The selected model could not be resolved.",
+          "type": "invalid_request_error",
+          "param": "model"
+        }
+      }
+    ]
+  },
+  {
+    "name": "background-true-400",
+    "kind": "error",
+    "status": 400,
+    "error": {
+      "message": "background mode is not supported by the responses official emulator.",
+      "type": "invalid_request_error",
+      "param": "background",
+      "code": "unsupported_background_mode"
+    }
+  },
+  {
+    "name": "unknown-previous-response-or-conversation-without-head-400",
+    "subcases": [
+      {
+        "name": "unknown-previous",
+        "kind": "error",
+        "status": 400,
+        "error": {
+          "message": "The selected previous_response_id could not be resolved.",
+          "type": "invalid_request_error",
+          "param": "previous_response_id"
+        }
+      },
+      {
+        "name": "unknown-conversation",
+        "kind": "error",
+        "status": 400,
+        "error": {
+          "message": "The selected conversation could not be resolved.",
+          "type": "invalid_request_error",
+          "param": "conversation"
+        }
+      },
+      {
+        "name": "conversation-without-head",
+        "kind": "error",
+        "status": 400,
+        "error": {
+          "message": "The selected conversation could not be resolved.",
+          "type": "invalid_request_error",
+          "param": "conversation"
+        }
+      }
+    ]
+  }
+]

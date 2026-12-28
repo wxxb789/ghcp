@@ -1,0 +1,4 @@
+wrote tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/prepare.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/decorate.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/resource.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/input-tokens.oracle.json

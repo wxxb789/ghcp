@@ -217,11 +217,11 @@ public sealed class GhcpOptionsResolverTests
     public async Task PendingKeysWarnOnce(CancellationToken ct)
     {
         (_, List<string> warnings) = await ResolveAsync(
-            """{"responsesOfficialEmulator":true}""");
+            """{"responsesOfficialEmulator":true,"m365":{"endpoint":"https://delve.office.com/api"}}""");
 
-        await Assert.That(warnings.Count).IsEqualTo(1);
-        await Assert.That(warnings[0]).IsEqualTo(
-            "config.json keys not applied yet: responsesOfficialEmulator (0015)");
+        await Assert.That(warnings.Count).IsEqualTo(0);
+        await Assert.That(warnings.Any(static warning =>
+            warning.Contains("responsesOfficialEmulator", StringComparison.Ordinal))).IsFalse();
     }
 
     [Test]

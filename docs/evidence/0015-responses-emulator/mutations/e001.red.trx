@@ -1,0 +1,61 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="1608cdcd-fc6f-46b9-b323-d1ac0be1f22d" name="lhan@CPC-lhan-AWGGLB 2026-12-28 05:45:41.0831059" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-28T05:45:38.925496Z" queuing="2026-12-28T05:45:38.925496Z" start="2026-12-28T05:45:38.925496Z" finish="2026-12-28T05:45:41.0836656Z" />
+  <TestSettings name="default" id="f1cfc2fc-9eb6-4b2c-96c0-5d94431c458b">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-28_05_45_41.0831059" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="50818d54-6343-4a5d-94b9-f3a7c97212e9" testId="250ebf0f-ee84-a973-3950-5f1b5d0c8f32" testName="ConfigFileEnablesEmulatorAndTtl" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0488807" startTime="2026-12-28T05:45:39.1283175+00:00" endTime="2026-12-28T05:45:40.1771982+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="50818d54-6343-4a5d-94b9-f3a7c97212e9" />
+    <UnitTestResult executionId="b385916a-2578-40ee-8ff7-4a059306c2db" testId="7f2fe4ea-b470-6ed6-49d2-62a2be67dcd8" testName="DefaultConfigKeepsStatelessPassthrough" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7991160" startTime="2026-12-28T05:45:40.1859265+00:00" endTime="2026-12-28T05:45:40.9850425+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b385916a-2578-40ee-8ff7-4a059306c2db">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be false
+but found True
+
+at Assert.That(response.AsObject().ContainsKey("conversation")).IsFalse()</Message>
+          <StackTrace>   at Ghcp.HostTests.ResponsesEmulatorConfigTests.&lt;&gt;c__DisplayClass6_0.&lt;&lt;DefaultConfigKeepsStatelessPassthrough&gt;b__0&gt;d.MoveNext() in /_/tests/Ghcp.HostTests/ResponsesEmulatorConfigTests.cs:line 265
+--- End of stack trace from previous location ---
+   at Ghcp.HostTests.ResponsesEmulatorConfigTests.WithChildAsync(String configJson, String captureDirectory, Func`3 run, CancellationToken ct) in /_/tests/Ghcp.HostTests/ResponsesEmulatorConfigTests.cs:line 183
+   at Ghcp.HostTests.ResponsesEmulatorConfigTests.WithChildAsync(String configJson, String captureDirectory, Func`3 run, CancellationToken ct) in /_/tests/Ghcp.HostTests/ResponsesEmulatorConfigTests.cs:line 196
+   at Ghcp.HostTests.ResponsesEmulatorConfigTests.DefaultConfigKeepsStatelessPassthrough(CancellationToken ct) in /_/tests/Ghcp.HostTests/ResponsesEmulatorConfigTests.cs:line 252
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ConfigFileEnablesEmulatorAndTtl" storage="q:\repos\ghcp-wt\g0015impl\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="250ebf0f-ee84-a973-3950-5f1b5d0c8f32">
+      <Execution id="50818d54-6343-4a5d-94b9-f3a7c97212e9" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0015impl\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesEmulatorConfigTests" name="ConfigFileEnablesEmulatorAndTtl" />
+    </UnitTest>
+    <UnitTest name="DefaultConfigKeepsStatelessPassthrough" storage="q:\repos\ghcp-wt\g0015impl\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="7f2fe4ea-b470-6ed6-49d2-62a2be67dcd8">
+      <Execution id="b385916a-2578-40ee-8ff7-4a059306c2db" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0015impl\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesEmulatorConfigTests" name="DefaultConfigKeepsStatelessPassthrough" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="250ebf0f-ee84-a973-3950-5f1b5d0c8f32" executionId="50818d54-6343-4a5d-94b9-f3a7c97212e9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7f2fe4ea-b470-6ed6-49d2-62a2be67dcd8" executionId="b385916a-2578-40ee-8ff7-4a059306c2db" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="2" executed="2" passed="1" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-28T05:45:41.0939836">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.HostTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

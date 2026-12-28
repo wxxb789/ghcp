@@ -46,6 +46,7 @@ public sealed partial class GenerativePipelineRunner
     private readonly bool _responsesChatCompletionsFallback;
     private readonly RequestActivityAccessor? _activityAccessor;
     private readonly bool _crossWireReach;
+    private readonly bool _responsesOfficialEmulator;
 
     public GenerativePipelineRunner(
         AccountRuntimeAccessor accessor,
@@ -69,6 +70,7 @@ public sealed partial class GenerativePipelineRunner
         _responsesChatCompletionsFallback = shapingOptions?.ResponsesChatCompletionsFallback ?? false;
         _activityAccessor = activityAccessor;
         _crossWireReach = shapingOptions?.CrossWireReach ?? true;
+        _responsesOfficialEmulator = shapingOptions?.ResponsesOfficialEmulator ?? false;
     }
 
     public Task<PatchOutcome?> ExecuteAsync(
@@ -178,6 +180,7 @@ public sealed partial class GenerativePipelineRunner
             active.ModelResolver,
             active.Account,
             anthropicBeta,
+            active.Account.ResponsesEmulator,
             out ModelResolutionResult? resolvedSource);
         ModelResolutionResult source = resolvedSource ?? active.ModelResolver.Resolve(request.Model, request.ResolutionScope);
         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
@@ -204,6 +207,7 @@ public sealed partial class GenerativePipelineRunner
 
         using var output = new JsonRewriteBuffer(Math.Max(256, request.Body.Length + 64));
         ReadOnlyMemory<byte> body = Encode(request, plan, lease, output);
+        plan = AttachEmulatorEffectiveInput(request, plan, body);
         UpstreamExchange exchange;
         OverloadFallback? fallback = null;
         HttpResponse response = context.Response;
@@ -284,7 +288,8 @@ public sealed partial class GenerativePipelineRunner
                     response,
                     effects,
                     disclosure,
-                    cancellationToken);
+                    cancellationToken,
+                    plan.Emulator);
             }
             else
             {
@@ -297,7 +302,8 @@ public sealed partial class GenerativePipelineRunner
                     response,
                     effects,
                     disclosure,
-                    cancellationToken);
+                    cancellationToken,
+                    plan.Emulator);
             }
 
             recorder?.RecordEffects(effects.Skip(planEffectCount + recoveryEffectCount));
@@ -390,6 +396,7 @@ public sealed partial class GenerativePipelineRunner
         TranslatedChatResponses,
         TranslatedChatMessages,
         TranslatedResponsesMessages,
+        TranslatedResponsesEmulator,
     }
 
     private readonly record struct GenerationRequest(
@@ -400,7 +407,8 @@ public sealed partial class GenerativePipelineRunner
         bool Stream,
         ModelResolutionScope ResolutionScope,
         ClientProtocol Protocol,
-        bool HadBom);
+        bool HadBom,
+        ResponsesEmulatorAttempt? Emulator = null);
 
     private readonly record struct GenerationPlan(
         IReadOnlyList<JsonRewriteOp> Ops,
@@ -413,7 +421,8 @@ public sealed partial class GenerativePipelineRunner
         OpenAiResponsesBridgeContext? BridgeContext,
         OpenAiChatResponseContext? ChatContext,
         IReadOnlyList<ModelTraceStep> ModelTrace,
-        RequestFacts? RewriteFacts = null);
+        RequestFacts? RewriteFacts = null,
+        ResponsesEmulatorPlanContext? Emulator = null);
 
     private PipelineActiveRuntime Capture()
     {

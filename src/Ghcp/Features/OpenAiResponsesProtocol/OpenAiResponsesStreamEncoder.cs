@@ -78,7 +78,9 @@ public sealed partial class OpenAiResponsesStreamEncoder : IDisposable
         IBufferWriter<byte> output,
         OpenAiResponsesBridgeContext context,
         string? modelOverride = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        ResponsesResponseDecoration? decoration = null,
+        Action<byte[]>? onTerminalResponse = null)
     {
         _output = output;
         _context = context;
@@ -87,6 +89,12 @@ public sealed partial class OpenAiResponsesStreamEncoder : IDisposable
         _responseId = OpenAiResponsesResponseEncoder.ResponseId("resp");
         _createdAt = (timeProvider ?? TimeProvider.System).GetUtcNow().ToUnixTimeSeconds();
         _model = modelOverride ?? context.RequestModel;
+        _decoration = decoration;
+        _onTerminalResponse = onTerminalResponse;
+        if (decoration is not null)
+        {
+            _model = decoration.Model;
+        }
     }
 
     public void Dispose() => _writer.Dispose();
@@ -721,49 +729,6 @@ public sealed partial class OpenAiResponsesStreamEncoder : IDisposable
                 OpenAiResponsesResponseEncoder.WriteToolItem(writer, tool, itemStatus, validation);
             });
         }
-    }
-
-    private void WriteEnvelopeEvent(
-        string eventName,
-        string status,
-        Action<Utf8JsonWriter> writeOutput,
-        string outputText,
-        ConversationTokenUsage? usage,
-        string? errorMessage,
-        string? incompleteReason)
-    {
-        EmitEvent(eventName, writer =>
-        {
-            writer.WritePropertyName("response");
-            writer.WriteStartObject();
-            OpenAiResponsesResponseEncoder.WriteHeader(
-                writer,
-                _context,
-                _responseId,
-                _model,
-                _createdAt,
-                status);
-            writer.WriteStartArray("output");
-            writeOutput(writer);
-            writer.WriteEndArray();
-            writer.WriteString("output_text", outputText);
-            writer.WriteString("status", status);
-            OpenAiResponsesResponseEncoder.WriteUsage(writer, usage);
-            if (errorMessage is null)
-            {
-                writer.WriteNull("error");
-            }
-            else
-            {
-                writer.WriteStartObject("error");
-                writer.WriteString("message", errorMessage);
-                writer.WriteString("type", "server_error");
-                writer.WriteEndObject();
-            }
-
-            OpenAiResponsesResponseEncoder.WriteIncompleteDetails(writer, incompleteReason);
-            writer.WriteEndObject();
-        });
     }
 
     private void EmitEvent(string eventName, Action<Utf8JsonWriter> body)
