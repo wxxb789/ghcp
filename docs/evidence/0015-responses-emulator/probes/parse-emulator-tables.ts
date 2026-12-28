@@ -107,7 +107,7 @@ for (const block of blocks) {
   }
 }
 
-const expectedCounts: Record<string, number> = { prepare: 24, decorate: 14, resources: 13, inputTokens: 12, host: 24 }
+const expectedCounts: Record<string, number> = { prepare: 24, decorate: 14, resources: 13, inputTokens: 12, host: 25 }
 for (const [key, expected] of Object.entries(expectedCounts)) {
   const values = caseTables[key]
   if (!values) throw new Error(`Missing ${key} table`)

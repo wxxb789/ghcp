@@ -34,7 +34,6 @@ internal static class ResponsesEmulatorFixture
         int maxTotalEntries = ResponsesEmulatorState.DefaultMaxTotalEntries,
         TimeSpan? sweepInterval = null) =>
         new(new ResponsesEmulatorSettings(
-            Enabled: true,
             TtlSeconds: ttlSeconds,
             MaxTotalEntries: maxTotalEntries,
             SweepInterval: sweepInterval,

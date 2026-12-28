@@ -130,7 +130,7 @@ public sealed class RoutedAccountStartup
             Dispatcher = legacy.Dispatcher,
             Limiter = limiter,
             Guard = CreateGuard(limiter),
-            ResponsesEmulator = CreateEmulator(options),
+            ResponsesEmulator = CreateEmulator(options, _context.TimeProvider),
         };
         try
         {
@@ -234,7 +234,7 @@ public sealed class RoutedAccountStartup
             Dispatcher = dispatcher,
             Limiter = limiter,
             Guard = CreateGuard(limiter),
-            ResponsesEmulator = CreateEmulator(options),
+            ResponsesEmulator = CreateEmulator(options, _context.TimeProvider),
         };
     }
 
@@ -268,16 +268,15 @@ public sealed class RoutedAccountStartup
             Limiter = limiter,
             Guard = CreateGuard(limiter),
             M365 = m365Target.State,
-            ResponsesEmulator = CreateEmulator(options),
+            ResponsesEmulator = CreateEmulator(options, _context.TimeProvider),
         };
     }
 
-    private ResponsesEmulatorState? CreateEmulator(GhcpRuntimeOptions options) =>
+    internal static ResponsesEmulatorState? CreateEmulator(GhcpRuntimeOptions options, TimeProvider timeProvider) =>
         options.ResponsesOfficialEmulator
             ? new ResponsesEmulatorState(new ResponsesEmulatorSettings(
-                Enabled: true,
                 TtlSeconds: options.ResponsesOfficialEmulatorTtlSeconds,
-                TimeProvider: _context.TimeProvider))
+                TimeProvider: timeProvider))
             : null;
 
     private static async Task InitializeAsync(

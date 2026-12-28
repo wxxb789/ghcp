@@ -307,7 +307,9 @@ conversation heads, input items, conversations, tombstones and the sweep deadlin
 (`responsesOfficialEmulatorTtlSeconds`). Response and input-item bodies stay in bounded process
 memory only: they are never logged, never persisted, and never served across accounts. No tokens
 or credentials are stored. The existing rate-limit and manual-approval guards apply to the local
-resource routes; every resource miss is answered locally without upstream dispatch.
+resource routes; every resource miss is answered locally without upstream dispatch. Removing a
+dashboard-added account disposes its emulator state after the removal commits, clearing entries and
+stopping its sweep timer; remaining runtimes are disposed at application stop.
 
 ## Repository hygiene
 

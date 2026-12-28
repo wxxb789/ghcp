@@ -52,7 +52,7 @@
   {
     "class": "ResponsesEmulatorParityTests",
     "project": "Ghcp.HostTests",
-    "threshold": 24
+    "threshold": 25
   },
   {
     "class": "ResponsesEmulatorConfigTests",

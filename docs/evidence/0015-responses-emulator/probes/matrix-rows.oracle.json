@@ -94,6 +94,7 @@
     "BridgeChatCellContinuationSharesEmulatorState",
     "BridgeMessagesCellAcceptsStoreTrueDecoratesAndPersists",
     "FallbackPersistsServedTargetResponseAndInputItems",
-    "RoutedAccountsHaveIsolatedEmulatorState"
+    "RoutedAccountsHaveIsolatedEmulatorState",
+    "DashboardAddedAccountUsesEmulatorAndRemovalDisposesState"
   ]
 }

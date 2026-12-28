@@ -32,14 +32,10 @@ public static class ResponsesEmulatorRequests
 
     public static ResponsesEmulatorPreparedRequest Prepare(
         JsonRewriteNode root,
-        ResponsesEmulatorState state,
-        TimeProvider? clock = null,
-        int ttlSeconds = 14400)
+        ResponsesEmulatorState state)
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(state);
-        _ = clock;
-        _ = ttlSeconds;
         JsonObject payload = ToObject(root);
         return PreparePayload(payload, state);
     }
@@ -139,12 +135,6 @@ public static class ResponsesEmulatorRequests
         return continuation.SourceResponseId is { } sourceId
             ? Concat(BuildContinuationHistory(state, sourceId), normalizedInput)
             : normalizedInput;
-    }
-
-    internal static JsonArray CurrentInputFromRoot(JsonRewriteNode root)
-    {
-        JsonObject payload = ToObject(root);
-        return NormalizeInput(payload["input"]);
     }
 
     internal static JsonObject ToObject(JsonRewriteNode root)

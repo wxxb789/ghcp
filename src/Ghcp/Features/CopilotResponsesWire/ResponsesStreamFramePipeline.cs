@@ -16,6 +16,11 @@ namespace Ghcp.Features.CopilotResponsesWire;
 /// </summary>
 public sealed class ResponsesStreamFramePipeline
 {
+    private static readonly JsonDocumentOptions DecoratedParseOptions = new()
+    {
+        MaxDepth = 1024,
+    };
+
     private readonly ResponsesStreamIdentityPatch _identity = new();
     private readonly ResponsesTerminalObserver _observer = new();
     private readonly ResponsesResponseDecoration? _decoration;
@@ -73,7 +78,7 @@ public sealed class ResponsesStreamFramePipeline
         JsonNode? parsed;
         try
         {
-            parsed = JsonNode.Parse(edited.Span, documentOptions: new JsonDocumentOptions { MaxDepth = 1024 });
+            parsed = JsonNode.Parse(edited.Span, documentOptions: DecoratedParseOptions);
         }
         catch (JsonException)
         {

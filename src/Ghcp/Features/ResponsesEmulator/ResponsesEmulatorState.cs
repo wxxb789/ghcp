@@ -202,14 +202,6 @@ public sealed class ResponsesEmulatorState : IDisposable
         }
     }
 
-    public void PruneExpired(long? nowMsOverride = null)
-    {
-        lock (_gate)
-        {
-            PruneExpiredCore(nowMsOverride ?? NowMs());
-        }
-    }
-
     public ResponsesEmulatorSnapshot Snapshot(long? nowMsOverride = null)
     {
         lock (_gate)

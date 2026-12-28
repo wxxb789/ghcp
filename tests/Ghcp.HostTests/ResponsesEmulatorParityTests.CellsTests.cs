@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ghcp.Features.AccountRouting;
+using Ghcp.Features.DashboardAccounts;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.ResponsesEmulator;
 using Ghcp.Kernel.Wire;
@@ -528,6 +529,193 @@ public sealed partial class ResponsesEmulatorParityTests
         await Assert.That(stateB.Snapshot()).IsEqualTo(new ResponsesEmulatorSnapshot(1, 1, 1, 1, 0));
         await Assert.That(stateA.GetInputItems("resp_emu_shared")![0]!["content"]!.GetValue<string>()).IsEqualTo("from a");
         await Assert.That(stateB.GetInputItems("resp_emu_shared")![0]!["content"]!.GetValue<string>()).IsEqualTo("from b");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DashboardAddedAccountUsesEmulatorAndRemovalDisposesState(CancellationToken ct)
+    {
+        var clock = new TimerTrackingClock(QueueFixtureClock.Start);
+        var work = new MockAccount
+        {
+            Name = "work",
+            GitHubToken = MockCredentials.DeviceFlowGitHubToken,
+            CopilotToken = "mock-copilot-work",
+            ModelsBody = ModelsJson,
+            Script = new Dictionary<string, MockScriptStep[]>(StringComparer.Ordinal)
+            {
+                [MockEndpointMap.ResponsesPath] = [JsonStep(ReadFixture("response-completed.json"))],
+            },
+        };
+        await using RoutedHostApp app = await RoutedHostApp.StartAsync(
+            [RoutedHostApp.Account("a")],
+            extraMockAccounts: [work],
+            deviceScript: "token",
+            timeProvider: clock,
+            responsesOfficialEmulator: true);
+
+        HttpResult accepted = await RoutedSendAsync(
+            app,
+            HttpMethod.Post,
+            "/dashboard/api/accounts",
+            """{"accountName":"work","hostname":"work.localhost"}""",
+            "base.localhost",
+            ct);
+        await Assert.That(accepted.Status).IsEqualTo(202).Because(accepted.Body);
+        string authId = JsonNode.Parse(accepted.Body)!["authentication"]!["id"]!.GetValue<string>();
+        AccountAuthenticationSession session = await WaitForAuthenticationAsync(app, authId, ct);
+        await Assert.That(session.State).IsEqualTo("succeeded");
+
+        AccountRuntime runtime = app.Table.Runtimes["work"];
+        ResponsesEmulatorState state = runtime.ResponsesEmulator
+            ?? throw new InvalidOperationException("Dashboard-added runtime has no emulator state.");
+        await Assert.That(state.Snapshot()).IsEqualTo(new ResponsesEmulatorSnapshot(0, 0, 0, 0, 0));
+
+        HttpResult created = await RoutedSendAsync(
+            app,
+            HttpMethod.Post,
+            "/v1/responses",
+            """{"model":"gpt-4.1","input":"dashboard hello"}""",
+            "work.localhost",
+            ct);
+        await Assert.That(created.Status).IsEqualTo(200).Because(created.Body);
+        JsonObject response = (JsonObject)JsonNode.Parse(created.Body)!;
+        await Assert.That(response["id"]!.GetValue<string>()).IsEqualTo("resp_emu_completed");
+        await Assert.That(response["model"]!.GetValue<string>()).IsEqualTo("gpt-4.1");
+        await Assert.That(response["store"]!.GetValue<bool>()).IsTrue();
+        await Assert.That(ConvId(response["conversation"]!["id"]!.GetValue<string>())).IsTrue();
+
+        List<JsonObject> captures = ReadCaptures(app);
+        JsonObject upstream = captures.Single(static entry =>
+            entry["method"]?.GetValue<string>() == "POST"
+            && entry["path"]?.GetValue<string>() == MockEndpointMap.ResponsesPath);
+        JsonObject upstreamBody = (JsonObject)JsonNode.Parse(upstream["body"]!.GetValue<string>())!;
+        await Assert.That(upstreamBody["input"]![0]!["content"]!.GetValue<string>()).IsEqualTo("dashboard hello");
+        await Assert.That(upstreamBody["store"]!.GetValue<bool>()).IsFalse();
+        await Assert.That(upstreamBody.ContainsKey("conversation")).IsFalse();
+        await Assert.That(upstreamBody.ContainsKey("previous_response_id")).IsFalse();
+        await Assert.That(state.Snapshot()).IsEqualTo(new ResponsesEmulatorSnapshot(1, 1, 1, 1, 0));
+        await Assert.That(clock.ActiveTimersFor(state)).IsEqualTo(1);
+
+        HttpResult retrieved = await RoutedSendAsync(
+            app,
+            HttpMethod.Get,
+            "/v1/responses/resp_emu_completed",
+            null,
+            "work.localhost",
+            ct);
+        await Assert.That(retrieved.Status).IsEqualTo(200).Because(retrieved.Body);
+        await Assert.That(Canonical(JsonNode.Parse(retrieved.Body))).IsEqualTo(Canonical(response));
+
+        List<JsonObject> beforeMissing = ReadCaptures(app);
+        HttpResult missing = await RoutedSendAsync(
+            app,
+            HttpMethod.Get,
+            "/v1/responses/resp_missing",
+            null,
+            "work.localhost",
+            ct);
+        await AssertErrorAsync(missing, 404, "invalid_request_error", "No response found with id 'resp_missing'.");
+        await Assert.That(ReadCaptures(app).Count).IsEqualTo(beforeMissing.Count);
+
+        HttpResult removed = await RoutedSendAsync(
+            app,
+            HttpMethod.Delete,
+            "/dashboard/api/accounts/work",
+            null,
+            "base.localhost",
+            ct);
+        await Assert.That(removed.Status).IsEqualTo(200).Because(removed.Body);
+        await Assert.That(app.Table.Runtimes.ContainsKey("work")).IsFalse();
+        await Assert.That(state.Snapshot()).IsEqualTo(new ResponsesEmulatorSnapshot(0, 0, 0, 0, 0));
+        await Assert.That(clock.ActiveTimersFor(state)).IsEqualTo(0);
+    }
+
+    private static async Task<AccountAuthenticationSession> WaitForAuthenticationAsync(
+        RoutedHostApp app,
+        string id,
+        CancellationToken ct)
+    {
+        AccountAuthenticationOrchestrator orchestrator =
+            app.Services.GetRequiredService<AccountAuthenticationOrchestrator>();
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            AccountAuthenticationSession? session = orchestrator.GetAuthenticationSession(id)
+                ?? throw new InvalidOperationException("Authentication session was not found.");
+            if (!string.Equals(session.State, "pending", StringComparison.Ordinal))
+            {
+                return session;
+            }
+
+            await Task.Yield();
+        }
+    }
+
+    private static List<JsonObject> ReadCaptures(RoutedHostApp app)
+    {
+        var entries = new List<JsonObject>();
+        foreach (string file in Directory.GetFiles(app.CaptureDirectory, "requests-*.jsonl"))
+        {
+            foreach (string line in File.ReadLines(file))
+            {
+                if (!string.IsNullOrWhiteSpace(line))
+                {
+                    entries.Add((JsonObject)JsonNode.Parse(line)!);
+                }
+            }
+        }
+
+        return entries;
+    }
+
+    private sealed class TimerTrackingClock(DateTimeOffset start) : FakeTimeProvider(start)
+    {
+        private readonly List<TimerTrackingTimer> _timers = [];
+
+        public int ActiveTimersFor(object state)
+        {
+            lock (_timers)
+            {
+                return _timers.Count(timer => timer.IsActive && ReferenceEquals(timer.State, state));
+            }
+        }
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            ITimer inner = base.CreateTimer(callback, state, dueTime, period);
+            var timer = new TimerTrackingTimer(inner, state);
+            lock (_timers)
+            {
+                _timers.Add(timer);
+            }
+
+            return timer;
+        }
+    }
+
+    private sealed class TimerTrackingTimer(ITimer inner, object? state) : ITimer
+    {
+        private int _active = 1;
+
+        public object? State => state;
+
+        public bool IsActive => Volatile.Read(ref _active) == 1;
+
+        public bool Change(TimeSpan dueTime, TimeSpan period) => inner.Change(dueTime, period);
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _active, 0) == 1)
+            {
+                inner.Dispose();
+            }
+        }
+
+        public ValueTask DisposeAsync()
+        {
+            Dispose();
+            return ValueTask.CompletedTask;
+        }
     }
 
     private static async Task<HttpResult> RoutedSendAsync(

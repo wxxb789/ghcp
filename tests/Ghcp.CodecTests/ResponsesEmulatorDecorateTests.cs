@@ -57,8 +57,7 @@ public sealed class ResponsesEmulatorDecorateTests
                         using JsonDocument payload = JsonDocument.Parse("""{"model":"gpt-4.1","previous_response_id":"resp_convert"}""");
                         ResponsesEmulatorPreparedRequest prepared = ResponsesEmulatorRequests.Prepare(
                             ResponsesEmulatorFixture.Root(payload.RootElement),
-                            state,
-                            clock);
+                            state);
                         result["converted"] = prepared.UpstreamPayload["input"]?.DeepClone();
                         break;
                     }
@@ -81,8 +80,7 @@ public sealed class ResponsesEmulatorDecorateTests
                         JsonElement payloadElement = step.GetProperty("payload");
                         ResponsesEmulatorPreparedRequest prepared = ResponsesEmulatorRequests.Prepare(
                             ResponsesEmulatorFixture.Root(payloadElement),
-                            state,
-                            clock);
+                            state);
                         string servedModel = step.GetProperty("servedModel").GetString()!;
                         ResponsesResponseDecoration decoration = prepared.Decoration with { Model = servedModel };
                         JsonObject response = ResponsesEmulatorFixture.ParseObject(step.GetProperty("response"));

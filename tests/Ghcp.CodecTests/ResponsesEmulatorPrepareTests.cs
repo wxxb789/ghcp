@@ -41,8 +41,7 @@ public sealed class ResponsesEmulatorPrepareTests
         {
             ResponsesEmulatorPreparedRequest prepared = ResponsesEmulatorRequests.Prepare(
                 ResponsesEmulatorFixture.Root(testCase.GetProperty("payload")),
-                state,
-                clock);
+                state);
             ResponsesResponseDecoration decoration = prepared.Decoration;
             actual["ok"] = true;
             actual["upstreamPayload"] = prepared.UpstreamPayload.DeepClone();
@@ -80,8 +79,7 @@ public sealed class ResponsesEmulatorPrepareTests
         using JsonDocument payload = JsonDocument.Parse("""{"model":"gpt-4.1","input":"hello"}""");
         ResponsesEmulatorPreparedRequest prepared = ResponsesEmulatorRequests.Prepare(
             ResponsesEmulatorFixture.Root(payload.RootElement),
-            state,
-            clock);
+            state);
 
         await Assert.That(prepared.Conversation.Count).IsEqualTo(1);
         string? id = prepared.Conversation["id"]?.GetValue<string>();

@@ -40,7 +40,7 @@ No `oracle-regen --check` is added for 0015; probes are deterministic and byte-s
 ## Filtered counts
 
 Committed in `docs/evidence/0015-responses-emulator/count-thresholds.json` (12 rows; Codec 95 +
-Host 26 = 121) and enforced by the `Capture Goal 0015 filtered test counts` step in
+Host 27 = 122) and enforced by the `Capture Goal 0015 filtered test counts` step in
 `.github/workflows/ci.yml` after the 0019b capture step.
 
 | Class | Project | Threshold |
@@ -55,10 +55,10 @@ Host 26 = 121) and enforced by the `Capture Goal 0015 filtered test counts` step
 | `ResponsesEmulatorThresholdsTests` | `Ghcp.CodecTests` | 1 |
 | `ResponsesEmulatorMutationPlanTests` | `Ghcp.CodecTests` | 1 |
 | `ResponsesEmulatorMatrixCoverageTests` | `Ghcp.CodecTests` | 2 |
-| `ResponsesEmulatorParityTests` | `Ghcp.HostTests` | 24 |
+| `ResponsesEmulatorParityTests` | `Ghcp.HostTests` | 25 |
 | `ResponsesEmulatorConfigTests` | `Ghcp.HostTests` | 2 |
 
-Local head targeted runs: Codec 95/95 and Host 26/26 after mutation-plan generation.
+Local head targeted runs: Codec 95/95 and Host 27/27 after mutation-plan generation.
 
 ## Pending-key re-pin (H1)
 
@@ -96,24 +96,31 @@ the same class cleanly, and all 19 planned mutations are `caught`.
 | e002 | `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:75` — `EffectiveResponsesOfficialEmulatorTtlSeconds` default `14400` -> `60` | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl` | [red](0015-responses-emulator/mutations/e002.red.trx) | [green](0015-responses-emulator/mutations/e002.green.trx) | red |
 | e003 | `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:104` — `responsesOfficialEmulator` applied flag `true` -> `false` | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.RegistryKeysAreAppliedWithOwner0015AndNotPending` | [red](0015-responses-emulator/mutations/e003.red.trx) | [green](0015-responses-emulator/mutations/e003.green.trx) | red |
 | e004 | `src/Ghcp/Features/WireSelection/WireSelector.cs:86` — native `/responses` branch always selects `PassthroughPatched` | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.EmulatorOnNativeResponsesModelSelectsTranslatedTier` | [red](0015-responses-emulator/mutations/e004.red.trx) | [green](0015-responses-emulator/mutations/e004.green.trx) | red |
-| e005 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:160` — background rejection returns normally | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-background-true)` | [red](0015-responses-emulator/mutations/e005.red.trx) | [green](0015-responses-emulator/mutations/e005.green.trx) | red |
-| e006 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:234` — unknown `previous_response_id` throw -> `null` | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-unknown-previous-response-id)` | [red](0015-responses-emulator/mutations/e006.red.trx) | [green](0015-responses-emulator/mutations/e006.green.trx) | red |
-| e007 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:245` — unknown `conversation` throw -> empty object | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-unknown-conversation)` | [red](0015-responses-emulator/mutations/e007.red.trx) | [green](0015-responses-emulator/mutations/e007.green.trx) | red |
-| e008 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:287` — continuation history drops converted output items | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(continuation-previous-response-id)` | [red](0015-responses-emulator/mutations/e008.red.trx) | [green](0015-responses-emulator/mutations/e008.green.trx) | red |
-| e009 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:186` — `store` is not removed from the expanded payload | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(upstream-removes-state-fields)` | [red](0015-responses-emulator/mutations/e009.red.trx) | [green](0015-responses-emulator/mutations/e009.green.trx) | red |
-| e010 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:173` — `shouldStore` defaults to `false` | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(store-absent-defaults-true)` | [red](0015-responses-emulator/mutations/e010.red.trx) | [green](0015-responses-emulator/mutations/e010.green.trx) | red |
+| e005 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:150` — background rejection returns normally | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-background-true)` | [red](0015-responses-emulator/mutations/e005.red.trx) | [green](0015-responses-emulator/mutations/e005.green.trx) | red |
+| e006 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:224` — unknown `previous_response_id` throw -> `null` | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-unknown-previous-response-id)` | [red](0015-responses-emulator/mutations/e006.red.trx) | [green](0015-responses-emulator/mutations/e006.green.trx) | red |
+| e007 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:235` — unknown `conversation` throw -> empty object | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-unknown-conversation)` | [red](0015-responses-emulator/mutations/e007.red.trx) | [green](0015-responses-emulator/mutations/e007.green.trx) | red |
+| e008 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:277` — continuation history drops converted output items | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(continuation-previous-response-id)` | [red](0015-responses-emulator/mutations/e008.red.trx) | [green](0015-responses-emulator/mutations/e008.green.trx) | red |
+| e009 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:176` — `store` is not removed from the expanded payload | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(upstream-removes-state-fields)` | [red](0015-responses-emulator/mutations/e009.red.trx) | [green](0015-responses-emulator/mutations/e009.green.trx) | red |
+| e010 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:163` — `shouldStore` defaults to `false` | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(store-absent-defaults-true)` | [red](0015-responses-emulator/mutations/e010.red.trx) | [green](0015-responses-emulator/mutations/e010.green.trx) | red |
 | e011 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:198` — decoration `previous_response_id` becomes `null` | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(decorate-all-fields)` | [red](0015-responses-emulator/mutations/e011.red.trx) | [green](0015-responses-emulator/mutations/e011.green.trx) | red |
-| e012 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:71` — persistence skips `SetInputItems` | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(persist-stores-response-conversation-head-and-input-items)` | [red](0015-responses-emulator/mutations/e012.red.trx) | [green](0015-responses-emulator/mutations/e012.green.trx) | red |
-| e013 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:450` — expiry boundary `<=` -> `<` | `Ghcp.CodecTests.ResponsesEmulatorStateTests.EntriesExpireAtTtlBoundaryAndReadDeletesThem` | [red](0015-responses-emulator/mutations/e013.red.trx) | [green](0015-responses-emulator/mutations/e013.green.trx) | red |
-| e014 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:348` — cap check `<` -> `<=` (allows cap + 1) | `Ghcp.CodecTests.ResponsesEmulatorStateTests.CapEvictsOldestExpiryFromLargestMap` | [red](0015-responses-emulator/mutations/e014.red.trx) | [green](0015-responses-emulator/mutations/e014.green.trx) | red |
+| e012 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:67` — persistence skips `SetInputItems` | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(persist-stores-response-conversation-head-and-input-items)` | [red](0015-responses-emulator/mutations/e012.red.trx) | [green](0015-responses-emulator/mutations/e012.green.trx) | red |
+| e013 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:442` — expiry boundary `<=` -> `<` | `Ghcp.CodecTests.ResponsesEmulatorStateTests.EntriesExpireAtTtlBoundaryAndReadDeletesThem` | [red](0015-responses-emulator/mutations/e013.red.trx) | [green](0015-responses-emulator/mutations/e013.green.trx) | red |
+| e014 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:340` — cap check `<` -> `<=` (allows cap + 1) | `Ghcp.CodecTests.ResponsesEmulatorStateTests.CapEvictsOldestExpiryFromLargestMap` | [red](0015-responses-emulator/mutations/e014.red.trx) | [green](0015-responses-emulator/mutations/e014.green.trx) | red |
 | e015 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:38` — sweep period 60 s -> 600 s | `Ghcp.CodecTests.ResponsesEmulatorStateTests.SweepArmsLazilyOnFirstWriteAndPrunesEverySixtySeconds` | [red](0015-responses-emulator/mutations/e015.red.trx) | [green](0015-responses-emulator/mutations/e015.green.trx) | red |
 | e016 | `src/Ghcp/Features/GenerativePipeline/ResponsesChatBridgeRequest.cs:37` — bridge Chat store rule no longer waived when emulator-prepared | `Ghcp.HostTests.ResponsesEmulatorParityTests.BridgeChatCellAcceptsStoreTrueDecoratesAndPersists` | [red](0015-responses-emulator/mutations/e016.red.trx) | [green](0015-responses-emulator/mutations/e016.green.trx) | red |
 | e017 | `src/Ghcp/Features/GenerativePipeline/ResponsesMessagesRequest.cs:39` — bridge Messages store rule no longer waived when emulator-prepared | `Ghcp.HostTests.ResponsesEmulatorParityTests.BridgeMessagesCellAcceptsStoreTrueDecoratesAndPersists` | [red](0015-responses-emulator/mutations/e017.red.trx) | [green](0015-responses-emulator/mutations/e017.green.trx) | red |
 | e018 | `src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:106` — local retrieve branch disabled | `Ghcp.HostTests.ResponsesEmulatorParityTests.CreatePersistsAndRetrievesResponse` | [red](0015-responses-emulator/mutations/e018.red.trx) | [green](0015-responses-emulator/mutations/e018.green.trx) | red |
-| e019 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:140` — `input_tokens` drops continuation history | `Ghcp.CodecTests.ResponsesEmulatorInputTokensTests.CaseMatchesReference(continuation-previous-response-id)` | [red](0015-responses-emulator/mutations/e019.red.trx) | [green](0015-responses-emulator/mutations/e019.green.trx) | red |
+| e019 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:136` — `input_tokens` drops continuation history | `Ghcp.CodecTests.ResponsesEmulatorInputTokensTests.CaseMatchesReference(continuation-previous-response-id)` | [red](0015-responses-emulator/mutations/e019.red.trx) | [green](0015-responses-emulator/mutations/e019.green.trx) | red |
 
 ## Design and constraints
 
+- Implementation review r1 fixes: dashboard-added runtimes use the shared
+  `RoutedAccountStartup.CreateEmulator` factory, and `AccountRegistry.RemoveAccountAsync` disposes the removed
+  runtime's emulator state after the removal commits (stopping its sweep timer and clearing entries); dead
+  `CurrentInputFromRoot`/`PruneExpired`/`Settings.Enabled`/`Prepare` parameters were removed, the frame-pipeline
+  parse options were hoisted, and the ResponsesEmulator `.sse` fixtures joined the EOF-whitespace `.gitattributes`
+  rule. Host regression method `DashboardAddedAccountUsesEmulatorAndRemovalDisposesState` covers dashboard add,
+  prepare/decorate/persist, local 404, and removal disposal; counts are now Codec 95 + Host 27 = 122.
 - The emulator is a default-off per-runtime in-memory state (`ResponsesEmulatorState`): six ordered
   TTL-bound maps, lazy 60 s sweep timer via `TimeProvider`, 10,000-entry cap pruning expired entries
   before evicting the oldest expiry from the largest map, deletion tombstones, conversation heads.

@@ -78,7 +78,7 @@
   {
     "file": "parse-emulator-tables.ts",
     "kind": "markdown",
-    "sha256": "0e153e9a25e8ccb37247ebda5d7661ce98e7dc00757915367d60055a989d2d77",
+    "sha256": "0245e01aed20fd9ff7731f4fbf8bca730718fa7714fa7a2b2679848a11fdd3ed",
     "imports": [
       "./oracle-run",
       "mdast-util-from-markdown",

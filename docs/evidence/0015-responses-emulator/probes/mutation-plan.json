@@ -25,67 +25,67 @@
   },
   {
     "area": "Reject background",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:40 — remove the background === true throw (return normally)",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:150 — remove the background === true throw (return normally)",
     "id": "e005",
     "result": "caught"
   },
   {
     "area": "Unknown previous_response_id",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:118 — resolvePreviousResponse throw -> return null",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:224 — resolvePreviousResponse throw -> return null",
     "id": "e006",
     "result": "caught"
   },
   {
     "area": "Unknown conversation",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:142 — resolveConversation throw -> return null",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:235 — resolveConversation throw -> return null",
     "id": "e007",
     "result": "caught"
   },
   {
     "area": "Continuation history conversion",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:158 — drop the converted-output append in buildContinuationHistory (keep only stored input items)",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:277 — drop the converted-output append in buildContinuationHistory (keep only stored input items)",
     "id": "e008",
     "result": "caught"
   },
   {
     "area": "Upstream state-field strip",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:68 — do not remove store from the expanded payload",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:176 — do not remove store from the expanded payload",
     "id": "e009",
     "result": "caught"
   },
   {
     "area": "store default true",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:66 — store ?? true -> store ?? false",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:163 — store ?? true -> store ?? false",
     "id": "e010",
     "result": "caught"
   },
   {
     "area": "Decoration previous_response_id/fields",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:96 — decorate previous_response_id with null instead of previousResponseId",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:198 — decorate previous_response_id with null instead of previousResponseId",
     "id": "e011",
     "result": "caught"
   },
   {
     "area": "Persist effective input items",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:110 — skip SetInputItems in Persist",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:67 — skip SetInputItems in Persist",
     "id": "e012",
     "result": "caught"
   },
   {
     "area": "TTL expiry boundary",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:170 — ExpiresAtMs <= nowMs -> ExpiresAtMs < nowMs",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:442 — ExpiresAtMs <= nowMs -> ExpiresAtMs < nowMs",
     "id": "e013",
     "result": "caught"
   },
   {
     "area": "Cap eviction order",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:236 — totalEntries() < MaxTotalEntries -> totalEntries() <= MaxTotalEntries (allows cap + 1)",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:340 — SumEntries() < _maxTotalEntries -> SumEntries() <= _maxTotalEntries (allows cap + 1)",
     "id": "e014",
     "result": "caught"
   },
   {
     "area": "60 s sweep timer",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:262 — sweep period TimeSpan.FromSeconds(60) -> TimeSpan.FromSeconds(600)",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:38 — sweep period TimeSpan.FromSeconds(60) -> TimeSpan.FromSeconds(600)",
     "id": "e015",
     "result": "caught"
   },
@@ -109,7 +109,7 @@
   },
   {
     "area": "input_tokens continuation history",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorResources.cs:180 — drop continuation history in the effective-input helper",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:136 — drop continuation history in the effective-input helper",
     "id": "e019",
     "result": "caught"
   }

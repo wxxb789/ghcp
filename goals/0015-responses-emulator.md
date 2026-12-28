@@ -282,7 +282,7 @@ available for the reference oracle generator). Every probe runs against this com
   position; delete + re-add appends. TTL: `resolveTtlSeconds(perWriteTtl)` = per-write value when finite numeric and
   > 0, else configured TTL, floored to whole seconds; `ExpiresAtMs = nowMs + ttlSeconds * 1000` where `nowMs =
   TimeProvider.GetUtcNow().ToUnixTimeMilliseconds()`. An entry is expired when `ExpiresAtMs <= nowMs`; `Read` returns
-  undefined (deleting it); `PruneExpired` deletes every expired entry in all six maps. Cap enforcement runs before
+  undefined (deleting it); read/write paths and `Snapshot` prune every expired entry in all six maps. Cap enforcement runs before
   inserting a **new** key (never for an update to an existing key): if total entries >= cap, prune expired, then while
   total >= cap evict the entry with the smallest `ExpiresAtMs` from the currently largest map (ties: map declaration
   order above, then insertion order; strict `<` keeps the first encountered). Writes clone the value; reads return a deep
@@ -294,15 +294,15 @@ available for the reference oracle generator). Every probe runs against this com
   deletion flag. `Snapshot(now?)` prunes expired and returns the six counts (`responses`, `conversations`,
   `conversationHeads`, `inputItems`, `deletions` = both flag maps). `Clear()` empties all six maps and stops the sweep
   timer; the next write re-arms it. The sweep timer is created lazily on the first write (`writeMap`/`putDeletionFlag`
-  path) with due time and period 60 s using `TimeProvider.CreateTimer`; it runs `PruneExpired` under the lock; `Clear()`
+  path) with due time and period 60 s using `TimeProvider.CreateTimer`; it prunes expired entries under the lock; `Clear()`
   and `Dispose()` dispose it; no timer exists before the first write or while the emulator is disabled/state is null.
   `State` holds no logger and never writes to disk.
-- `ResponsesEmulatorSettings` (record: `Enabled`, `TtlSeconds`, `MaxTotalEntries`, `SweepInterval`, `TimeProvider`);
+- `ResponsesEmulatorSettings` (record: `TtlSeconds`, `MaxTotalEntries`, `SweepInterval`, `TimeProvider`);
   `GhcpApplication`/`RoutedAccountStartup` build it from `GhcpRuntimeOptions`; state is created only when enabled
   (disabled -> `AccountRuntime.ResponsesEmulator` stays `null`).
 - `ResponsesEmulatorRequests` (or equivalently named static seam; behavior pinned): prepare, continuation resolution,
   output→input conversion, decoration, effective-input extraction.
-  - `Prepare(root, state, clock, ttlSeconds)` -> `ResponsesEmulatorPreparedRequest`:
+  - `Prepare(root, state)` -> `ResponsesEmulatorPreparedRequest`:
     - reject `background === true` (validated boolean; null/absent false) with 400 `invalid_request_error`, param
       `background`, code `unsupported_background_mode`, message
       `background mode is not supported by the responses official emulator.`;
@@ -384,13 +384,16 @@ available for the reference oracle generator). Every probe runs against this com
     admission slot, no retry, no diagnostic headers; marker stripping is already part of the counted payload (the
     current input is marker-stripped before normalization, history is already stripped when stored).
 
-**Config/runtime wiring.** `RoutedAccountStartup.BuildLegacyAsync`/`BuildRuntime` create
-`new ResponsesEmulatorState(...)` per runtime when `options.ResponsesOfficialEmulator` is true and assign
-`AccountRuntime.ResponsesEmulator` (typed `ResponsesEmulatorState?`; add slice edge `AccountRouting -> ResponsesEmulator`).
-Disabled -> null. `GhcpApplication` registers the extended `ResponsesShapingOptions` and, on application stop, calls
-`Dispose()`/`Clear()` on every runtime's emulator state so sweep timers do not outlive the host (old runtime objects
-stay alive for in-flight requests as 0013a requires; only the app-stop cleanup disposes). No emulator state is shared
-between accounts; replacing a runtime does not leak old state to another account.
+**Config/runtime wiring.** One shared `RoutedAccountStartup.CreateEmulator(options, timeProvider)` builds
+`new ResponsesEmulatorState(...)` per runtime when `options.ResponsesOfficialEmulator` is true and is assigned to
+`AccountRuntime.ResponsesEmulator` (typed `ResponsesEmulatorState?`; slice edge `AccountRouting -> ResponsesEmulator`)
+by startup (`BuildLegacyAsync`/`BuildRuntime`/`BuildM365Runtime`) and dashboard device authentication
+(`DeviceAuthenticationFlow.BuildRuntime`). Disabled -> null. `GhcpApplication` registers the extended
+`ResponsesShapingOptions` and, on application stop, calls `Dispose()`/`Clear()` on every runtime's emulator state so
+sweep timers do not outlive the host. `AccountRegistry.RemoveAccountAsync` disposes the removed runtime's emulator
+state after the removal commits (in cleanup), stopping its sweep timer and clearing its entries. Old runtime objects
+stay alive for in-flight requests as 0013a requires. No emulator state is shared between accounts; replacing a runtime
+does not leak old state to another account.
 
 ### B. Selection, create pipeline and resource integration
 
@@ -699,7 +702,7 @@ int responsesOfficialEmulatorTtlSeconds = 14400` (forwarded to `GhcpRuntimeOptio
 gains trailing optional `bool responsesOfficialEmulator = false` for the routed isolation case. Time is injected
 (`FakeTimeProvider`) in the TTL case; all upstreams are the in-process mock/loopback wrappers (no egress).
 
-**`ResponsesEmulatorParityTests` (24 methods):**
+**`ResponsesEmulatorParityTests` (25 methods):**
 
 | # | Method | Case / assertion |
 |---|---|---|
@@ -727,6 +730,7 @@ gains trailing optional `bool responsesOfficialEmulator = false` for the routed 
 | 22 | `BridgeMessagesCellAcceptsStoreTrueDecoratesAndPersists` | emulator + messages-only model (reach on, fallback off); store absent -> 200 from `/v1/messages`; response decorated and retrievable; input_items stored; store:true accepted; capture `/v1/messages` |
 | 23 | `FallbackPersistsServedTargetResponseAndInputItems` | scripted first `/responses` 529 then target 200 with `overloadFallbacks`; emulator on; response decorated with target resolved model and persisted once (retrieve 200 returns target model/output); stored input items = served attempt effective input; failed source not stored; capture count 2 |
 | 24 | `RoutedAccountsHaveIsolatedEmulatorState` | `RoutedHostApp` with two accounts and `responsesOfficialEmulator:true`; create on `a.localhost` id X; retrieve X on `a.localhost` 200; retrieve X on `b.localhost` 404; create same upstream id on b then both accounts retrieve their own state; snapshot per runtime |
+| 25 | `DashboardAddedAccountUsesEmulatorAndRemovalDisposesState` | `RoutedHostApp` with `responsesOfficialEmulator:true`; dashboard POST adds `work` via device token; runtime has emulator state; create prepares upstream (`input` array, `store:false`, no state keys), decorates/persists, retrieve 200; unknown retrieve is local 404 with no upstream capture; DELETE removes runtime, disposes state (snapshot 0) and its sweep timer |
 
 **`ResponsesEmulatorConfigTests` (2):**
 1. `ConfigFileEnablesEmulatorAndTtl` — child process with `config.json`
@@ -738,7 +742,7 @@ gains trailing optional `bool responsesOfficialEmulator = false` for the routed 
    captured upstream `/responses` request carries `store:false` (0008 op 4 at `CopilotResponsesPatchPlan.cs:103`); GET
    `/v1/responses/resp_mock` forwards to the mock (mock retrieve path count 1) and returns the mock body.
 
-Host total: 24 + 2 = 26.
+Host total: 25 + 2 = 27.
 
 ### F. Mock, smoke, CI and evidence
 
@@ -880,7 +884,7 @@ Host total: 24 + 2 = 26.
 >   `Ghcp.HostTests.ResponsesResourcesTests`, `Ghcp.HostTests.ResponsesChatBridgeParityTests`,
 >   `Ghcp.HostTests.ResponsesChatBridgeConfigTests` is recorded under `artifacts/0015/base/` showing pass (unchanged
 >   assertions); those classes stay green on the head.
-> - **Host zero-match/base-red commands:** `ResponsesEmulatorParityTests` (24) and `ResponsesEmulatorConfigTests` (2)
+> - **Host zero-match/base-red commands:** `ResponsesEmulatorParityTests` (25) and `ResponsesEmulatorConfigTests` (2)
 >   filters exit 8 on `462beb2c` and exit 0 on the head with the values below (`dotnet test
 >   tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -- --treenode-filter "/*/*/<Class>*/*" --report-trx
 >   --report-trx-filename base-<class>.trx --results-directory artifacts/0015/base`). No copied-class base pin is
@@ -941,12 +945,12 @@ Host total: 24 + 2 = 26.
    | `ResponsesEmulatorThresholdsTests` | `Ghcp.CodecTests` | 1 | committed thresholds equal parsed contract |
    | `ResponsesEmulatorMutationPlanTests` | `Ghcp.CodecTests` | 1 | every mutation row has an id and `caught` |
    | `ResponsesEmulatorMatrixCoverageTests` | `Ghcp.CodecTests` | 2 | codec row tables match fixture cases; Host row table matches test methods |
-   | `ResponsesEmulatorParityTests` | `Ghcp.HostTests` | 24 | methods 1-24 of scope E |
+   | `ResponsesEmulatorParityTests` | `Ghcp.HostTests` | 25 | methods 1-25 of scope E |
    | `ResponsesEmulatorConfigTests` | `Ghcp.HostTests` | 2 | child-process config on / default off |
 
    **AOT parity.** The CodecTests `@total` and `@passed` from the JIT TRX equal those from `test --aot` on every tier-1
    RID the matrix runs. Codec new-suite total: 16 + 25 + 14 + 13 + 12 + 8 + 3 + 1 + 1 + 2 = 95; Host new-suite total:
-   24 + 2 = 26; total **121**.
+   25 + 2 = 27; total **122**.
 
 4. **Behavior checks behind the counts.**
    - Prepare/decorate/resource/input-token fixture rows produce their oracle's canonical expected values (conversation
@@ -987,21 +991,21 @@ Host total: 24 + 2 = 26.
    | TTL default 14400 | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl` | **e002** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:73` — `EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400` -> `?? 60` (the line after the TTL property, which shifts `:71` -> `:72` after the `:56` insert) |
    | Registry applied flag | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.RegistryKeysAreAppliedWithOwner0015AndNotPending` | **e003** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:103` — `AppliedInThisBuild` true -> false |
    | Emulator forces translated tier | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.EmulatorOnNativeResponsesModelSelectsTranslatedTier` | **e004** `src/Ghcp/Features/WireSelection/WireSelector.cs:86` — native `/responses` branch tier `options.ResponsesEmulator ? PassthroughTier.Translated : PassthroughTier.PassthroughPatched` -> `PassthroughTier.PassthroughPatched` (one physical line) |
-   | Reject background | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-background-true)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.BackgroundTrueRejectedBeforeUpstream` | **e005** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:40` — remove the `background === true` throw (return normally) |
-   | Unknown previous_response_id | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-unknown-previous-response-id)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.UnknownPreviousResponseIdRejectedBeforeUpstream` | **e006** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:118` — `resolvePreviousResponse` throw -> `return null` |
-   | Unknown conversation | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-unknown-conversation)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.UnknownConversationRejectedBeforeUpstream` | **e007** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:142` — `resolveConversation` throw -> `return null` |
-   | Continuation history conversion | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(continuation-previous-response-id)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.PreviousResponseIdContinuationExpandsUpstreamInput` | **e008** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:158` — drop the converted-output append in `buildContinuationHistory` (keep only stored input items) |
-   | Upstream state-field strip | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(upstream-removes-state-fields)` | **e009** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:68` — do not remove `store` from the expanded payload |
-   | `store` default true | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(store-absent-defaults-true)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.CreatePersistsAndRetrievesResponse` | **e010** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:66` — `store ?? true` -> `store ?? false` |
-   | Decoration `previous_response_id`/fields | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(decorate-all-fields)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.PreviousResponseIdContinuationExpandsUpstreamInput` | **e011** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:96` — decorate `previous_response_id` with `null` instead of `previousResponseId` |
-   | Persist effective input items | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(persist-stores-response-conversation-head-and-input-items)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.FilteredInputItemsPersistedAndForwarded` | **e012** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:110` — skip `SetInputItems` in `Persist` |
-   | TTL expiry boundary | `Ghcp.CodecTests.ResponsesEmulatorStateTests.EntriesExpireAtTtlBoundaryAndReadDeletesThem`, `Ghcp.HostTests.ResponsesEmulatorParityTests.TtlExpiryHidesResponseAndInputItemsOnFakeClock` | **e013** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:170` — `ExpiresAtMs <= nowMs` -> `ExpiresAtMs < nowMs` |
-   | Cap eviction order | `Ghcp.CodecTests.ResponsesEmulatorStateTests.CapEvictsOldestExpiryFromLargestMap`, `Ghcp.CodecTests.ResponsesEmulatorStateTests.TwentyThousandInsertsStayWithinTenThousandEntries` | **e014** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:236` — `totalEntries() < MaxTotalEntries` -> `totalEntries() <= MaxTotalEntries` (allows cap + 1) |
-   | 60 s sweep timer | `Ghcp.CodecTests.ResponsesEmulatorStateTests.SweepArmsLazilyOnFirstWriteAndPrunesEverySixtySeconds` | **e015** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:262` — sweep period `TimeSpan.FromSeconds(60)` -> `TimeSpan.FromSeconds(600)` |
+   | Reject background | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-background-true)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.BackgroundTrueRejectedBeforeUpstream` | **e005** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:150` — remove the `background === true` throw (return normally) |
+   | Unknown previous_response_id | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-unknown-previous-response-id)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.UnknownPreviousResponseIdRejectedBeforeUpstream` | **e006** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:224` — `resolvePreviousResponse` throw -> `return null` |
+   | Unknown conversation | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-unknown-conversation)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.UnknownConversationRejectedBeforeUpstream` | **e007** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:235` — `resolveConversation` throw -> `return null` |
+   | Continuation history conversion | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(continuation-previous-response-id)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.PreviousResponseIdContinuationExpandsUpstreamInput` | **e008** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:277` — drop the converted-output append in `buildContinuationHistory` (keep only stored input items) |
+   | Upstream state-field strip | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(upstream-removes-state-fields)` | **e009** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:176` — do not remove `store` from the expanded payload |
+   | `store` default true | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(store-absent-defaults-true)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.CreatePersistsAndRetrievesResponse` | **e010** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:163` — `store ?? true` -> `store ?? false` |
+   | Decoration `previous_response_id`/fields | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(decorate-all-fields)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.PreviousResponseIdContinuationExpandsUpstreamInput` | **e011** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:198` — decorate `previous_response_id` with `null` instead of `previousResponseId` |
+   | Persist effective input items | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(persist-stores-response-conversation-head-and-input-items)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.FilteredInputItemsPersistedAndForwarded` | **e012** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:67` — skip `SetInputItems` in `Persist` |
+   | TTL expiry boundary | `Ghcp.CodecTests.ResponsesEmulatorStateTests.EntriesExpireAtTtlBoundaryAndReadDeletesThem`, `Ghcp.HostTests.ResponsesEmulatorParityTests.TtlExpiryHidesResponseAndInputItemsOnFakeClock` | **e013** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:442` — `ExpiresAtMs <= nowMs` -> `ExpiresAtMs < nowMs` |
+   | Cap eviction order | `Ghcp.CodecTests.ResponsesEmulatorStateTests.CapEvictsOldestExpiryFromLargestMap`, `Ghcp.CodecTests.ResponsesEmulatorStateTests.TwentyThousandInsertsStayWithinTenThousandEntries` | **e014** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:340` — `SumEntries() < _maxTotalEntries` -> `SumEntries() <= _maxTotalEntries` (allows cap + 1) |
+   | 60 s sweep timer | `Ghcp.CodecTests.ResponsesEmulatorStateTests.SweepArmsLazilyOnFirstWriteAndPrunesEverySixtySeconds` | **e015** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:38` — sweep period `TimeSpan.FromSeconds(60)` -> `TimeSpan.FromSeconds(600)` |
    | Bridge Chat store rule waived | `Ghcp.HostTests.ResponsesEmulatorParityTests.BridgeChatCellAcceptsStoreTrueDecoratesAndPersists` | **e016** `src/Ghcp/Features/GenerativePipeline/ResponsesChatBridgeRequest.cs:37` — skip check only when `emulatorPrepared` -> always enforce `store === false` |
    | Bridge Messages store rule waived | `Ghcp.HostTests.ResponsesEmulatorParityTests.BridgeMessagesCellAcceptsStoreTrueDecoratesAndPersists` | **e017** `src/Ghcp/Features/GenerativePipeline/ResponsesMessagesRequest.cs:39` — same `emulatorPrepared` bypass removed |
    | Local resource branch | `Ghcp.HostTests.ResponsesEmulatorParityTests.CreatePersistsAndRetrievesResponse`, `Ghcp.HostTests.ResponsesEmulatorParityTests.DeleteRemovesStateAndLaterResourceRoutesReturn404` | **e018** `src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:56` — disable emulator local branch (always dispatch upstream) |
-   | input_tokens continuation history | `Ghcp.CodecTests.ResponsesEmulatorInputTokensTests.CaseMatchesReference(continuation-previous-response-id)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.InputTokensLocalCountsContinuationAndNeverCallsUpstream` | **e019** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorResources.cs:180` — drop continuation history in the effective-input helper |
+   | input_tokens continuation history | `Ghcp.CodecTests.ResponsesEmulatorInputTokensTests.CaseMatchesReference(continuation-previous-response-id)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.InputTokensLocalCountsContinuationAndNeverCallsUpstream` | **e019** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:136` — drop continuation history in the effective-input helper |
 
    **How the table is judged.** `probes/parse-mutation-plan.ts` parses this table and the evidence mutation table with
    mdast + GFM and writes `probes/mutation-plan.json` as `[{area, entry, id, result}]`; `result` is derived from the
@@ -1312,3 +1316,12 @@ Host total: 24 + 2 = 26.
     `CopilotResponsesPatchPlan.cs:103`; `GhcpConfigFile.cs` current properties `:55`/`:71` with planned effective lines
     `:56`/`:73` (e001/e002 targets); `GenerativePipelineRunner` split partials named (main file 459 lines) in repo map,
     gate check and H18.
+- **Implementation review r1 fixes (2026-12-28, PR #59 head `09ae862a`, reviewer report
+  `Q:/.tools/.temp/pr59-opus-review-r1-09ae862a.md`).** P1: `DeviceAuthenticationFlow.BuildRuntime` now uses the shared
+  `RoutedAccountStartup.CreateEmulator` factory so dashboard-added accounts with `responsesOfficialEmulator:true`
+  attach emulator state, and `AccountRegistry.RemoveAccountAsync` disposes the removed runtime's emulator state after
+  the removal commits. P2: removed dead `CurrentInputFromRoot`, `PruneExpired`, `Settings.Enabled` and the unused
+  `Prepare` clock/ttl parameters; hoisted `ResponsesStreamFramePipeline` parse options; added the ResponsesEmulator
+  `.sse` `.gitattributes` whitespace entry. Added Host regression method 25
+  (`DashboardAddedAccountUsesEmulatorAndRemovalDisposesState`); current counts are Codec 95 + Host 27 = 122; 19
+  mutations and 3 smoke cases unchanged.

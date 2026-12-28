@@ -24,8 +24,8 @@ public sealed class ResponsesEmulatorThresholdsTests
             .ToList();
         await Assert.That(rows.Count).IsEqualTo(12);
         await Assert.That(rows.Sum(static row => row.Project == "Ghcp.CodecTests" ? row.Threshold : 0)).IsEqualTo(95);
-        await Assert.That(rows.Sum(static row => row.Project == "Ghcp.HostTests" ? row.Threshold : 0)).IsEqualTo(26);
-        await Assert.That(rows.Sum(static row => row.Threshold)).IsEqualTo(121);
+        await Assert.That(rows.Sum(static row => row.Project == "Ghcp.HostTests" ? row.Threshold : 0)).IsEqualTo(27);
+        await Assert.That(rows.Sum(static row => row.Threshold)).IsEqualTo(122);
         await Assert.That(rows.Select(static row => row.Class).Distinct().Count()).IsEqualTo(12);
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
