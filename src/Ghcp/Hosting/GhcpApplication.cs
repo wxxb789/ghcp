@@ -111,7 +111,8 @@ public static class GhcpApplication
         builder.Services.AddSingleton(new ResponsesShapingOptions(
             options.UseFunctionApplyPatch,
             options.ResponsesChatCompletionsFallback,
-            options.CrossWireReach));
+            options.CrossWireReach,
+            options.ResponsesOfficialEmulator));
         var requestPolicies = new RequestPolicyOptions
         {
             AcceptToolReference = options.AcceptToolReference,
@@ -344,6 +345,11 @@ public static class GhcpApplication
         app.Lifetime.ApplicationStopped.Register(() =>
         {
             accountOrchestrator.StopAsync().GetAwaiter().GetResult();
+            foreach (AccountRuntime runtime in runtimeTable.Runtimes.Values)
+            {
+                runtime.ResponsesEmulator?.Dispose();
+            }
+
             if (routed is not null)
             {
                 foreach (AccountRuntime runtime in runtimeTable.Runtimes.Values)

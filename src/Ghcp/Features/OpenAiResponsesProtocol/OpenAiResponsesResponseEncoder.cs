@@ -267,7 +267,9 @@ public static class OpenAiResponsesResponseEncoder
         ConversationResponse response,
         OpenAiResponsesBridgeContext context,
         string? modelOverride = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        ResponsesResponseDecoration? decoration = null,
+        Action<byte[]>? onTerminalResponse = null)
     {
         string status;
         string? incompleteReason;
@@ -370,7 +372,8 @@ public static class OpenAiResponsesResponseEncoder
                 ResponseId("resp"),
                 modelOverride ?? (response.ServedModel.IsEmpty ? context.RequestModel : response.ServedModel.Decode()),
                 response.Created ?? (timeProvider ?? TimeProvider.System).GetUtcNow().ToUnixTimeSeconds(),
-                status);
+                status,
+                decoration);
             writer.WriteStartArray("output");
             foreach (ConversationPart.ReasoningPart reasoning in reasoningParts)
             {
@@ -415,7 +418,9 @@ public static class OpenAiResponsesResponseEncoder
         }
 
         _ = messageOutputIndex;
-        return buffer.WrittenSpan.ToArray();
+        byte[] result = buffer.WrittenSpan.ToArray();
+        onTerminalResponse?.Invoke(result);
+        return result;
     }
 
     internal static void WriteReasoningItem(
@@ -454,14 +459,15 @@ public static class OpenAiResponsesResponseEncoder
         string responseId,
         string model,
         long createdAt,
-        string status)
+        string status,
+        ResponsesResponseDecoration? decoration = null)
     {
         _ = status;
         writer.WriteString("id", responseId);
         writer.WriteString("object", "response");
         writer.WriteNumber("created_at", createdAt);
-        writer.WriteString("model", model);
-        context.Echo.Write(writer);
+        writer.WriteString("model", decoration?.Model ?? model);
+        context.Echo.Write(writer, decoration);
     }
 
     internal static void WriteUsage(Utf8JsonWriter writer, ConversationTokenUsage? usage)

@@ -79,6 +79,7 @@
 #load "SmokeObservability.fs"
 #load "SmokeDashboardAccounts.fs"
 #load "SmokeM365.fs"
+#load "SmokeResponsesEmulator.fs"
 #load "Smoke.fs"
 #load "AotTests.fs"
 #load "BenchMacro.fs"

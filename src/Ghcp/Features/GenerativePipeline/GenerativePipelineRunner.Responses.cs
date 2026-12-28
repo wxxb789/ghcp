@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.IO.Pipelines;
+using System.Text.Json.Nodes;
 using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Kernel.Sse;
 using Ghcp.Kernel.Wire;
@@ -15,12 +16,26 @@ public sealed partial class GenerativePipelineRunner
         OverloadFallbackModelDisclosure? disclosure,
         SseOutput.DeadlineAbort deadlineAbort,
         CancellationToken token,
-        CancellationToken clientAbort)
+        CancellationToken clientAbort,
+        ResponsesEmulatorPlanContext? emulator = null)
     {
         PipeReader reader = PipeReader.Create(upstream, UpstreamReaderOptions);
         PipeWriter writer = response.BodyWriter;
         using var frameReader = new SseFrameReader(SseFieldRule.FetchEventStream);
-        var pipeline = new ResponsesStreamFramePipeline();
+        bool persisted = false;
+        Action<JsonObject>? onTerminal = emulator is null
+            ? null
+            : terminalResponse =>
+            {
+                if (persisted)
+                {
+                    return;
+                }
+
+                persisted = true;
+                PersistEmulatorJson(emulator, terminalResponse);
+            };
+        var pipeline = new ResponsesStreamFramePipeline(emulator?.Decoration, onTerminal);
         Func<ReadOnlyMemory<byte>, ReadOnlyMemory<byte>>? rewriteData = disclosure is null ? null : disclosure.RewriteData;
         bool headersStarted = false;
         bool downstreamEnded = false;

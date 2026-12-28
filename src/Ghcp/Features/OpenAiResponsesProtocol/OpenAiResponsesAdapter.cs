@@ -31,6 +31,18 @@ public sealed class OpenAiResponsesAdapter : IInboundConversationAdapter
         bool inputTokensMode = false) =>
         OpenAiResponsesRequestValidator.ValidateSchema(body, contentType, parsed, useFunctionApplyPatch, inputTokensMode);
 
+    /// <summary>Rescans an emulator-expanded body without re-validating it.</summary>
+    public OpenAiResponsesRequestFacts Rescan(ReadOnlyMemory<byte> body, bool useFunctionApplyPatch)
+    {
+        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: false);
+        if (!parsed.Success || parsed.Root is not { Kind: JsonRewriteNodeKind.ObjectValue } root)
+        {
+            throw new InvalidOperationException("the emulator-expanded body is not a JSON object");
+        }
+
+        return OpenAiResponsesRequestScanner.Scan(body, root, hadBom: false, inputTokensMode: false, useFunctionApplyPatch);
+    }
+
     public OpenAiResponsesBridgeDecoded Decode(
         RequestBufferLease lease,
         OpenAiResponsesRequestFacts facts,
@@ -54,13 +66,17 @@ public sealed class OpenAiResponsesAdapter : IInboundConversationAdapter
         ConversationResponse response,
         OpenAiResponsesBridgeContext context,
         string? modelOverride = null,
-        TimeProvider? timeProvider = null) =>
-        OpenAiResponsesResponseEncoder.Encode(response, context, modelOverride, timeProvider);
+        TimeProvider? timeProvider = null,
+        ResponsesResponseDecoration? decoration = null,
+        Action<byte[]>? onTerminalResponse = null) =>
+        OpenAiResponsesResponseEncoder.Encode(response, context, modelOverride, timeProvider, decoration, onTerminalResponse);
 
     public OpenAiResponsesStreamEncoder CreateStreamEncoder(
         IBufferWriter<byte> output,
         OpenAiResponsesBridgeContext context,
         string? modelOverride = null,
-        TimeProvider? timeProvider = null) =>
-        new(output, context, modelOverride, timeProvider);
+        TimeProvider? timeProvider = null,
+        ResponsesResponseDecoration? decoration = null,
+        Action<byte[]>? onTerminalResponse = null) =>
+        new(output, context, modelOverride, timeProvider, decoration, onTerminalResponse);
 }

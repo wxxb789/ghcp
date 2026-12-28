@@ -72,7 +72,9 @@ internal sealed class RoutedHostApp : IAsyncDisposable
         string? deviceScript = null,
         IOwnerOnlyFileStore? ownerOnlyFileStore = null,
         IProcessLiveness? processLiveness = null,
-        bool registryRoutingEnabled = true)
+        bool registryRoutingEnabled = true,
+        bool responsesOfficialEmulator = false,
+        int responsesOfficialEmulatorTtlSeconds = 14400)
     {
         string capture = captureDirectory
             ?? Path.Combine(Path.GetTempPath(), "ghcp-routed-capture-" + Guid.NewGuid().ToString("N"));
@@ -117,6 +119,8 @@ internal sealed class RoutedHostApp : IAsyncDisposable
                 ShowToken = false,
                 ConsoleOut = TextWriter.Null,
                 ConsoleError = TextWriter.Null,
+                ResponsesOfficialEmulator = responsesOfficialEmulator,
+                ResponsesOfficialEmulatorTtlSeconds = responsesOfficialEmulatorTtlSeconds,
             };
             var peer = new RemoteIpAccessor { Address = IPAddress.Loopback };
             WebApplication graph = await GhcpApplication.CreateAsync(

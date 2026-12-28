@@ -3,9 +3,11 @@ using System.Net.Sockets;
 using Ghcp.Features.AccountRouting;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotResponsesWire;
+using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.RequestActivity;
+using Ghcp.Features.ResponsesEmulator;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.ErrorDialect;
@@ -17,6 +19,7 @@ using Ghcp.Kernel.UpstreamCredentials;
 using Ghcp.Kernel.Wire;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Primitives;
+using ModelCatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
 
 namespace Ghcp.Features.ResponsesResources;
 
@@ -66,6 +69,13 @@ public sealed class ResponsesResourcesHandler
             }
 
             OpenAiResponsesRequestFacts facts = validation.Facts!;
+            if (active.Emulator is not null)
+            {
+                byte[] local = ResponsesEmulatorResources.InputTokens(active.Emulator, facts, active.Catalog);
+                await WriteLocalJsonAsync(context, local);
+                return;
+            }
+
             CopilotResponsesPatchPlan plan = ResponsesWire.BuildInputTokens(facts);
             ReadOnlyMemory<byte> bodyWithoutBom = facts.HadBom ? body.AsMemory(3) : body;
             using var output = new JsonRewriteBuffer(Math.Max(256, bodyWithoutBom.Length + 64));
@@ -93,6 +103,13 @@ public sealed class ResponsesResourcesHandler
                 throw new ProxyErrorException(error);
             }
 
+            if (active.Emulator is not null)
+            {
+                byte[] local = ResponsesEmulatorResources.Retrieve(active.Emulator, id);
+                await WriteLocalJsonAsync(context, local);
+                return;
+            }
+
             string relativePath = "responses/" + ResponsesResourceQuery.EncodeComponent(id);
             string queryString = query.ToRetrieveQueryString();
             if (queryString.Length > 0)
@@ -115,6 +132,18 @@ public sealed class ResponsesResourcesHandler
                 throw new ProxyErrorException(error);
             }
 
+            if (active.Emulator is not null)
+            {
+                byte[] local = ResponsesEmulatorResources.ListInputItems(
+                    active.Emulator,
+                    id,
+                    query.After,
+                    query.Limit is { } limit ? (int)limit : null,
+                    query.Order);
+                await WriteLocalJsonAsync(context, local);
+                return;
+            }
+
             string relativePath = "responses/" + ResponsesResourceQuery.EncodeComponent(id) + "/input_items";
             string queryString = query.ToInputItemsQueryString();
             if (queryString.Length > 0)
@@ -131,6 +160,13 @@ public sealed class ResponsesResourcesHandler
         {
             await AcquireGuardAsync(active, context);
             string id = ResolveResponseId(context, inputItems: false);
+            if (active.Emulator is not null)
+            {
+                byte[] local = ResponsesEmulatorResources.Delete(active.Emulator, id);
+                await WriteLocalJsonAsync(context, local);
+                return;
+            }
+
             string relativePath = "responses/" + ResponsesResourceQuery.EncodeComponent(id);
             await DispatchAsync(active, context, HttpMethod.Delete, relativePath, BuildResourceHeaders(context),
                 null, UpstreamRetryClass.None, "Failed to delete response");
@@ -139,7 +175,20 @@ public sealed class ResponsesResourcesHandler
     private ActiveRuntime Capture()
     {
         AccountRuntime runtime = _accessor.Current;
-        return new ActiveRuntime(runtime.Dispatcher, runtime.Bearer, runtime.Guard, _activity?.Current);
+        return new ActiveRuntime(
+            runtime.Dispatcher,
+            runtime.Bearer,
+            runtime.Guard,
+            _activity?.Current,
+            runtime.ResponsesEmulator,
+            runtime.Catalog);
+    }
+
+    private static async Task WriteLocalJsonAsync(HttpContext context, byte[] payload)
+    {
+        context.Response.StatusCode = 200;
+        context.Response.ContentType = "application/json";
+        await context.Response.Body.WriteAsync(payload, context.RequestAborted);
     }
 
     private static ValueTask AcquireGuardAsync(ActiveRuntime active, HttpContext context) =>
@@ -394,5 +443,7 @@ public sealed class ResponsesResourcesHandler
         UpstreamDispatcher Dispatcher,
         IUpstreamBearerSource Bearer,
         IRequestGuard? Guard,
-        RequestActivityRecorder? Recorder);
+        RequestActivityRecorder? Recorder,
+        ResponsesEmulatorState? Emulator,
+        ModelCatalogCache Catalog);
 }

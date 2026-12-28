@@ -1,0 +1,77 @@
+{
+  "oracleSource": "hand-authored+ghc-proxy-ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/decorate-cases.json",
+      "sha256": "c70f9812386d82d91793286d74860b3ddaee44ed513682ec676609168c2d6665"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/decorate.oracle.json",
+      "sha256": "2e16f2f323d4bd2bdad0d5ab5ffbf1a0c9d02850ee803e80e47220ef963a91d0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/input-tokens-cases.json",
+      "sha256": "218a54c20bb0d9d10acad8edcf3963a940cafd6f2f3bff7818061225aef73951"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/input-tokens.oracle.json",
+      "sha256": "8b8b1d23a713aaafcba84f14dcf15f42d96bfd71387c37915fa48f720be537de"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/prepare-cases.json",
+      "sha256": "044952c80881863f68df1614eaf43c253047dd35667e7b42728161876964197a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/prepare.oracle.json",
+      "sha256": "6f9fe4fd9fb02a4edfe1d6f637b1f53f293e42e1368606240770740fc143cb52"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/resource-cases.json",
+      "sha256": "cb8d2bde14b0902eed85217cf596d8eb03fb738f4e288dfa61802bf6a309c6fc"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/resource.oracle.json",
+      "sha256": "116e9341a0a0bb8f7c20d244e25a82205f194fb3a38eeaf593145003f4ca09e7"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/ResponsesEmulator/chat-response.json",
+      "sha256": "a61db52c15189148ea56b06918bdc604a62cac437dfa429f349ffe8cdd47329c"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/ResponsesEmulator/messages-response.json",
+      "sha256": "ae7fa449ff55c26caaa5f74448fb8d23ce011732b877a948dedb41aa0d432826"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/ResponsesEmulator/models.json",
+      "sha256": "625fae99c0c4a1484052dd445e7cf6f94f303e96e3c7334308feb1e63df077de"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/ResponsesEmulator/response-completed.json",
+      "sha256": "d0109ae408c2129098b38b3fbd4cd252d461095c2d86b59dcd403b82e5d87983"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/ResponsesEmulator/response-failed.json",
+      "sha256": "6b277b60da94506551fa0e0678e0b3e1aebb15518ad2ba46ff1105a47ac46405"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/ResponsesEmulator/response-incomplete.json",
+      "sha256": "45d1f097271be798a0fbb9c96d59e217cce182a384bc835031dffc54919245d0"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/ResponsesEmulator/stream-completed.sse",
+      "sha256": "ad5192d31cd9d38891b326328706c157248fa61ed4ae5a7d86eb2bcdf883e391"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/ResponsesEmulator/stream-eof.sse",
+      "sha256": "ce9df7fc6947b8aa4cb7cb66f67634a1796ec70f3337e1e65afed3bd97b31ddc"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/ResponsesEmulator/stream-failed.sse",
+      "sha256": "a81137d90242ef039da3e7dea14c97c18f3b8c09abc14c83927073bc48cb0506"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/ResponsesEmulator/stream-incomplete.sse",
+      "sha256": "ca499ae850d274d99ffe18174c7b37f8f37c66da639cee18d178655ed1a1b395"
+    }
+  ]
+}

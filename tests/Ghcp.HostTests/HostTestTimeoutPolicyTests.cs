@@ -62,6 +62,8 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(M365TargetGateRouteTests),
         typeof(M365TargetStartTests),
         typeof(RequestPolicyParityTests),
+        typeof(ResponsesEmulatorParityTests),
+        typeof(ResponsesEmulatorConfigTests),
     ];
 
     internal static bool MustInjectTimeProvider(string sourcePath) =>

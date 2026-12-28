@@ -129,3 +129,10 @@ M365TargetGate -> M365Target
 StartCommand -> M365Target
 StartCommand -> M365TargetGate
 StartCommand -> M365BrokerCredential
+ResponsesEmulator -> MessagesCountTokens
+ResponsesEmulator -> OpenAiResponsesProtocol
+ResponsesEmulator -> ModelCatalog
+ResponsesResources -> ResponsesEmulator
+ResponsesResources -> ModelCatalog
+GenerativePipeline -> ResponsesEmulator
+AccountRouting -> ResponsesEmulator

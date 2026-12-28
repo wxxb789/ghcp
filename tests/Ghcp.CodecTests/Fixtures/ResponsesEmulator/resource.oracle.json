@@ -1,0 +1,521 @@
+[
+  {
+    "name": "retrieve-stored-response",
+    "ops": [
+      {
+        "op": "retrieve",
+        "ok": true,
+        "value": {
+          "id": "resp_ret",
+          "object": "response",
+          "status": "completed",
+          "conversation": {
+            "id": "conv_ret"
+          },
+          "output": []
+        }
+      }
+    ]
+  },
+  {
+    "name": "retrieve-unknown-404-message",
+    "ops": [
+      {
+        "op": "retrieve",
+        "ok": false,
+        "status": 404,
+        "error": {
+          "message": "No response found with id 'resp_unknown'.",
+          "type": "invalid_request_error"
+        }
+      },
+      {
+        "op": "query",
+        "query": "deletionFlag:response:resp_unknown",
+        "value": null
+      },
+      {
+        "op": "query",
+        "query": "deletionFlag:input_items:resp_unknown",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "retrieve-expired-404-message",
+    "ops": [
+      {
+        "op": "retrieve",
+        "ok": true,
+        "value": {
+          "id": "resp_expire",
+          "object": "response",
+          "status": "completed",
+          "conversation": {
+            "id": "conv_expire"
+          },
+          "output": []
+        }
+      },
+      {
+        "op": "advance",
+        "ms": 5001,
+        "nowMs": 1775088005001
+      },
+      {
+        "op": "retrieve",
+        "ok": false,
+        "status": 404,
+        "error": {
+          "message": "No response found with id 'resp_expire'.",
+          "type": "invalid_request_error"
+        }
+      },
+      {
+        "op": "query",
+        "query": "response:resp_expire",
+        "value": null
+      },
+      {
+        "op": "query",
+        "query": "conversation:conv_expire",
+        "value": null
+      },
+      {
+        "op": "query",
+        "query": "head:conv_expire",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "input-items-default-envelope-and-ids",
+    "ops": [
+      {
+        "op": "list",
+        "ok": true,
+        "value": {
+          "object": "list",
+          "data": [
+            {
+              "type": "message",
+              "role": "user",
+              "content": "a",
+              "id": "item_1"
+            },
+            {
+              "type": "function_call",
+              "call_id": "call_2",
+              "name": "f",
+              "arguments": "{}"
+            }
+          ],
+          "first_id": "item_1",
+          "last_id": "call_2",
+          "has_more": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "input-items-desc-reverses-before-paging",
+    "ops": [
+      {
+        "op": "list",
+        "ok": true,
+        "value": {
+          "object": "list",
+          "data": [
+            {
+              "id": "item_4",
+              "type": "message",
+              "role": "user",
+              "content": "4"
+            },
+            {
+              "id": "item_3",
+              "type": "message",
+              "role": "user",
+              "content": "3"
+            }
+          ],
+          "first_id": "item_4",
+          "last_id": "item_3",
+          "has_more": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "input-items-after-known-cursor",
+    "ops": [
+      {
+        "op": "list",
+        "ok": true,
+        "value": {
+          "object": "list",
+          "data": [
+            {
+              "id": "item_3",
+              "type": "message",
+              "role": "user",
+              "content": "3"
+            },
+            {
+              "id": "item_4",
+              "type": "message",
+              "role": "user",
+              "content": "4"
+            }
+          ],
+          "first_id": "item_3",
+          "last_id": "item_4",
+          "has_more": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "input-items-after-unknown-cursor-empty-page",
+    "ops": [
+      {
+        "op": "list",
+        "ok": true,
+        "value": {
+          "object": "list",
+          "data": [],
+          "first_id": null,
+          "last_id": null,
+          "has_more": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "input-items-after-matches-call-id",
+    "ops": [
+      {
+        "op": "list",
+        "ok": true,
+        "value": {
+          "object": "list",
+          "data": [
+            {
+              "type": "function_call",
+              "call_id": "call_1",
+              "name": "a",
+              "arguments": "{}"
+            },
+            {
+              "type": "function_call",
+              "call_id": "call_2",
+              "name": "b",
+              "arguments": "{}"
+            }
+          ],
+          "first_id": "call_1",
+          "last_id": "call_2",
+          "has_more": false
+        }
+      },
+      {
+        "op": "list",
+        "ok": true,
+        "value": {
+          "object": "list",
+          "data": [
+            {
+              "type": "function_call",
+              "call_id": "call_2",
+              "name": "b",
+              "arguments": "{}"
+            }
+          ],
+          "first_id": "call_2",
+          "last_id": "call_2",
+          "has_more": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "input-items-limit-and-has-more",
+    "ops": [
+      {
+        "op": "list",
+        "ok": true,
+        "value": {
+          "object": "list",
+          "data": [
+            {
+              "id": "item_1",
+              "type": "message",
+              "role": "user",
+              "content": "1"
+            },
+            {
+              "id": "item_2",
+              "type": "message",
+              "role": "user",
+              "content": "2"
+            }
+          ],
+          "first_id": "item_1",
+          "last_id": "item_2",
+          "has_more": true
+        }
+      },
+      {
+        "op": "list",
+        "ok": true,
+        "value": {
+          "object": "list",
+          "data": [
+            {
+              "id": "item_1",
+              "type": "message",
+              "role": "user",
+              "content": "1"
+            },
+            {
+              "id": "item_2",
+              "type": "message",
+              "role": "user",
+              "content": "2"
+            },
+            {
+              "id": "item_3",
+              "type": "message",
+              "role": "user",
+              "content": "3"
+            },
+            {
+              "id": "item_4",
+              "type": "message",
+              "role": "user",
+              "content": "4"
+            }
+          ],
+          "first_id": "item_1",
+          "last_id": "item_4",
+          "has_more": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "input-items-missing-404-message",
+    "ops": [
+      {
+        "op": "list",
+        "ok": false,
+        "status": 404,
+        "error": {
+          "message": "No response input items found for id 'resp_unknown'.",
+          "type": "invalid_request_error"
+        }
+      }
+    ]
+  },
+  {
+    "name": "delete-returns-deleted-removes-state",
+    "ops": [
+      {
+        "op": "delete",
+        "ok": true,
+        "value": {
+          "id": "resp_del",
+          "object": "response.deleted",
+          "deleted": true
+        }
+      },
+      {
+        "op": "retrieve",
+        "ok": false,
+        "status": 404,
+        "error": {
+          "message": "No response found with id 'resp_del'.",
+          "type": "invalid_request_error"
+        }
+      },
+      {
+        "op": "list",
+        "ok": false,
+        "status": 404,
+        "error": {
+          "message": "No response input items found for id 'resp_del'.",
+          "type": "invalid_request_error"
+        }
+      },
+      {
+        "op": "query",
+        "query": "snapshot",
+        "value": {
+          "responses": 0,
+          "conversations": 1,
+          "conversationHeads": 0,
+          "inputItems": 0,
+          "deletions": 2
+        }
+      },
+      {
+        "op": "query",
+        "query": "conversation:conv_del",
+        "value": {
+          "id": "conv_del"
+        }
+      },
+      {
+        "op": "query",
+        "query": "head:conv_del",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "delete-unknown-404-message",
+    "ops": [
+      {
+        "op": "delete",
+        "ok": false,
+        "status": 404,
+        "error": {
+          "message": "No response found with id 'resp_missing'.",
+          "type": "invalid_request_error"
+        }
+      },
+      {
+        "op": "query",
+        "query": "deletionFlag:response:resp_missing",
+        "value": null
+      },
+      {
+        "op": "query",
+        "query": "deletionFlag:input_items:resp_missing",
+        "value": null
+      },
+      {
+        "op": "query",
+        "query": "snapshot",
+        "value": {
+          "responses": 0,
+          "conversations": 0,
+          "conversationHeads": 0,
+          "inputItems": 0,
+          "deletions": 0
+        }
+      }
+    ]
+  },
+  {
+    "name": "delete-clears-head-and-flags-block-reads",
+    "ops": [
+      {
+        "op": "query",
+        "query": "head:conv_shared",
+        "value": "resp_head"
+      },
+      {
+        "op": "delete",
+        "ok": true,
+        "value": {
+          "id": "resp_other",
+          "object": "response.deleted",
+          "deleted": true
+        }
+      },
+      {
+        "op": "query",
+        "query": "head:conv_shared",
+        "value": "resp_head"
+      },
+      {
+        "op": "retrieve",
+        "ok": false,
+        "status": 404,
+        "error": {
+          "message": "No response found with id 'resp_other'.",
+          "type": "invalid_request_error"
+        }
+      },
+      {
+        "op": "delete",
+        "ok": true,
+        "value": {
+          "id": "resp_head",
+          "object": "response.deleted",
+          "deleted": true
+        }
+      },
+      {
+        "op": "query",
+        "query": "head:conv_shared",
+        "value": null
+      },
+      {
+        "op": "retrieve",
+        "ok": false,
+        "status": 404,
+        "error": {
+          "message": "No response found with id 'resp_head'.",
+          "type": "invalid_request_error"
+        }
+      },
+      {
+        "op": "list",
+        "ok": false,
+        "status": 404,
+        "error": {
+          "message": "No response input items found for id 'resp_head'.",
+          "type": "invalid_request_error"
+        }
+      },
+      {
+        "op": "query",
+        "query": "deletionFlag:response:resp_head",
+        "value": {
+          "deleted": true,
+          "deletedAt": 1775088000000,
+          "expiresAt": 1775088005000
+        }
+      },
+      {
+        "op": "query",
+        "query": "deletionFlag:input_items:resp_head",
+        "value": {
+          "deleted": true,
+          "deletedAt": 1775088000000,
+          "expiresAt": 1775088005000
+        }
+      },
+      {
+        "op": "query",
+        "query": "conversation:conv_shared",
+        "value": {
+          "id": "conv_shared"
+        }
+      },
+      {
+        "op": "advance",
+        "ms": 5001,
+        "nowMs": 1775088005001
+      },
+      {
+        "op": "query",
+        "query": "deletionFlag:response:resp_head",
+        "value": null
+      },
+      {
+        "op": "query",
+        "query": "snapshot",
+        "value": {
+          "responses": 0,
+          "conversations": 0,
+          "conversationHeads": 0,
+          "inputItems": 0,
+          "deletions": 0
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "class": "ResponsesEmulatorStateTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 16
+  },
+  {
+    "class": "ResponsesEmulatorPrepareTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 25
+  },
+  {
+    "class": "ResponsesEmulatorDecorateTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 14
+  },
+  {
+    "class": "ResponsesEmulatorResourcesTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 13
+  },
+  {
+    "class": "ResponsesEmulatorInputTokensTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 12
+  },
+  {
+    "class": "ResponsesEmulatorSelectionTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 8
+  },
+  {
+    "class": "ResponsesEmulatorProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "ResponsesEmulatorThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "ResponsesEmulatorMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "ResponsesEmulatorMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 2
+  },
+  {
+    "class": "ResponsesEmulatorParityTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 24
+  },
+  {
+    "class": "ResponsesEmulatorConfigTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 2
+  }
+]

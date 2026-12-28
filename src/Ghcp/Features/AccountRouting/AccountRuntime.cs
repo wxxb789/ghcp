@@ -1,5 +1,6 @@
 using Ghcp.Features.M365Target;
 using Ghcp.Features.RequestGuard;
+using Ghcp.Features.ResponsesEmulator;
 using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.InboundGuard;
@@ -47,8 +48,8 @@ public sealed class AccountRuntime
 
     public IRequestGuard? Guard { get; init; }
 
-    /// <summary>Reserved for Goal 0015's per-target Responses emulator state; unused in 0013a.</summary>
-    public object? ResponsesEmulator { get; init; }
+    /// <summary>Per-target Responses emulator state; null while the emulator is disabled.</summary>
+    public ResponsesEmulatorState? ResponsesEmulator { get; init; }
 
     /// <summary>The M365 target availability/model snapshot; null for GitHub targets.</summary>
     public M365TargetState? M365 { get; init; }

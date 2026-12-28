@@ -48,7 +48,8 @@ public sealed partial class GenerativePipelineRunner
         var profile = new ModelProfile(resolution.Model, resolution.Reason);
         var selectionOptions = new WireSelectionOptions(
             _responsesChatCompletionsFallback,
-            DisableCrossWireReach: !_crossWireReach);
+            DisableCrossWireReach: !_crossWireReach,
+            ResponsesEmulator: _responsesOfficialEmulator);
         string? rejection = request.ProtocolFacts switch
         {
             OpenAiChatRequestFacts chat => OverloadFallbackEligibility.Rejection(chat, profile),
@@ -89,6 +90,7 @@ public sealed partial class GenerativePipelineRunner
                 lease);
             RecordFallbackAttemptEffects(_activityAccessor?.Current, plan.Effects);
             ReadOnlyMemory<byte> body = Encode(request, plan, lease, output);
+            plan = AttachEmulatorEffectiveInput(request, plan, body);
             recovery.RetryLimit = recovery.RetryCount;
             UpstreamExchange exchange = await DispatchAsync(
                 active,

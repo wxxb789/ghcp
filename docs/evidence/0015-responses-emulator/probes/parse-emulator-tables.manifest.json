@@ -1,0 +1,23 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0015-responses-emulator.md",
+    "docs/evidence/0015-responses-emulator.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0015-responses-emulator/probes/count-thresholds.oracle.json",
+      "sha256": "9de209eaf76d513f7081e8c25c35f76bd85c39dd3ca556308139af78bca4aee1"
+    },
+    {
+      "path": "docs/evidence/0015-responses-emulator/count-thresholds.json",
+      "sha256": "9de209eaf76d513f7081e8c25c35f76bd85c39dd3ca556308139af78bca4aee1"
+    },
+    {
+      "path": "docs/evidence/0015-responses-emulator/probes/matrix-rows.oracle.json",
+      "sha256": "7162ce2c9ec2feeccd3ae2caf289efac68aad7f2075687e71dd6ffcb0cd22a80"
+    }
+  ]
+}

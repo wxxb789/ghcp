@@ -26,7 +26,7 @@ public static class ResponsesChatBridgeRequest
         ModelProfile profile,
         ModelResolutionResult resolution,
         CopilotRequestContext clientContext,
-        bool useFunctionApplyPatch)
+        bool useFunctionApplyPatch, bool emulatorPrepared = false)
     {
         ArgumentNullException.ThrowIfNull(adapter);
         ArgumentNullException.ThrowIfNull(facts);
@@ -34,7 +34,7 @@ public static class ResponsesChatBridgeRequest
         ArgumentNullException.ThrowIfNull(resolution);
         ArgumentNullException.ThrowIfNull(clientContext);
 
-        if (facts.Root.FindProperty("store") is not { Kind: JsonRewriteNodeKind.False })
+        if (!emulatorPrepared && facts.Root.FindProperty("store") is not { Kind: JsonRewriteNodeKind.False })
         {
             throw new ProxyErrorException(new ProxyError(
                 ProxyErrorKind.InvalidRequest,
@@ -74,7 +74,7 @@ public static class ResponsesChatBridgeRequest
         ModelProfile profile,
         ModelResolutionResult resolution,
         CopilotRequestContext clientContext,
-        bool useFunctionApplyPatch) =>
+        bool useFunctionApplyPatch, bool emulatorPrepared = false) =>
         Encode(
             new OpenAiResponsesAdapter(),
             lease,
@@ -82,5 +82,6 @@ public static class ResponsesChatBridgeRequest
             profile,
             resolution,
             clientContext,
-            useFunctionApplyPatch);
+            useFunctionApplyPatch,
+            emulatorPrepared);
 }
