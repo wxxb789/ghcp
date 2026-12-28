@@ -2,9 +2,9 @@ namespace Ghcp.CodecTests;
 
 public sealed class CatalogHttpClientFactory : IHttpClientFactory
 {
-    private readonly CatalogHttpHandler _handler;
+    private readonly HttpMessageHandler _handler;
 
-    public CatalogHttpClientFactory(CatalogHttpHandler handler)
+    public CatalogHttpClientFactory(HttpMessageHandler handler)
     {
         _handler = handler;
     }

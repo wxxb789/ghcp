@@ -1,6 +1,6 @@
 # 0019b - M365 Copilot gateway route target (core: gates, traffic, catalog, config)
 
-Status: Ready (2026-12-27 owner decision (item 78): split at F seam; 12 h waiver approved for 0019b core (~16.5 h band 15-18 h) under the owner standing rule (<=24 h, review confirmed no clean smaller split))
+Status: Done (2026-12-27 merged; owner decision (item 78): split at F seam; 12 h waiver approved for 0019b core (~16.5 h band 15-18 h) under the owner standing rule (<=24 h, review confirmed no clean smaller split))
 
 Activation: full core contract body below. The dashboard/API/persistence F scope moved to
 [0019c](0019c-m365-dashboard-persistence.md).

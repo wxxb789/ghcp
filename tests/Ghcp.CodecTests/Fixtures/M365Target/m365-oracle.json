@@ -1,0 +1,312 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "endpoints": {
+    "default": "https://loki.delve.office.com/api/v1/llmapi",
+    "builtIns": [
+      "https://loki.delve.office.com/api/v1/llmapi",
+      "https://df.loki.delve.office.com/api/v1/llmapi",
+      "https://msit.loki.delve.office.com/api/v1/llmapi"
+    ]
+  },
+  "headers": {
+    "template": {
+      "Authorization": "Bearer <token>",
+      "content-type": "application/json",
+      "anthropic-version": "2023-06-01",
+      "X-ClientType": "Copilot",
+      "X-ClientFeature": "LlmApiProxy",
+      "X-ClientScenario": "Code",
+      "X-HostPlatform": "Windows",
+      "X-Llm-Api-Version": "2026-10-16",
+      "X-ConversationId": "<uuid>",
+      "X-ClientCallId": "<uuid>",
+      "X-Initiator": "user"
+    },
+    "excludedCopilotHeaders": [
+      "editor-version",
+      "editor-plugin-version",
+      "user-agent",
+      "copilot-integration-id",
+      "x-github-api-version",
+      "openai-intent",
+      "x-vscode-user-agent-library-version",
+      "x-request-id"
+    ]
+  },
+  "catalogCases": [
+    {
+      "name": "live-shaped-10",
+      "input": {
+        "data": [
+          {
+            "id": "claude-opus-5.5",
+            "name": "Claude Opus 5.5",
+            "publisher": "Anthropic",
+            "supported_endpoints": [
+              "/v1/messages"
+            ],
+            "capabilities": {
+              "limits": {
+                "max_context_window_tokens": 1000000
+              },
+              "supports": {
+                "reasoning_effort": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              }
+            }
+          },
+          {
+            "id": "claude-opus-5",
+            "name": "Claude Opus 5",
+            "publisher": "Anthropic",
+            "supported_endpoints": [
+              "/v1/messages",
+              "/chat/completions"
+            ]
+          },
+          {
+            "id": "claude-sonnet-5.5",
+            "name": "Claude Sonnet 5.5",
+            "publisher": "Anthropic",
+            "supported_endpoints": [
+              "/v1/messages"
+            ],
+            "capabilities": {
+              "limits": {
+                "max_context_window_tokens": 1000000
+              }
+            }
+          },
+          {
+            "id": "claude-sonnet-5",
+            "name": "Claude Sonnet 5",
+            "publisher": "Anthropic",
+            "supported_endpoints": [
+              "/v1/messages"
+            ]
+          },
+          {
+            "id": "claude-haiku-5.5",
+            "name": "Claude Haiku 5.5",
+            "publisher": "Anthropic",
+            "supported_endpoints": [
+              "/v1/messages"
+            ],
+            "capabilities": {
+              "limits": {
+                "max_context_window_tokens": 1000000
+              }
+            }
+          },
+          {
+            "id": "gpt-5.2",
+            "name": "GPT-5.2",
+            "publisher": "OpenAI",
+            "supported_endpoints": [
+              "/responses"
+            ],
+            "capabilities": {
+              "supports": {
+                "reasoning_effort": [
+                  "low",
+                  "high"
+                ]
+              }
+            }
+          },
+          {
+            "id": "gpt-5.1",
+            "name": "GPT-5.1",
+            "publisher": "OpenAI",
+            "supported_endpoints": [
+              "/responses",
+              "/chat/completions"
+            ]
+          },
+          {
+            "id": "gpt-5",
+            "name": "GPT-5",
+            "publisher": "OpenAI",
+            "supported_endpoints": [
+              "/responses"
+            ],
+            "capabilities": {
+              "limits": {
+                "max_context_window_tokens": 272000
+              }
+            }
+          },
+          {
+            "id": "gpt-4.1",
+            "name": "GPT-4.1",
+            "publisher": "OpenAI",
+            "supported_endpoints": [
+              "/responses"
+            ]
+          },
+          {
+            "id": "gpt-4.1-mini",
+            "name": "GPT-4.1 mini",
+            "publisher": "OpenAI",
+            "supported_endpoints": [
+              "/responses",
+              "/chat/completions"
+            ]
+          }
+        ]
+      },
+      "expectedJson": "[{\"id\":\"claude-opus-5.5\",\"name\":\"Claude Opus 5.5\",\"vendor\":\"anthropic\",\"version\":\"5.5\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/v1/messages\"],\"family\":\"claude-opus-5.5\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_output_tokens\":128000,\"max_context_window_tokens\":1000000,\"max_prompt_tokens\":1000000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true,\"reasoning_effort\":[\"low\",\"medium\",\"high\"]}},{\"id\":\"claude-opus-5\",\"name\":\"Claude Opus 5\",\"vendor\":\"anthropic\",\"version\":\"5\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/v1/messages\"],\"family\":\"claude-opus-5\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_output_tokens\":128000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}},{\"id\":\"claude-sonnet-5.5\",\"name\":\"Claude Sonnet 5.5\",\"vendor\":\"anthropic\",\"version\":\"5.5\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/v1/messages\"],\"family\":\"claude-sonnet-5.5\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_output_tokens\":128000,\"max_context_window_tokens\":1000000,\"max_prompt_tokens\":1000000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}},{\"id\":\"claude-sonnet-5\",\"name\":\"Claude Sonnet 5\",\"vendor\":\"anthropic\",\"version\":\"5\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/v1/messages\"],\"family\":\"claude-sonnet-5\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_output_tokens\":128000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}},{\"id\":\"claude-haiku-5.5\",\"name\":\"Claude Haiku 5.5\",\"vendor\":\"anthropic\",\"version\":\"5.5\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/v1/messages\"],\"family\":\"claude-haiku-5.5\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_output_tokens\":128000,\"max_context_window_tokens\":1000000,\"max_prompt_tokens\":1000000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}},{\"id\":\"gpt-5.2\",\"name\":\"GPT-5.2\",\"vendor\":\"openai\",\"version\":\"5.2\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/responses\"],\"family\":\"gpt-5.2\",\"tokenizer\":\"cl100k_base\",\"limits\":{},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true,\"reasoning_effort\":[\"low\",\"high\"]}},{\"id\":\"gpt-5.1\",\"name\":\"GPT-5.1\",\"vendor\":\"openai\",\"version\":\"5.1\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/responses\"],\"family\":\"gpt-5.1\",\"tokenizer\":\"cl100k_base\",\"limits\":{},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}},{\"id\":\"gpt-5\",\"name\":\"GPT-5\",\"vendor\":\"openai\",\"version\":\"5\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/responses\"],\"family\":\"gpt-5\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_context_window_tokens\":272000,\"max_prompt_tokens\":272000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}},{\"id\":\"gpt-4.1\",\"name\":\"GPT-4.1\",\"vendor\":\"openai\",\"version\":\"4.1\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/responses\"],\"family\":\"gpt-4.1\",\"tokenizer\":\"cl100k_base\",\"limits\":{},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}},{\"id\":\"gpt-4.1-mini\",\"name\":\"GPT-4.1 mini\",\"vendor\":\"openai\",\"version\":\"mini\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/responses\"],\"family\":\"gpt-4.1-mini\",\"tokenizer\":\"cl100k_base\",\"limits\":{},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}}]"
+    },
+    {
+      "name": "drop-chat-completions-only",
+      "input": {
+        "data": [
+          {
+            "id": "chat-only",
+            "supported_endpoints": [
+              "/chat/completions"
+            ]
+          },
+          {
+            "id": "kept",
+            "supported_endpoints": [
+              "/v1/messages"
+            ]
+          },
+          {
+            "id": "chat-and-responses",
+            "supported_endpoints": [
+              "/chat/completions",
+              "/responses"
+            ]
+          }
+        ]
+      },
+      "expectedJson": "[{\"id\":\"kept\",\"name\":\"kept\",\"vendor\":\"anthropic\",\"version\":\"kept\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/v1/messages\"],\"family\":\"kept\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_output_tokens\":128000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}},{\"id\":\"chat-and-responses\",\"name\":\"chat-and-responses\",\"vendor\":\"anthropic\",\"version\":\"responses\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/responses\"],\"family\":\"chat-and-responses\",\"tokenizer\":\"cl100k_base\",\"limits\":{},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}}]"
+    },
+    {
+      "name": "drop-missing-and-malformed",
+      "input": {
+        "data": [
+          {
+            "id": "",
+            "supported_endpoints": [
+              "/v1/messages"
+            ]
+          },
+          {
+            "id": "no-endpoints",
+            "supported_endpoints": []
+          },
+          {
+            "id": "non-array",
+            "supported_endpoints": "/v1/messages"
+          },
+          {
+            "id": "mixed-endpoints",
+            "supported_endpoints": [
+              "/chat/completions",
+              42,
+              "/responses"
+            ]
+          }
+        ]
+      },
+      "expectedJson": "[{\"id\":\"mixed-endpoints\",\"name\":\"mixed-endpoints\",\"vendor\":\"anthropic\",\"version\":\"endpoints\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/responses\"],\"family\":\"mixed-endpoints\",\"tokenizer\":\"cl100k_base\",\"limits\":{},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}}]"
+    },
+    {
+      "name": "defaults-publisher-name-version",
+      "input": {
+        "data": [
+          {
+            "id": "gpt-4.1-2025",
+            "supported_endpoints": [
+              "/responses"
+            ]
+          }
+        ]
+      },
+      "expectedJson": "[{\"id\":\"gpt-4.1-2025\",\"name\":\"gpt-4.1-2025\",\"vendor\":\"anthropic\",\"version\":\"2025\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/responses\"],\"family\":\"gpt-4.1-2025\",\"tokenizer\":\"cl100k_base\",\"limits\":{},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}}]"
+    },
+    {
+      "name": "limits-and-reasoning",
+      "input": {
+        "data": [
+          {
+            "id": "claude-mixed",
+            "supported_endpoints": [
+              "/v1/messages",
+              "/responses"
+            ],
+            "capabilities": {
+              "limits": {
+                "max_context_window_tokens": 546000
+              },
+              "supports": {
+                "reasoning_effort": [
+                  "low",
+                  7,
+                  "high"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "expectedJson": "[{\"id\":\"claude-mixed\",\"name\":\"claude-mixed\",\"vendor\":\"anthropic\",\"version\":\"mixed\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/v1/messages\",\"/responses\"],\"family\":\"claude-mixed\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_output_tokens\":128000,\"max_context_window_tokens\":546000,\"max_prompt_tokens\":546000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true,\"reasoning_effort\":[\"low\",\"high\"]}}]"
+    },
+    {
+      "name": "empty-catalog-throws",
+      "input": {
+        "data": []
+      },
+      "expectedError": "M365 model catalog returned no /v1/messages or /responses models"
+    },
+    {
+      "name": "only-chat-throws",
+      "input": {
+        "data": [
+          {
+            "id": "chat-only",
+            "supported_endpoints": [
+              "/chat/completions"
+            ]
+          }
+        ]
+      },
+      "expectedError": "M365 model catalog returned no /v1/messages or /responses models"
+    }
+  ],
+  "staticFallback": {
+    "expectedJson": "[{\"id\":\"claude-opus-5.5\",\"name\":\"Claude Opus 5.5\",\"vendor\":\"anthropic\",\"version\":\"5.5\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/v1/messages\"],\"family\":\"claude-opus-5.5\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_output_tokens\":128000,\"max_context_window_tokens\":1000000,\"max_prompt_tokens\":1000000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}},{\"id\":\"claude-opus-5\",\"name\":\"Claude Opus 5\",\"vendor\":\"anthropic\",\"version\":\"5\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/v1/messages\"],\"family\":\"claude-opus-5\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_output_tokens\":128000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}},{\"id\":\"claude-sonnet-5.5\",\"name\":\"Claude Sonnet 5.5\",\"vendor\":\"anthropic\",\"version\":\"5.5\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/v1/messages\"],\"family\":\"claude-sonnet-5.5\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_output_tokens\":128000,\"max_context_window_tokens\":1000000,\"max_prompt_tokens\":1000000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}},{\"id\":\"claude-sonnet-5\",\"name\":\"Claude Sonnet 5\",\"vendor\":\"anthropic\",\"version\":\"5\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/v1/messages\"],\"family\":\"claude-sonnet-5\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_output_tokens\":128000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}},{\"id\":\"claude-haiku-5.5\",\"name\":\"Claude Haiku 5.5\",\"vendor\":\"anthropic\",\"version\":\"5.5\",\"preview\":false,\"model_picker_enabled\":true,\"supported_endpoints\":[\"/v1/messages\"],\"family\":\"claude-haiku-5.5\",\"tokenizer\":\"cl100k_base\",\"limits\":{\"max_output_tokens\":128000,\"max_context_window_tokens\":1000000,\"max_prompt_tokens\":1000000},\"supports\":{\"tool_calls\":true,\"parallel_tool_calls\":true,\"streaming\":true}}]"
+  },
+  "familyFallbacks": [
+    {
+      "id": "claude-opus-4.5",
+      "mapped": "claude-opus-5.5"
+    },
+    {
+      "id": "claude-opus-2025",
+      "mapped": "claude-opus-5.5"
+    },
+    {
+      "id": "claude-sonnet-4.5",
+      "mapped": "claude-sonnet-5.5"
+    },
+    {
+      "id": "claude-haiku-4.5",
+      "mapped": "claude-haiku-5.5"
+    },
+    {
+      "id": "gpt-4.1",
+      "mapped": null
+    },
+    {
+      "id": "gemini-2.5",
+      "mapped": null
+    }
+  ]
+}

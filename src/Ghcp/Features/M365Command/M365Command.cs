@@ -35,6 +35,7 @@ public static class M365Command
             var action = new Command(name, description);
             var authBackends = new Option<string?>("--auth-backends") { Description = "Ordered comma-separated broker names." };
             var account = new Option<string?>("--account") { Description = "Account username or home account ID." };
+            var mscAuthAccount = new Option<string?>("--msc-auth-account") { Description = "Explicit M365 broker account selector." };
             var json = new Option<bool>("--json") { Description = "Write JSON output." };
             if (acceptsBackends)
             {
@@ -45,21 +46,32 @@ public static class M365Command
             if (acceptsAccount)
             {
                 action.Options.Add(account);
+                action.Options.Add(mscAuthAccount);
             }
 
             action.SetAction(async (parsed, ct) =>
             {
-                M365BrokerOptions options = M365BrokerOptions.Default with
+                string? authBackendsFlag = acceptsBackends ? parsed.GetValue(authBackends) : null;
+                string? accountFlag = acceptsAccount ? parsed.GetValue(account) : null;
+                string? mscAuthAccountFlag = acceptsAccount ? parsed.GetValue(mscAuthAccount) : null;
+
+                M365BrokerOptions Compose(M365Config? config)
                 {
-                    AuthBackends = acceptsBackends
-                        ? parsed.GetValue(authBackends)?.Split(',') ?? M365BrokerOptions.Default.AuthBackends
-                        : M365BrokerOptions.Default.AuthBackends,
-                    MscAuthAccount = acceptsAccount ? parsed.GetValue(account) : null,
-                };
+                    IReadOnlyList<string> backends = authBackendsFlag?.Split(',')
+                        ?? config?.AuthBackends
+                        ?? M365BrokerOptions.Default.AuthBackends;
+                    return new M365BrokerOptions(
+                        backends,
+                        mscAuthAccountFlag,
+                        accountFlag ?? config?.Account,
+                        config?.Upn);
+                }
+
+                M365BrokerOptions flagOptions = Compose(null);
                 TextWriter consoleOut = output ?? Console.Out;
                 TextWriter consoleError = error ?? Console.Error;
                 bool asJson = parsed.GetValue(json);
-                if (options.Validate() is { } message)
+                if (flagOptions.Validate() is { } message)
                 {
                     consoleError.WriteLine("ghcp: " + message);
                     return 2;
@@ -67,13 +79,14 @@ public static class M365Command
 
                 if (credentialFactory is not null)
                 {
-                    return await RunAsync(name, credentialFactory(options), asJson, consoleOut, consoleError, ct);
+                    return await RunAsync(name, credentialFactory(flagOptions), asJson, consoleOut, consoleError, ct);
                 }
 
                 try
                 {
                     return await RunComposedAsync(
-                        options, resolvedEnvironment, configureSocketsHandler, configureServices,
+                        config => Compose(config),
+                        resolvedEnvironment, configureSocketsHandler, configureServices,
                         consoleOut, consoleError, name, asJson, ct);
                 }
                 catch (GhcpUsageException ex)
@@ -103,7 +116,7 @@ public static class M365Command
     }
 
     private static async Task<int> RunComposedAsync(
-        M365BrokerOptions options,
+        Func<M365Config?, M365BrokerOptions> composeOptions,
         IPlatformEnvironment environment,
         Action<SocketsHttpHandler>? configureSocketsHandler,
         Action<IServiceCollection>? configureServices,
@@ -134,6 +147,13 @@ public static class M365Command
         IWebProxy? proxy = resolved.UpstreamProxyMode.Value == UpstreamProxyMode.Environment
             ? EnvProxy.Create(environment)
             : null;
+        M365BrokerOptions options = composeOptions(resolved.File.M365);
+        if (options.Validate() is { } message)
+        {
+            consoleError.WriteLine("ghcp: " + message);
+            return 2;
+        }
+
         using UpstreamTrustAnchors? trustAnchors = await UpstreamTrustAnchors.LoadAsync(
             resolved.ExtraCaCertsPath.Value, resolved.ExtraCaCertsPathLabel, ct);
         CopilotHttpClientSetup.AddUpstreamClients(

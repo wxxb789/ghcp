@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "0b86e38b83dbf0c5b919c02a740a29572c58b871",
+  "command": "cd Q:/repos/ghcp-wt/g0019bcore && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/Ghcp.CodecTests/M365TargetGateTests/*\" --output detailed --report-trx --report-trx-filename g01.red.trx --results-directory docs/evidence/0019b-m365-target/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/M365TargetGate/M365TargetGatePolicy.cs",
+    "line": 29,
+    "old": "        return normalized is \"/\" or \"/health\" or \"/models\" or \"/v1/models\" or \"/dashboard\"",
+    "new": "        return normalized is \"/\" or \"/health\" or \"/models\" or \"/v1/models\" or \"/dashboard\" or \"/token\" or \"/usage\""
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/M365TargetGate/M365TargetGatePolicy.cs",
+    "line": 29
+  }
+}

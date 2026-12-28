@@ -61,6 +61,11 @@ internal sealed class M365BrokerChain(
         return await backend.InstallAsync(notice, ct);
     }
 
+    internal M365BackendInstallState GetInstallState() =>
+        registered.TryGetValue("msal", out IM365TokenBroker? backend)
+            ? backend.GetInstallState()
+            : M365BackendInstallState.NotApplicable;
+
     internal Task<M365BrokerResult<M365BrokerToken>> TokenAsync(
         M365BrokerOptions options, Func<string?> readPin, Action<string> pin, CancellationToken ct) =>
         RunAsync(options, PassKind.Silent, async (backend, cap, token) =>

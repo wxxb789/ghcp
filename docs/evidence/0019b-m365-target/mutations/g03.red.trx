@@ -1,0 +1,324 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="e83f2af7-97b3-43c4-876b-99e4dccbfbca" name="lhan@CPC-lhan-AWGGLB 2026-12-27 13:50:26.8421091" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T13:50:25.5870959Z" queuing="2026-12-27T13:50:25.5870959Z" start="2026-12-27T13:50:25.5870959Z" finish="2026-12-27T13:50:26.8426583Z" />
+  <TestSettings name="default" id="31b6e145-88ab-40a5-95ba-0ff411eca75e">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_13_50_26.8421091" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="a619a127-dd11-4df2-9a11-56868d0a10fd" testId="83ed092a-dd6a-8702-e94b-48bd81c37d4e" testName="NonInferencePathDoesNotReacquireUnavailableTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5315469" startTime="2026-12-27T13:50:25.8117858+00:00" endTime="2026-12-27T13:50:26.3433327+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a619a127-dd11-4df2-9a11-56868d0a10fd">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="420cc022-2270-4671-aec5-3375d53e8b14" testId="07cb82f1-84d0-c3ec-be22-4362f28273be" testName="UnavailableTargetStillUnavailableReturns503" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5315912" startTime="2026-12-27T13:50:25.8117404+00:00" endTime="2026-12-27T13:50:26.3433316+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="420cc022-2270-4671-aec5-3375d53e8b14">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ee5c20ef-6a6b-4642-9ab1-f5045f0b9dfc" testId="3f309d3e-026c-8847-194c-33b37c8c2412" testName="Ipv4MappedLoopbackPeerGets200" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5695894" startTime="2026-12-27T13:50:25.8117996+00:00" endTime="2026-12-27T13:50:26.3813890+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ee5c20ef-6a6b-4642-9ab1-f5045f0b9dfc">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ed97e34c-0280-4a58-9ebe-586171cafc98" testId="fa13077b-d3c4-bf8c-a101-32e0cda81c63" testName="Ipv6LoopbackPeerGets200" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5696713" startTime="2026-12-27T13:50:25.8117926+00:00" endTime="2026-12-27T13:50:26.3814639+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ed97e34c-0280-4a58-9ebe-586171cafc98">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c343f304-4764-4a2a-b161-4ea25683e631" testId="725cba90-f836-a7e1-69ff-ee19dbeaf630" testName="LoopbackPeerGets200" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5701802" startTime="2026-12-27T13:50:25.8117385+00:00" endTime="2026-12-27T13:50:26.3819187+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c343f304-4764-4a2a-b161-4ea25683e631">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2e5dca62-8c79-4d4e-8fcf-68d66162ed03" testId="94cf8ccb-1593-a474-5054-0289ab25c05f" testName="HostEndpointMapCoverageMatchesAllowlist" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5925354" startTime="2026-12-27T13:50:25.8118345+00:00" endTime="2026-12-27T13:50:26.4043699+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2e5dca62-8c79-4d4e-8fcf-68d66162ed03">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5edc3405-d98f-49ec-82aa-96fb352be284" testId="e64b226c-78b8-b335-f32b-949497958733" testName="AllowedNonInferenceRoutesPassWithoutAcquire" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5939360" startTime="2026-12-27T13:50:25.8116955+00:00" endTime="2026-12-27T13:50:26.4056315+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5edc3405-d98f-49ec-82aa-96fb352be284">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="aded0d1c-9083-40d5-a9d4-3719171bdb4c" testId="614c589c-aee8-5594-515c-1e47350440a8" testName="DecisionsAndEmbeddingsRefused400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6016787" startTime="2026-12-27T13:50:25.8117893+00:00" endTime="2026-12-27T13:50:26.4134680+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="aded0d1c-9083-40d5-a9d4-3719171bdb4c">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 400, because /decisions
+but found 404
+
+at Assert.That(status).IsEqualTo(400).Because("/decisions")</Message>
+          <StackTrace>   at Ghcp.HostTests.M365TargetGateRouteTests.DecisionsAndEmbeddingsRefused400(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 156
+   at Ghcp.HostTests.M365TargetGateRouteTests.DecisionsAndEmbeddingsRefused400(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 153
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="68e5abb6-4e81-4693-97b9-db5cdb32a609" testId="9e9692bb-e73a-03f7-2f7a-f0258e7fa536" testName="UnknownRouteRefused400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6014195" startTime="2026-12-27T13:50:25.8120565+00:00" endTime="2026-12-27T13:50:26.4134760+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="68e5abb6-4e81-4693-97b9-db5cdb32a609">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 400
+but found 404
+
+at Assert.That(status).IsEqualTo(400)</Message>
+          <StackTrace>   at Ghcp.HostTests.M365TargetGateRouteTests.UnknownRouteRefused400(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 169
+   at Ghcp.HostTests.M365TargetGateRouteTests.UnknownRouteRefused400(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 170
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ffb7dcef-6434-43af-89f9-7bb63218e3fe" testId="d6c2ec05-db09-cd9f-177d-095e508bf3f5" testName="BaseHostnameAnd127AliasUseM365Gate" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5115864" startTime="2026-12-27T13:50:25.9019153+00:00" endTime="2026-12-27T13:50:26.4135017+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ffb7dcef-6434-43af-89f9-7bb63218e3fe">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 403, because localhost: {"status":"ok","copilotToken":true,"modelsLoaded":true,"version":"0.1.0\u002B0b86e38b83dbf0c5b919c02a740a29572c58b871"}
+but found 200
+
+at Assert.That(status).IsEqualTo(403).Because("localhost: {"status":"ok","copilotToken":true,"modelsLoaded":true,"version":"0.1.0\u002B0b86e38b83dbf0c5b919c02a740a29572c58b871"}")</Message>
+          <StackTrace>   at Ghcp.HostTests.M365TargetGateRouteTests.BaseHostnameAnd127AliasUseM365Gate(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 349
+   at Ghcp.HostTests.M365TargetGateRouteTests.BaseHostnameAnd127AliasUseM365Gate(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 354
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b044d9b8-973e-4c78-9c1e-58cc28bc4aae" testId="3b07721e-f28c-f132-73a5-886c46b574b0" testName="NullPeerFailsClosed403" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6017071" startTime="2026-12-27T13:50:25.8117292+00:00" endTime="2026-12-27T13:50:26.4134363+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b044d9b8-973e-4c78-9c1e-58cc28bc4aae">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 403, because {"status":"ok","copilotToken":true,"modelsLoaded":true,"version":"0.1.0\u002B0b86e38b83dbf0c5b919c02a740a29572c58b871"}
+but found 200
+
+at Assert.That(status).IsEqualTo(403).Because("{"status":"ok","copilotToken":true,"modelsLoaded":true,"version":"0.1.0\u002B0b86e38b83dbf0c5b919c02a740a29572c58b871"}")</Message>
+          <StackTrace>   at Ghcp.HostTests.M365TargetGateRouteTests.AssertPeerAsync(IPAddress peer, CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 60
+   at Ghcp.HostTests.M365TargetGateRouteTests.AssertPeerAsync(IPAddress peer, CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 65
+   at Ghcp.HostTests.M365TargetGateRouteTests.NullPeerFailsClosed403(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 96
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="f7e84afe-1408-4605-b1b8-e51217542cea" testId="ac2059a6-f1ea-622f-d2f1-1255117aaeba" testName="NonLoopbackPeerGets403" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6018075" startTime="2026-12-27T13:50:25.8117202+00:00" endTime="2026-12-27T13:50:26.4135277+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f7e84afe-1408-4605-b1b8-e51217542cea">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 403, because {"status":"ok","copilotToken":true,"modelsLoaded":true,"version":"0.1.0\u002B0b86e38b83dbf0c5b919c02a740a29572c58b871"}
+but found 200
+
+at Assert.That(status).IsEqualTo(403).Because("{"status":"ok","copilotToken":true,"modelsLoaded":true,"version":"0.1.0\u002B0b86e38b83dbf0c5b919c02a740a29572c58b871"}")</Message>
+          <StackTrace>   at Ghcp.HostTests.M365TargetGateRouteTests.AssertPeerAsync(IPAddress peer, CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 60
+   at Ghcp.HostTests.M365TargetGateRouteTests.AssertPeerAsync(IPAddress peer, CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 65
+   at Ghcp.HostTests.M365TargetGateRouteTests.NonLoopbackPeerGets403(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 90
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2fb4c080-efc3-41e2-87c4-932663913683" testId="a0eefe7d-71c7-0095-3927-fa6e9319c2dc" testName="UsageRouteRefused400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6016090" startTime="2026-12-27T13:50:25.8118317+00:00" endTime="2026-12-27T13:50:26.4134407+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2fb4c080-efc3-41e2-87c4-932663913683">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 400
+but found 500
+
+at Assert.That(status).IsEqualTo(400)</Message>
+          <StackTrace>   at Ghcp.HostTests.M365TargetGateRouteTests.UsageRouteRefused400(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 119
+   at Ghcp.HostTests.M365TargetGateRouteTests.UsageRouteRefused400(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 120
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="09e20472-3570-48cc-bdbe-1eca07d47f29" testId="3b771216-ffe2-8763-1b11-d8baa51a5a73" testName="ResponsesResourceRoutesRefused400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6115561" startTime="2026-12-27T13:50:25.8118403+00:00" endTime="2026-12-27T13:50:26.4233964+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="09e20472-3570-48cc-bdbe-1eca07d47f29">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 400, because /responses/resp_1
+but found 200
+
+at Assert.That(status).IsEqualTo(400).Because("/responses/resp_1")</Message>
+          <StackTrace>   at Ghcp.HostTests.M365TargetGateRouteTests.ResponsesResourceRoutesRefused400(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 131
+   at Ghcp.HostTests.M365TargetGateRouteTests.ResponsesResourceRoutesRefused400(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 128
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a02c526e-d6e1-48e6-9ec4-f19c903e2975" testId="55b41119-8450-2499-7605-66a7632a5dbf" testName="TokenRouteRefused400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6016280" startTime="2026-12-27T13:50:25.8118297+00:00" endTime="2026-12-27T13:50:26.4134577+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a02c526e-d6e1-48e6-9ec4-f19c903e2975">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 400
+but found 200
+
+at Assert.That(status).IsEqualTo(400)</Message>
+          <StackTrace>   at Ghcp.HostTests.M365TargetGateRouteTests.TokenRouteRefused400(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 107
+   at Ghcp.HostTests.M365TargetGateRouteTests.TokenRouteRefused400(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 108
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="77d8bd1a-065f-4b65-a49a-214091ca9600" testId="eede0fef-ae0a-c32f-c4f7-7f88a4a16aea" testName="ChatCompletionsRefused400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6152087" startTime="2026-12-27T13:50:25.8117840+00:00" endTime="2026-12-27T13:50:26.4269927+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="77d8bd1a-065f-4b65-a49a-214091ca9600">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to contain "The Microsoft 365 target serves the Anthropic Messages endpoint and Responses creation only; use /v1/messages or /v1/responses."
+but received "{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":["model"],"message":"Invalid input: expected string, received undefined","code":"invalid_type","expected":"string"},{"path":["messages"],"message":"Invalid input: expected array, received undefined","code":"invalid_type","expected":"array"}]}}"
+
+at Assert.That(body).Contains(M365TargetGatePolicy.PathRefusalMessage)</Message>
+          <StackTrace>   at Ghcp.HostTests.M365TargetGateRouteTests.ChatCompletionsRefused400(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 145
+   at Ghcp.HostTests.M365TargetGateRouteTests.ChatCompletionsRefused400(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 145
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="21b2975c-e441-48cf-a0a4-9ac465d9764d" testId="a19f0fd3-0775-abcb-20ab-23ddd5a04910" testName="UnavailableTargetReacquiresOnceThenServes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6897617" startTime="2026-12-27T13:50:25.8117715+00:00" endTime="2026-12-27T13:50:26.5015332+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="21b2975c-e441-48cf-a0a4-9ac465d9764d">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9ec94a4e-19fe-4277-8210-f92230e1a5fd" testId="f7234fee-f79b-4659-6308-182986ceb5f3" testName="RefusalUsesPathErrorDialect" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6917729" startTime="2026-12-27T13:50:25.8117551+00:00" endTime="2026-12-27T13:50:26.5035280+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9ec94a4e-19fe-4277-8210-f92230e1a5fd">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 403
+but found 200
+
+at Assert.That(anthropicStatus).IsEqualTo(403)</Message>
+          <StackTrace>   at Ghcp.HostTests.M365TargetGateRouteTests.RefusalUsesPathErrorDialect(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 266
+   at Ghcp.HostTests.M365TargetGateRouteTests.RefusalUsesPathErrorDialect(CancellationToken ct) in /_/tests/Ghcp.HostTests/M365TargetGateRouteTests.cs:line 275
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="NonInferencePathDoesNotReacquireUnavailableTarget" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="83ed092a-dd6a-8702-e94b-48bd81c37d4e">
+      <Execution id="a619a127-dd11-4df2-9a11-56868d0a10fd" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="NonInferencePathDoesNotReacquireUnavailableTarget" />
+    </UnitTest>
+    <UnitTest name="UnavailableTargetStillUnavailableReturns503" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="07cb82f1-84d0-c3ec-be22-4362f28273be">
+      <Execution id="420cc022-2270-4671-aec5-3375d53e8b14" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="UnavailableTargetStillUnavailableReturns503" />
+    </UnitTest>
+    <UnitTest name="Ipv4MappedLoopbackPeerGets200" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="3f309d3e-026c-8847-194c-33b37c8c2412">
+      <Execution id="ee5c20ef-6a6b-4642-9ab1-f5045f0b9dfc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="Ipv4MappedLoopbackPeerGets200" />
+    </UnitTest>
+    <UnitTest name="Ipv6LoopbackPeerGets200" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="fa13077b-d3c4-bf8c-a101-32e0cda81c63">
+      <Execution id="ed97e34c-0280-4a58-9ebe-586171cafc98" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="Ipv6LoopbackPeerGets200" />
+    </UnitTest>
+    <UnitTest name="LoopbackPeerGets200" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="725cba90-f836-a7e1-69ff-ee19dbeaf630">
+      <Execution id="c343f304-4764-4a2a-b161-4ea25683e631" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="LoopbackPeerGets200" />
+    </UnitTest>
+    <UnitTest name="HostEndpointMapCoverageMatchesAllowlist" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="94cf8ccb-1593-a474-5054-0289ab25c05f">
+      <Execution id="2e5dca62-8c79-4d4e-8fcf-68d66162ed03" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="HostEndpointMapCoverageMatchesAllowlist" />
+    </UnitTest>
+    <UnitTest name="AllowedNonInferenceRoutesPassWithoutAcquire" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="e64b226c-78b8-b335-f32b-949497958733">
+      <Execution id="5edc3405-d98f-49ec-82aa-96fb352be284" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="AllowedNonInferenceRoutesPassWithoutAcquire" />
+    </UnitTest>
+    <UnitTest name="DecisionsAndEmbeddingsRefused400" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="614c589c-aee8-5594-515c-1e47350440a8">
+      <Execution id="aded0d1c-9083-40d5-a9d4-3719171bdb4c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="DecisionsAndEmbeddingsRefused400" />
+    </UnitTest>
+    <UnitTest name="UnknownRouteRefused400" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="9e9692bb-e73a-03f7-2f7a-f0258e7fa536">
+      <Execution id="68e5abb6-4e81-4693-97b9-db5cdb32a609" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="UnknownRouteRefused400" />
+    </UnitTest>
+    <UnitTest name="BaseHostnameAnd127AliasUseM365Gate" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="d6c2ec05-db09-cd9f-177d-095e508bf3f5">
+      <Execution id="ffb7dcef-6434-43af-89f9-7bb63218e3fe" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="BaseHostnameAnd127AliasUseM365Gate" />
+    </UnitTest>
+    <UnitTest name="NullPeerFailsClosed403" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="3b07721e-f28c-f132-73a5-886c46b574b0">
+      <Execution id="b044d9b8-973e-4c78-9c1e-58cc28bc4aae" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="NullPeerFailsClosed403" />
+    </UnitTest>
+    <UnitTest name="NonLoopbackPeerGets403" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="ac2059a6-f1ea-622f-d2f1-1255117aaeba">
+      <Execution id="f7e84afe-1408-4605-b1b8-e51217542cea" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="NonLoopbackPeerGets403" />
+    </UnitTest>
+    <UnitTest name="UsageRouteRefused400" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a0eefe7d-71c7-0095-3927-fa6e9319c2dc">
+      <Execution id="2fb4c080-efc3-41e2-87c4-932663913683" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="UsageRouteRefused400" />
+    </UnitTest>
+    <UnitTest name="ResponsesResourceRoutesRefused400" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="3b771216-ffe2-8763-1b11-d8baa51a5a73">
+      <Execution id="09e20472-3570-48cc-bdbe-1eca07d47f29" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="ResponsesResourceRoutesRefused400" />
+    </UnitTest>
+    <UnitTest name="TokenRouteRefused400" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="55b41119-8450-2499-7605-66a7632a5dbf">
+      <Execution id="a02c526e-d6e1-48e6-9ec4-f19c903e2975" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="TokenRouteRefused400" />
+    </UnitTest>
+    <UnitTest name="ChatCompletionsRefused400" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="eede0fef-ae0a-c32f-c4f7-7f88a4a16aea">
+      <Execution id="77d8bd1a-065f-4b65-a49a-214091ca9600" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="ChatCompletionsRefused400" />
+    </UnitTest>
+    <UnitTest name="UnavailableTargetReacquiresOnceThenServes" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a19f0fd3-0775-abcb-20ab-23ddd5a04910">
+      <Execution id="21b2975c-e441-48cf-a0a4-9ac465d9764d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="UnavailableTargetReacquiresOnceThenServes" />
+    </UnitTest>
+    <UnitTest name="RefusalUsesPathErrorDialect" storage="q:\repos\ghcp-wt\g0019bcore\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="f7234fee-f79b-4659-6308-182986ceb5f3">
+      <Execution id="9ec94a4e-19fe-4277-8210-f92230e1a5fd" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019bcore\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.M365TargetGateRouteTests" name="RefusalUsesPathErrorDialect" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="83ed092a-dd6a-8702-e94b-48bd81c37d4e" executionId="a619a127-dd11-4df2-9a11-56868d0a10fd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="07cb82f1-84d0-c3ec-be22-4362f28273be" executionId="420cc022-2270-4671-aec5-3375d53e8b14" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3f309d3e-026c-8847-194c-33b37c8c2412" executionId="ee5c20ef-6a6b-4642-9ab1-f5045f0b9dfc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fa13077b-d3c4-bf8c-a101-32e0cda81c63" executionId="ed97e34c-0280-4a58-9ebe-586171cafc98" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="725cba90-f836-a7e1-69ff-ee19dbeaf630" executionId="c343f304-4764-4a2a-b161-4ea25683e631" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="94cf8ccb-1593-a474-5054-0289ab25c05f" executionId="2e5dca62-8c79-4d4e-8fcf-68d66162ed03" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e64b226c-78b8-b335-f32b-949497958733" executionId="5edc3405-d98f-49ec-82aa-96fb352be284" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="614c589c-aee8-5594-515c-1e47350440a8" executionId="aded0d1c-9083-40d5-a9d4-3719171bdb4c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9e9692bb-e73a-03f7-2f7a-f0258e7fa536" executionId="68e5abb6-4e81-4693-97b9-db5cdb32a609" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d6c2ec05-db09-cd9f-177d-095e508bf3f5" executionId="ffb7dcef-6434-43af-89f9-7bb63218e3fe" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3b07721e-f28c-f132-73a5-886c46b574b0" executionId="b044d9b8-973e-4c78-9c1e-58cc28bc4aae" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ac2059a6-f1ea-622f-d2f1-1255117aaeba" executionId="f7e84afe-1408-4605-b1b8-e51217542cea" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a0eefe7d-71c7-0095-3927-fa6e9319c2dc" executionId="2fb4c080-efc3-41e2-87c4-932663913683" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3b771216-ffe2-8763-1b11-d8baa51a5a73" executionId="09e20472-3570-48cc-bdbe-1eca07d47f29" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="55b41119-8450-2499-7605-66a7632a5dbf" executionId="a02c526e-d6e1-48e6-9ec4-f19c903e2975" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="eede0fef-ae0a-c32f-c4f7-7f88a4a16aea" executionId="77d8bd1a-065f-4b65-a49a-214091ca9600" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a19f0fd3-0775-abcb-20ab-23ddd5a04910" executionId="21b2975c-e441-48cf-a0a4-9ac465d9764d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f7234fee-f79b-4659-6308-182986ceb5f3" executionId="9ec94a4e-19fe-4277-8210-f92230e1a5fd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="18" executed="18" passed="8" failed="10" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T13:50:26.8547543">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.HostTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

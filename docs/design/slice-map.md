@@ -186,15 +186,18 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `CopilotMessagesWire` | `AnthropicMessagesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
 | `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite`, `ModelRoutingPolicy` (`ModelGlob` for 0011b configured parameter filters) |
 | `ModelResolution` | `ModelCatalog`, `GhcpConfiguration` (family defaults) |
+| `ModelResolution` (0019b) | `M365Target` (Claude family fallbacks for the M365 target); the GitHub fallback selection is unchanged |
 | `ModelRoutingPolicy` (0011a) | `GhcpConfiguration` (`ModelRewrite` rules), `ModelCatalog`, `ModelResolution` (resolver + result); `ModelGlob` is reused by 0011b's configured parameter filters (`CopilotResponsesWire -> ModelRoutingPolicy`) |
 | `Hosting` | all slices for the endpoint map, the unknown-route fallback, the first-pipeline hostname-selection middleware, the process-wide `AccountRuntimeTable`/`AccountRuntimeAccessor`, the per-target dispatcher/rate-limiter factories passed to `AccountRouting`'s routed startup composition, and (0016a) correlation -> activity -> CORS pipeline ordering, the monitor handlers/`DashboardBehaviorInput`/`DashboardQuotaCache` wiring, `AccountRegistryAccessor`, and `AccountRegistryFactory` attachment for routed/migrated starts |
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `AccountRuntime`) |
-| `AccountRouting` (0013a) | `GhcpConfiguration`, `CopilotTokenExchange`, `ModelCatalog`, `UpstreamAdmission`, `RequestGuard` (`UpstreamDispatch` through the existing `Any -> UpstreamDispatch` row; `Hosting` supplies per-target dispatcher/limiter factories, so no `UpstreamRecovery` edge is needed); 0013b adds `GitHubEnterpriseDomain` (per-account GHE URLs/account-type promotion). `GenerativePipeline`, `ModelResolution` and `UsageStatus` reach the current runtime through the `Any -> AccountRouting` row |
+| `AccountRouting` (0013a) | `GhcpConfiguration`, `CopilotTokenExchange`, `ModelCatalog`, `UpstreamAdmission`, `RequestGuard` (`UpstreamDispatch` through the existing `Any -> UpstreamDispatch` row; `Hosting` supplies per-target dispatcher/limiter factories, so no `UpstreamRecovery` edge is needed); 0013b adds `GitHubEnterpriseDomain` (per-account GHE URLs/account-type promotion); 0019b adds `M365Target` and `M365BrokerCredential` (M365 runtime build, nullable GitHub token/API fields on `AccountRuntime`, descriptors and routed startup). `GenerativePipeline`, `ModelResolution` and `UsageStatus` reach the current runtime through the `Any -> AccountRouting` row |
+| `M365Target` (0019b) | `M365BrokerCredential` (credential entry point, throw-only `IUpstreamBearerSource`), `ModelCatalog` (`IModelCatalogSource` seam), `GhcpConfiguration` (`M365Config` endpoint/authBackends/account/upn binding); owns the endpoint allowlist/built-ins, typed catalog and static fallback, state/initializer, routed runtime and family rewrites |
+| `M365TargetGate` (0019b) | `AccountRouting` (`AccountRuntime`/accessor and `AccountTargetKind.M365`), `M365Target` (availability state and single-flight reinitialize); pure path/peer/dialect/bind policy plus the HTTP gate middleware |
 | `AccountRegistry` (0013b) | `GhcpConfiguration` (`ConfigFileStore`), `GitHubTokenStore` (read current account names in the routing journal; 0016b adds create-only write and remove-account operations), `AccountRouting` through the `Any -> AccountRouting` row (0016b adds `AccountRoutingUpdate` and rebase); 0016b owns the add/remove/default mutations, mutation serialization queue, in-journal publish/republish and bootstrap route backing. The `m365` methods are 0019c's |
 | `Dashboard*` | read-only snapshot types published by the slice they project (`AccountRegistry.GetSnapshot()`, `RequestActivityStore`, `ModelCatalog`, `CopilotUsage`/`CopilotBearerSource` status, admission queue snapshot) and `DashboardAccessGuard` base headers/error helpers. `DashboardOverview`/`DashboardRequests`/`DashboardModels`/`DashboardBehavior` stay read-only; `DashboardRefresh` and `DashboardContract` (0016c) own metadata refresh and the schema snapshots; `DashboardM365` and the M365 accounts/models/overview/refresh branches are 0019c's |
 | `DashboardAccounts` (0016b) | `AccountRegistry` (list snapshot, mutations, bootstrap), `DashboardOverview` (`DashboardQuotaCache`, `DashboardGithubHealth`/`DashboardCopilotHealth`/`DashboardQuota`), `DashboardAccessGuard` (base headers, error responses, endpoint filter); `DashboardAccountHealthProjection` reuses the 0016a health projection and `GitHubDeviceFlow` through `Hosting`'s `IAccountAuthenticationFlow` adapter |
 | Any slice | `Platform` interfaces (never implementations) |
-| `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog` |
+| `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog`; 0019b adds `M365Target` (`--upstream m365` settings), `M365TargetGate` (bind/warning policy), `M365BrokerCredential` (`--msc-auth-account`/config options) |
 | `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth); `CopilotRequestHeaders` (editor-version fallback constant); `AccountRegistry` (journal recovery and migration bootstrap, 0013b; registry attachment, 0016a); `GitHubEnterpriseDomain` (0013b) |
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
 | `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `UpstreamProxyFromEnv`; `GitHubEnterpriseDomain` (0013b) |
@@ -246,6 +249,12 @@ a valid list is accepted, and every backend reports `Unavailable` with "M365 req
 than one backend. Install, status, `ghcp m365 install`, the dashboard and `debug` all go through
 `IM365TokenBroker` members (`GetInstallState`, `InstallAsync`), so nothing names a concrete backend type
 outside `PlatformRegistration`. Test projects are exempt from that naming rule.
+
+The M365 header profile lives in `CopilotRequestHeaders` (`M365Headers`, selected by
+`UpstreamBearer.Profile = UpstreamHeaderProfile.M365` in `UpstreamDispatcher`), and
+`ModelCatalog` exposes the target-neutral `IModelCatalogSource` seam (`GitHubModelCatalogSource` for
+GitHub, `M365Catalog` for the M365 gateway). `AccountRuntime` carries nullable GitHub token/API-base
+fields and the optional `M365TargetState`; M365 targets never populate GitHub identity fields.
 
 **Chain rules.**
 1. One pass per call: every configured backend is tried at most once, in configured order. There is no

@@ -48,6 +48,9 @@ public sealed partial class UpstreamDispatcher
     public UpstreamTimeoutPolicy CreateTimeout(CancellationToken cancellationToken) =>
         new(_clock, _upstreamTimeout, cancellationToken);
 
+    public UpstreamTimeoutPolicy CreateTimeout(TimeSpan timeout, CancellationToken cancellationToken) =>
+        new(_clock, timeout, cancellationToken);
+
     public UpstreamRecoveryRecord CreateRecovery(string? sourceModel, List<string>? effects = null)
     {
         var record = new UpstreamRecoveryRecord(sourceModel, _policy.MaxRetries, effects)
@@ -752,7 +755,15 @@ public sealed partial class UpstreamDispatcher
         }
 
         CopilotHttpVersion.Apply(request);
-        CopilotHeaders.Apply(request, bearer.Token, _editorVersion, requestId, attempt.ApiVersion, attempt.Headers);
+        if (bearer.Profile == UpstreamHeaderProfile.M365)
+        {
+            M365Headers.Apply(request, bearer.Token, attempt.Headers);
+        }
+        else
+        {
+            CopilotHeaders.Apply(request, bearer.Token, _editorVersion, requestId, attempt.ApiVersion, attempt.Headers);
+        }
+
         HttpClient client = _httpClientFactory.CreateClient(CopilotHttpClientSetup.ClientName);
         cancellationToken.ThrowIfCancellationRequested();
         if (IsExpired(recovery))

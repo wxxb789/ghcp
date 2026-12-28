@@ -1,0 +1,14 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "inputs": [
+    "goals/0019b-m365-target.md",
+    "docs/evidence/0019b-m365-target.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0019b-m365-target/probes/generators.check.json",
+      "sha256": "2b106fb4e745237e475d5f7ac00783b4070cb480bfa60f6c836666897e391ad2"
+    }
+  ]
+}

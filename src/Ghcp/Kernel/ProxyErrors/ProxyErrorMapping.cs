@@ -56,6 +56,14 @@ public static class ProxyErrorMapping
             return new ProxyError(ProxyErrorKind.Internal, 500, MissingTokenMessage);
         }
 
+        if (exception is UpstreamTargetUnavailableException unavailable)
+        {
+            return new ProxyError(
+                ProxyErrorKind.LocalRefusal,
+                503,
+                $"The Microsoft 365 target is unavailable: {unavailable.Cause}");
+        }
+
         if (exception is BadHttpRequestException badRequest)
         {
             return ProxyError.InvalidRequest(badRequest.StatusCode, badRequest.Message);

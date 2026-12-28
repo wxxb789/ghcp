@@ -1,0 +1,107 @@
+[
+  {
+    "area": "M365 headers",
+    "entry": "src/Ghcp/Features/CopilotRequestHeaders/M365Headers.cs:<anthropic-version> — send 2026-10-21 instead of 2023-06-01",
+    "id": "a01",
+    "proof": "Ghcp.CodecTests.M365HeaderTests.MessagesHeadersCarryAnthropicVersionFallback",
+    "result": "caught"
+  },
+  {
+    "area": "M365 headers",
+    "entry": "src/Ghcp/Features/CopilotRequestHeaders/M365Headers.cs:<X-Llm-Api-Version> — send 2025-10-16 instead of 2026-10-16",
+    "id": "a02",
+    "proof": "Ghcp.CodecTests.M365HeaderTests.CarriesXllmApiVersionFallback",
+    "result": "caught"
+  },
+  {
+    "area": "M365 headers",
+    "entry": "src/Ghcp/Features/CopilotRequestHeaders/M365Headers.cs:<overlay filter> — allow the Copilot X-Initiator overlay through",
+    "id": "a03",
+    "proof": "Ghcp.CodecTests.M365HeaderTests.OnlyAnthropicBetaPlanHeaderIsOverlaid",
+    "result": "caught"
+  },
+  {
+    "area": "M365 catalog",
+    "entry": "src/Ghcp/Features/M365Target/M365Catalog.cs:<served endpoint filter> — retain /chat/completions entries instead of dropping",
+    "id": "a04",
+    "proof": "Ghcp.CodecTests.M365CatalogTests.DropsEntriesWithoutServedEndpoint",
+    "result": "caught"
+  },
+  {
+    "area": "Credential bound",
+    "entry": "src/Ghcp/Features/M365BrokerCredential/M365BrokerCredential.cs:<400 bound> — truncate to 300 or start mid-hint so the full hint is lost",
+    "id": "b01",
+    "proof": "Ghcp.HostTests.M365TargetCredentialAdapterTests.UnavailableCauseIsBoundedTo400KeepingFullHint",
+    "result": "caught"
+  },
+  {
+    "area": "Credential 401",
+    "entry": "src/Ghcp/Features/M365BrokerCredential/M365BrokerCredential.cs:<RefreshAfterUnauthorizedAsync> — return the cached token instead of null, replaying the 401",
+    "id": "b02",
+    "proof": "Ghcp.HostTests.M365TargetTrafficTests.M365Upstream401IsReturnedWithoutReacquireOrReplay",
+    "result": "caught"
+  },
+  {
+    "area": "Credential ApiBase",
+    "entry": "src/Ghcp/Features/M365BrokerCredential/M365BrokerCredential.cs:<ApiBase> — use the default endpoint instead of the selected endpoint",
+    "id": "b03",
+    "proof": "Ghcp.HostTests.M365TargetCredentialAdapterTests.ApiBaseIsTheSelectedEndpoint",
+    "result": "caught"
+  },
+  {
+    "area": "Credential repin",
+    "entry": "src/Ghcp/Features/M365BrokerCredential/M365BrokerCredential.cs:51 — negate the selector condition (options.Selector != next.Selector / username-only) so identity/flight are not reset",
+    "id": "b04",
+    "proof": "Ghcp.HostTests.M365TargetCredentialAdapterTests.SelectorChangeUpdatesOptionsAndRepins",
+    "result": "caught"
+  },
+  {
+    "area": "Gate path",
+    "entry": "src/Ghcp/Features/M365TargetGate/M365TargetGatePolicy.cs:<token/usage refusal> — add /token or /usage to the allowlist",
+    "id": "g01",
+    "proof": "Ghcp.CodecTests.M365TargetGateTests.RejectsTokenAndUsage",
+    "result": "caught"
+  },
+  {
+    "area": "Gate resources",
+    "entry": "src/Ghcp/Features/M365TargetGate/M365TargetGatePolicy.cs:<responses match> — accept /responses/* resource paths as inference",
+    "id": "g02",
+    "proof": "Ghcp.CodecTests.M365TargetGateTests.RejectsResponsesResources",
+    "result": "caught"
+  },
+  {
+    "area": "Gate peer",
+    "entry": "src/Ghcp/Features/M365TargetGate/M365TargetGateMiddleware.cs:<peer check> — skip the loopback peer check",
+    "id": "g03",
+    "proof": "Ghcp.HostTests.M365TargetGateRouteTests.NonLoopbackPeerGets403",
+    "result": "caught"
+  },
+  {
+    "area": "Gate reacquire",
+    "entry": "src/Ghcp/Features/M365TargetGate/M365TargetGateMiddleware.cs:<unavailable acquire> — return 503 without attempting initialization",
+    "id": "g04",
+    "proof": "Ghcp.HostTests.M365TargetGateRouteTests.UnavailableTargetReacquiresOnceThenServes",
+    "result": "caught"
+  },
+  {
+    "area": "Gate bind",
+    "entry": "src/Ghcp/Features/M365TargetGate/M365TargetGateBind.cs:<loopbackOnly> — bind the configured --host in M365-only mode",
+    "id": "g05",
+    "proof": "Ghcp.HostTests.M365TargetStartTests.M365OnlyBindIgnoresNonLoopbackHostWithWarning",
+    "result": "caught"
+  },
+  {
+    "area": "Routing startup",
+    "entry": "src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:<M365 continue> — replace the continue; in the new if (kind == AccountTargetKind.M365) branch of Prepare with throw new InvalidOperationException(\"accountRouting target \\\"m365\\\" is not available until Goal 0019b.\");",
+    "id": "r01",
+    "proof": "Ghcp.HostTests.AccountRoutingRouteTests.ExplicitRoutingAcceptsM365Target",
+    "result": "caught"
+  },
+  {
+    "area": "Config applied flag",
+    "entry": "src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:115 — set m365 AppliedInThisBuild back to false, which makes DescribePendingKeys list m365 and fails the proof's pending-key assertion",
+    "id": "r02",
+    "proof": "Ghcp.CodecTests.M365ConfigurationTests.ValidObjectKeepsUnknownSubKeysAndDeduplicatesEndpoints",
+    "result": "caught"
+  }
+]

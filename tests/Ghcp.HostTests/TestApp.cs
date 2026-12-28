@@ -34,6 +34,8 @@ public sealed class TestApp : IAsyncDisposable
 
     public IServiceProvider Services => _graph.Services;
 
+    public WebApplication Graph => _graph;
+
     public string ScenariosDirectory { get; }
 
     public MockStreamGate Gate { get; }

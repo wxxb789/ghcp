@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "0b86e38b83dbf0c5b919c02a740a29572c58b871",
+  "command": "cd Q:/repos/ghcp-wt/g0019bcore && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/Ghcp.CodecTests/M365ConfigurationTests/*\" --output detailed --report-trx --report-trx-filename r02.red.trx --results-directory docs/evidence/0019b-m365-target/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs",
+    "line": 117,
+    "old": "        new(\"m365\", \"0019b\", true, ParseM365),",
+    "new": "        new(\"m365\", \"0019b\", false, ParseM365),"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs",
+    "line": 117
+  }
+}

@@ -168,6 +168,17 @@ New guards and test tools follow the same parser rule.
   directory with schema-2 mutation descriptors and red/green TRX logs, `probes/` (count-threshold
   and mutation-plan parsers, the pinned `account-cases.json` oracle generator and
   `check-generators`), `count-thresholds.json` and base-red artifacts.
+- Goal 0019b adds two smoke checks in `.harness/SmokeM365.fs` (called once from `Smoke.fs` after
+  `SmokeDashboardAccounts.run`, loaded after `SmokeDashboardAccounts.fs` and before `Smoke.fs` in
+  `.harness/Ghcp.Harness.fsproj` and `.harness/All.fsx`): `Goal 0019b m365 config validation`
+  asserts invalid `m365.authBackends` values (duplicate, unknown, empty, wrong type) exit 1 with
+  `config.json m365 is invalid` without touching WAM on every RID; `Goal 0019b m365 routing gate
+  and bind` (non-Windows RIDs; Windows omits it) starts `--upstream m365` with a non-loopback-looking
+  `--host`, checks the loopback bind warning and no exposure warning, `GET /health` 200, `POST
+  /v1/messages` 503 `M365 requires the Windows token broker` in Anthropic dialect, `POST /responses`
+  503 in OpenAI dialect, and 400 refusals for `/responses/resp_1`, `/token` and `/usage`. The tier-1
+  matrix adds `trx-counts --capture --trx artifacts/counts/0019b --thresholds
+  docs/evidence/0019b-m365-target/count-thresholds.json` after the 0016b capture step.
 - `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
 - Goal 0004c smoke adds two loopback cases: S1 succeeds over HTTPS only with the matching CA
   bundle, and succeeds over SOCKS5 with method 2 while the credentials remain absent from the

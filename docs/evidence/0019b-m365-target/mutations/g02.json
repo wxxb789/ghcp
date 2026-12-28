@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "0b86e38b83dbf0c5b919c02a740a29572c58b871",
+  "command": "cd Q:/repos/ghcp-wt/g0019bcore && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/Ghcp.CodecTests/M365TargetGateTests/*\" --output detailed --report-trx --report-trx-filename g02.red.trx --results-directory docs/evidence/0019b-m365-target/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/M365TargetGate/M365TargetGatePolicy.cs",
+    "line": 24,
+    "old": "        NormalizePath(path) is \"/v1/messages\" or \"/v1/messages/count_tokens\" or \"/responses\" or \"/v1/responses\";",
+    "new": "        NormalizePath(path) is \"/v1/messages\" or \"/v1/messages/count_tokens\" or \"/responses\" or \"/v1/responses\" || NormalizePath(path).StartsWith(\"/responses/\", StringComparison.Ordinal) || NormalizePath(path).StartsWith(\"/v1/responses/\", StringComparison.Ordinal);"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/M365TargetGate/M365TargetGatePolicy.cs",
+    "line": 24
+  }
+}

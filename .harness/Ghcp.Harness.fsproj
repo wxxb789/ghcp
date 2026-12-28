@@ -91,6 +91,7 @@
     <Compile Include="SmokeCrossWireFallback.fs" />
     <Compile Include="SmokeObservability.fs" />
     <Compile Include="SmokeDashboardAccounts.fs" />
+    <Compile Include="SmokeM365.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />
     <Compile Include="BenchMacro.fs" />

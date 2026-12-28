@@ -205,6 +205,13 @@ and replaces the file.
     chosen by `Accept-Encoding`.
 - M365 target gates: path allowlist (Messages family, Responses create, `/`, `/health`, `/models`,
   `/dashboard*`). `/token`, `/usage` and Responses resources are refused.
+- Goal 0019b implements the M365 gates and bind: `M365TargetGate` refuses non-loopback peers (403),
+  disallowed paths (400) and an unavailable target's inference paths (503 after one single-flight
+  reacquire), using the path's error dialect; an M365-only process ignores a non-loopback `--host`
+  and binds `127.0.0.1` with the exact warning. The M365 credential keeps tokens in memory only,
+  `M365TargetState` stores no token, and bounded causes redact Bearer/JWT values (never logged or
+  persisted); no M365 token is written to `config.json` or credentials and `--show-token` does not
+  apply to it.
 - Hostname routing rejects unknown or invalid `Host` values with 421 before any route, guard, body read
   or upstream work, which also defeats DNS rebinding. Only the request `Host` authority participates:
   `X-Forwarded-Host`, `Forwarded`, `X-Original-Host` and `X-Host` are ignored. The selection input is

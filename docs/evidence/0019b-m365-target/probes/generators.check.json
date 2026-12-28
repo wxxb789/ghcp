@@ -1,0 +1,127 @@
+[
+  {
+    "file": "generate-m365-oracle.ts",
+    "kind": "reference",
+    "sha256": "11dfddcf912301d929a9bb7fd462040696219c57f7d666f4358c2e734fb600e2",
+    "imports": [
+      "./oracle-run",
+      "bun",
+      "ghc-proxy/src/clients/m365-upstream.ts",
+      "ghc-proxy/src/lib/m365-endpoints.ts"
+    ],
+    "calls": [
+      "Array.isArray",
+      "Error",
+      "JSON.stringify",
+      "Object.entries",
+      "addCase",
+      "build.onLoad",
+      "build.onResolve",
+      "catalogCases.push",
+      "entry",
+      "familyIds.map",
+      "models.map",
+      "oracle",
+      "plugin",
+      "project",
+      "run.finish",
+      "run.ghcProxy",
+      "run.json",
+      "upstream.m365FallbackFor",
+      "upstream.m365Headers",
+      "upstream.normalizeM365Catalog"
+    ],
+    "inputs": []
+  },
+  {
+    "file": "parse-count-thresholds.ts",
+    "kind": "markdown",
+    "sha256": "d9417e98741342487fde94a914cacdc7494aaae298a32047ab7f036dc5cd987d",
+    "imports": [
+      "./oracle-run",
+      "mdast-util-from-markdown",
+      "mdast-util-gfm",
+      "micromark-extension-gfm",
+      "node:fs"
+    ],
+    "calls": [
+      "Error",
+      "Number.isInteger",
+      "Number.parseInt",
+      "found.push",
+      "fromMarkdown",
+      "gfm",
+      "gfmFromMarkdown",
+      "name.trim",
+      "oracle",
+      "parse",
+      "project.trim",
+      "readFileSync",
+      "rows.map",
+      "run.finish",
+      "run.json",
+      "run.module",
+      "tablesIn",
+      "threshold.replaceAll"
+    ],
+    "inputs": [
+      "docs/evidence/0019b-m365-target.md",
+      "goals/0019b-m365-target.md"
+    ]
+  },
+  {
+    "file": "parse-mutation-plan.ts",
+    "kind": "markdown",
+    "sha256": "730b135f168db2921ab6147114996b9ca5e4c6fa3699e39ff50fd1ce74b49ac8",
+    "imports": [
+      "./oracle-run",
+      "mdast-util-from-markdown",
+      "mdast-util-gfm",
+      "micromark-extension-gfm",
+      "node:fs",
+      "node:path"
+    ],
+    "calls": [
+      "Error",
+      "Map",
+      "blocks.push",
+      "cell.trim",
+      "children.findIndex",
+      "children.slice",
+      "deriveResult",
+      "evidenceTableCandidates.filter",
+      "existsSync",
+      "found.push",
+      "fromMarkdown",
+      "gfm",
+      "gfmFromMarkdown",
+      "hasLog",
+      "heads.every",
+      "link.includes",
+      "links.push",
+      "nodes.forEach",
+      "oracle",
+      "parse",
+      "planned.map",
+      "planned.push",
+      "planned.some",
+      "readFileSync",
+      "recorded.get",
+      "recorded.has",
+      "recorded.keys",
+      "recorded.set",
+      "resolve",
+      "run.finish",
+      "run.json",
+      "run.module",
+      "section",
+      "tablesIn",
+      "textOf",
+      "walk"
+    ],
+    "inputs": [
+      "docs/evidence/0019b-m365-target.md",
+      "goals/0019b-m365-target.md"
+    ]
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "0b86e38b83dbf0c5b919c02a740a29572c58b871",
+  "command": "cd Q:/repos/ghcp-wt/g0019bcore && dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/Ghcp.HostTests/M365TargetStartTests/*\" --output detailed --report-trx --report-trx-filename g05.red.trx --results-directory docs/evidence/0019b-m365-target/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/M365TargetGate/M365TargetGateBind.cs",
+    "line": 38,
+    "old": "        if (loopbackOnly)",
+    "new": "        if (!loopbackOnly)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/M365TargetGate/M365TargetGateBind.cs",
+    "line": 38
+  }
+}

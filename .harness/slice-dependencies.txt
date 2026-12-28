@@ -118,3 +118,14 @@ DashboardAccounts -> AccountRegistry
 DashboardAccounts -> DashboardOverview
 DashboardAccounts -> DashboardAccessGuard
 AccountRegistry -> GitHubEnterpriseDomain
+AccountRouting -> M365Target
+AccountRouting -> M365BrokerCredential
+M365Target -> M365BrokerCredential
+M365Target -> ModelCatalog
+M365Target -> GhcpConfiguration
+ModelResolution -> M365Target
+M365TargetGate -> AccountRouting
+M365TargetGate -> M365Target
+StartCommand -> M365Target
+StartCommand -> M365TargetGate
+StartCommand -> M365BrokerCredential

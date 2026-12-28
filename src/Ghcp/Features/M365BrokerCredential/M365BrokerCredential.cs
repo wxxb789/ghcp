@@ -1,15 +1,19 @@
+using Ghcp.Kernel.UpstreamCredentials;
 using Ghcp.Platform;
 using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.M365BrokerCredential;
 
-public sealed partial class M365BrokerCredential : IDisposable
+public sealed partial class M365BrokerCredential : IUpstreamBearerSource, IDisposable
 {
+    private const int UnavailableCauseLimit = 400;
+    private static readonly Uri DefaultEndpoint = new("https://loki.delve.office.com/api/v1/llmapi", UriKind.Absolute);
     private static readonly TimeSpan RefreshSkew = TimeSpan.FromMinutes(5);
     private readonly object sync = new();
     private readonly M365BrokerChain chain;
     private readonly TimeProvider time;
     private M365BrokerOptions options;
+    private Uri endpoint;
     private Identity identity = new();
     private Flight? flight;
 
@@ -19,6 +23,7 @@ public sealed partial class M365BrokerCredential : IDisposable
     {
         this.options = options.Snapshot();
         this.time = time;
+        this.endpoint = DefaultEndpoint;
         Action<string>? installNotice = logger is null && notice is null
             ? null
             : text =>
@@ -41,7 +46,65 @@ public sealed partial class M365BrokerCredential : IDisposable
         new(services.GetServices<IM365TokenBroker>(), options, services.GetRequiredService<TimeProvider>(),
             logger: services.GetService<ILogger<M365BrokerCredential>>(), stopping: stopping, notice: notice);
 
-    public void Dispose() => chain.Dispose();
+    public void Dispose()
+    {
+        lock (sync)
+        {
+            flight?.Cancel();
+        }
+
+        chain.Dispose();
+    }
+
+    public Uri ApiBase => endpoint;
+
+    public string? CurrentToken
+    {
+        get
+        {
+            lock (sync)
+            {
+                return identity.Token?.Value;
+            }
+        }
+    }
+
+    public void SetEndpoint(Uri selected)
+    {
+        ArgumentNullException.ThrowIfNull(selected);
+        if (!selected.IsAbsoluteUri)
+        {
+            throw new ArgumentException("M365 endpoint must be absolute.", nameof(selected));
+        }
+
+        lock (sync)
+        {
+            endpoint = selected;
+        }
+    }
+
+    public async ValueTask<UpstreamBearer> GetBearerAsync(CancellationToken cancellationToken)
+    {
+        M365BrokerResult<M365BrokerToken> result = await TokenAsync(cancellationToken);
+        if (result.Value is { } token)
+        {
+            return new UpstreamBearer(endpoint, token.Value, token.ExpiresAt, UpstreamHeaderProfile.M365);
+        }
+
+        string cause = result.Failure?.Cause ?? "the selected account could not obtain a gateway token; pick another account";
+        cause = M365FailureText.Bound(cause);
+        if (cause.Length > UnavailableCauseLimit)
+        {
+            cause = cause[..UnavailableCauseLimit];
+        }
+
+        throw new UpstreamTargetUnavailableException(cause);
+    }
+
+    public ValueTask<UpstreamBearer?> RefreshAfterUnauthorizedAsync(CancellationToken cancellationToken) =>
+        ValueTask.FromResult<UpstreamBearer?>(null);
+
+    public M365BackendInstallState GetInstallState() => chain.GetInstallState();
 
     public void UpdateOptions(M365BrokerOptions replacement)
     {
