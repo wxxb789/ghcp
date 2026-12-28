@@ -490,7 +490,7 @@ jobs:
       - name: Gate tests
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx gate --group tests --check test --check test-egress
+        run: dotnet fsi build.fsx gate --group tests --check test --check test-egress --skip-restore-preflight
       - name: Derive filtered test counts from Gate TRX
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -576,7 +576,7 @@ jobs:
       - name: NativeAOT coded tests
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx gate --group tests --check test-aot
+        run: dotnet fsi build.fsx gate --group tests --check test-aot --skip-restore-preflight
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
