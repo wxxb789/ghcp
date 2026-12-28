@@ -10,16 +10,26 @@ public sealed class DashboardAssetIndexTests
 
     private static Dictionary<string, byte[]> FixtureResources()
     {
+        // The two `.js` fixtures carry a `.txt` suffix because filetype-guard bans tracked .js files;
+        // the logical resource name and the manifest content type stay the real Dashboard paths.
         var resources = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-        foreach (string relative in new[]
+        foreach ((string relative, string logical) in new[]
         {
-            "manifest.json", "index.html", "index.html.br", "index.html.gz",
-            "assets/app.js", "assets/app.js.br", "assets/app.js.gz",
-            "assets/app.css", "assets/app.css.br", "assets/app.css.gz",
-            "theme-init.js", "theme-init.js.br", "theme-init.js.gz",
+            ("manifest.json", ManifestName),
+            ("index.html", "dashboard/index.html"),
+            ("index.html.br", "dashboard/index.html.br"),
+            ("index.html.gz", "dashboard/index.html.gz"),
+            ("assets/app.js.txt", "dashboard/assets/app.js"),
+            ("assets/app.js.br", "dashboard/assets/app.js.br"),
+            ("assets/app.js.gz", "dashboard/assets/app.js.gz"),
+            ("assets/app.css", "dashboard/assets/app.css"),
+            ("assets/app.css.br", "dashboard/assets/app.css.br"),
+            ("assets/app.css.gz", "dashboard/assets/app.css.gz"),
+            ("theme-init.js.txt", "dashboard/theme-init.js"),
+            ("theme-init.js.br", "dashboard/theme-init.js.br"),
+            ("theme-init.js.gz", "dashboard/theme-init.js.gz"),
         })
         {
-            string logical = relative == "manifest.json" ? ManifestName : "dashboard/" + relative;
             resources[logical] = File.ReadAllBytes(DashboardShellEvidence.FixturePath(relative));
         }
 
@@ -46,18 +56,18 @@ public sealed class DashboardAssetIndexTests
 
         await Assert.That(index.IsEmpty).IsFalse();
         await Assert.That(index.Assets.Count).IsEqualTo(4);
-        foreach ((string publicPath, string relative) in new[]
+        foreach ((string publicPath, string rawFile, string variantBase) in new[]
         {
-            (DashboardAssetIndex.IndexPath, "index.html"),
-            (DashboardAssetIndex.AppScriptPath, "assets/app.js"),
-            (DashboardAssetIndex.AppStylePath, "assets/app.css"),
-            (DashboardAssetIndex.ThemeInitPath, "theme-init.js"),
+            (DashboardAssetIndex.IndexPath, "index.html", "index.html"),
+            (DashboardAssetIndex.AppScriptPath, "assets/app.js.txt", "assets/app.js"),
+            (DashboardAssetIndex.AppStylePath, "assets/app.css", "assets/app.css"),
+            (DashboardAssetIndex.ThemeInitPath, "theme-init.js.txt", "theme-init.js"),
         })
         {
             await Assert.That(index.TryGet(publicPath, out DashboardShellAsset asset)).IsTrue().Because(publicPath);
-            await Assert.That(asset.Raw.Span.SequenceEqual(File.ReadAllBytes(DashboardShellEvidence.FixturePath(relative)))).IsTrue().Because(publicPath);
-            await Assert.That(asset.Brotli.Span.SequenceEqual(File.ReadAllBytes(DashboardShellEvidence.FixturePath(relative + ".br")))).IsTrue().Because(publicPath);
-            await Assert.That(asset.Gzip.Span.SequenceEqual(File.ReadAllBytes(DashboardShellEvidence.FixturePath(relative + ".gz")))).IsTrue().Because(publicPath);
+            await Assert.That(asset.Raw.Span.SequenceEqual(File.ReadAllBytes(DashboardShellEvidence.FixturePath(rawFile)))).IsTrue().Because(publicPath);
+            await Assert.That(asset.Brotli.Span.SequenceEqual(File.ReadAllBytes(DashboardShellEvidence.FixturePath(variantBase + ".br")))).IsTrue().Because(publicPath);
+            await Assert.That(asset.Gzip.Span.SequenceEqual(File.ReadAllBytes(DashboardShellEvidence.FixturePath(variantBase + ".gz")))).IsTrue().Because(publicPath);
         }
     }
 

@@ -10,11 +10,14 @@ module Ui =
     open System.Text.Json
 
     // The 0017a embedded set, in the fixed order the manifest and the C# index use.
-    let private files: (string * string * string) list =
-        [ "/dashboard/index.html", "index.html", "text/html; charset=utf-8"
-          "/dashboard/assets/app.js", "assets/app.js", "text/javascript; charset=utf-8"
-          "/dashboard/assets/app.css", "assets/app.css", "text/css; charset=utf-8"
-          "/dashboard/theme-init.js", "theme-init.js", "text/javascript; charset=utf-8" ]
+    // Public path, relative segments (combined with the host separator) and content type.
+    let private files: (string * string list * string) list =
+        [ "/dashboard/index.html", [ "index.html" ], "text/html; charset=utf-8"
+          "/dashboard/assets/app.js", [ "assets"; "app.js" ], "text/javascript; charset=utf-8"
+          "/dashboard/assets/app.css", [ "assets"; "app.css" ], "text/css; charset=utf-8"
+          "/dashboard/theme-init.js", [ "theme-init.js" ], "text/javascript; charset=utf-8" ]
+
+    let private relativePath (segments: string list) : string = Path.Combine(Array.ofList segments)
 
     let jsSoftLimit = 58_200
     let jsHardLimit = 60_500
@@ -54,7 +57,7 @@ module Ui =
     let private toolchainVersion (root: string) : Result<string, string> =
         try
             let result = Proc.runCapture (uiDirectory root) pnpmEnvironment (Some(TimeSpan.FromMinutes 2.0)) "pnpm" [ "--version" ]
-            if result.ExitCode = 0 then Ok(result.Stdout.Trim()) else Error(result.Stderr.Trim())
+            if result.ExitCode = 0 then Ok result.Stdout else Error result.Stderr
         with ex ->
             Error ex.Message
 
@@ -81,7 +84,7 @@ module Ui =
             raise (UiFailure "vite build produced no ui/dist directory")
 
         Directory.EnumerateFiles(dist, "*", SearchOption.AllDirectories)
-        |> Seq.map (fun path -> Path.GetRelativePath(dist, path).Replace('\\', '/'))
+        |> Seq.map (fun path -> Path.GetRelativePath(dist, path))
         |> Seq.sort
         |> List.ofSeq
 
@@ -100,12 +103,12 @@ module Ui =
     let private gzip (bytes: byte[]) : byte[] =
         compress (fun output -> new GZipStream(output, CompressionLevel.SmallestSize, true) :> Stream) bytes
 
-    let private writeManifest (path: string) (entries: (string * string * byte[] * byte[] * byte[]) list) : unit =
+    let private writeManifest (path: string) (entries: ResizeArray<string * string * byte[] * byte[] * byte[]>) : unit =
         let text = StringBuilder()
         text.Append("{\n  \"schema\": 1,\n  \"files\": [\n") |> ignore
-        let last = entries.Length - 1
-        entries
-        |> List.iteri (fun index (publicPath, contentType, raw, brotliBytes, gzipBytes) ->
+        let last = entries.Count - 1
+        for index in 0 .. last do
+            let publicPath, contentType, raw, brotliBytes, gzipBytes = entries.[index]
             let separator = if index = last then "" else ","
             text.Append("    {\n") |> ignore
             text.Append(sprintf "      \"path\": \"%s\",\n" publicPath) |> ignore
@@ -116,7 +119,7 @@ module Ui =
             text.Append(sprintf "      \"brBytes\": %d,\n" brotliBytes.Length) |> ignore
             text.Append(sprintf "      \"gzipSha256\": \"%s\",\n" (sha256 gzipBytes)) |> ignore
             text.Append(sprintf "      \"gzipBytes\": %d\n" gzipBytes.Length) |> ignore
-            text.Append(sprintf "    }%s\n" separator) |> ignore)
+            text.Append(sprintf "    }%s\n" separator) |> ignore
         text.Append("  ]\n}\n") |> ignore
         File.WriteAllText(path, text.ToString(), UTF8Encoding(false))
 
@@ -126,37 +129,38 @@ module Ui =
 
         let dist = distDirectory root
         let entries = ResizeArray<string * string * byte[] * byte[] * byte[]>()
-        for publicPath, relative, contentType in files do
-            let source = Path.Combine(dist, relative.Replace('/', Path.DirectorySeparatorChar))
+        for publicPath, segments, contentType in files do
+            let relative = relativePath segments
+            let source = Path.Combine(dist, relative)
             let bytes = File.ReadAllBytes source
             let brotliBytes = brotli bytes
             let gzipBytes = gzip bytes
-            let target = Path.Combine(output, relative.Replace('/', Path.DirectorySeparatorChar))
+            let target = Path.Combine(output, relative)
             Directory.CreateDirectory(Path.GetDirectoryName target) |> ignore
             File.WriteAllBytes(target, bytes)
             File.WriteAllBytes(target + ".br", brotliBytes)
             File.WriteAllBytes(target + ".gz", gzipBytes)
             entries.Add((publicPath, contentType, bytes, brotliBytes, gzipBytes))
 
-        writeManifest (Path.Combine(output, "manifest.json")) (List.ofSeq entries)
+        writeManifest (Path.Combine(output, "manifest.json")) entries
         let count = Directory.EnumerateFiles(output, "*", SearchOption.AllDirectories) |> Seq.length
         Console.Out.WriteLine(
-            sprintf "ui: %d files (4 assets, 8 precompressed variants, manifest) in %s" count (Path.GetRelativePath(root, output).Replace('\\', '/')))
+            sprintf "ui: %d files (4 assets, 8 precompressed variants, manifest) in %s" count (Path.GetRelativePath(root, output)))
 
     let private assertCleanTree (root: string) : unit =
         let result = Proc.runCapture root [] (Some(TimeSpan.FromMinutes 2.0)) "git" [ "status"; "--porcelain"; "--untracked-files=no" ]
         if result.ExitCode <> 0 then
-            raise (UiFailure("git status failed: " + result.Stderr.Trim()))
+            raise (UiFailure("git status failed: " + result.Stderr))
         if not (String.IsNullOrWhiteSpace result.Stdout) then
-            raise (UiFailure("the ui build modified tracked files: " + result.Stdout.Trim()))
+            raise (UiFailure("the ui build modified tracked files: " + result.Stdout))
 
     let private checkBudgets (root: string) : int * int =
         let dist = distDirectory root
-        let read (relative: string) : byte[] =
-            File.ReadAllBytes(Path.Combine(dist, relative.Replace('/', Path.DirectorySeparatorChar)))
+        let read (segments: string list) : byte[] =
+            File.ReadAllBytes(Path.Combine(dist, relativePath segments))
 
-        let jsGzip = (gzip (read "assets/app.js")).Length + (gzip (read "theme-init.js")).Length
-        let cssGzip = (gzip (read "assets/app.css")).Length
+        let jsGzip = (gzip (read [ "assets"; "app.js" ])).Length + (gzip (read [ "theme-init.js" ])).Length
+        let cssGzip = (gzip (read [ "assets"; "app.css" ])).Length
         if jsGzip > jsSoftLimit then
             Console.Out.WriteLine(sprintf "ui: warning: js gzip %d exceeds the soft limit %d" jsGzip jsSoftLimit)
         if cssGzip > cssSoftLimit then
@@ -173,7 +177,7 @@ module Ui =
         expectPnpm root "pnpm build" [ "run"; "build" ]
         expectPnpm root "build-policy" [ "run"; "policy"; distDirectory root ]
 
-        let expected = files |> List.map (fun (_, relative, _) -> relative) |> List.sort
+        let expected = files |> List.map (fun (_, segments, _) -> relativePath segments) |> List.sort
         let actual = distFiles root
         if actual <> expected then
             raise (

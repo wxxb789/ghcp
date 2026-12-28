@@ -344,7 +344,6 @@ module ProcPnpmOutside =
               lazy (
                   cleanCheck findings.Value && not (anyRuleFile findings.Value "proc_env_git.fs" "SCRAPE.process"),
                   "environment forwarder with approved git arguments stays clean")
-
           for name, expected in
               [ "scrape.process-pnpm-ui-harness", [ ".harness/Ui.fs", []; ".harness/UiContract.fs", []; ".harness/UiE2e.fs", [ 4 ] ]
                 "scrape.process-pnpm-outside-ui", [ (".harness/other/Ui.fs", [ 3; 4 ]) ]

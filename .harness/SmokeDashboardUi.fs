@@ -98,8 +98,8 @@ module SmokeDashboardUi =
             action check
             sprintf "%d/%d requests passed: %s" passed total summary
         with ex ->
-            use lines = new StringReader(ex.Message)
-            failwithf "%d/%d requests passed; first failure: %s" passed total (lines.ReadLine())
+            let first = Output.failLines ex.Message |> List.tryHead |> Option.defaultValue ex.Message
+            failwithf "%d/%d requests passed; first failure: %s" passed total first
 
     let private checkAssets root ghcpExecutable mockExecutable =
         let variants =

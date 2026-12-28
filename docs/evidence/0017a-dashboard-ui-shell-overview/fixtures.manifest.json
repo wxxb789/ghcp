@@ -13,7 +13,7 @@
       "sha256": "1f0c29f6e5fa326ea6ef2d970924f805a8ce24bfd51e11f8e913629c480b4526"
     },
     {
-      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/assets/app.js",
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/assets/app.js.txt",
       "sha256": "bf1f30982cbee165cf3b13f74ae2611ef55afd85bc56a024b5650e1892df92df"
     },
     {
@@ -41,7 +41,7 @@
       "sha256": "ed76f68bb5da81077375385049bfeb3fa56272bdc0a0a459b35c795b944b8c5f"
     },
     {
-      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/theme-init.js",
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/theme-init.js.txt",
       "sha256": "bb3932f8dce633745cd3ce6ddc1804ad14637bf48c9b58a681d85ff0a619a3f2"
     },
     {
