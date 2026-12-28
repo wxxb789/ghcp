@@ -646,7 +646,7 @@ module Cli =
             ScanParity.run Console.Out Console.Error root oldPath newPath reconciliation oldRoot jsonPath
         | BenchMacroCommand options ->
             try
-                let outcome = BenchMacro.run root options
+                let outcome = BenchMacroRun.run root options
                 printBenchOutcome "BENCH" outcome.Passed outcome.Lines
             with ex ->
                 Console.Error.WriteLine("bench macro failed: " + ex.Message)

@@ -95,6 +95,7 @@
 #load "BenchEquivalence.fs"
 #load "BenchStatistics.fs"
 #load "BenchMacro.fs"
+#load "BenchMacroRun.fs"
 #load "BenchColdStart.fs"
 #load "BenchSize.fs"
 #load "BenchCompare.fs"
