@@ -699,7 +699,7 @@ module SelfTest =
                   yield false, withoutRules (SelfTestParsersOnly.cases root)
                   yield false, bannedCases
                   yield false, withoutRules (SelfTestCli.cases root includeProductProcesses splitList)
-                  yield false, withoutRules [ "ui-contract.drift", lazy (UiContract.driftCase root) ]
+                  yield false, withoutRules [ ("ui-contract.drift", lazy (UiContract.driftCase root)) ]
                   yield true, evidenceCases ]
             if filter.IsNone then
                 let counts = groups |> List.collect snd |> List.countBy (fun (name, _, _) -> name) |> Map.ofList
