@@ -93,13 +93,22 @@ public sealed class GhcpConfigResilienceTests
     public async Task PendingKeysAreListedOnceWithTheirGoals(CancellationToken ct)
     {
         GhcpConfigFile file = (await ReadAsync(
-            """{"responsesOfficialEmulator":true,"upstreamQueueConcurrency":1}""")).File;
+            """{"responsesOfficialEmulator":true,"upstreamQueueConcurrency":1,"m365":{"endpoint":"https://delve.office.com/api"}}""")).File;
 
         IReadOnlyList<string> pending = GhcpConfigKeyRegistry.DescribePendingKeys(file);
 
-        await Assert.That(pending.Count).IsEqualTo(1);
-        await Assert.That(pending[0]).IsEqualTo("responsesOfficialEmulator (0015)");
+        await Assert.That(pending.SequenceEqual(RegistryPending(file))).IsTrue();
+        await Assert.That(pending.Any(static key => key.StartsWith("responsesOfficialEmulator", StringComparison.Ordinal))).IsFalse();
+        await Assert.That(pending.Count).IsEqualTo(RegistryPending(file).Count);
     }
+
+    private static IReadOnlyList<string> RegistryPending(GhcpConfigFile file) =>
+    [
+        .. GhcpConfigKeyRegistry.Keys
+            .Where(key => !key.AppliedInThisBuild
+                && file.PresentKeys.Contains(key.Name, StringComparer.Ordinal))
+            .Select(key => $"{key.Name} ({key.OwnerGoal})"),
+    ];
 
     [Test]
     public async Task EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique(CancellationToken ct)

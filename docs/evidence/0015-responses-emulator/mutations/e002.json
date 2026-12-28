@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "2eb8163419992b7f42d22eb2310b020e067a6119",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --no-restore -- --output detailed --treenode-filter \"/*/*/ResponsesEmulatorSelectionTests/*\" --report-trx --report-trx-filename e002.red.trx --results-directory docs/evidence/0015-responses-emulator/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs",
+    "line": 75,
+    "old": "    public int EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400;",
+    "new": "    public int EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 60;"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs",
+    "line": 75
+  }
+}

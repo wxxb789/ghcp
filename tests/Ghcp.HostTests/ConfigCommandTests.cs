@@ -146,13 +146,13 @@ public sealed class ConfigCommandTests
     public async Task PendingKeysPrintOneWarningNamingAllOfThem(CancellationToken ct)
     {
         (int exitCode, _, string error) = await RunAsync(
-            """{"responsesOfficialEmulator":true,"upstreamQueueConcurrency":1}""",
+            """{"responsesOfficialEmulator":true,"upstreamQueueConcurrency":1,"m365":{"endpoint":"https://delve.office.com/api"}}""",
             ["start"], ct);
 
         await Assert.That(exitCode).IsEqualTo(2);
-        await Assert.That(error).Contains(
-            "config.json keys not applied yet: responsesOfficialEmulator (0015)");
-        await Assert.That(error.Contains("upstreamQueueConcurrency (0012)", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(error).Contains("no GitHub token");
+        await Assert.That(error.Contains("keys not applied yet", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(error.Contains("responsesOfficialEmulator (0015)", StringComparison.Ordinal)).IsFalse();
     }
 
     [Test, Timeout(10_000)]

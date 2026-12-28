@@ -123,6 +123,16 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(EmbeddingsImageMutationPlanTests), violations);
         Inspect(typeof(EmbeddingsImageProvenanceTests), violations);
         Inspect(typeof(EmbeddingsImageMatrixCoverageTests), violations);
+        Inspect(typeof(ResponsesEmulatorStateTests), violations);
+        Inspect(typeof(ResponsesEmulatorPrepareTests), violations);
+        Inspect(typeof(ResponsesEmulatorDecorateTests), violations);
+        Inspect(typeof(ResponsesEmulatorResourcesTests), violations);
+        Inspect(typeof(ResponsesEmulatorInputTokensTests), violations);
+        Inspect(typeof(ResponsesEmulatorSelectionTests), violations);
+        Inspect(typeof(ResponsesEmulatorProvenanceTests), violations);
+        Inspect(typeof(ResponsesEmulatorThresholdsTests), violations);
+        Inspect(typeof(ResponsesEmulatorMutationPlanTests), violations);
+        Inspect(typeof(ResponsesEmulatorMatrixCoverageTests), violations);
         Inspect(typeof(DecisionsValidationTests), violations);
         Inspect(typeof(DecisionsNativeTests), violations);
         Inspect(typeof(DecisionsRequestTranslationTests), violations);

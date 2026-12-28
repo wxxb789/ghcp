@@ -54,6 +54,8 @@ public sealed class GhcpConfigFile
 
     public bool? ResponsesOfficialEmulator { get; init; }
 
+    public bool EffectiveResponsesOfficialEmulator => ResponsesOfficialEmulator ?? false;
+
     public bool? ResponsesChatCompletionsFallback { get; init; }
 
     /// <summary>ghc-proxy parity: the Responses -> Chat bridge is opt-in and off by default.</summary>
@@ -69,6 +71,8 @@ public sealed class GhcpConfigFile
     public bool EffectiveAcceptToolReference => AcceptToolReference ?? false;
 
     public int? ResponsesOfficialEmulatorTtlSeconds { get; init; }
+
+    public int EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400;
 
     public IReadOnlyDictionary<string, string>? ModelReasoningEfforts { get; init; }
 

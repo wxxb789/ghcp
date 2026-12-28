@@ -75,6 +75,8 @@ internal sealed class RoutedHostApp : IAsyncDisposable
         IOwnerOnlyFileStore? ownerOnlyFileStore = null,
         IProcessLiveness? processLiveness = null,
         bool registryRoutingEnabled = true,
+        bool responsesOfficialEmulator = false,
+        int responsesOfficialEmulatorTtlSeconds = 14400,
         IAccountIdentityRefresher? identityRefresher = null,
         IAccountModelRefresher? modelRefresher = null,
         TextWriter? consoleOut = null,
@@ -125,6 +127,8 @@ internal sealed class RoutedHostApp : IAsyncDisposable
                 Verbose = verbose,
                 ConsoleOut = consoleOut ?? TextWriter.Null,
                 ConsoleError = consoleError ?? TextWriter.Null,
+                ResponsesOfficialEmulator = responsesOfficialEmulator,
+                ResponsesOfficialEmulatorTtlSeconds = responsesOfficialEmulatorTtlSeconds,
             };
             var peer = new RemoteIpAccessor { Address = IPAddress.Loopback };
             WebApplication graph = await GhcpApplication.CreateAsync(

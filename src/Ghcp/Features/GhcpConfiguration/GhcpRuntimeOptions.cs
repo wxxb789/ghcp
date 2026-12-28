@@ -80,6 +80,10 @@ public sealed partial class GhcpRuntimeOptions
 
     public bool ResponsesChatCompletionsFallback { get; init; }
 
+    public bool ResponsesOfficialEmulator { get; init; }
+
+    public int ResponsesOfficialEmulatorTtlSeconds { get; init; } = 14400;
+
     public bool CrossWireReach { get; init; } = true;
 
     public bool AcceptToolReference { get; init; }

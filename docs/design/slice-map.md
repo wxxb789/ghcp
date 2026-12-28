@@ -116,7 +116,11 @@ src/Ghcp/
                              CopilotMessagesRequestEncoder CopilotMessagesResponseDecoder CopilotMessagesSseDecoder (0010b)
     CopilotDecisionsWire/  CopilotSystemOneWire/
     # --- generative HTTP endpoints (thin: map -> GenerativePipeline) ---
-    ChatCompletions/  Messages/  MessagesCountTokens/  Responses/  ResponsesResources/  ResponsesEmulator/
+    ChatCompletions/  Messages/  MessagesCountTokens/  Responses/  ResponsesResources/
+    ResponsesEmulator/      ResponsesEmulatorState ResponsesEmulatorSettings ResponsesEmulatorPreparedRequest
+                            ResponsesEmulatorRequests ResponsesEmulatorResources ResponsesEmulatorTokenCounter
+                            ResponsesEmulatorJson ResponsesEmulatorErrors ResponsesEmulatorResourcesHandler
+                            ResponsesEmulatorResourcesEndpoint ResponsesEmulatorPagination (0015)
     # --- generative pipeline (one implementation for all three generative routes) ---
     GenerativePipeline/                GenerativePipelineRunner PatchOutcome, owns the request lease for all tiers;
                                        0009 also runs the translated Messages -> Responses branch here

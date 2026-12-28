@@ -1,0 +1,1 @@
+{"id":"chatcmpl_emu","object":"chat.completion","created":1765939200,"model":"host-chat-bridge","choices":[{"index":0,"message":{"role":"assistant","content":"bridge ok"},"finish_reason":"stop"}],"usage":{"prompt_tokens":5,"completion_tokens":2,"total_tokens":7}}

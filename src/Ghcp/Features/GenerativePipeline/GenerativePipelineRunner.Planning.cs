@@ -8,6 +8,7 @@ using Ghcp.Features.ModelResolution;
 using Ghcp.Features.ModelRoutingPolicy;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.OpenAiResponsesProtocol;
+using Ghcp.Features.ResponsesEmulator;
 using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.InboundGuard;
@@ -41,6 +42,7 @@ public sealed partial class GenerativePipelineRunner
         ModelResolver modelResolver,
         AccountRuntime account,
         string? anthropicBeta,
+        ResponsesEmulatorState? emulatorState,
         out ModelResolutionResult? resolvedSource)
     {
         resolvedSource = null;
@@ -73,7 +75,8 @@ public sealed partial class GenerativePipelineRunner
                         profile,
                         new WireSelectionOptions(
                             _responsesChatCompletionsFallback,
-                            DisableCrossWireReach: !_crossWireReach));
+                            DisableCrossWireReach: !_crossWireReach,
+                            ResponsesEmulator: _responsesOfficialEmulator));
                     selected = wireSelection.Decision.Tier == PassthroughTier.Translated ? translated : strict;
                     resolvedSource = resolved;
                 }
@@ -133,6 +136,20 @@ public sealed partial class GenerativePipelineRunner
                 }
 
                 OpenAiResponsesRequestFacts responsesFacts = responses.Facts!;
+                ReadOnlyMemory<byte> responsesBody = WithoutBom(body, responsesFacts.HadBom);
+                ResponsesEmulatorAttempt? emulatorAttempt = null;
+                if (_responsesOfficialEmulator && emulatorState is not null)
+                {
+                    ResponsesEmulatorPreparedRequest prepared = ResponsesEmulatorRequests.Prepare(
+                        responsesFacts.Root,
+                        emulatorState);
+                    byte[] expanded = System.Text.Encoding.UTF8.GetBytes(
+                        prepared.UpstreamPayload.ToJsonString());
+                    responsesFacts = ResponsesClient.Rescan(expanded, _useFunctionApplyPatch);
+                    responsesBody = expanded;
+                    emulatorAttempt = new ResponsesEmulatorAttempt(emulatorState, prepared);
+                }
+
                 resolvedSource = ModelRoutingResolver.Resolve(
                     modelResolver,
                     account.Catalog,
@@ -144,11 +161,12 @@ public sealed partial class GenerativePipelineRunner
                     responsesFacts,
                     responsesFacts.Model,
                     responsesFacts.GenericFacts,
-                    WithoutBom(body, responsesFacts.HadBom),
+                    responsesBody,
                     responsesFacts.StreamTrue,
                     ModelResolutionScope.Responses,
                     protocol,
-                    responsesFacts.HadBom);
+                    responsesFacts.HadBom,
+                    emulatorAttempt);
             default:
                 throw UnsupportedProtocol();
         }
@@ -168,7 +186,8 @@ public sealed partial class GenerativePipelineRunner
             profile,
             new WireSelectionOptions(
                 _responsesChatCompletionsFallback,
-                DisableCrossWireReach: !_crossWireReach));
+                DisableCrossWireReach: !_crossWireReach,
+                ResponsesEmulator: _responsesOfficialEmulator));
         switch (request.ProtocolFacts)
         {
             case OpenAiChatRequestFacts chatFacts:
@@ -244,8 +263,9 @@ public sealed partial class GenerativePipelineRunner
                         profile,
                         resolution,
                         clientContext,
-                        _useFunctionApplyPatch);
-                    return new(
+                        _useFunctionApplyPatch,
+                        request.Emulator is not null);
+                    var bridgePlan = new GenerationPlan(
                         [],
                         bridge.Encoded.Headers,
                         bridge.Effects,
@@ -255,6 +275,7 @@ public sealed partial class GenerativePipelineRunner
                         bridge.Encoded.Body,
                         bridge.Context,
                         null, resolution.Steps);
+                    return bridgePlan with { Emulator = CreateEmulatorPlanContext(request, resolution.ResolvedModel) };
                 }
 
                 if (selection.Rejection is null
@@ -268,8 +289,9 @@ public sealed partial class GenerativePipelineRunner
                         profile,
                         resolution,
                         clientContext,
-                        _useFunctionApplyPatch);
-                    return new(
+                        _useFunctionApplyPatch,
+                        request.Emulator is not null);
+                    var messagesPlan = new GenerationPlan(
                         [],
                         bridge.Encoded.Headers,
                         bridge.Effects,
@@ -279,6 +301,7 @@ public sealed partial class GenerativePipelineRunner
                         bridge.Encoded.Body,
                         bridge.Context,
                         null, resolution.Steps);
+                    return messagesPlan with { Emulator = CreateEmulatorPlanContext(request, resolution.ResolvedModel) };
                 }
 
                 CopilotResponsesPatchPlan responses = ResponsesWire.BuildPassthrough(
@@ -292,16 +315,17 @@ public sealed partial class GenerativePipelineRunner
                     throw new ProxyErrorException(responsesRejection);
                 }
 
-                return new(
+                var nativePlan = new GenerationPlan(
                     responses.RequestOps,
                     responses.Headers,
                     responses.Effects,
                     selection,
                     "Failed to create responses",
-                    GenerationOutput.Passthrough,
+                    request.Emulator is null ? GenerationOutput.Passthrough : GenerationOutput.TranslatedResponsesEmulator,
                     null,
                     null,
                     null, resolution.Steps);
+                return nativePlan with { Emulator = CreateEmulatorPlanContext(request, resolution.ResolvedModel) };
             default:
                 throw UnsupportedProtocol();
         }

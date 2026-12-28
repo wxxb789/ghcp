@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0015-responses-emulator.md",
+    "docs/evidence/0015-responses-emulator.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0015-responses-emulator/probes/fixtures.manifest.json",
+      "sha256": "beddf0d9b1c82bc7231b6a7bc7b6e9ce263dc15b172d2933d27a3138b4a324a2"
+    }
+  ]
+}
