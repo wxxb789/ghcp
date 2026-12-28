@@ -746,9 +746,7 @@ public sealed partial class UpstreamDispatcher
             var content = new ReadOnlyMemoryContent(body);
             string mediaType = attempt.Headers is not null
                 && attempt.Headers.TryGetValue("content-type", out string? bodyContentType)
-                && !string.IsNullOrWhiteSpace(bodyContentType)
-                ? bodyContentType
-                : "application/json";
+                && !string.IsNullOrWhiteSpace(bodyContentType) ? bodyContentType : "application/json";
             content.Headers.ContentType = MediaTypeHeaderValue.Parse(mediaType);
             request.Content = content;
         }
