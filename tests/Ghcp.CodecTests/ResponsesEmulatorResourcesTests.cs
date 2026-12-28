@@ -44,60 +44,60 @@ public sealed class ResponsesEmulatorResourcesTests
             switch (operation)
             {
                 case "advance":
-                {
-                    int ms = op.GetProperty("ms").GetInt32();
-                    clock.Advance(TimeSpan.FromMilliseconds(ms));
-                    actual = new JsonObject
                     {
-                        ["op"] = "advance",
-                        ["ms"] = ms,
-                        ["nowMs"] = clock.GetUtcNow().ToUnixTimeMilliseconds(),
-                    };
-                    break;
-                }
+                        int ms = op.GetProperty("ms").GetInt32();
+                        clock.Advance(TimeSpan.FromMilliseconds(ms));
+                        actual = new JsonObject
+                        {
+                            ["op"] = "advance",
+                            ["ms"] = ms,
+                            ["nowMs"] = clock.GetUtcNow().ToUnixTimeMilliseconds(),
+                        };
+                        break;
+                    }
                 case "query":
-                {
-                    string query = op.GetProperty("query").GetString()!;
-                    actual = new JsonObject
                     {
-                        ["op"] = "query",
-                        ["query"] = query,
-                        ["value"] = EvaluateQuery(state, query),
-                    };
-                    break;
-                }
+                        string query = op.GetProperty("query").GetString()!;
+                        actual = new JsonObject
+                        {
+                            ["op"] = "query",
+                            ["query"] = query,
+                            ["value"] = EvaluateQuery(state, query),
+                        };
+                        break;
+                    }
                 case "retrieve":
                     actual = Execute(operation, () =>
                         ResponsesEmulatorResources.Retrieve(state, op.GetProperty("id").GetString()!));
                     break;
                 case "list":
-                {
-                    string id = op.GetProperty("id").GetString()!;
-                    string? after = null;
-                    int? limit = null;
-                    string? order = null;
-                    if (op.TryGetProperty("params", out JsonElement parameters))
                     {
-                        if (parameters.TryGetProperty("after", out JsonElement afterElement))
+                        string id = op.GetProperty("id").GetString()!;
+                        string? after = null;
+                        int? limit = null;
+                        string? order = null;
+                        if (op.TryGetProperty("params", out JsonElement parameters))
                         {
-                            after = afterElement.GetString();
+                            if (parameters.TryGetProperty("after", out JsonElement afterElement))
+                            {
+                                after = afterElement.GetString();
+                            }
+
+                            if (parameters.TryGetProperty("limit", out JsonElement limitElement))
+                            {
+                                limit = limitElement.GetInt32();
+                            }
+
+                            if (parameters.TryGetProperty("order", out JsonElement orderElement))
+                            {
+                                order = orderElement.GetString();
+                            }
                         }
 
-                        if (parameters.TryGetProperty("limit", out JsonElement limitElement))
-                        {
-                            limit = limitElement.GetInt32();
-                        }
-
-                        if (parameters.TryGetProperty("order", out JsonElement orderElement))
-                        {
-                            order = orderElement.GetString();
-                        }
+                        actual = Execute(operation, () =>
+                            ResponsesEmulatorResources.ListInputItems(state, id, after, limit, order));
+                        break;
                     }
-
-                    actual = Execute(operation, () =>
-                        ResponsesEmulatorResources.ListInputItems(state, id, after, limit, order));
-                    break;
-                }
                 case "delete":
                     actual = Execute(operation, () =>
                         ResponsesEmulatorResources.Delete(state, op.GetProperty("id").GetString()!));
@@ -149,17 +149,17 @@ public sealed class ResponsesEmulatorResourcesTests
         switch (parts[0])
         {
             case "snapshot":
-            {
-                ResponsesEmulatorSnapshot snapshot = state.Snapshot();
-                return new JsonObject
                 {
-                    ["responses"] = snapshot.Responses,
-                    ["conversations"] = snapshot.Conversations,
-                    ["conversationHeads"] = snapshot.ConversationHeads,
-                    ["inputItems"] = snapshot.InputItems,
-                    ["deletions"] = snapshot.Deletions,
-                };
-            }
+                    ResponsesEmulatorSnapshot snapshot = state.Snapshot();
+                    return new JsonObject
+                    {
+                        ["responses"] = snapshot.Responses,
+                        ["conversations"] = snapshot.Conversations,
+                        ["conversationHeads"] = snapshot.ConversationHeads,
+                        ["inputItems"] = snapshot.InputItems,
+                        ["deletions"] = snapshot.Deletions,
+                    };
+                }
             case "response":
                 return state.GetResponse(parts[1])?.DeepClone();
             case "inputItems":
@@ -169,19 +169,19 @@ public sealed class ResponsesEmulatorResourcesTests
             case "head":
                 return state.GetConversationHead(parts[1]) is { } head ? JsonValue.Create(head) : null;
             case "deletionFlag":
-            {
-                ResponsesEmulatorDeletionKind kind = parts[1] == "response"
-                    ? ResponsesEmulatorDeletionKind.Response
-                    : ResponsesEmulatorDeletionKind.InputItems;
-                return state.GetDeletionFlag(kind, parts[2]) is { } flag
-                    ? new JsonObject
-                    {
-                        ["deleted"] = flag.Deleted,
-                        ["deletedAt"] = flag.DeletedAt,
-                        ["expiresAt"] = flag.ExpiresAt,
-                    }
-                    : null;
-            }
+                {
+                    ResponsesEmulatorDeletionKind kind = parts[1] == "response"
+                        ? ResponsesEmulatorDeletionKind.Response
+                        : ResponsesEmulatorDeletionKind.InputItems;
+                    return state.GetDeletionFlag(kind, parts[2]) is { } flag
+                        ? new JsonObject
+                        {
+                            ["deleted"] = flag.Deleted,
+                            ["deletedAt"] = flag.DeletedAt,
+                            ["expiresAt"] = flag.ExpiresAt,
+                        }
+                        : null;
+                }
             default:
                 throw new InvalidOperationException($"Unknown query {query}");
         }
