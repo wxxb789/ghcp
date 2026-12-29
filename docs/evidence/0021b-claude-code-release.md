@@ -10,8 +10,8 @@ Done-when commands, their exit status and the decisive output; `not run` marks a
 
 | Check | Command | Result |
 |---|---|---|
-| Guards gate | `dotnet fsi build.fsx gate --group guards` | PASS, 21/21 checks, 916/916 self-tests (merged tree); full gate/test --aot/smoke delegated to tier-1 CI |
-| Codec NativeAOT suite | `dotnet fsi build.fsx test --aot` | tier-1 CI (`Gate tests`/AOT) |
+| Guards gate | `dotnet fsi build.fsx gate --group guards` | PASS on 2026-12-30: 21/21 checks, 916/916 self-tests (local tree `5650592e`); AOT suites and smoke are the tier-1 CI rows |
+| Codec NativeAOT suite | `dotnet fsi build.fsx test --aot` | PASS, tier-1 CI run 52567549585 (`NativeAOT coded tests` on win-x64 and linux-x64) |
 | Archive self-test | `dotnet fsi build.fsx self-test --filter release-assets.archive` | PASS |
 | Checksums self-test | `dotnet fsi build.fsx self-test --filter release-assets.checksums` | PASS |
 | Launch-line cases | `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -- --treenode-filter "/*/*/ClaudeCodeLaunchLineTests/*"` | 12 passed |
@@ -23,7 +23,7 @@ Done-when commands, their exit status and the decisive output; `not run` marks a
 | Matrix coverage | `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -- --treenode-filter "/*/*/CliReleaseMatrixCoverageTests/*"` | 1 passed |
 | Start integration | `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -- --treenode-filter "/*/*/ClaudeCodeStartTests/*"` | 12 passed |
 | Release workflow shape | `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -- --treenode-filter "/*/*/ReleaseWorkflowTests/*"` | 8 passed |
-| Published smoke | `dotnet fsi build.fsx smoke --rid win-x64` | tier-1 CI (`Goal 0021b ...` checks) |
+| Published smoke | `dotnet fsi build.fsx smoke --rid win-x64` | PASS, tier-1 CI run 52567549585: both `Goal 0021b ...` checks on win-x64 and linux-x64 |
 | Evidence guard | `dotnet fsi build.fsx evidence-guard --json` | `{"schema":1,"findings":[]}` |
 | Whitespace | `git diff --check` | clean |
 
@@ -32,25 +32,30 @@ Class-scoped counts match [count-thresholds.json](0021b-claude-code-release/coun
 
 ## Smoke checks
 
-Both published-binary checks run on every enabled tier-1 RID (`win-x64`, `linux-x64`):
+Both published-binary checks run on every enabled tier-1 RID (`win-x64`, `linux-x64`); CI run
+52567549585 passed both on both RIDs:
 
 - `Goal 0021b claude code launch line`
 - `Goal 0021b release archive`
 
 ## Base-red proofs
 
-Run on the implementation merge base `ae33a5a3`. No generated base-red logs are committed; the
-simple absence checks below were re-run against `ae33a5a3`.
+Re-run on 2026-12-30 against a detached worktree of the implementation merge base `ae33a5a3`
+(JIT `dotnet build src/Ghcp/Ghcp.csproj -c Release`). No generated base-red logs are committed.
+`--help` was left off the start commands because System.CommandLine answers help before it reports
+unknown arguments; the commands below use a dummy token and an unreachable loopback API URL so a
+base build that accepted the option would fail on token exchange instead of parsing.
 
-| Command | Expected on base | Status |
+| Command | Observed on base | Status |
 |---|---|---|
-| `ghcp start --claude-code --help` | Unknown option, exit 2 | not run |
-| `ghcp start -c ...` | Unknown option, exit 2 | not run |
-| `dotnet fsi build.fsx release-assets ...` | Unknown command, exit 2 | not run |
-| `dotnet fsi build.fsx release-checksums ...` | Unknown command, exit 2 | not run |
-| `dotnet fsi build.fsx self-test --filter release-assets.archive` | No matching case, exit 1 | not run |
-| `git cat-file -e ae33a5a3:.github/workflows/release.yml` | Path absent | pass (`release.yml` absent on the base) |
-| `git grep -l 'ICommandShellDetector\|ClaudeCodeLaunchLine\|ReleaseAssets' ae33a5a3 -- src .harness tests` | No hits | pass (no hits) |
+| `ghcp start --claude-code --host 127.0.0.1 --port 0 --github-token dummy --github-api-base-url http://127.0.0.1:1` | `Unrecognized command or argument '--claude-code'.`, exit 2 | pass |
+| `ghcp start -c ...` (same options) | `Unrecognized command or argument '-c'.`, exit 2 | pass |
+| `ghcp start --help` | help text has no `--claude-code`/`-c` row | pass |
+| `dotnet fsi build.fsx release-assets` | `error: unknown command: release-assets`, exit 2 | pass |
+| `dotnet fsi build.fsx release-checksums` | `error: unknown command: release-checksums`, exit 2 | pass |
+| `dotnet fsi build.fsx self-test --filter release-assets.archive` | `0 cases matched filter 'release-assets.archive'`, exit 1 | pass |
+| `git cat-file -e ae33a5a3:.github/workflows/release.yml` | Path absent (exit 128) | pass (`release.yml` absent on the base) |
+| `git grep -l 'ICommandShellDetector\|ClaudeCodeLaunchLine\|ReleaseAssets' ae33a5a3 -- src .harness tests` | No hits (exit 1) | pass (no hits) |
 
 ## Mutation proofs
 
@@ -102,6 +107,9 @@ notes without changing the client-facing wire contract.
   signal plumbing was added. Numeric prompt selection now accepts digits only (no leading `+`/`-`).
 - `~` is accepted in RID/tag tokens as a harmless widening of the contract character set; `.`/`..`
   cannot traverse because path separators are rejected.
+- The launch-line smoke sets `NO_COLOR=1`, like every other published-binary smoke case, because
+  the banner is colorized on a Windows host and under recognized CI even when stdout is redirected;
+  the assertion compares plain banner lines.
 
 ## Regeneration
 
