@@ -73,8 +73,9 @@ Mechanical, in the phase-A PR:
 
 ```text
 dotnet fsi build.fsx -- bench profile --scenario S1 --target direct,ghcp --concurrency 1 \
-    --duration 5 --warmup-seconds 2 --repetitions 1 --no-publish
-# prints "BENCH-PROFILE: PASS" and a per-target attribution block; exits 0
+    --duration 5 --warmup-seconds 2 --repetitions 1
+# publishes the three binaries on first use, prints "BENCH-PROFILE: PASS" with a per-target
+# attribution block, and exits 0
 
 dotnet fsi build.fsx -- bench profile --scenario all --target direct,ghcp,node,bun --concurrency 1 \
     --duration 10 --warmup-seconds 5 --repetitions 2 --label "<reduced window>" --no-publish
