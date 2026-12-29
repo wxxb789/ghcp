@@ -72,13 +72,14 @@ public sealed class DashboardRequestsProvenanceTests
         await Assert.That(report.GetProperty("schema").GetInt32()).IsEqualTo(1).Because(path);
         await Assert.That(report.GetProperty("ok").GetBoolean()).IsTrue().Because(path);
         JsonElement[] rows = [.. report.GetProperty("cases").EnumerateArray()];
-        await Assert.That(rows.Select(row => row.GetProperty("name").GetString())
-            .SequenceEqual(DashboardRequestsEvidence.Cases, StringComparer.Ordinal)).IsTrue().Because(path);
-        foreach (JsonElement row in rows)
+        // A shared harness report can grow with later goals' cases; 0017b requires its own three to be
+        // present, passing in both themes, and leaves extra cases to their goals' tests.
+        foreach (string name in DashboardRequestsEvidence.Cases)
         {
-            string name = row.GetProperty("name").GetString() ?? "";
-            await Assert.That(row.GetProperty("passed").GetBoolean()).IsTrue().Because(name);
-            JsonElement themes = row.GetProperty("themes");
+            JsonElement[] matching = [.. rows.Where(row => row.GetProperty("name").GetString() == name)];
+            await Assert.That(matching.Length).IsEqualTo(1).Because($"{path}: {name}");
+            await Assert.That(matching[0].GetProperty("passed").GetBoolean()).IsTrue().Because(name);
+            JsonElement themes = matching[0].GetProperty("themes");
             foreach (string theme in DashboardRequestsEvidence.Themes)
             {
                 await Assert.That(themes.GetProperty(theme).GetBoolean()).IsTrue().Because($"{name} {theme}");

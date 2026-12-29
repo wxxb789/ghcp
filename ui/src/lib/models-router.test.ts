@@ -49,7 +49,7 @@ describe('configure views routing', () => {
     expect(location.hash).toBe('#/models?q=gpt')
   })
 
-  it('loads a deep-linked configure view after the initial Monitor scopes', async () => {
+  it('loads every data scope once at startup, including a deep-linked Models view', async () => {
     const fake = createFakeFetch(dashboardRoutes())
     vi.stubGlobal('fetch', fake.fetch)
     app.data.models = null
@@ -60,13 +60,13 @@ describe('configure views routing', () => {
     history.replaceState(null, '', '/dashboard#/models')
     startRouter(() => {})()
     await poller.startPolling()
-    expect(fake.calls()).toContain('GET /dashboard/api/models')
-    expect(fake.calls()).not.toContain('GET /dashboard/api/behavior')
+    expect(fake.calls().filter(call => call === 'GET /dashboard/api/models')).toHaveLength(1)
+    expect(fake.calls().filter(call => call === 'GET /dashboard/api/behavior')).toHaveLength(1)
     expect(app.loadedAt.models).not.toBeNull()
-    expect(app.loadedAt.behavior).toBeNull()
+    expect(app.loadedAt.behavior).not.toBeNull()
   })
 
-  it('does not load a configure scope that the deep link did not enter', async () => {
+  it('loads the configure scopes at startup on Overview too, so later navigation needs no prefetch', async () => {
     const fake = createFakeFetch(dashboardRoutes())
     vi.stubGlobal('fetch', fake.fetch)
     app.data.models = null
@@ -77,8 +77,10 @@ describe('configure views routing', () => {
     history.replaceState(null, '', '/dashboard#/overview')
     startRouter(() => {})()
     await poller.startPolling()
-    expect(fake.calls()).not.toContain('GET /dashboard/api/models')
-    expect(fake.calls()).not.toContain('GET /dashboard/api/behavior')
+    expect(fake.calls().filter(call => call === 'GET /dashboard/api/models')).toHaveLength(1)
+    expect(fake.calls().filter(call => call === 'GET /dashboard/api/behavior')).toHaveLength(1)
+    expect(app.loadedAt.models).not.toBeNull()
+    expect(app.loadedAt.behavior).not.toBeNull()
   })
 })
 

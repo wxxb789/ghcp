@@ -8,6 +8,8 @@ import * as store from './store.svelte.ts'
 
 const OVERVIEW = 'GET /dashboard/api/overview'
 const ACCOUNTS = 'GET /dashboard/api/accounts'
+const MODELS = 'GET /dashboard/api/models'
+const BEHAVIOR = 'GET /dashboard/api/behavior'
 const REQUESTS = 'GET /dashboard/api/requests'
 
 function setup(routes: Record<string, RouteHandler> = {}) {
@@ -45,7 +47,7 @@ describe('requests polling', () => {
   it('loads the requests ring with every other data scope at startup', async () => {
     const { fake } = setup()
     await poller.startPolling()
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS])
+    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, MODELS, BEHAVIOR, REQUESTS])
     expect(store.app.data.requests?.capacity).toBe(256)
     expect(store.app.loadedAt.requests).toEqual(new Date(Date.parse('2026-11-05T14:10:00Z')))
   })

@@ -70,13 +70,13 @@ internal static class DashboardRequestsEvidence
     internal static async Task AssertScreenshotsAsync(JsonElement screenshots, string directory, CancellationToken ct)
     {
         JsonElement[] rows = [.. screenshots.EnumerateArray()];
-        await Assert.That(rows.Length).IsEqualTo(Screenshots.Length);
-        await Assert.That(rows.Select(row => Path.GetFileName(row.GetProperty("path").GetString()!))
-            .SequenceEqual(Screenshots, StringComparer.Ordinal)).IsTrue();
-        foreach (JsonElement row in rows)
+        // The report may carry later goals' screenshots too: 0017b only requires its own four.
+        foreach (string name in Screenshots)
         {
             ct.ThrowIfCancellationRequested();
-            string name = Path.GetFileName(row.GetProperty("path").GetString()!);
+            JsonElement[] matching = [.. rows.Where(row => Path.GetFileName(row.GetProperty("path").GetString()!) == name)];
+            await Assert.That(matching.Length).IsEqualTo(1).Because(name);
+            JsonElement row = matching[0];
             string path = Path.Combine(directory, name);
             await Assert.That(File.Exists(path)).IsTrue().Because(name);
             await Assert.That(new FileInfo(path).Length).IsEqualTo(row.GetProperty("bytes").GetInt64()).Because(name);

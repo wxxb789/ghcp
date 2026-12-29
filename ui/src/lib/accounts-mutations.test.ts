@@ -79,7 +79,8 @@ describe('account mutations', () => {
     const pending = removeTarget({ name: 'personal', hostname: 'personal.localhost' })
     await answerConfirm(true)
     await pending
-    expect(fake.calls()).toEqual(['DELETE /dashboard/api/accounts/personal', 'GET /dashboard/api/overview', ACCOUNTS, 'GET /dashboard/api/requests'])
+    expect(fake.calls()).toEqual(['DELETE /dashboard/api/accounts/personal', 'GET /dashboard/api/overview', ACCOUNTS,
+      'GET /dashboard/api/models', 'GET /dashboard/api/behavior', 'GET /dashboard/api/requests'])
     expect(accountsUi.status).toEqual({ text: 'Removed personal.', tone: 'ok' })
   })
 

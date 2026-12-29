@@ -80,11 +80,12 @@ scope, not another router or a polling loop.
   and the default `group=1`/`sort=asc` never appear in the URL; Accounts and Behavior accept no
   params. After a quota jump, the router removes that parameter without adding history. On view entry
   it updates the title (`<View> · ghcp`), announces the view and focuses its heading.
-- `poller.svelte.ts` initially loads Overview and Accounts, which keep independent last-good data
-  and faults; from 0017b it also loads Requests (the ring spans every account and never drives the
-  connection state). Live ticks use `LIVE_INTERVAL_MS = 2000` and refresh Overview, plus the Requests
-  scope while the Requests view is active. From 0018 the `models` (with `?target=`) and `behavior`
-  scopes load on view entry and are never Live-polled; each scope keeps its own fault and retry.
+- `poller.svelte.ts` initially loads every data scope - Overview, Accounts, Models (with `?target=`)
+  and Behavior from 0018, and Requests (the ring spans every account and never drives the connection
+  state) from 0017b - each with independent last-good data and fault. Live ticks use
+  `LIVE_INTERVAL_MS = 2000` and refresh Overview, plus the active view's scope for `requests`,
+  `behavior` and `accounts`, matching the reference poller; Models is never Live-polled. Each scope
+  keeps its own fault and retry.
   Pausing Live, hiding the tab or holding the refresh lock
   drops a tick. Manual work has one pending slot with priority
   `selected > all > metadata`. Metadata refresh reloads every data scope after the POST; a process

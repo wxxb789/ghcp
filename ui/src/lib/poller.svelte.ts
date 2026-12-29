@@ -10,9 +10,9 @@ import { announce, app, clearFault, faultMessage, metadataUnavailableReason, rai
 const PRIORITY = { selected: 1, all: 2, metadata: 3 } as const
 type Pending = keyof typeof PRIORITY
 
-const ALL_SCOPES = ['overview', 'accounts', 'requests'] as const
+const ALL_SCOPES = ['overview', 'accounts', 'models', 'behavior', 'requests'] as const
 /** Views whose scope Live also polls; Overview adds nothing to its own refresh. */
-const LIVE_SCOPES: Partial<Record<View, DataScope>> = { requests: 'requests' }
+const LIVE_SCOPES: Partial<Record<View, DataScope>> = { accounts: 'accounts', behavior: 'behavior', requests: 'requests' }
 const OVERVIEW_SCOPES = ['overview'] as const
 
 let refreshing = false
@@ -246,12 +246,10 @@ function onVisibilityChange(): void {
 
 export function startPolling(): Promise<void> {
   const initial = loadAllViews()
-  // The initial load covers the Monitor scopes; a deep link to a configure view adds that scope once.
-  const entered = router.view === 'models' || router.view === 'behavior' ? router.view : null
   clearInterval(timers.live)
   timers.live = setInterval(() => void liveTick(), LIVE_INTERVAL_MS)
   document.addEventListener('visibilitychange', onVisibilityChange)
-  return entered ? initial.then(() => settle([entered])) : initial
+  return initial
 }
 
 export function stopAll(): void {

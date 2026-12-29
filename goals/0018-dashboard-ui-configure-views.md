@@ -105,8 +105,8 @@ All anchors are base-relative; line numbers can shift with merges. No symbol in 
   `Effects since startup` table (category/effect/count/since open) sorted by count with a relative meter, hide-zero
   toggle, `N of M active`; `sinceOpen` delta from the first load after page open or restart.
 - `ui/src/lib/store.svelte.ts` reference state: `accountBusy`, `deviceAuth`, `effectsBaseline`,
-  `selection.models/modelsTarget`, `ui.behaviorRaw/hideZeroEffects`; `poller` reference loads models/behavior on
-  view entry and never Live-polls them.
+  `selection.models/modelsTarget`, `ui.behaviorRaw/hideZeroEffects`; the `poller` reference loads all five data
+  scopes at startup, Live-polls the active `requests`/`behavior`/`accounts` scope and never polls models.
 
 ## Scope
 
@@ -153,7 +153,8 @@ the `Since open` delta captured at the first behavior load after page open or a 
 - `ui/src/lib/router.svelte.ts`: `VIEWS`/`VIEW_LABEL` gain `accounts`, `models`, `behavior` after `requests`; Models
   param rules above; per-view titles `<View> · ghcp`; unknown views still replaced without history.
 - `ui/src/lib/poller.svelte.ts`: loaders for `models` (with `?target=`) and `behavior` (capturing the effects
-  baseline on first load and after a restart); initial load and Live scopes unchanged; view entry refreshes only the
+  baseline on first load and after a restart); the initial load covers all five data scopes; Live polls Overview plus
+  the active `accounts`/`behavior`/`requests` scope (models stays request-driven); view entry refreshes only the
   entered scope; faults/retry per scope.
 - `ui/src/lib/shortcuts.ts`: `3`/`4`/`5` navigate Accounts/Models/Behavior; `/` stays Requests-only; `1`/`2`/`l`/`?`
   unchanged.
@@ -382,3 +383,8 @@ evidence/probes/mutations + docs ~1.0 h.
   (46 cases), three browser cases on a routed harness home, five uncommitted mutation proofs and the evidence/probe
   layout; added the cross-view `Fixtures/DashboardConfigure` root to `NamingGuard.crossSliceFixtures` (spans three
   views); flipped this status and the goal table to `Done` in the same PR per owner policy.
+- **Review r2 (2026-12-29, PR #72 Opus review).** Closed the parity gap against the reference poller instead of adding
+  a delta: startup loads all five data scopes, Live also polls the active `behavior`/`accounts` scope, and a metadata
+  refresh reloads every scope (so Models and Behavior are no longer stale after it); 0017b's published-report test now
+  requires its own three cases and four screenshots as a subset of the shared report; the Accounts browser case adds,
+  switches and removes its own two accounts per theme instead of depending on the other theme's run.

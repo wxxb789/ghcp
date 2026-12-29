@@ -184,7 +184,7 @@ describe('dashboard shell', () => {
   it.each([
     ['overview', 'Retry', ['GET /dashboard/api/overview']],
     ['accounts', 'Retry', ['GET /dashboard/api/accounts']],
-    ['metadata', 'Retry refresh', ['POST /dashboard/api/refresh', 'GET /dashboard/api/overview', 'GET /dashboard/api/accounts', 'GET /dashboard/api/requests']],
+    ['metadata', 'Retry refresh', ['POST /dashboard/api/refresh', 'GET /dashboard/api/overview', 'GET /dashboard/api/accounts', 'GET /dashboard/api/models', 'GET /dashboard/api/behavior', 'GET /dashboard/api/requests']],
   ] as const)('retries %s without dispatching unrelated operations', async (scope, label, calls) => {
     raiseFault(scope, new Error('Temporary HTTP failure'))
     render(App)

@@ -200,41 +200,46 @@ test('requests-filters-detail', async ({ page, request }) => {
 })
 
 /**
- * The harness seeds `work` (default) and `personal` through `ghcp auth`; this case device-adds a
- * theme-specific account, makes it the default and removes a non-default one. Each theme starts
- * from the same seeded home, and the light run removes the account the dark run added, so the
- * removals are identical in shape while the mocked device flow stays loopback-only.
+ * The harness seeds `work` (default) and `personal` through `ghcp auth`; each theme device-adds its
+ * own two accounts, switches the default between them and removes the non-default one, so neither
+ * theme depends on state another theme left behind while the mocked device flow stays loopback-only.
  */
 test('accounts-add-default-remove', async ({ page }) => {
   const mode = theme()
-  const added = `extra-${mode}`
-  const removed = mode === 'dark' ? 'personal' : 'extra-dark'
-  const currentDefault = mode === 'dark' ? 'work' : 'extra-dark'
+  const main = `main-${mode}`
+  const doomed = `doomed-${mode}`
   const row = (name: string) => page.locator('tr').filter({ has: page.locator(`#target-${name}`) })
+  const add = async (name: string) => {
+    await page.locator('#account-name').fill(name)
+    await expect(page.locator('#account-hostname')).toHaveValue(`${name}.localhost`)
+    await page.getByRole('button', { name: 'Authenticate with GitHub' }).click()
+    await expect(row(name), 'device auth completes').toBeVisible({ timeout: 30_000 })
+  }
+
   await page.goto('/dashboard#/accounts')
   await expect(page.getByRole('heading', { level: 1, name: 'Accounts' })).toBeVisible()
   await expect(page.locator('#target-work')).toHaveText('work')
-  await expect(row(currentDefault).getByText('default', { exact: true })).toBeVisible()
+  await expect(page.getByText('default', { exact: true })).toHaveCount(1)
+  const defaultRow = page.locator('tr').filter({ has: page.getByText('default', { exact: true }) })
+  const previousDefault = (await defaultRow.locator('[id^=target-]').getAttribute('id'))!.replace('target-', '')
 
-  await page.locator('#account-name').fill(added)
-  await expect(page.locator('#account-hostname')).toHaveValue(`${added}.localhost`)
-  await page.getByRole('button', { name: 'Authenticate with GitHub' }).click()
-  await expect(page.locator('#account-auth')).toBeVisible()
-  await expect(page.locator('#account-add-status'), 'device auth completes').toContainText('Account added', { timeout: 30_000 })
-  await expect(row(added).getByRole('button', { name: 'Set default' })).toBeVisible()
+  await add(main)
+  await add(doomed)
   await shot(page, `accounts-${mode}.png`)
 
-  await row(added).getByRole('button', { name: 'Set default' }).click()
-  await expect(page.locator('#accounts-status')).toContainText(`Default account is now ${added}.`)
-  await expect(row(added).getByText('default', { exact: true }), 'default switches').toBeVisible()
-  await expect(row(currentDefault).getByText('default', { exact: true })).toHaveCount(0)
+  await row(main).getByRole('button', { name: 'Set default' }).click()
+  await expect(page.locator('#accounts-status')).toContainText(`Default account is now ${main}.`)
+  await expect(row(main).getByText('default', { exact: true }), 'default switches').toBeVisible()
+  if (previousDefault !== main)
+    await expect(row(previousDefault).getByText('default', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('default', { exact: true })).toHaveCount(1)
 
-  await row(removed).getByRole('button', { name: 'Remove' }).click()
+  await row(doomed).getByRole('button', { name: 'Remove' }).click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toContainText(`Remove ${removed}`)
+  await expect(dialog).toContainText(`Remove ${doomed}`)
   await dialog.getByRole('button', { name: 'Remove' }).click()
-  await expect(page.locator('#target-' + removed), 'non-default removed').toHaveCount(0, { timeout: 15_000 })
-  await expect(page.locator('#accounts-status')).toContainText(`Removed ${removed}.`)
+  await expect(page.locator('#target-' + doomed), 'non-default removed').toHaveCount(0, { timeout: 15_000 })
+  await expect(page.locator('#accounts-status')).toContainText(`Removed ${doomed}.`)
 })
 
 test('models-target-picker', async ({ page }) => {
