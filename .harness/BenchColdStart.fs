@@ -20,7 +20,8 @@ module BenchColdStart =
         { Targets: string list
           Runs: int
           SkipPublish: bool
-          TimeoutSeconds: int }
+          TimeoutSeconds: int
+          Phases: bool }
 
     type ColdStartOutcome =
         { Passed: bool
@@ -84,7 +85,7 @@ module BenchColdStart =
         (requestBody: byte[])
         (timeoutSeconds: int)
         (client: HttpClient)
-        : float option * string option =
+        : float option * float option * string option =
         let isolation = BenchProcesses.createIsolation runDirectory 1
         let port = Proc.findFreePort ()
         let env = BenchProcesses.isolationEnvironment isolation target mock.CaPath frontPort
@@ -121,15 +122,18 @@ module BenchColdStart =
             with ex ->
                 failwithf "failed to spawn %s: %s" (BenchProcesses.targetName target) ex.Message
         match child with
-        | None -> Some nan, Some "direct target has no process"
+        | None -> None, Some nan, Some "direct target has no process"
         | Some childProcess ->
             let deadline = stopwatch.Elapsed.TotalSeconds + float timeoutSeconds
             let mutable result: float option = None
+            let mutable accepted: float option = None
             let mutable failure: string option = None
             while result.IsNone && failure.IsNone && stopwatch.Elapsed.TotalSeconds < deadline do
                 match tryConnect port with
                 | Some probe ->
                     probe.Dispose()
+                    if accepted.IsNone then
+                        accepted <- Some stopwatch.Elapsed.TotalMilliseconds
                     try
                         let status = sendFirstRequest client port requestBody
                         if status = 200 then
@@ -144,7 +148,7 @@ module BenchColdStart =
             if stopwatch.Elapsed.TotalSeconds >= deadline && result.IsNone then
                 if failure.IsNone then failure <- Some "timeout"
             Proc.stopChild childProcess
-            result, failure
+            accepted, result, failure
 
     let private fingerprint (root: string) (options: ColdStartOptions) (runtimes: Map<string, string>) : string =
         let requestHash =
@@ -193,6 +197,7 @@ module BenchColdStart =
         let children = ResizeArray<Proc.ChildProcess>()
         let lines = ResizeArray<string>()
         let samplesByTarget = System.Collections.Generic.Dictionary<string, ResizeArray<float>>()
+        let acceptByTarget = System.Collections.Generic.Dictionary<string, ResizeArray<float>>()
         let errorsByTarget = System.Collections.Generic.Dictionary<string, int>()
         let firstIsolation: BenchProcesses.Isolation option ref = ref None
         let mutable passed = true
@@ -222,14 +227,18 @@ module BenchColdStart =
                     | "node" -> BenchProcesses.Node
                     | _ -> BenchProcesses.Bun
                 let samples = ResizeArray<float>()
+                let acceptSamples = ResizeArray<float>()
                 let mutable errors = 0
                 for runIndex in 1 .. options.Runs do
                     let runDirectory = Path.Combine(tempRoot, sprintf "%s-%d" name runIndex)
                     let isolation = BenchProcesses.createIsolation runDirectory 1
                     if firstIsolation.Value.IsNone then
                         firstIsolation.Value <- Some isolation
-                    let measured, failure =
+                    let accepted, measured, failure =
                         measureSpawn root artifacts mock target runDirectory frontPort requestBody options.TimeoutSeconds client
+                    match accepted with
+                    | Some value -> acceptSamples.Add value
+                    | None -> ()
                     match measured, failure with
                     | Some value, None -> samples.Add value
                     | _, Some message ->
@@ -239,6 +248,7 @@ module BenchColdStart =
                         errors <- errors + 1
                         lines.Add(sprintf "%s run %d: FAIL (no measurement)" name runIndex)
                 samplesByTarget[name] <- samples
+                acceptByTarget[name] <- acceptSamples
                 errorsByTarget[name] <- errors
                 if errors <> 0 || samples.Count <> options.Runs then
                     passed <- false
@@ -257,6 +267,15 @@ module BenchColdStart =
                         p95
                         minValue
                         maxValue)
+                if options.Phases && acceptSamples.Count > 0 then
+                    let acceptSorted = acceptSamples |> Seq.sort |> Array.ofSeq
+                    lines.Add(
+                        sprintf
+                            "%s: spawn->accept p50 %.2f ms, p95 %.2f ms (startup work after listen: p50 %.2f ms)"
+                            name
+                            (BenchStatistics.quantileSorted 0.5 acceptSorted)
+                            (BenchStatistics.quantileSorted 0.95 acceptSorted)
+                            (p50 - BenchStatistics.quantileSorted 0.5 acceptSorted))
             for (name, reason) in unavailable do
                 lines.Add(sprintf "%s: n/a (%s)" name reason)
             let directory = Path.Combine(root, "bench", "results")
@@ -288,6 +307,7 @@ module BenchColdStart =
                 writer.WriteStartObject "settings"
                 writer.WriteNumber("queue_concurrency", 1)
                 writer.WriteNumber("timeout_seconds", options.TimeoutSeconds)
+                writer.WriteBoolean("phases", options.Phases)
                 writer.WriteStartObject "mock"
                 writer.WriteNumber("ttfb_ms", 0)
                 writer.WriteNumber("inter_event_ms", 0)
@@ -335,6 +355,11 @@ module BenchColdStart =
                         writer.WriteNumber("p95_ms", round3 (BenchStatistics.quantileSorted 0.95 samples))
                         writer.WriteNumber("min_ms", round3 samples[0])
                         writer.WriteNumber("max_ms", round3 samples[samples.Length - 1])
+                    if options.Phases && acceptByTarget[name].Count > 0 then
+                        let accepted = acceptByTarget[name] |> Seq.sort |> Array.ofSeq
+                        writer.WriteNumber("accept_p50_ms", round3 (BenchStatistics.quantileSorted 0.5 accepted))
+                        writer.WriteNumber("accept_p95_ms", round3 (BenchStatistics.quantileSorted 0.95 accepted))
+                        writer.WriteNumber("accept_min_ms", round3 accepted[0])
                     writer.WriteEndObject()
                 for (name, reason) in unavailable do
                     writer.WriteStartObject name

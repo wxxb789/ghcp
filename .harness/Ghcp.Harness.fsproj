@@ -109,6 +109,7 @@
     <Compile Include="BenchStatistics.fs" />
     <Compile Include="BenchMacro.fs" />
     <Compile Include="BenchMacroRun.fs" />
+    <Compile Include="BenchProfile.fs" />
     <Compile Include="BenchColdStart.fs" />
     <Compile Include="BenchSize.fs" />
     <Compile Include="BenchCompare.fs" />
