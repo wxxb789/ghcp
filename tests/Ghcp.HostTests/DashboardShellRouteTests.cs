@@ -129,6 +129,7 @@ public sealed class DashboardShellRouteTests
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
         await Assert.That(response.Content.Headers.ContentType?.ToString()).IsEqualTo("text/html; charset=utf-8");
         await Assert.That(Header(response, "content-security-policy")).IsEqualTo(Csp);
+        await Assert.That(Header(response, "vary")).IsEqualTo("Accept-Encoding");
         await AssertBaseHeadersAsync(response, "shell");
         await Assert.That(await response.Content.ReadAsStringAsync(ct)).IsEqualTo(Html);
         await Assert.That(response.Content.Headers.Contains("last-modified")).IsFalse();

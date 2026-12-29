@@ -117,6 +117,7 @@ module SmokeDashboardUi =
                     status response shell 200
                     header response shell "content-type" (Some [ "text/html; charset=utf-8" ])
                     header response shell "content-security-policy" (Some [ csp ])
+                    header response shell "vary" (Some [ "Accept-Encoding" ])
                     header response shell "content-encoding" None
                     baseHeaders response shell
                     artifactBody root response shell "index.html")

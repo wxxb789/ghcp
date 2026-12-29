@@ -46,6 +46,7 @@ public sealed class DashboardShellHandler
         HttpResponse response = context.Response;
         response.StatusCode = StatusCodes.Status200OK;
         response.ContentType = indexAsset.ContentType;
+        response.Headers.Vary = "Accept-Encoding";
         response.Headers.ContentSecurityPolicy = ContentSecurityPolicy;
         return response.Body.WriteAsync(indexAsset.Raw, context.RequestAborted).AsTask();
     }

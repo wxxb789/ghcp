@@ -17,10 +17,14 @@ module UiContract =
     let private defaultDirectory = "contract/dashboard"
     let private defaultTypeScript = "ui/src/lib/contract.generated.ts"
 
+    // See Ui.fs: the version-check bypass and registry unsets are developer-host only.
     let private pnpmEnvironment =
-        [ "PNPM_CONFIG_PM_ON_FAIL", Some "ignore"
-          "npm_config_registry", None
-          "pnpm_config_registry", None ]
+        if not (String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable "CI")) then
+            []
+        else
+            [ "PNPM_CONFIG_PM_ON_FAIL", Some "ignore"
+              "npm_config_registry", None
+              "pnpm_config_registry", None ]
 
     let private schemaArguments (check: bool) (directory: string option) : string list =
         [ if check then yield "--check"

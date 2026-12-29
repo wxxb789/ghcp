@@ -34,12 +34,15 @@ module Ui =
     let private distDirectory (root: string) : string = Path.Combine(root, "ui", "dist")
     let private artifactDirectory (root: string) : string = Path.Combine(root, "artifacts", "ui")
 
-    // The local pnpm may be newer than the pinned packageManager version; CI installs the exact pin.
-    // The registry variables point at a host-specific mirror, so pnpm must resolve its own configuration.
+    // A developer host may run a newer pnpm than the packageManager pin and may point the registry
+    // variables at a local mirror; CI installs the pinned pnpm and uses the default registry.
     let private pnpmEnvironment: (string * string option) list =
-        [ "PNPM_CONFIG_PM_ON_FAIL", Some "ignore"
-          "npm_config_registry", None
-          "pnpm_config_registry", None ]
+        if not (String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable "CI")) then
+            []
+        else
+            [ "PNPM_CONFIG_PM_ON_FAIL", Some "ignore"
+              "npm_config_registry", None
+              "pnpm_config_registry", None ]
 
     let private fail (message: string) : int =
         Console.Error.WriteLine("ui: " + message)

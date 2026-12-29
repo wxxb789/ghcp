@@ -210,8 +210,8 @@ and replaces the file.
     `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self';
     img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none';
     object-src 'none'`. The fixed assets, their 503 JSON errors and the API responses carry no CSP.
-  - The shell HTML is served as identity. The three built asset routes set `Vary: Accept-Encoding`
-    and choose Brotli, then gzip, then identity. A coding with `q=0` is not accepted;
+  - The shell HTML is served as identity and carries `Vary: Accept-Encoding`. The three built asset
+    routes set `Vary: Accept-Encoding` and choose Brotli, then gzip, then identity. A coding with `q=0` is not accepted;
     `Content-Encoding` is present only for Brotli and gzip. There is no `ETag` or `Last-Modified`.
   - UI assets contain no secrets. They are built without runtime credentials or process
     configuration, and are served only through the same loopback guard as the shell.

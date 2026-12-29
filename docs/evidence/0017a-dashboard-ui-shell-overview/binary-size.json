@@ -3,11 +3,13 @@
   "rows": [
     {
       "rid": "win-x64",
-      "baseBytes": null,
-      "headNoUiBytes": null,
-      "headBytes": null,
-      "delta": null,
-      "measured": false
+      "baseBytes": 24697344,
+      "headNoUiBytes": 24787968,
+      "headBytes": 24986624,
+      "delta": 198656,
+      "growthBytes": 289280,
+      "measured": true,
+      "method": "Release NativeAOT `publish` on this host: base b40d8fee without artifacts/ui, merged head without artifacts/ui, merged head with the embedded bundle; delta is the embedded payload (headBytes - headNoUiBytes), growthBytes is headBytes - baseBytes"
     },
     {
       "rid": "linux-x64",
@@ -15,7 +17,9 @@
       "headNoUiBytes": null,
       "headBytes": null,
       "delta": null,
-      "measured": false
+      "growthBytes": null,
+      "measured": false,
+      "reason": "cross-RID NativeAOT publish needs the linux toolchain; the CI tier-1 artifact fills this row"
     }
   ]
 }

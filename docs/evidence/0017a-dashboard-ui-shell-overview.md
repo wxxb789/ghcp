@@ -119,7 +119,15 @@ Committed in `asset-size.json` (generated from the built `artifacts/ui`).
 
 `binary-size.json` records `baseBytes` (base commit without UI), `headNoUiBytes` (this commit, no
 `artifacts/ui`) and `headBytes` per measured RID, isolating the embedded payload from the shipped
-growth. Win-x64 is measured locally; the linux-x64 row is filled from the CI tier-1 artifact.
+growth. Win-x64 is measured locally with three Release NativeAOT publishes on this host:
+
+| RID | baseBytes | headNoUiBytes | headBytes | delta (embedded) | growthBytes |
+|---|---:|---:|---:|---:|---:|
+| `win-x64` | 24 697 344 | 24 787 968 | 24 986 624 | 198 656 | 289 280 |
+
+`delta = headBytes - headNoUiBytes` is the embedded bundle cost; `growthBytes = headBytes -
+baseBytes` is the shipped growth. The linux-x64 row is filled from the CI tier-1 artifact
+(cross-RID NativeAOT publish needs the linux toolchain).
 
 ## Scope coverage
 
@@ -130,6 +138,7 @@ every parity row tag owned by 0017a.
 ## Deviations
 
 - `@playwright/test` is pinned in `ui/package.json` for 0017b; 0017a ships no `ui-e2e` command.
-- The shell response is identity-only (no `Vary`/`Content-Encoding`); the precompressed variant
-  negotiation applies to the three fixed assets, matching the Host/smoke checks.
+- The shell response is identity-only (`Vary: Accept-Encoding`, no `Content-Encoding`); the
+  precompressed variant negotiation applies to the three fixed assets, matching the
+  Host/smoke checks.
 - Mutation descriptors and logs are not committed (owner policy 2026-12-28).
