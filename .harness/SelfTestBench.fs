@@ -329,8 +329,8 @@ module SelfTestBench =
                   match BenchProfile.validateOptions { baseline with Concurrency = [ 1; 32 ]; QueueConcurrency = Some 8 } with
                   | Error message -> message
                   | Ok() -> ""
-              (targetMessage.Contains "unknown bench target"
-               && queueMessage.Contains "--queue-concurrency must be >= max concurrency"
+              (targetMessage = "unknown bench target: bogus"
+               && queueMessage = "bench profile --queue-concurrency must be >= max concurrency (32)"
                && BenchProfile.validateOptions baseline = Ok()),
               sprintf "target=%s queue=%s" targetMessage queueMessage)
           "bench.profile-cell-pass", lazy (
