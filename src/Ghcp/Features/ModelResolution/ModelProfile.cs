@@ -23,10 +23,10 @@ public sealed class ModelProfile
 
     public bool IsReasoningModel => ReasoningEffort.Count > 0;
 
-    public bool IsImageOnly => ModelResolver.IsImageOnly(Model);
+    public bool IsImageOnly => CopilotModelQuirks.IsImageOnly(Model);
 
     public bool SupportsEndpoint(string endpoint) =>
-        Model is not null && global::Ghcp.Features.ModelCatalog.ModelCatalog.SupportsEndpoint(Model, endpoint);
+        Model?.SupportedEndpoints?.Contains(endpoint, StringComparer.Ordinal) == true;
 
     public bool SupportsOutputConfig => CopilotModelQuirks.SupportsOutputConfig(Model);
 

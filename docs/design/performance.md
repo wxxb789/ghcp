@@ -271,9 +271,24 @@ measured evidence is the `RequestActivityStoreBenchmarks` row (single and 32-req
 `[MemoryDiagnoser]`) plus the S1 c=32 profile cell; neither a channel nor a shard design has a
 measured reason to exist until a slot design stops winning.
 
-Nothing else moved in this phase: a pooled-buffer experiment in the JSON rewriter measured no gain
-and was reverted, and the remaining ranked phase-A hot spots still stand as reported (payload-scaled
-JSON parsing/copying, translated Responses S6, allocation amplification, S4 SSE forwarding wait).
+**Translated Responses request encode (S6, owner-directed).** `CopilotResponsesRequestEncoder` builds
+its body into a pooled `JsonRewriteBuffer` and copies the final bytes once, instead of an
+`ArrayBufferWriter` that allocated every doubling (about 2x the body per request). A function tool's
+`parameters` schema is copied verbatim when `JsonRewriteResponsesProducers.ContainsSchemaAnnotation`
+finds no schema annotation property name; parsing it into a `JsonRewriteNode` tree and normalizing it
+is only needed when something can be removed. Both are measured by the `S6RequestEncodeOnly` /
+`S6RequestTranslate` BenchmarkDotNet rows.
+
+**JSON rewriter experiments that did not survive measurement.** A custom append-only emitter
+replacing `Utf8JsonWriter`, a per-materialize retained pooled buffer, and an ops-by-depth index in
+`AnyBodyOpApplies` were each implemented and measured with the `S1RequestThroughFullPlan` /
+`S3RequestThroughFullPlan` rows; each was neutral or worse (the custom emitter -23 % time regression
+because `Utf8JsonWriter` is better optimized than a per-token `GetSpan` loop; the other two inside
+noise) and was reverted. The rows stay as the phase-B measurement harness. The S3 breakdown they
+produced also bounds the pipeline: request rewrite ≈ 1.0 ms / 518 KB and request validation ≈ 0.7 ms
+/ 952 KB of S3's measured CPU and allocations; the remaining S3 cost is outside the JSON rewriter.
+The S4 SSE forwarding wait, allocation amplification outside these rows and the three end-to-end
+targets remain open.
 
 ## Harness components
 

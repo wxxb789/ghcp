@@ -77,17 +77,5 @@ public sealed class ModelResolver
         return new ModelResolutionResult(requestedModel, requestedModel, null, ModelResolutionReason.Exact);
     }
 
-    public static bool IsImageOnly(CopilotModel? model)
-    {
-        if (model is null)
-        {
-            return false;
-        }
-
-        return (Catalog.SupportsEndpoint(model, "/v1/images/generations")
-                || Catalog.SupportsEndpoint(model, "/v1/images/edits"))
-            && !Catalog.SupportsEndpoint(model, "/chat/completions")
-            && !Catalog.SupportsEndpoint(model, "/v1/messages")
-            && !Catalog.SupportsEndpoint(model, "/responses");
-    }
+    public static bool IsImageOnly(CopilotModel? model) => CopilotModelQuirks.IsImageOnly(model);
 }

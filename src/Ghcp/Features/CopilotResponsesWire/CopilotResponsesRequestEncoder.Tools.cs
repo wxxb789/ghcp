@@ -70,6 +70,12 @@ public static partial class CopilotResponsesRequestEncoder
 
     private static void WriteNormalizedSchema(Utf8JsonWriter writer, ConversationJson schema)
     {
+        if (!JsonRewriteResponsesProducers.ContainsSchemaAnnotation(schema.Span))
+        {
+            schema.WriteTo(writer);
+            return;
+        }
+
         JsonRewriteParseResult parsed = JsonRewriteParser.Parse(schema.Memory, rejectDuplicateKeys: false);
         if (!parsed.Success || parsed.Root is null)
         {

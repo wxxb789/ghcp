@@ -51,6 +51,15 @@ public static class CopilotModelQuirks
     public static bool SupportsAdaptiveThinking(CopilotModel? model) =>
         model?.Capabilities?.Supports?.AdaptiveThinking ?? false;
 
+    /// <summary>The model advertises an image endpoint and no text endpoint.</summary>
+    public static bool IsImageOnly(CopilotModel? model) =>
+        model?.SupportedEndpoints is { } endpoints
+        && (endpoints.Contains("/v1/images/generations", StringComparer.Ordinal)
+            || endpoints.Contains("/v1/images/edits", StringComparer.Ordinal))
+        && !endpoints.Contains("/chat/completions", StringComparer.Ordinal)
+        && !endpoints.Contains("/v1/messages", StringComparer.Ordinal)
+        && !endpoints.Contains("/responses", StringComparer.Ordinal);
+
     public static IReadOnlyList<string> ReasoningEffort(CopilotModel? model) =>
         model?.Capabilities?.Supports?.ReasoningEffort ?? [];
 

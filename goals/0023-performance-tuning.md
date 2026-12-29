@@ -143,9 +143,22 @@ green and no baseline row is rewritten.
 **Rules.** Profile-targeted only: every accepted change names the measured hot spot it moves and is
 kept only if a BenchmarkDotNet row (`[MemoryDiagnoser]`, time and allocated bytes) or the end-to-end
 profile shows a real gain; a change that does not measurably help is dropped rather than shipped.
-Native AOT where the benchmark toolchain allows it (the store row runs under both, the synthetic
-S1/S3 host rows run JIT per the existing `bench micro` contract). No benchmark-specific product
-path; no weakening of fidelity, security or observability; no committed result dumps.
+Native AOT where the benchmark toolchain allows it (on this host `bench micro --aot` fails before
+the run: the generated NativeAOT project restores with RID `win-x64` while the committed lock file
+has no runtime identifiers, `NU1004`; the rows are JIT per the existing `bench micro` contract).
+No benchmark-specific product path; no weakening of fidelity, security or observability; no
+committed result dumps.
+
+**Progress (2026-12-29, phase-B PR).** Landed and measured: the activity store's per-request slots
+(`RequestActivityStoreBenchmarks`: 0.376 -> 0.064 ms per 32-request cycle; S1 c=32 end-to-end
+neutral) and the S6 request encoder's pooled body buffer plus tool-schema annotation fast path
+(`S6RequestEncodeOnly`: 912 -> 787 us, 1.42 -> 0.98 MB, gen2 0.33 -> 0.25 per request; S6 c=1 CPU
+10.2 -> 9.1 ms and 2.53 -> 2.05 MB per request). Measured and reverted: a custom append-only JSON
+emitter, a retained materialize buffer, and an ops-by-depth index in `AnyBodyOpApplies` (all neutral
+or worse on `S1/S3RequestThroughFullPlan`). Still open: S1 added overhead (527 us vs 250 us), cold
+start (729 ms p50 on a loaded host, phase-A quiet floor 321 ms), S3 Node parity (0.95x overhead
+ratio, CI [0.91, 1.01]), the second request parse (validation 0.7 ms / 952 KB + rewrite 1.0 ms /
+518 KB), and the S4 event-overhead measurement.
 
 ## Phase B Done when
 

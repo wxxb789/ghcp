@@ -448,7 +448,10 @@ public sealed class RequestActivityStore
         var copy = new Dictionary<string, int>(_effectCounts.Count, StringComparer.Ordinal);
         foreach ((string effect, long count) in _effectCounts)
         {
-            copy[effect] = (int)Math.Min(int.MaxValue, count);
+            if (count > 0)
+            {
+                copy[effect] = (int)Math.Min(int.MaxValue, count);
+            }
         }
 
         return copy;
