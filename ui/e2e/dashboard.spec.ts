@@ -216,8 +216,8 @@ test('accounts-add-default-remove', async ({ page }) => {
   await expect(page.locator('#target-work')).toHaveText('work')
   await expect(row(currentDefault).getByText('default', { exact: true })).toBeVisible()
 
-  await page.getByLabel('Name').fill(added)
-  await expect(page.getByLabel('Hostname')).toHaveValue(`${added}.localhost`)
+  await page.locator('#account-name').fill(added)
+  await expect(page.locator('#account-hostname')).toHaveValue(`${added}.localhost`)
   await page.getByRole('button', { name: 'Authenticate with GitHub' }).click()
   await expect(page.locator('#account-auth')).toBeVisible()
   await expect(page.locator('#account-add-status'), 'device auth completes').toContainText('Account added', { timeout: 30_000 })
