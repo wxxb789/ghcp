@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "baseCommit": "b3eb8a9e",
+  "commands": [
+    {
+      "command": "dotnet fsi build.fsx -- test --filter \"/*/*/DashboardConfigure*/*\"",
+      "exitCode": 1,
+      "observed": "0 cases matched filter '/*/*/DashboardConfigure*/*' (FilterOutcome.fs:15-17)"
+    },
+    {
+      "command": "cd ui && node node_modules/vitest/vitest.mjs run src/views/accounts-view.test.ts src/views/models-view.test.ts src/views/behavior-view.test.ts src/lib/accounts-mutations.test.ts src/lib/device-auth.test.ts src/lib/models-router.test.ts",
+      "exitCode": 1,
+      "observed": "No test files found, exiting with code 1"
+    },
+    {
+      "command": "grep -c \"accounts-add-default-remove\" ui/e2e/dashboard.spec.ts",
+      "exitCode": 1,
+      "observed": "0 (the three configure cases are added by this goal)"
+    }
+  ]
+}

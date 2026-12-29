@@ -75,22 +75,27 @@ scope, not another router or a polling loop.
 - `router.svelte.ts` owns hash links and parameter validation. An empty hash or `#/` selects
   Overview; an unknown view is replaced with `#/overview` without adding history. Overview accepts
   only `section=quota`; Requests accepts `id` (non-empty), `state`
-  (`active|completed|failed|aborted|errors`) and `q` (non-empty), and drops everything else, so
-  `state=all` never appears in the URL. After a quota jump, the router removes that parameter without
-  adding history. On view entry it updates the title (`<View> · ghcp`), announces the view and focuses
-  its heading.
-- `poller.svelte.ts` initially loads Overview and Accounts, which keep independent last-good data
-  and faults; from 0017b it also loads Requests (the ring spans every account and never drives the
-  connection state). Live ticks use `LIVE_INTERVAL_MS = 2000` and refresh Overview, plus the Requests
-  scope while the Requests view is active. Pausing Live, hiding the tab or holding the refresh lock
+  (`active|completed|failed|aborted|errors`) and `q` (non-empty); Models accepts `target` (non-empty),
+  `q` (non-empty), `group` (`0|1`) and `sort` (`asc|desc`), and drops everything else, so `state=all`
+  and the default `group=1`/`sort=asc` never appear in the URL; Accounts and Behavior accept no
+  params. After a quota jump, the router removes that parameter without adding history. On view entry
+  it updates the title (`<View> · ghcp`), announces the view and focuses its heading.
+- `poller.svelte.ts` initially loads every data scope - Overview, Accounts, Models (with `?target=`)
+  and Behavior from 0018, and Requests (the ring spans every account and never drives the connection
+  state) from 0017b - each with independent last-good data and fault. Live ticks use
+  `LIVE_INTERVAL_MS = 2000` and refresh Overview, plus the active view's scope for `requests`,
+  `behavior` and `accounts`, matching the reference poller; Models is never Live-polled. Each scope
+  keeps its own fault and retry.
+  Pausing Live, hiding the tab or holding the refresh lock
   drops a tick. Manual work has one pending slot with priority
   `selected > all > metadata`. Metadata refresh reloads every data scope after the POST; a process
   restart resets sampled counters rather than blending two processes' activity.
 - The connection states are `connecting`, `connected`, `reconnecting`, `lost` and `blocked`. Overview
   403/421 means blocked with the server's message; a network failure or a second consecutive
   failure means lost. A first transient HTTP failure means reconnecting.
-- Keyboard shortcuts are `1` for Overview, `2` for Requests, `l` for Live and `?` for help. `/`
-  focuses the Requests filter when that view renders one and is a no-op elsewhere. Accept shortcuts
+- Keyboard shortcuts are `1` Overview, `2` Requests, `3` Accounts, `4` Models, `5` Behavior, `l` for
+  Live and `?` for help. `/` focuses the Requests filter when that view renders one and is a no-op
+  elsewhere. Accept shortcuts
   only outside editable targets and open dialogs and ignore modified shortcuts that conflict with the
   browser. The user can disable them with the preference stored under `ghcp-dashboard-shortcuts`.
   They never refresh metadata or mutate accounts.
@@ -130,12 +135,45 @@ completed rows), status mix, top models (top 3 + `N others`), strategies and acc
 least two accounts appear, with a `filtered` note while a filter or query is active. Both themes and
 the 900 px/640 px breakpoints use the existing tokens and classes.
 
+## Accounts, Models and Behavior views
+
+All three read the generated client only: Accounts over the existing `accounts` scope plus the 0016b mutation
+routes, Models over `GET /dashboard/api/models[?target=]`, Behavior over `GET /dashboard/api/behavior`. No
+hand-written wire type is added; the views derive `DashboardAccount`, `DashboardModel` and
+`DashboardAccountAuthenticationSession` from the generated roots.
+
+`Accounts.svelte` shows `Targets` (name/hostname, default tag, identity + tenant, GitHub/Copilot tags, quota
+status with premium meter and chat/completions pools, `Set default`, `Remove` with its reason, a details row with
+client/OpenAI base URLs and an open-dashboard link for loopback hosts) and one form slot: `AddAccount` in routing
+mode (`Name` mirrors `<name>.localhost` into `Hostname` until edited, optional GHE tenant, `Authenticate with
+GitHub`, `#account-add-status`) or `Bootstrap` in legacy mode (dedicated hostname prefilled with the default
+account's host). The device card shows the user code, an https-only verification link, the `pending` tag and an
+expiry countdown; it never renders a device code or token. `device-auth.svelte.ts` posts the body exactly, polls
+the session every second, reloads accounts and focuses the new target on success, and raises the `accounts` fault on
+a poll error. `account-actions.svelte.ts` owns default switching (`Default account is now X.`), confirmed removal
+(`Removed X.`, then reload every scope, or leave for the base hostname when the removed hostname serves the page),
+bootstrap, and the per-row busy flags. A 409 means account management is unavailable: an empty state explains it
+and no form renders.
+
+`Models.svelte` is never Live-polled. The URL owns `target`, `q`, `group` and `sort`; the target picker clears the
+selection and re-enters the `models` scope; selection is pruned to the server ids and belongs to one target. The
+table carries Model/Messages route/Upstream endpoints/Limits/Price (default and long-context tiers)/Capabilities/
+Proxy compatibility, and `Copy endpoint`, `Copy ID` and `Copy selected (n)` copy from the loaded catalog's target
+origin (`Endpoint: <origin>/v1`), not from the picker. `model-format.ts` owns the price/capability/compatibility/TSV
+formatting.
+
+`Behavior.svelte` renders two kv panels (`Model routing`, `Parameters and context`) with per-panel `Raw JSON`
+toggles and group subheads (`Strategies`, `Native Responses`), then `Effects since startup`: effects sorted by
+count with relative meters, `Hide zero`, `N of M active` and the `Since open` delta captured at the first behavior
+load after page open or a detected restart (`app.effectsBaseline` in the poller). A stale tag appears when a fault
+exists and a snapshot was loaded; the fault strip retries the `behavior` scope.
+
 ## Browser end-to-end (`ui-e2e`)
 
 `ui/playwright.config.ts` runs Chromium only, workers 1, 0 retries, `testDir: 'e2e'` and one project
 per theme (`dark`, `light`) setting `use.colorScheme`; the base URL and screenshot/report paths come
 from `GHCP_E2E_BASE_URL`, `GHCP_E2E_MOCK_URL`, `GHCP_E2E_SCREENSHOT_DIR` and `GHCP_E2E_REPORT_FILE`.
-`ui/e2e/dashboard.spec.ts` holds exactly three logical cases, each executed by both projects:
+`ui/e2e/dashboard.spec.ts` holds exactly six logical cases, each executed by both projects:
 
 - `theme-persisted-no-flash` seeds `ghcp-dashboard-theme` before load, holds `app.js` so the first
   paint happens without it, asserts `data-theme`, the token background and an empty `#app`, then
@@ -149,11 +187,19 @@ from `GHCP_E2E_BASE_URL`, `GHCP_E2E_MOCK_URL`, `GHCP_E2E_SCREENSHOT_DIR` and `GH
   narrowing (`query narrows rows`), the detail error callout (`error summary callout`), the `id`
   deep link across a reload, Escape focus return and the cleared filter. Those three labels are the
   fixed mutation red signatures.
+- `accounts-add-default-remove` runs on the routed process the harness seeds through `ghcp auth` (`work` default,
+  `personal`): it device-adds a theme-specific account (`device auth completes`), makes it the default
+  (`default switches`) and removes a non-default account through the confirm dialog (`non-default removed`).
+- `models-target-picker` loads a catalog, switches the picker to `work` (`model picker per target`, `?target=`),
+  and selects a row so `Copy selected` enables.
+- `behavior-effect-counters` seeds a chat completion, reads `strategy.chat_completions`, sends another request,
+  reloads and asserts the count grew (`behavior counters increase`).
 
-Screenshots (`overview-dark.png`, `overview-light.png`, `requests-dark.png`, `requests-light.png` at
-1280x900) are informational; no pixel assertions. `build.fsx ui-e2e` rebuilds `ui`, republishes ghcp
-and the mock with the fresh manifest, starts both on loopback ephemeral ports with a temp `GHCP_HOME`, runs
-the suite, verifies the 3 cases x 2 themes with 4 screenshots, and writes
+Screenshots (`overview-*`, `requests-*`, `accounts-*`, `models-*`, `behavior-*`, ten files at 1280x900) are
+informational; no pixel assertions. `build.fsx ui-e2e` rebuilds `ui`, republishes ghcp and the mock with the fresh
+manifest, seeds the routed home (`ghcp auth --account work|personal` against the mock with `--device-interval 1`,
+then `config.json` `accountRouting`), starts both on loopback ephemeral ports with a temp `GHCP_HOME`, runs the
+suite, verifies the 6 cases x 2 themes with 10 screenshots, and writes
 `artifacts/ui-e2e/results.json`. CI runs the same command in the `ui-e2e` job (needs `ui`, uploads
 `ui-e2e-main`) without downloading artifacts.
 

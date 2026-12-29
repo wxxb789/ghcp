@@ -1,4 +1,4 @@
-import type { DashboardOverviewResponse, MetadataRefreshResponse, RequestsResponse } from '@contract'
+import type { BehaviorResponse, DashboardModelsResponse, DashboardOverviewResponse, MetadataRefreshResponse, RequestsResponse } from '@contract'
 import type { View } from './router.svelte.ts'
 import type { DataScope, Scope } from './store.svelte.ts'
 import { api, ApiError } from './api.ts'
@@ -10,9 +10,9 @@ import { announce, app, clearFault, faultMessage, metadataUnavailableReason, rai
 const PRIORITY = { selected: 1, all: 2, metadata: 3 } as const
 type Pending = keyof typeof PRIORITY
 
-const ALL_SCOPES = ['overview', 'accounts', 'requests'] as const
+const ALL_SCOPES = ['overview', 'accounts', 'models', 'behavior', 'requests'] as const
 /** Views whose scope Live also polls; Overview adds nothing to its own refresh. */
-const LIVE_SCOPES: Partial<Record<View, DataScope>> = { requests: 'requests' }
+const LIVE_SCOPES: Partial<Record<View, DataScope>> = { accounts: 'accounts', behavior: 'behavior', requests: 'requests' }
 const OVERVIEW_SCOPES = ['overview'] as const
 
 let refreshing = false
@@ -139,7 +139,32 @@ async function loadRequests(): Promise<void> {
   app.loadedAt.requests = new Date()
 }
 
-const LOADERS: Record<DataScope, () => Promise<void>> = { overview: loadOverview, accounts: loadAccounts, requests: loadRequests }
+/** One target's catalog; the selected target comes from `?target=` (the picker re-enters this loader). */
+async function loadModels(): Promise<void> {
+  const models: DashboardModelsResponse = await api.models(router.params.target)
+  app.data.models = models
+  app.loadedAt.models = new Date()
+}
+
+/** The whole configuration plus live effect counters; the first load since process start is the delta baseline. */
+async function loadBehavior(): Promise<void> {
+  const behavior: BehaviorResponse = await api.behavior()
+  app.data.behavior = behavior
+  app.loadedAt.behavior = new Date()
+  if (!app.effectsBaseline.captured || app.effectsBaseline.restartedAt !== app.restartedAt) {
+    app.effectsBaseline.captured = true
+    app.effectsBaseline.restartedAt = app.restartedAt
+    app.effectsBaseline.counts = Object.fromEntries(behavior.effects.map(effect => [effect.id, effect.count ?? 0]))
+  }
+}
+
+const LOADERS: Record<DataScope, () => Promise<void>> = {
+  overview: loadOverview,
+  accounts: loadAccounts,
+  requests: loadRequests,
+  models: loadModels,
+  behavior: loadBehavior,
+}
 
 /** Each scope updates its data and fault independently. */
 async function settle(scopes: readonly DataScope[]): Promise<void> {

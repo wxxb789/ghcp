@@ -59,7 +59,7 @@ function shot(page: Page, name: string): Promise<Buffer> {
   return page.screenshot({ path: join(SCREENSHOTS, name), animations: 'disabled' })
 }
 
-/** Chrome logs every fetch failure, including the product's expected 409 "account management unavailable". */
+/** Chrome logs every fetch failure, including a product call that answered 409/404 during the run. */
 function unexpectedConsoleErrors(errors: readonly string[]): string[] {
   return errors.filter(message => !/^Failed to load resource: the server responded with a status of 409 \(Conflict\)/.test(message))
 }
@@ -197,4 +197,85 @@ test('requests-filters-detail', async ({ page, request }) => {
 
   await page.getByRole('radio', { name: /^All/ }).click()
   await expect(rows).toHaveCount(all.length)
+})
+
+/**
+ * The harness seeds `work` (default) and `personal` through `ghcp auth`; each theme device-adds its
+ * own two accounts, switches the default between them and removes the non-default one, so neither
+ * theme depends on state another theme left behind while the mocked device flow stays loopback-only.
+ */
+test('accounts-add-default-remove', async ({ page }) => {
+  const mode = theme()
+  const main = `main-${mode}`
+  const doomed = `doomed-${mode}`
+  const row = (name: string) => page.locator('tr').filter({ has: page.locator(`#target-${name}`) })
+  const add = async (name: string) => {
+    await page.locator('#account-name').fill(name)
+    await expect(page.locator('#account-hostname')).toHaveValue(`${name}.localhost`)
+    await page.getByRole('button', { name: 'Authenticate with GitHub' }).click()
+    await expect(row(name), 'device auth completes').toBeVisible({ timeout: 30_000 })
+  }
+
+  await page.goto('/dashboard#/accounts')
+  await expect(page.getByRole('heading', { level: 1, name: 'Accounts' })).toBeVisible()
+  await expect(page.locator('#target-work')).toHaveText('work')
+  await expect(page.getByText('default', { exact: true })).toHaveCount(1)
+  const defaultRow = page.locator('tr').filter({ has: page.getByText('default', { exact: true }) })
+  const previousDefault = (await defaultRow.locator('[id^=target-]').getAttribute('id'))!.replace('target-', '')
+
+  await add(main)
+  await add(doomed)
+  await shot(page, `accounts-${mode}.png`)
+
+  await row(main).getByRole('button', { name: 'Set default' }).click()
+  await expect(page.locator('#accounts-status')).toContainText(`Default account is now ${main}.`)
+  await expect(row(main).getByText('default', { exact: true }), 'default switches').toBeVisible()
+  if (previousDefault !== main)
+    await expect(row(previousDefault).getByText('default', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('default', { exact: true })).toHaveCount(1)
+
+  await row(doomed).getByRole('button', { name: 'Remove' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText(`Remove ${doomed}`)
+  await dialog.getByRole('button', { name: 'Remove' }).click()
+  await expect(page.locator('#target-' + doomed), 'non-default removed').toHaveCount(0, { timeout: 15_000 })
+  await expect(page.locator('#accounts-status')).toContainText(`Removed ${doomed}.`)
+})
+
+test('models-target-picker', async ({ page }) => {
+  const mode = theme()
+  await page.goto('/dashboard#/models')
+  await expect(page.getByRole('heading', { level: 1, name: 'Models' })).toBeVisible()
+  const rows = page.locator('[data-row]')
+  await expect.poll(async () => rows.count(), { message: 'catalog rows load' }).toBeGreaterThan(0)
+  const target = page.locator('#model-target')
+  await expect(target).toBeVisible()
+  await expect(target.locator('option').filter({ hasText: /^work/ })).toHaveCount(1)
+  const before = await rows.count()
+
+  await target.selectOption('work')
+  await expect(page, 'model picker per target').toHaveURL(/(?:[?&])target=work/)
+  await expect(page.getByText('· target work')).toBeVisible()
+  await expect.poll(async () => rows.count(), { message: 'work target rows load' }).toBe(before)
+  await rows.first().click()
+  await expect(rows.first()).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('#copy-models')).toBeEnabled()
+  await shot(page, `models-${mode}.png`)
+})
+
+test('behavior-effect-counters', async ({ page, request }) => {
+  const mode = theme()
+  expect(await chat(request, 'claude-sonnet-5')).toBeLessThan(400)
+  await page.goto('/dashboard#/behavior')
+  await expect(page.getByRole('heading', { level: 1, name: 'Behavior' })).toBeVisible()
+  const effect = page.locator('[data-effect="strategy.chat_completions"] .value')
+  await expect(effect).toBeVisible()
+  const count = async () => Number((await effect.innerText()).replace(/[^\d].*$/s, '').replaceAll(',', ''))
+  const before = await count()
+  expect(before, 'behavior counters increase').toBeGreaterThan(0)
+  await shot(page, `behavior-${mode}.png`)
+
+  expect(await chat(request, 'claude-sonnet-5')).toBeLessThan(400)
+  await page.reload()
+  await expect.poll(count, { message: 'behavior counters increase' }).toBeGreaterThan(before)
 })

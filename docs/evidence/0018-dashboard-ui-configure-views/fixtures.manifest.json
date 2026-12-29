@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardConfigure/e2e-cases.json",
+      "sha256": "4825da3e9fa2a2066a9b860faad42450ed5b3cd146fafcedadfeaa35b3248a11"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardConfigure/mutation-proofs.json",
+      "sha256": "d17ac14f64b2a2da5c8fb5e9c790f684547088c880eb2faeb2ca1d92c231611e"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "test": "Ghcp.CodecTests.DashboardConfigureMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+  "mutations": [
+    {
+      "id": "u01",
+      "proof": "harness:accounts-add-default-remove",
+      "detailSubstring": "device auth completes"
+    },
+    {
+      "id": "u02",
+      "proof": "harness:accounts-add-default-remove",
+      "detailSubstring": "default switches"
+    },
+    {
+      "id": "u03",
+      "proof": "harness:accounts-add-default-remove",
+      "detailSubstring": "non-default removed"
+    },
+    {
+      "id": "u04",
+      "proof": "harness:models-target-picker",
+      "detailSubstring": "model picker per target"
+    },
+    {
+      "id": "u05",
+      "proof": "harness:behavior-effect-counters",
+      "detailSubstring": "behavior counters increase"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "class": "DashboardConfigureThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardConfigureMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardConfigureProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 2
+  },
+  {
+    "class": "DashboardConfigureMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  }
+]

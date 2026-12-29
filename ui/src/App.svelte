@@ -11,15 +11,18 @@
   import Rail from './shell/Rail.svelte'
   import ShortcutsDialog from './shell/ShortcutsDialog.svelte'
   import TopBar from './shell/TopBar.svelte'
+  import Accounts from './views/Accounts.svelte'
+  import Behavior from './views/Behavior.svelte'
+  import Models from './views/Models.svelte'
   import Overview from './views/Overview.svelte'
   import Requests from './views/Requests.svelte'
 
-  const VIEW_COMPONENTS: Record<View, Component> = { overview: Overview, requests: Requests }
+  const VIEW_COMPONENTS: Record<View, Component> = { overview: Overview, requests: Requests, accounts: Accounts, models: Models, behavior: Behavior }
   const ActiveView = $derived(VIEW_COMPONENTS[router.view])
 
   function onkeydown(event: KeyboardEvent) {
     // `/` focuses a rendered search box; views without one do not claim the key.
-    const filter = document.querySelector<HTMLInputElement>('main input[type=search]')
+    const filter = router.view === 'requests' ? document.querySelector<HTMLInputElement>('main input[type=search]') : null
     const action = matchShortcut(event, app.prefs.shortcuts, filter)
     if (!action)
       return

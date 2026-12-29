@@ -1,9 +1,11 @@
 // Contract-typed response factories. Every factory returns a complete payload;
 // pass overrides for the fields a test cares about.
 import type {
+  BehaviorResponse,
   DashboardAccountAuthenticationResponse,
   DashboardAccountsResponse,
   DashboardEnvelope,
+  DashboardModelsResponse,
   DashboardOverviewResponse,
   DashboardQuota,
   MetadataRefreshResponse,
@@ -155,12 +157,113 @@ export function requests(overrides: Partial<RequestsResponse> = {}): RequestsRes
   }
 }
 
+/** One catalog model with prices and capabilities; overrides replace whole values. */
+export function model(id: string, overrides: Partial<DashboardModelsResponse['models'][number]> = {}): DashboardModelsResponse['models'][number] {
+  return {
+    id,
+    name: id,
+    vendor: 'Anthropic',
+    version: '1',
+    preview: false,
+    pickerEnabled: true,
+    upstream: {
+      endpoints: ['/chat/completions', '/v1/messages', '/responses'],
+      capabilities: {
+        family: 'claude',
+        tokenizer: 'cl100k_base',
+        limits: { max_context_window_tokens: 200_000, max_prompt_tokens: 180_000, max_output_tokens: 32_000 },
+        supports: { tool_calls: true, vision: false, streaming: true, reasoning_effort: ['low', 'high'] },
+      },
+      billing: {
+        tokenPrices: {
+          batchSize: 1_000_000,
+          default: { input: 3, output: 15, cacheRead: 0.3, maxPromptTokens: 200_000 },
+          longContext: { input: 6, output: 22.5, maxPromptTokens: 200_000 },
+        },
+      },
+    },
+    effective: {
+      defaultMessagesStrategy: 'native-messages',
+      nativeMessagesAvailable: true,
+      responsesAvailable: true,
+      nativeResponsesAvailable: true,
+      defaultResponsesStrategy: 'responses-passthrough',
+      outputConfig: true,
+      nativeStructuredOutput: true,
+      messagesStructuredOutput: true,
+      toolCalls: true,
+      vision: false,
+      adaptiveThinking: true,
+      reasoningEffort: ['low', 'high'],
+      responsesParameterFilters: ['store'],
+      contextManagement: true,
+      chatTokenParameter: 'max_completion_tokens',
+    },
+    ...overrides,
+  }
+}
+
+export function models(overrides: Partial<DashboardModelsResponse> = {}): DashboardModelsResponse {
+  const openAi = model('gpt-4.1', { vendor: 'OpenAI' })
+  return {
+    ...envelope,
+    target: { name: 'work', hostname: 'work.localhost', upstream: 'github', current: true },
+    targets: [
+      { name: 'work', hostname: 'work.localhost', upstream: 'github', isDefault: true },
+      { name: 'personal', hostname: 'personal.localhost', upstream: 'github' },
+    ],
+    models: [
+      model('claude-sonnet-5'),
+      { ...openAi, effective: { ...openAi.effective, defaultMessagesStrategy: 'chat-completions' } },
+    ],
+    ...overrides,
+  }
+}
+
+export function behavior(overrides: Partial<BehaviorResponse> = {}): BehaviorResponse {
+  return {
+    ...envelope,
+    modelRouting: {
+      rewrites: [{ from: 'claude-sonnet-*', to: 'claude-sonnet-5' }],
+      autoCorrect: { enabled: true },
+      compact: { enabled: true, smallModel: 'claude-haiku-4.5' },
+      familyFallbacks: { claudeOpus: 'claude-opus-5.5', claudeSonnet: 'claude-sonnet-5', claudeHaiku: 'claude-haiku-4.5' },
+      overloadFallbacks: { 'gpt-4.1': 'gpt-4.1-mini' },
+    },
+    strategies: {
+      messages: ['native-messages', 'responses-api', 'chat-completions'],
+      responses: ['responses-passthrough', 'responses-chat-completions'],
+      chatCompletions: ['chat-completions'],
+    },
+    parameterHandling: {
+      responsesFiltersReplaceDefault: false,
+      responsesFilters: [{ models: ['gpt-5'], params: ['store', 'metadata'] }],
+      responsesOutputTokenFloor: 16,
+      chatMaxCompletionTokenModels: ['gpt-5', 'o3'],
+    },
+    contextManagement: { enabled: true, models: ['claude-sonnet-5'], autoCompactInput: false, defaultCompactThreshold: 120_000 },
+    toolCompatibility: {
+      responsesChatCompletionsFallback: true,
+      functionApplyPatch: true,
+      remoteResponsesImageUrlsRejected: true,
+      unresolvableResponsesItemsFiltered: true,
+    },
+    effects: [
+      { id: 'model.auto_correct', category: 'Model routing', label: 'Model ID auto-corrected', count: 2 },
+      { id: 'strategy.chat_completions', category: 'Strategy', label: 'Chat Completions strategy selected', count: 5 },
+    ],
+    ...overrides,
+  }
+}
+
 /** Fake routes answering every read-only Dashboard GET (routing accounts). */
 export function dashboardRoutes(overrides: Record<string, RouteHandler> = {}): Record<string, RouteHandler> {
   return {
     '/dashboard/api/overview': () => overview(),
     '/dashboard/api/accounts': () => accountsRouting(),
     '/dashboard/api/requests': () => requests(),
+    '/dashboard/api/models': () => models(),
+    '/dashboard/api/behavior': () => behavior(),
     'POST /dashboard/api/refresh': () => refreshResult(),
     ...overrides,
   }
