@@ -57,6 +57,20 @@ public sealed class DashboardQuotaCache
         }
     }
 
+    /// <summary>
+    /// The last cached quota for a runtime without starting or joining a load: a caller whose own
+    /// deadline cancelled its wait reports the last known value instead of a cold failure.
+    /// </summary>
+    public DashboardQuota? Cached(AccountRuntime runtime)
+    {
+        ArgumentNullException.ThrowIfNull(runtime);
+        QuotaCacheSlot slot = GetSlot(runtime);
+        lock (slot.Gate)
+        {
+            return slot.Cached?.Value;
+        }
+    }
+
     private async Task<DashboardQuota> LoadAsync(AccountRuntime runtime, bool force, CancellationToken cancellationToken)
     {
         QuotaCacheSlot slot = GetSlot(runtime);
