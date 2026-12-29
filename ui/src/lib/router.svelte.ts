@@ -1,21 +1,37 @@
 import { tick } from 'svelte'
 import { announce, app } from './store.svelte.ts'
 
-export const VIEWS = ['overview', 'requests'] as const
+export const VIEWS = ['overview', 'requests', 'accounts', 'models', 'behavior'] as const
 export type View = typeof VIEWS[number]
 
-export const VIEW_LABEL: Record<View, string> = { overview: 'Overview', requests: 'Requests' }
+export const VIEW_LABEL: Record<View, string> = {
+  overview: 'Overview',
+  requests: 'Requests',
+  accounts: 'Accounts',
+  models: 'Models',
+  behavior: 'Behavior',
+}
 export type Params = Record<string, string>
 
 type ParamPatch = Record<string, string | undefined>
 
 const REQUEST_STATE_RE = /^(?:active|completed|failed|aborted|errors)$/
+const MODEL_GROUP_RE = /^(?:0|1)$/
+const MODEL_SORT_RE = /^(?:asc|desc)$/
 const HASH_PREFIX_RE = /^#\/?/
 
 /** Accepted params per view; anything else (including `state=all`) is dropped from the URL. */
 const PARAM_RULES: Record<View, Record<string, (value: string) => boolean>> = {
   overview: { section: value => value === 'quota' },
   requests: { id: value => value.length > 0, state: value => REQUEST_STATE_RE.test(value), q: value => value.length > 0 },
+  accounts: {},
+  models: {
+    target: value => value.length > 0,
+    q: value => value.length > 0,
+    group: value => MODEL_GROUP_RE.test(value),
+    sort: value => MODEL_SORT_RE.test(value),
+  },
+  behavior: {},
 }
 
 const isView = (value: string): value is View => (VIEWS as readonly string[]).includes(value)

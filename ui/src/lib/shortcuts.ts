@@ -47,6 +47,12 @@ export function matchShortcut(event: KeyboardEvent, enabled: boolean, filterTarg
     return { kind: 'view', view: 'overview' }
   if (event.key === '2')
     return { kind: 'view', view: 'requests' }
+  if (event.key === '3')
+    return { kind: 'view', view: 'accounts' }
+  if (event.key === '4')
+    return { kind: 'view', view: 'models' }
+  if (event.key === '5')
+    return { kind: 'view', view: 'behavior' }
   if (event.key === '/' && filterTarget)
     return { kind: 'filter' }
   if (event.key === 'l')

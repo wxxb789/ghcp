@@ -3,12 +3,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createFakeFetch, jsonError } from '../test/fake-fetch.ts'
 import { accountsLegacy, accountsRouting, clearFaults, dashboardRoutes, overview, refreshResult } from '../test/fixtures.ts'
 import * as poller from './poller.svelte.ts'
+import { router } from './router.svelte.ts'
 import * as store from './store.svelte.ts'
 
 const OVERVIEW = 'GET /dashboard/api/overview'
 const ACCOUNTS = 'GET /dashboard/api/accounts'
+const MODELS = 'GET /dashboard/api/models'
+const BEHAVIOR = 'GET /dashboard/api/behavior'
 const REQUESTS = 'GET /dashboard/api/requests'
 const REFRESH = 'POST /dashboard/api/refresh'
+const INITIAL = [OVERVIEW, ACCOUNTS, MODELS, BEHAVIOR, REQUESTS]
 const NOW = Date.parse('2026-11-05T14:10:00Z')
 
 function setup(routes: Record<string, RouteHandler> = {}) {
@@ -35,6 +39,8 @@ function setup(routes: Record<string, RouteHandler> = {}) {
 
 afterEach(() => {
   poller.stopAll()
+  router.view = 'overview'
+  router.params = {}
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
@@ -44,7 +50,7 @@ describe('initial load and Live', () => {
   it('loads every data scope independently and attaches the failure only to its scope', async () => {
     const { fake, poller, store } = await setup({ '/dashboard/api/accounts': () => jsonError(500, 'Accounts offline') })
     await poller.loadAllViews()
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS])
+    expect(fake.calls()).toEqual(INITIAL)
     expect(store.app.connection.state).toBe('connected')
     expect(store.app.data.overview?.auth.accounts.currentAccount).toBe('work')
     expect(store.app.loadedAt.overview).toEqual(new Date(NOW))
@@ -58,13 +64,28 @@ describe('initial load and Live', () => {
   it('starts with every scope and polls only Overview every 2000 ms on Overview', async () => {
     const { fake, poller } = await setup()
     await poller.startPolling()
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS])
+    expect(fake.calls()).toEqual(INITIAL)
     await vi.advanceTimersByTimeAsync(1999)
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS])
+    expect(fake.calls()).toEqual(INITIAL)
     await vi.advanceTimersByTimeAsync(1)
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS, OVERVIEW])
+    expect(fake.calls()).toEqual([...INITIAL, OVERVIEW])
     await vi.advanceTimersByTimeAsync(2000)
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS, OVERVIEW, OVERVIEW])
+    expect(fake.calls()).toEqual([...INITIAL, OVERVIEW, OVERVIEW])
+  })
+
+  it('polls the entered scope on Live for accounts and behavior, never for models', async () => {
+    const { fake, poller } = await setup()
+    router.view = 'behavior'
+    await poller.liveTick()
+    expect(fake.calls()).toEqual([OVERVIEW, BEHAVIOR])
+    fake.clear()
+    router.view = 'accounts'
+    await poller.liveTick()
+    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS])
+    fake.clear()
+    router.view = 'models'
+    await poller.liveTick()
+    expect(fake.calls()).toEqual([OVERVIEW])
   })
 
   it('drops rather than enqueues ticks while paused, hidden or busy', async () => {
@@ -108,7 +129,7 @@ describe('initial load and Live', () => {
 describe('locking and retries', () => {
   it.each([
     { requests: ['metadata', 'all', 'selected', 'all', 'metadata'], replay: [OVERVIEW], winner: 'selected' },
-    { requests: ['metadata', 'all', 'metadata', 'all'], replay: [OVERVIEW, ACCOUNTS, REQUESTS], winner: 'all' },
+    { requests: ['metadata', 'all', 'metadata', 'all'], replay: INITIAL, winner: 'all' },
   ] as const)('coalesces queued refreshes into a single $winner reload', async ({ requests, replay }) => {
     const { fake, poller, flush } = await setup()
     const hold = fake.hold(OVERVIEW)
@@ -156,7 +177,7 @@ describe('locking and retries', () => {
     hold.release()
     await active
     await flush()
-    expect(fake.calls()).toEqual([OVERVIEW, OVERVIEW, ACCOUNTS, REQUESTS])
+    expect(fake.calls()).toEqual([OVERVIEW, ...INITIAL])
   })
 
   it('does not replay requests queued before stop', async () => {
@@ -168,7 +189,7 @@ describe('locking and retries', () => {
     hold.release()
     await active
     await vi.advanceTimersByTimeAsync(4000)
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS])
+    expect(fake.calls()).toEqual(INITIAL)
     expect(poller.isRefreshing()).toBe(false)
   })
 })
@@ -189,8 +210,18 @@ describe('metadata refresh', () => {
     expect(store.app.busy.metadata).toBe(true)
     post.release()
     await flush()
-    expect(fake.calls()).toEqual([OVERVIEW, REFRESH, OVERVIEW, ACCOUNTS, REQUESTS])
+    expect(fake.calls()).toEqual([OVERVIEW, REFRESH, ...INITIAL])
     expect(store.app.busy.metadata).toBe(false)
+  })
+
+  it('reloads the models and behavior snapshots after a metadata refresh', async () => {
+    const { fake, poller, store } = await setup()
+    await poller.refreshMetadata()
+    expect(store.app.loadedAt.models).toEqual(new Date(NOW))
+    expect(store.app.loadedAt.behavior).toEqual(new Date(NOW))
+    expect(fake.calls()).toEqual([REFRESH, ...INITIAL])
+    expect(store.app.data.models?.models.length).toBeGreaterThan(0)
+    expect(store.app.data.behavior?.effects.length).toBeGreaterThan(0)
   })
 
   it('describes partial refreshes and clears their fault after a success', async () => {
@@ -211,7 +242,7 @@ describe('metadata refresh', () => {
     const { fake, poller, store } = await setup({ [REFRESH]: () => refreshResult({ status: 'unavailable' }) })
     await poller.refreshMetadata()
     expect(store.faults.metadata?.message).toBe('Metadata refresh incomplete.')
-    expect(fake.calls()).toEqual([REFRESH, OVERVIEW, ACCOUNTS, REQUESTS])
+    expect(fake.calls()).toEqual([REFRESH, ...INITIAL])
   })
 
   it.each([

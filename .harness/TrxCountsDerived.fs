@@ -131,6 +131,7 @@ module TrxCountsDerived =
         | "0016c-dashboard-refresh-contract" -> Path.Combine(rootOutput, "0016c")
         | "0017a-dashboard-ui-shell-overview" -> Path.Combine(rootOutput, "0017a")
         | "0017b-dashboard-ui-requests-e2e" -> Path.Combine(rootOutput, "0017b")
+        | "0018-dashboard-ui-configure-views" -> Path.Combine(rootOutput, "0018")
         | "0019b-m365-target" -> Path.Combine(rootOutput, "0019b")
         | "0019c-m365-dashboard-persistence" -> Path.Combine(rootOutput, "0019c")
         | "0021a-cli-ops-diagnostics" -> Path.Combine(rootOutput, "0021a")
