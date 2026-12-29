@@ -74,6 +74,7 @@
 #load "UiContract.fs"
 #load "CliContract.fs"
 #load "SmokeSupport.fs"
+#load "UiE2e.fs"
 #load "SmokeChat.fs"
 #load "SmokeRecovery.fs"
 #load "SmokeAccountRouting.fs"

@@ -81,6 +81,13 @@ module Cli =
         parseOptions [ ([ "--check" ], false) ] arguments
         |> Result.map (fun values -> UiCommand(flag "--check" values))
 
+    let private parseUiE2e arguments =
+        match arguments with
+        | [] -> Ok(UiE2eCommand None)
+        | [ "--json" ] -> Ok(UiE2eCommand(Some None))
+        | [ "--json"; value ] when not (String.IsNullOrWhiteSpace value) -> Ok(UiE2eCommand(Some(Some value)))
+        | _ -> Error "ui-e2e accepts only [--json [<path>]]"
+
     let private parseUiContract arguments =
         parseOptions [ [ "--check" ], false; [ "--dir" ], true; [ "--ts" ], true ] arguments
         |> Result.bind (fun values ->
@@ -393,6 +400,7 @@ module Cli =
         | PublishCommand rid -> CliRuns.runPublish root rid
         | SmokeCommand(rid, reusePublished, json, requireUi) -> CliRuns.runSmoke root rid reusePublished json requireUi
         | UiCommand check -> Ui.run root check
+        | UiE2eCommand json -> UiE2e.run root json
         | UiContractCommand(check, directory, typeScript) -> UiContract.run root check directory typeScript
         | CliContractCommand(check, directory) -> CliContract.run root check directory
         | MockCommand arguments -> runMock root arguments
@@ -609,6 +617,7 @@ module Cli =
                 | "self-test" -> parseSelfTest rest
                 | "ui-contract" -> parseUiContract rest
                 | "ui" -> parseUi rest
+                | "ui-e2e" -> parseUiE2e rest
                 | "cli-contract" -> parseCliContract rest
                 | "source-literal-guard" when rest = [ "--write-unions" ] -> Ok WriteIrUnionsCommand
                 | "oracle-regen" when rest = [ "--check" ] -> Ok OracleRegenCommand

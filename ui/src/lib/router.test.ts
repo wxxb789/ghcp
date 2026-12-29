@@ -6,7 +6,8 @@ describe('hash URLs', () => {
   it('treats both empty forms as Overview and rejects other views', () => {
     expect(parseHash('')).toEqual({ view: 'overview', params: {} })
     expect(parseHash('#/')).toEqual({ view: 'overview', params: {} })
-    expect(parseHash('#/requests?section=quota')).toEqual({ view: null, params: {} })
+    expect(parseHash('#/requests?section=quota')).toEqual({ view: 'requests', params: {} })
+    expect(parseHash('#/other')).toEqual({ view: null, params: {} })
   })
 
   it('keeps section=quota and drops invalid or unrelated params', () => {

@@ -23,6 +23,7 @@ module CliCommand =
         | SecretsCommand
         | SelfTestCommand of filter: string option * filterPrefix: string option * json: string option option
         | UiCommand of check: bool
+        | UiE2eCommand of json: string option option
         | UiContractCommand of check: bool * directory: string option * typeScript: string option
         | CliContractCommand of check: bool * directory: string option
         | ListExpectedSelfTestsCommand

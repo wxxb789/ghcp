@@ -77,6 +77,11 @@ for `ui/scripts/*.ts` and tool configuration. There is no new NuGet package. CI 
 24.24.0 (`engines.node`) through `actions/setup-node` and pnpm 10.34.10 (`packageManager`) through
 `pnpm/action-setup` with `standalone: true`. The harness needs the native executable on PATH;
 `Proc` does not resolve the Windows `pnpm.cmd` shim. Vite and Vitest configs are TypeScript.
+The Playwright browser is never shipped and never enters the AOT binary: the `ui-e2e` job runs
+`pnpm install --frozen-lockfile` and `pnpm exec playwright install --with-deps chromium` in `ui/`
+before `build.fsx ui-e2e`; `ui-e2e` itself only spawns the literal `pnpm` executable and fails with
+a message naming that install command when the Chromium build is missing. Its `results.json` and four
+screenshots are CI artifacts, never package content.
 The [dashboard build](dashboard-ui.md#build-and-policy) enforces gzip budgets (bytes): JavaScript
 58,200 soft / 60,500 hard for `app.js` and `theme-init.js` combined; CSS 12,000 soft / 20,000 hard.
 
