@@ -74,6 +74,8 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(DebugCommandTests),
         typeof(SelfcheckCommandTests),
         typeof(FailedPayloadDumpRouteTests),
+        typeof(ClaudeCodeStartTests),
+        typeof(ReleaseWorkflowTests),
     ];
 
     internal static bool MustInjectTimeProvider(string sourcePath) =>

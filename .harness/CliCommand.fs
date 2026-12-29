@@ -10,6 +10,8 @@ module CliCommand =
         | TestCommand of filter: string option * aot: bool
         | TestEgressCommand of expectDenied: bool
         | PublishCommand of rid: string option
+        | ReleaseAssetsCommand of rid: string * tag: string * input: string * notices: string * output: string
+        | ReleaseChecksumsCommand of directory: string * output: string
         | SmokeCommand of rid: string option * reusePublished: bool * json: string option option * requireUi: bool
         | MockCommand of arguments: string list
         | GateCommand of group: string option * checks: string list * skip: string list * json: string option option * reusePublished: bool * skipRestorePreflight: bool

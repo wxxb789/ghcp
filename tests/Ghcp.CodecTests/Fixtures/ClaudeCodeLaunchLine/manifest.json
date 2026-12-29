@@ -1,0 +1,17 @@
+{
+  "commit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ClaudeCodeLaunchLine/launch-oracle.json",
+      "sha256": "a72177c537e11bafb08ece54b038315c294cd40a6c9db7dbb0fb297e457c6740"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ClaudeCodeLaunchLine/shell-detect-cases.json",
+      "sha256": "eea728fe280ae866d2f4ea2b497e4d85af8a53bfcdbada00dd87046a0f0ad693"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ClaudeCodeLaunchLine/model-choice-cases.json",
+      "sha256": "4a854456edcd744ef35d957bd0407de5bce075dd6b28aebd386ed7e2e5848384"
+    }
+  ]
+}

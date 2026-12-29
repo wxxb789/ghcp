@@ -67,6 +67,12 @@ module CliOptions =
 
     let flag (name: string) (values: Map<string, string>) : bool = Map.containsKey name values
 
+    let parseRequired names arguments makeCommand =
+        parseOptions [ for name in names -> [ name ], true ] arguments |> Result.bind (fun values ->
+            match names |> List.tryFind (fun name -> find name values |> Option.forall String.IsNullOrWhiteSpace) with
+            | Some name -> Error(name + " requires a nonblank value")
+            | None -> Ok(makeCommand (fun name -> Map.find name values)))
+
     let parsePositive (name: string) (text: string) : Result<int, string> =
         match Int32.TryParse text with
         | true, parsed when parsed > 0 -> Ok parsed
