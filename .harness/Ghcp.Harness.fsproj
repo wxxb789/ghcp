@@ -138,6 +138,7 @@
     <Compile Include="Gate.fs" />
     <Compile Include="CliUsage.fs" />
     <Compile Include="CliRuns.fs" />
+    <Compile Include="CliBench.fs" />
     <Compile Include="Cli.fs" />
   </ItemGroup>
 

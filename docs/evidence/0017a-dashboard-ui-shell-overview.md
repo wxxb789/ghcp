@@ -123,7 +123,7 @@ growth. Win-x64 is measured locally with three Release NativeAOT publishes on th
 
 | RID | baseBytes | headNoUiBytes | headBytes | delta (embedded) | growthBytes |
 |---|---:|---:|---:|---:|---:|
-| `win-x64` | 24 697 344 | 24 787 968 | 24 986 624 | 198 656 | 289 280 |
+| `win-x64` | 24 724 480 | 24 788 480 | 24 987 136 | 198 656 | 262 656 |
 
 `delta = headBytes - headNoUiBytes` is the embedded bundle cost; `growthBytes = headBytes -
 baseBytes` is the shipped growth. The linux-x64 row is filled from the CI tier-1 artifact
@@ -138,6 +138,9 @@ every parity row tag owned by 0017a.
 ## Deviations
 
 - `@playwright/test` is pinned in `ui/package.json` for 0017b; 0017a ships no `ui-e2e` command.
+- The UI build rewrites gzip header byte 9 (OS) to 255 (`unknown`) so the precompressed bytes and
+  their pinned SHA-256 match on every RID; `GZipStream` otherwise stamps the compressing platform
+  into that header byte. The deflate payload is platform independent and byte-identical.
 - The shell response is identity-only (`Vary: Accept-Encoding`, no `Content-Encoding`); the
   precompressed variant negotiation applies to the three fixed assets, matching the
   Host/smoke checks.

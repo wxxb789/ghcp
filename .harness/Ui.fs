@@ -103,8 +103,17 @@ module Ui =
     let private brotli (bytes: byte[]) : byte[] =
         compress (fun output -> new BrotliStream(output, CompressionLevel.SmallestSize, true) :> Stream) bytes
 
+    // GZipStream stamps header byte 9 (OS) from the platform that compressed; normalize it to 255
+    // ("unknown") so the precompressed bytes, the manifest and the evidence hashes are identical on
+    // every RID. The deflate payload itself is platform independent.
+    let private normalizeGzip (bytes: byte[]) : byte[] =
+        if bytes.Length > 9 then
+            bytes.[9] <- 255uy
+
+        bytes
+
     let private gzip (bytes: byte[]) : byte[] =
-        compress (fun output -> new GZipStream(output, CompressionLevel.SmallestSize, true) :> Stream) bytes
+        normalizeGzip (compress (fun output -> new GZipStream(output, CompressionLevel.SmallestSize, true) :> Stream) bytes)
 
     let private writeManifest (path: string) (entries: ResizeArray<string * string * byte[] * byte[] * byte[]>) : unit =
         let text = StringBuilder()

@@ -13,16 +13,16 @@
       "sha256": "1f0c29f6e5fa326ea6ef2d970924f805a8ce24bfd51e11f8e913629c480b4526"
     },
     {
-      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/assets/app.js.txt",
-      "sha256": "bf1f30982cbee165cf3b13f74ae2611ef55afd85bc56a024b5650e1892df92df"
-    },
-    {
       "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/assets/app.js.br",
       "sha256": "8ca794a6b066e7fc88cf9db42120dfea3c319ade57ac43ce8d8ca1ead8693b16"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/assets/app.js.gz",
       "sha256": "c7942d0b47b7a54d54b3834203cd39a463fcb30d71deae703da48a8af5e0f636"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/assets/app.js.txt",
+      "sha256": "bf1f30982cbee165cf3b13f74ae2611ef55afd85bc56a024b5650e1892df92df"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/index.html",
@@ -41,16 +41,16 @@
       "sha256": "ed76f68bb5da81077375385049bfeb3fa56272bdc0a0a459b35c795b944b8c5f"
     },
     {
-      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/theme-init.js.txt",
-      "sha256": "bb3932f8dce633745cd3ce6ddc1804ad14637bf48c9b58a681d85ff0a619a3f2"
-    },
-    {
       "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/theme-init.js.br",
       "sha256": "7a86c4272a66c00ce9fd624db3474b672f11ef580e496a064dec30cb2691fafa"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/theme-init.js.gz",
       "sha256": "72a0d7dd6667eef02d0f19a0d6d9b4ff0b8fa9a7096705e2bf36dbb24c55ff94"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/theme-init.js.txt",
+      "sha256": "bb3932f8dce633745cd3ce6ddc1804ad14637bf48c9b58a681d85ff0a619a3f2"
     }
   ]
 }

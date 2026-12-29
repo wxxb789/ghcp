@@ -484,12 +484,6 @@ module Cli =
             Console.Error.WriteLine("bench report failed: " + ex.Message)
             1
 
-    let private printBenchOutcome (label: string) (passed: bool) (lines: string list) : int =
-        for line in lines do
-            Console.Out.WriteLine line
-        Console.Out.WriteLine(if passed then label + ": PASS" else label + ": FAIL")
-        if passed then 0 else 1
-
     let private runCommand (root: string) (command: Command) : int =
         match command with
         | ListCommand asJson ->
@@ -655,34 +649,11 @@ module Cli =
         | ScrapeBaselineCommand -> AnalyzerHost.scrapeBaseline root
         | ScanParityCommand(oldPath, newPath, reconciliation, oldRoot, jsonPath) ->
             ScanParity.run Console.Out Console.Error root oldPath newPath reconciliation oldRoot jsonPath
-        | BenchMacroCommand options ->
-            try
-                let outcome = BenchMacroRun.run root options
-                printBenchOutcome "BENCH" outcome.Passed outcome.Lines
-            with ex ->
-                Console.Error.WriteLine("bench macro failed: " + ex.Message)
-                1
+        | BenchMacroCommand options -> CliBench.macro root options
         | BenchBaselineSetupCommand -> BenchBaseline.setup root
-        | BenchEquivalenceCommand(scenario, json, skipPublish) ->
-            try
-                BenchEquivalence.run root scenario json skipPublish
-            with ex ->
-                Console.Error.WriteLine("bench equivalence failed: " + ex.Message)
-                1
-        | BenchColdStartCommand options ->
-            try
-                let outcome = BenchColdStart.run root options
-                printBenchOutcome "BENCH-COLD-START" outcome.Passed outcome.Lines
-            with ex ->
-                Console.Error.WriteLine("bench cold-start failed: " + ex.Message)
-                1
-        | BenchSizeCommand options ->
-            try
-                let outcome = BenchSize.run root options
-                printBenchOutcome "BENCH-SIZE" outcome.Passed outcome.Lines
-            with ex ->
-                Console.Error.WriteLine("bench size failed: " + ex.Message)
-                1
+        | BenchEquivalenceCommand(scenario, json, skipPublish) -> CliBench.equivalence root scenario json skipPublish
+        | BenchColdStartCommand options -> CliBench.coldStart root options
+        | BenchSizeCommand options -> CliBench.size root options
         | BenchCompareCommand(before, after) -> CliRuns.runBenchCompare before after
         | BenchReportCommand input -> runBenchReport root input
         | BenchMicroCommand(filter, job, aot) -> BenchMicro.run root filter job aot

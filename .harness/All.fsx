@@ -125,4 +125,5 @@
 #load "Gate.fs"
 #load "CliUsage.fs"
 #load "CliRuns.fs"
+#load "CliBench.fs"
 #load "Cli.fs"
