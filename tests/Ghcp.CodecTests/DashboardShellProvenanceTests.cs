@@ -34,8 +34,8 @@ public sealed class DashboardShellProvenanceTests
         await Assert.That(files.Length).IsEqualTo(4);
         await Assert.That(files.Select(row => row.GetProperty("path").GetString())
             .SequenceEqual(DashboardAssetIndex.OrderedPaths, StringComparer.Ordinal)).IsTrue();
-        string built = Path.Combine(root, "artifacts", "ui");
-        bool hasBundle = Directory.Exists(built);
+        // 0017a's asset pins describe that goal's bundle; later UI goals (0017b) change the bytes and
+        // pin their own evidence, so only the frozen record's internal consistency is asserted here.
         for (int index = 0; index < files.Length; index++)
         {
             await Assert.That(files[index].GetProperty("contentType").GetString()).IsEqualTo(contentTypes[index] + "; charset=utf-8");
@@ -53,12 +53,6 @@ public sealed class DashboardShellProvenanceTests
                 await Assert.That(sha.Length == 64 && sha.All(static c => c is >= '0' and <= '9' or >= 'a' and <= 'f'))
                     .IsTrue().Because(publicPath + suffix);
                 sum += length;
-                if (hasBundle)
-                {
-                    string path = Path.Combine(built, publicPath["/dashboard/".Length..] + suffix);
-                    await Assert.That(new FileInfo(path).Length).IsEqualTo(length).Because(path);
-                    await Assert.That(DashboardShellEvidence.Sha256(path)).IsEqualTo(sha).Because(path);
-                }
             }
 
             await Assert.That(totals.GetProperty(format + "Bytes").GetInt64()).IsEqualTo(sum).Because(format);
