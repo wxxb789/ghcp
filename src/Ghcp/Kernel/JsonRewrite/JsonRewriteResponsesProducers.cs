@@ -170,6 +170,14 @@ internal static class JsonRewriteResponsesProducers
                     continue;
                 }
 
+                // ValueTextEquals transcodes the name and throws InvalidOperationException for an
+                // escaped lone surrogate ("\ud800"), which a valid schema may carry. Escaped names
+                // take the parsing path, whose string decode preserves unpaired surrogates verbatim.
+                if (reader.ValueIsEscaped)
+                {
+                    return true;
+                }
+
                 foreach (string name in AnnotationNames)
                 {
                     if (reader.ValueTextEquals(name))
