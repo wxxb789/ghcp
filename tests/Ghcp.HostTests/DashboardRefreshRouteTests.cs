@@ -3,6 +3,7 @@ using Ghcp.Features.AccountRegistry;
 using Ghcp.Features.DashboardOverview;
 using Ghcp.Features.DashboardRefresh;
 using Ghcp.Features.RequestActivity;
+using Ghcp.Features.UsageStatus;
 using Ghcp.Kernel.DashboardWire;
 using Ghcp.MockUpstream;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +28,13 @@ public sealed class DashboardRefreshRouteTests
         RoutedHostApp.Account("a"),
         RoutedHostApp.Account("b"),
     ];
+
+    private static CopilotUsage Usage() => new(
+        "individual",
+        "2026-02-01",
+        new CopilotQuota(300, 297, 99, true, false),
+        new CopilotQuota(0, 0, 100, false, false),
+        new CopilotQuota(1000, 250, 25, false, true));
 
     private static async Task<HttpResponseMessage> SendAsync(
         HttpClient client,
@@ -187,6 +195,12 @@ public sealed class DashboardRefreshRouteTests
             modelRefresher: models,
             configureBuilder: builder =>
             {
+                // The quota source is scripted like the identity and model sources, so the coalescing,
+                // timeout and status mapping under test never depend on the mock's HTTP timing.
+                builder.Services.RemoveAll<DashboardQuotaCache>();
+                builder.Services.AddSingleton(_ => new DashboardQuotaCache(
+                    (_, _) => Task.FromResult(Usage()),
+                    clock));
                 builder.Services.RemoveAll<DashboardRefreshHandler>();
                 builder.Services.AddSingleton<DashboardRefreshHandler>(sp => new BarrierRefreshHandler(
                     sp.GetRequiredService<AccountRegistryAccessor>(),
