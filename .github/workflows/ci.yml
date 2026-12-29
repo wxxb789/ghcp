@@ -329,6 +329,8 @@ jobs:
         with:
           standalone: true
           version: 10.34.10
+      - name: Restore .NET projects
+        run: dotnet fsi build.fsx -- restore
       - name: Build Dashboard UI
         run: dotnet fsi build.fsx -- ui
       - name: Check Dashboard UI contracts
