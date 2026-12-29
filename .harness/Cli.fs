@@ -6,147 +6,13 @@ module Cli =
     open System.Globalization
     open System.IO
     open System.Text
+    open CliCommand
+    open CliOptions
 
     /// A comma-separated option list, trimmed with empty entries dropped.
     let splitList (text: string) : string list =
         text.Split([| ',' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
         |> Array.toList
-
-    /// Comma-separated option list for the benchmark commands, trimmed with empty entries dropped.
-    let private splitCommaItems (text: string) : string list =
-        let items = ResizeArray<string>()
-        let builder = StringBuilder()
-        let mutable pendingSpaces = 0
-        let push () =
-            let value = builder.ToString()
-            if value.Length > 0 then
-                items.Add value
-            builder.Clear() |> ignore
-            pendingSpaces <- 0
-        use reader = new StringReader(text)
-        let mutable code = reader.Read()
-        while code >= 0 do
-            let character = char code
-            if character = ',' then
-                push ()
-            elif character = ' ' || character = '\t' || character = '\r' then
-                if builder.Length > 0 then
-                    pendingSpaces <- pendingSpaces + 1
-            else
-                while pendingSpaces > 0 do
-                    builder.Append(' ') |> ignore
-                    pendingSpaces <- pendingSpaces - 1
-                builder.Append(character) |> ignore
-            code <- reader.Read()
-        push ()
-        [ for item in items -> item ]
-
-    type Command =
-        | BuildCommand of configuration: string
-        | RestoreCommand
-        | TestCommand of filter: string option * aot: bool
-        | TestEgressCommand of expectDenied: bool
-        | PublishCommand of rid: string option
-        | SmokeCommand of rid: string option * reusePublished: bool * json: string option option * requireUi: bool
-        | MockCommand of arguments: string list
-        | GateCommand of group: string option * checks: string list * skip: string list * json: string option option * reusePublished: bool * skipRestorePreflight: bool
-        | ListCommand of asJson: bool
-        | GuardCommand of name: string * json: string option option
-        | DeprecatedFieldGuardCommand of captures: string option * json: string option
-        | DependencyBinariesCommand of directory: string option
-        | MsalRuntimeFetchCommand of feed: string option
-        | FormatCommand
-        | HarnessCompileCommand
-        | SecretsCommand
-        | SelfTestCommand of filter: string option * filterPrefix: string option * json: string option option
-        | UiCommand of check: bool
-        | UiE2eCommand of json: string option option
-        | UiContractCommand of check: bool * directory: string option * typeScript: string option
-        | CliContractCommand of check: bool * directory: string option
-        | ListExpectedSelfTestsCommand
-        | WriteIrUnionsCommand
-        | OracleRegenCommand
-        | CorpusCaptureCommand of arguments: string list
-        | CorpusGuardCommand of json: string option
-        | CorpusManifestCommand of arguments: string list
-        | CorpusRedactCommand of arguments: string list
-        | EvidenceClausesCommand of trxDirectory: string
-        | VerifyEvidenceClausesCommand
-        | TrxCountsCommand of trxDirectory: string * thresholdsPath: string * outputPath: string
-        | CaptureTrxCountsCommand of trxDirectory: string * thresholdsPath: string * sourceDirectory: string option
-        | ScanHostCommand of json: string option
-        | ScrapeBaselineCommand
-        | ScanParityCommand of oldPath: string * newPath: string * reconciliation: string option * oldRoot: string option * json: string option
-        | BenchMacroCommand of options: BenchMacro.BenchMacroOptions
-        | BenchBaselineSetupCommand
-        | BenchEquivalenceCommand of scenario: string option * json: string option * skipPublish: bool
-        | BenchColdStartCommand of options: BenchColdStart.ColdStartOptions
-        | BenchSizeCommand of options: BenchSize.SizeOptions
-        | BenchCompareCommand of before: string * after: string
-        | BenchReportCommand of input: string option
-        | BenchMicroCommand of filter: string option * job: string option * aot: bool
-
-    /// Folds `--flag [value]` arguments into a map keyed by each option's canonical (first) name.
-    let private parseOptions
-        (specs: (string list * bool) list)
-        (arguments: string list)
-        : Result<Map<string, string>, string> =
-        let lookup =
-            specs
-            |> List.collect (fun (names, takesValue) -> names |> List.map (fun name -> name, (List.head names, takesValue)))
-            |> Map.ofList
-
-        let rec collect (values: Map<string, string>) (rest: string list) =
-            match rest with
-            | [] -> Ok values
-            | name :: tail ->
-                match Map.tryFind name lookup with
-                | None -> Error("unknown option: " + name)
-                | Some(canonical, false) -> collect (Map.add canonical "" values) tail
-                | Some(canonical, true) ->
-                    match tail with
-                    | value :: _ when name = "--filter" && String.IsNullOrWhiteSpace value ->
-                        Error "--filter must be nonblank"
-                    | value :: tail' -> collect (Map.add canonical value values) tail'
-                    | [] -> Error("missing value for " + name)
-
-        collect Map.empty arguments
-
-    let private find (name: string) (values: Map<string, string>) : string option = Map.tryFind name values
-
-    let private flag (name: string) (values: Map<string, string>) : bool = Map.containsKey name values
-
-    let private parsePositive (name: string) (text: string) : Result<int, string> =
-        match Int32.TryParse text with
-        | true, parsed when parsed > 0 -> Ok parsed
-        | _ -> Error(sprintf "invalid %s: %s" name text)
-
-    let private parseNonNegative (name: string) (text: string) : Result<int, string> =
-        match Int32.TryParse text with
-        | true, parsed when parsed >= 0 -> Ok parsed
-        | _ -> Error(sprintf "invalid %s: %s" name text)
-
-    let private parseFloat (name: string) (allowed: float -> bool) (text: string) : Result<float, string> =
-        let mutable parsed = 0.0
-        let provider: IFormatProvider = CultureInfo.InvariantCulture
-        if Double.TryParse(text, NumberStyles.Float, provider, &parsed) && allowed parsed then
-            Ok parsed
-        else
-            Error(sprintf "invalid %s: %s" name text)
-
-    let private parsePositiveList (name: string) (text: string) : Result<int list, string> =
-        let rec loop (accepted: int list) (items: string list) =
-            match items with
-            | [] -> Ok(List.rev accepted)
-            | head :: tail ->
-                let mutable value = 0
-                if Int32.TryParse(head, &value) && value > 0 then
-                    loop (value :: accepted) tail
-                else
-                    Error(sprintf "invalid %s: %s" name text)
-        let items = splitCommaItems text
-        if items.IsEmpty then Error(sprintf "invalid %s: %s" name text) else loop [] items
-
     let private number
         (parse: string -> string -> Result<int, string>)
         (name: string)
@@ -412,6 +278,7 @@ module Cli =
             [ [ "--target" ], true
               [ "--runs" ], true
               [ "--timeout" ], true
+              [ "--phases" ], false
               [ "--no-publish" ], false ]
         match parseOptions specs arguments with
         | Error message -> Error message
@@ -439,7 +306,8 @@ module Cli =
                         { Targets = targetValues
                           Runs = runValues
                           SkipPublish = flag "--no-publish" values
-                          TimeoutSeconds = timeoutValue }
+                          TimeoutSeconds = timeoutValue
+                          Phases = flag "--phases" values }
                 )
             | Error message, _, _
             | _, Error message, _
@@ -448,6 +316,7 @@ module Cli =
     let private parseBench (arguments: string list) : Result<Command, string> =
         match arguments with
         | "baseline-setup" :: [] -> Ok BenchBaselineSetupCommand
+        | "profile" :: tail -> BenchProfileCli.parseBenchProfile tail
         | "equivalence" :: tail ->
             match parseOptions [ [ "--scenario" ], true; [ "--json" ], true; [ "--no-publish" ], false ] tail with
             | Error message -> Error message
@@ -475,8 +344,8 @@ module Cli =
             match parseOptions [ ([ "--input" ], true) ] tail with
             | Error message -> Error message
             | Ok values -> Ok(BenchReportCommand(find "--input" values))
-        | other :: _ -> Error("bench expects baseline-setup, equivalence, macro, cold-start, size, micro, compare or report, got " + other)
-        | [] -> Error "bench expects baseline-setup, equivalence, macro, cold-start, size, micro, compare or report"
+        | other :: _ -> Error("bench expects baseline-setup, equivalence, macro, profile, cold-start, size, micro, compare or report, got " + other)
+        | [] -> Error "bench expects baseline-setup, equivalence, macro, profile, cold-start, size, micro, compare or report"
 
     let private runMock (root: string) (arguments: string list) : int =
         let rid = Host.hostRuntimeIdentifier ()
@@ -530,6 +399,10 @@ module Cli =
         | TestEgressCommand expectDenied -> CliRuns.runTestEgress root expectDenied
         | PublishCommand rid -> CliRuns.runPublish root rid
         | SmokeCommand(rid, reusePublished, json, requireUi) -> CliRuns.runSmoke root rid reusePublished json requireUi
+        | UiCommand check -> Ui.run root check
+        | UiE2eCommand json -> UiE2e.run root json
+        | UiContractCommand(check, directory, typeScript) -> UiContract.run root check directory typeScript
+        | CliContractCommand(check, directory) -> CliContract.run root check directory
         | MockCommand arguments -> runMock root arguments
         | GuardCommand(name, json) ->
             let findings, summary = GuardRegistry.evaluate root name
@@ -631,10 +504,6 @@ module Cli =
                 )
 
                 if failed = 0 then 0 else 1
-        | UiCommand check -> Ui.run root check
-        | UiE2eCommand json -> UiE2e.run root json
-        | UiContractCommand(check, directory, typeScript) -> UiContract.run root check directory typeScript
-        | CliContractCommand(check, directory) -> CliContract.run root check directory
         | ListExpectedSelfTestsCommand ->
             CaseResults.listExpectedSelfTests root
             0
@@ -669,6 +538,7 @@ module Cli =
             ScanParity.run Console.Out Console.Error root oldPath newPath reconciliation oldRoot jsonPath
         | BenchMacroCommand options -> CliBench.macro root options
         | BenchBaselineSetupCommand -> BenchBaseline.setup root
+        | BenchProfileCommand options -> CliBench.profile root options
         | BenchEquivalenceCommand(scenario, json, skipPublish) -> CliBench.equivalence root scenario json skipPublish
         | BenchColdStartCommand options -> CliBench.coldStart root options
         | BenchSizeCommand options -> CliBench.size root options
@@ -745,9 +615,9 @@ module Cli =
                 | "secrets" -> if rest.IsEmpty then Ok SecretsCommand else Error("unknown option: " + rest.Head)
                 | "self-test" when rest = [ "--list-expected" ] -> Ok ListExpectedSelfTestsCommand
                 | "self-test" -> parseSelfTest rest
+                | "ui-contract" -> parseUiContract rest
                 | "ui" -> parseUi rest
                 | "ui-e2e" -> parseUiE2e rest
-                | "ui-contract" -> parseUiContract rest
                 | "cli-contract" -> parseCliContract rest
                 | "source-literal-guard" when rest = [ "--write-unions" ] -> Ok WriteIrUnionsCommand
                 | "oracle-regen" when rest = [ "--check" ] -> Ok OracleRegenCommand

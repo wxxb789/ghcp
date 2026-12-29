@@ -138,6 +138,12 @@ artifact and is not a ruleset-required context.
   it is given with `--result-file`, and keeps stdout for diagnostics: a 200,000-request window is
   larger than `Proc.MaxCaptureBytes` (1 MiB), whose elided middle leaves a JSON suffix that parses
   as nothing.
+  `bench profile` (Goal 0023 phase A) reuses that same process, isolation, affinity and load path
+  but writes no `bench/results` row: it derives per-target attribution (quantiles through p999,
+  CPU µs/request, CPU share of p50, allocated bytes/request, gen0/1/2 and pause per 100k, RSS,
+  overhead and ratio CIs, and a fixed + µs/KB fit across scenarios) and writes one diagnostic JSON
+  under `artifacts/bench-profile/`. `bench cold-start --phases` adds the spawn -> first accepted
+  connection timestamp so first-200 latency can be split.
 - `smoke` runs nine cases: the Goal 0001 (a)-(f) cases plus a `ghcp start --host 0.0.0.0` run against
   the `--token-status 401` mock, which asserts the non-loopback exposure warning on stderr (the call
   site in `StartCommand.RunAsync`, not the warning function in isolation).

@@ -114,8 +114,13 @@
     <Compile Include="BenchStatistics.fs" />
     <Compile Include="BenchMacro.fs" />
     <Compile Include="BenchMacroRun.fs" />
+    <Compile Include="BenchProfile.fs" />
+    <Compile Include="BenchProfileRun.fs" />
     <Compile Include="BenchColdStart.fs" />
     <Compile Include="BenchSize.fs" />
+    <Compile Include="CliCommand.fs" />
+    <Compile Include="CliOptions.fs" />
+    <Compile Include="BenchProfileCli.fs" />
     <Compile Include="BenchCompare.fs" />
     <Compile Include="BenchReport.fs" />
     <Compile Include="FilterOutcome.fs" />

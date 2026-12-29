@@ -254,7 +254,10 @@ excluded from the equivalence comparison.
   receive stamps matched against the mock's `[[ghcp-send=<20 digits>]]` marker), log-linear
   histogram (1 us resolution, in-repo), raw per-request samples for bootstrap (`samples_us`,
   `ttfb_samples_us`, `event_latency_samples_us`), JSON output to `--result-file`. In-repo because
-  no common tool measures per-event SSE latency.
+  no common tool measures per-event SSE latency. `--request-timeout-seconds` (default 60, 0
+  disables) bounds one request including its stream and reports a firing bound as `errors` +
+  `timeouts`: the closed loop only re-checks the window deadline between requests, so without the
+  bound one hung SSE response would keep a duration window open indefinitely.
 - `bench/Ghcp.Benchmarks` (BenchmarkDotNet): codecs, `JsonStreamRewriter`, patch lists,
   `SseFrameReader`, wire selection, token counting; `[MemoryDiagnoser]`; JIT and NativeAOT toolchains.
 - `.harness/Bench*.fs`: `BenchBaseline.fs` (pin/install), `BenchJson.fs` (canonical JSON/SSE/bytes,
@@ -262,7 +265,9 @@ excluded from the equivalence comparison.
   runtime-stats fetch, CPU/RSS, Node trace-GC parser, affinity), `BenchEquivalence.fs`
   (known-deltas validation and capture compare), `BenchStatistics.fs` (bootstrap CIs, ratio CIs),
   `BenchMacro.fs` (M1-M5, interleaved repetitions, floor/ratio labels, result JSON),
-  `BenchColdStart.fs` (M6), `BenchSize.fs` (M7), `BenchReport.fs` (measured vs predicted),
+  `BenchProfile.fs` (Goal 0023 phase A attribution: CPU/alloc/GC/latency per request, overhead and
+  ratio CIs, fixed + µs/KB fit, diagnostic JSON only), `BenchColdStart.fs` (M6, plus the optional
+  spawn -> accept phase split), `BenchSize.fs` (M7), `BenchReport.fs` (measured vs predicted),
   `BenchCompare.fs`, `BenchMicro.fs`. CPU affinity uses `Process.ProcessorAffinity` on **Linux and
   Windows only**: the proxy is pinned to the same 2 cores (`--proxy-cores 2`), the mock to the next
   core and the load client to the remaining cores, when at least 4 logical cores exist; macOS or a
@@ -325,11 +330,68 @@ fsion build.fsx -- bench macro [--target direct|ghcp|node|bun|all] [--scenario S
     [--concurrency 1,32 | --sweep] [--duration 30] [--warmup-seconds 10] [--repetitions 5]
     [--inter-event 0] [--stamp-events] [--runtime-stats] [--trace-gc] [--steady-seconds 0]
     [--proxy-cores 2] [--queue-concurrency N] [--label <text>] [--no-publish]
-fsion build.fsx -- bench cold-start [--target ghcp,node,bun|all] [--runs 20] [--timeout 30] [--no-publish]
+fsion build.fsx -- bench profile [--target direct|ghcp|node|bun|all] [--scenario S1..S7|all]
+    [--concurrency 1,32] [--duration 10] [--warmup-seconds 5] [--repetitions 2]
+    [--inter-event 0] [--stamp-events] [--proxy-cores 2] [--queue-concurrency N]
+    [--label <text>] [--json <path>] [--no-publish]
+fsion build.fsx -- bench cold-start [--target ghcp,node,bun|all] [--runs 20] [--timeout 30] [--phases] [--no-publish]
 fsion build.fsx -- bench size [--rid <rid>] [--no-publish]
 fsion build.fsx -- bench report [--input <file>]  |  bench compare <before.json> <after.json>
 ```
 (`dotnet fsi build.fsx bench ...` is equivalent.)
+
+### Profiling pass (Goal 0023 phase A)
+
+`bench profile` is the attributing command; it is not a ratio of record. It reuses the rule-1..6
+process, isolation, affinity and bootstrap primitives of `bench macro` (same closed-loop load, same
+mock), but derives a diagnostic view instead of a metric verdict:
+
+- per target: request count, mean, p50, p90, p99, p999, TTFB p50, event p99 and event-overhead p99
+  (when stamped), process CPU microseconds per request, CPU share of p50 (c=1 only; at c>1 the ratio
+  would mix CPU with queueing, so it is written as null), allocated bytes per request, GCs per 1k
+  requests with gen0/1/2 counts, GC pause per 100k requests, idle and final RSS;
+- per non-direct target: overhead p50/p99 against `direct` with the Goal 0022 bootstrap CIs, and
+  ghcp/Node and ghcp/Bun ratio CIs (lower bound only; no target verdict);
+- per concurrency: a least-squares fit `overhead_p50 = fixed + slope x request bytes`, printed as
+  fixed microseconds and microseconds per KB with its r2 and point count, plus a `DECOMP` line per
+  scenario mode: the fixed + per-byte split of CPU (`us` + `ns/B`) and of allocations (`B` + `B/B`)
+  fitted from that mode's measured cells, so the report never hand-computes those numbers.
+
+Rules that keep it honest: CPU per request is `process CPU delta / measured requests` over the
+measured window only, so it counts every proxy thread (a request-thread upper bound, not a per-thread
+number); the overhead fit needs at least three scenarios and refuses to extrapolate; a target with
+fewer than `BenchStatistics.MinimumRequests` requests on either side gets no overhead number and no
+ratio — both the console and the JSON say `n/a (insufficient samples: N < 20)` — and repetitions
+with no samples are dropped before the bootstrap so a dead repetition cannot throw; reduced windows
+carry `--label`. The JSON goes to
+`artifacts/bench-profile/<date>-<sha>[-dirty]-<host>-profile.json` (git-ignored) or `--json <path>`;
+no file under `bench/results` is written and `bench report` output never changes.
+
+`bench cold-start --phases` records, per run, spawn -> first accepted TCP connection in addition to
+spawn -> first `200`. ghcp resolves the editor version and finishes token exchange and model-catalog
+startup before Kestrel binds, so spawn -> accept already contains that work and accept -> first `200`
+is the first request alone. The extra `settings.phases` and `targets.<t>.accept_{p50,p95,min}_ms`
+fields appear only with the flag; a run without it writes an unchanged row.
+
+Method-level CPU attribution is host-provided, not bundled: `dotnet-trace collect --profile
+cpu-sampling --process-id <pid> --duration <ts> --output <file>` (needs `dotnet tool install
+dotnet-trace`) or Windows Performance Recorder `wpr -start CPU -filemode ... -stop <etl>` plus
+`wpaexporter` (needs elevation). Two host facts bound it. The published NativeAOT binary rejects an
+EventPipe session (`StartEventPipeSession` times out; NativeAOT has no diagnostics IPC endpoint), so
+method shares are taken from the framework-dependent JIT build of the same sources and scaled against
+the AOT boundary totals. Where nuget.org is unreachable the same EventPipe session is collected by a
+local client over the cached `Microsoft.Diagnostics.NETCore.Client` / `TraceEvent` packages, and the
+analysis reports, per scenario: sample counts, on-CPU samples (idle waits excluded), library buckets,
+exclusive and inclusive method tables, and for copy/lock leaves the first ghcp frame in the stack, so
+each library bucket is charged to product code.
+
+The line the analysis draws, so a rerun matches: providers
+`Microsoft-DotNETCore-SampleProfiler` (Informational) and `Microsoft-Windows-DotNETRuntime`
+(Informational, keywords `0x4C14FCCBD`, `requestRundown: true`); events named `Thread/Sample`; idle
+leaves dropped (`LowLevelLifoSemaphore.Block`, `WaitForMultipleObjects*`, `IOCompletionPoller.Poll`,
+`LowLevelThreadBlocker.TimedWait`, `Kernel32.Sleep`, `Monitor.Wait`); leaf and inclusive tables over
+the remaining samples; copies (`System.Buffer*`, `System.Array*`, `System.SpanHelpers*`) and lock
+leaves (`*Lock.TryEnterSlow*`, spin waits) attributed to the first `Ghcp.*` frame in the stack.
 
 ### First numbers (Goal 0022)
 
@@ -350,5 +412,7 @@ rows table and never computes a ghc-proxy ratio from them. Since Goal 0022, `ben
 schema_version 2 `kind: "macro"` rows only; no new pre-parity row is produced.
 The 0001 build set the minimum log level to `Warning` in ghcp and the mock, filtering out
 `Information` logs from ASP.NET Core request logging and `HttpClient` to keep host-level logging
-noise out of the measured overhead. Goal 0023 measures the cost of logged output before deciding
-what to log, including whether to enable request logging.
+noise out of the measured overhead. Goal 0023 phase A measured that default path: a successful
+request writes no console access line (2xx lines are verbose-only, `RequestConsoleLogWriter`) and no
+`ILogger` event above `Warning`, so logged output contributes nothing measurable per request and
+enabling verbose logging stays an operator choice, not a tuning target.

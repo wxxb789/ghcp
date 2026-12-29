@@ -24,6 +24,11 @@ module CliBench =
             let outcome = BenchMacroRun.run root options
             outcome.Passed, outcome.Lines)
 
+    let profile (root: string) options : int =
+        guarded "BENCH-PROFILE" "bench profile" (fun () ->
+            let outcome = BenchProfileRun.run root options
+            outcome.Passed, outcome.Lines)
+
     let coldStart (root: string) options : int =
         guarded "BENCH-COLD-START" "bench cold-start" (fun () ->
             let outcome = BenchColdStart.run root options
