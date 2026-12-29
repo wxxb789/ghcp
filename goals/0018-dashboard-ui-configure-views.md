@@ -33,7 +33,7 @@ cannot be inspected or copied, and the process's routing/parameter configuration
 ghc-proxy exposes those three configure views; this goal reaches parity over the generated client and only the
 0016b/0016c endpoints, and proves each view in a real browser in both themes.
 
-## Starting point (verified on `origin/main` `b3eb8a9e`, 2026-12-29)
+## Starting point (verified on `b3eb8a9e`; rebased onto `5219f215` before merge, 2026-12-29)
 
 All anchors are base-relative; line numbers can shift with merges. No symbol in this goal's UI scope exists on
 `b3eb8a9e`.
