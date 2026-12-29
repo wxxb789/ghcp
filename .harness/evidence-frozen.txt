@@ -39,3 +39,4 @@
 0021a-cli-ops-diagnostics
 0017a-dashboard-ui-shell-overview
 0021b-claude-code-release
+0017b-dashboard-ui-requests-e2e

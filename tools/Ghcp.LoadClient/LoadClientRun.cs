@@ -54,7 +54,9 @@ public static class LoadClientRun
                 ttfbSamples: null,
                 eventSamples: null,
                 addEvents: null,
-                cancellationToken);
+                cancellationToken,
+                counters: null,
+                requestTimeoutSeconds: options.RequestTimeoutSeconds);
         }
 
         var samples = new ConcurrentQueue<long>();
@@ -76,7 +78,8 @@ public static class LoadClientRun
             eventSamples,
             (value) => Interlocked.Add(ref eventCount, value),
             cancellationToken,
-            counters);
+            counters,
+            options.RequestTimeoutSeconds);
         double elapsedMs = (TimeProvider.System.GetTimestamp() - started) * TicksToMicroseconds / 1000.0;
 
         long[] measured = samples.ToArray();
@@ -92,6 +95,7 @@ public static class LoadClientRun
             warmupCount,
             measured.Length,
             counters.Errors,
+            counters.Timeouts,
             counters.ErrorSample,
             elapsedMs,
             elapsedMs <= 0.0 ? 0.0 : measured.Length * 1000.0 / elapsedMs,
@@ -131,7 +135,8 @@ public static class LoadClientRun
         ConcurrentQueue<long>? eventSamples,
         Action<int>? addEvents,
         CancellationToken cancellationToken,
-        PhaseCounters? counters = null)
+        PhaseCounters? counters = null,
+        double requestTimeoutSeconds = 0)
     {
         long phaseStarted = TimeProvider.System.GetTimestamp();
         long deadlineTicks =
@@ -171,6 +176,13 @@ public static class LoadClientRun
 
                     try
                     {
+                        using CancellationTokenSource? requestDeadline =
+                            requestTimeoutSeconds > 0
+                                ? CancellationTokenSource.CreateLinkedTokenSource(token)
+                                : null;
+                        requestDeadline?.CancelAfter(TimeSpan.FromSeconds(requestTimeoutSeconds));
+                        CancellationToken requestToken = requestDeadline?.Token ?? token;
+
                         using var request = new HttpRequestMessage(HttpMethod.Post, url)
                         {
                             Content = new ReadOnlyMemoryContent(body),
@@ -186,10 +198,10 @@ public static class LoadClientRun
                         using HttpResponseMessage response = await client.SendAsync(
                             request,
                             HttpCompletionOption.ResponseHeadersRead,
-                            token);
+                            requestToken);
 
-                        await using Stream stream = await response.Content.ReadAsStreamAsync(token);
-                        var read = await ReadResponseAsync(stream, started, token);
+                        await using Stream stream = await response.Content.ReadAsStreamAsync(requestToken);
+                        var read = await ReadResponseAsync(stream, started, requestToken);
 
                         if (!response.IsSuccessStatusCode)
                         {
@@ -212,6 +224,12 @@ public static class LoadClientRun
                         }
 
                         addEvents?.Invoke(read.Events);
+                    }
+                    catch (OperationCanceledException) when (!token.IsCancellationRequested)
+                    {
+                        // The phase deadline is not the reason: one request/stream outlived the bound.
+                        counters?.RecordTimeout(
+                            string.Create(CultureInfo.InvariantCulture, $"timeout after {requestTimeoutSeconds:0.#}s"));
                     }
                     catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException)
                     {
@@ -405,9 +423,12 @@ public static class LoadClientRun
     private sealed class PhaseCounters
     {
         private int _errors;
+        private int _timeouts;
         private string? _errorSample;
 
         public int Errors => Volatile.Read(ref _errors);
+
+        public int Timeouts => Volatile.Read(ref _timeouts);
 
         public string? ErrorSample => Volatile.Read(ref _errorSample);
 
@@ -415,6 +436,12 @@ public static class LoadClientRun
         {
             Interlocked.Increment(ref _errors);
             Interlocked.CompareExchange(ref _errorSample, message, null);
+        }
+
+        public void RecordTimeout(string message)
+        {
+            Interlocked.Increment(ref _timeouts);
+            RecordError(message);
         }
     }
 }

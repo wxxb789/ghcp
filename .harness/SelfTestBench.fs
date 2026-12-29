@@ -287,4 +287,67 @@ module SelfTestBench =
                && interval.Lower <= interval.Estimate + 0.001
                && interval.Estimate <= interval.Upper + 0.001),
               sprintf "estimate=%.3f lower=%.3f upper=%.3f" interval.Estimate interval.Lower interval.Upper)
+          "bench.profile-fit", lazy (
+              let exact = BenchProfile.fitFixedAndPerByte [ 0, 10.0; 1000, 110.0; 10_000, 1010.0 ]
+              let exactOk =
+                  match exact with
+                  | Some fit ->
+                      Math.Abs(fit.FixedUs - 10.0) < 1e-6
+                      && Math.Abs(fit.UsPerKb - 102.4) < 1e-6
+                      && Math.Abs(fit.R2 - 1.0) < 1e-9
+                      && fit.Points = 3
+                  | None -> false
+              let tooFew = (BenchProfile.fitFixedAndPerByte [ 1, 1.0; 2, 2.0 ]).IsNone
+              let sameSize =
+                  (BenchProfile.fitFixedAndPerByte [ 204_801, 1.0; 204_801, 2.0; 204_804, 3.0 ]).IsNone
+              let noisy =
+                  match BenchProfile.fitFixedAndPerByte [ 0, 0.0; 1000, 1000.0; 10_000, 0.0 ] with
+                  | Some fit -> fit.R2 >= 0.0 && fit.R2 < 0.9
+                  | None -> false
+              (exactOk && tooFew && sameSize && noisy),
+              sprintf "exact=%A tooFew=%b sameSize=%b noisy=%b" exact tooFew sameSize noisy)
+          "bench.profile-validate", lazy (
+              let baseline: BenchProfile.ProfileOptions =
+                  { Scenarios = [ "S1" ]
+                    Targets = [ "ghcp"; "direct" ]
+                    Concurrency = [ 1 ]
+                    DurationSeconds = 1.0
+                    WarmupSeconds = 0.0
+                    Repetitions = 1
+                    InterEventMs = 0
+                    StampEvents = false
+                    ProxyCores = 2
+                    QueueConcurrency = None
+                    SkipPublish = true
+                    Label = None
+                    Json = None }
+              let targetMessage =
+                  match BenchProfile.validateOptions { baseline with Targets = [ "bogus" ] } with
+                  | Error message -> message
+                  | Ok() -> ""
+              let queueMessage =
+                  match BenchProfile.validateOptions { baseline with Concurrency = [ 1; 32 ]; QueueConcurrency = Some 8 } with
+                  | Error message -> message
+                  | Ok() -> ""
+              (targetMessage = "unknown bench target: bogus"
+               && queueMessage = "bench profile --queue-concurrency must be >= max concurrency (32)"
+               && BenchProfile.validateOptions baseline = Ok()),
+              sprintf "target=%s queue=%s" targetMessage queueMessage)
+          "bench.profile-cell-pass", lazy (
+              let checks =
+                  [ not (BenchProfile.cellPassed 0 0)
+                    not (BenchProfile.cellPassed 5 1)
+                    BenchProfile.cellPassed 5 0
+                    BenchProfile.cellPassed 20 0 ]
+              (checks |> List.forall id), sprintf "checks=%A" checks)
+          "bench.cold-start-phases", lazy (
+              let plain = BenchColdStart.acceptFields false (ResizeArray [ 2.0; 1.0; 3.0 ])
+              let empty = BenchColdStart.acceptFields true (ResizeArray<float>())
+              let fields = BenchColdStart.acceptFields true (ResizeArray [ 2.0; 1.0; 3.0 ])
+              let values = fields |> List.map snd
+              (plain.IsEmpty
+               && empty.IsEmpty
+               && fields |> List.map fst = [ "accept_p50_ms"; "accept_p95_ms"; "accept_min_ms" ]
+               && values |> List.forall (fun value -> value > 0.0)),
+              sprintf "plain=%A empty=%A fields=%A" plain empty fields)
         ]

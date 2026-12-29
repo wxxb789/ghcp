@@ -1,12 +1,13 @@
-import type { DashboardAccountsResponse, DashboardOverviewResponse } from '@contract'
+import type { DashboardAccountsResponse, DashboardOverviewResponse, RequestsResponse } from '@contract'
 import type { Sample } from './samples.ts'
 
-export type DataScope = 'overview' | 'accounts'
+export type DataScope = 'overview' | 'accounts' | 'requests'
 export type Scope = DataScope | 'metadata'
 
 export const SCOPE_LABEL: Record<Scope, string> = {
   overview: 'Overview',
   accounts: 'Accounts',
+  requests: 'Requests',
   metadata: 'Metadata refresh',
 }
 
@@ -28,6 +29,7 @@ export type ThemePref = 'system' | 'light' | 'dark'
 class LastKnown {
   overview = $state.raw<DashboardOverviewResponse | null>(null)
   accounts = $state.raw<DashboardAccountsResponse | null>(null)
+  requests = $state.raw<RequestsResponse | null>(null)
 }
 
 /** The overview sample ring plus the first sample since page open or restart. */
@@ -38,7 +40,7 @@ class SampleBuffer {
 
 export const app = $state({
   data: new LastKnown(),
-  loadedAt: { overview: null, accounts: null } as Record<DataScope, Date | null>,
+  loadedAt: { overview: null, accounts: null, requests: null } as Record<DataScope, Date | null>,
   accountsMode: 'unknown' as AccountsMode,
   connection: {
     state: 'connecting' as ConnectionState,
@@ -53,9 +55,13 @@ export const app = $state({
   /** When the last proxy restart was detected. */
   restartedAt: null as Date | null,
   busy: { metadata: false },
+  /** Selected request id (the Requests view mirrors it into `?id=`). */
+  selection: { requestId: null as string | null },
   ui: {
     issuesOpen: false,
     shortcutsOpen: false,
+    insightsOpen: true,
+    rawJsonOpen: false,
     /** Dismissed issue ids (P1 restart notices). */
     dismissed: [] as string[],
   },

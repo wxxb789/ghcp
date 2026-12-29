@@ -7,6 +7,8 @@ import type {
   DashboardOverviewResponse,
   DashboardQuota,
   MetadataRefreshResponse,
+  ObservedRequest,
+  RequestsResponse,
 } from '@contract'
 import type { RouteHandler } from './fake-fetch.ts'
 import { faults } from '../lib/store.svelte.ts'
@@ -125,11 +127,40 @@ export function refreshResult(overrides: Partial<MetadataRefreshResponse> = {}):
   return { ...envelope, status: 'ok', accounts: [], ...overrides }
 }
 
+/** One observed request; every generated field is present, overrides replace whole values. */
+export function request(requestId: string, overrides: Partial<ObservedRequest> = {}): ObservedRequest {
+  return {
+    requestId,
+    method: 'POST',
+    endpoint: '/v1/messages',
+    state: 'completed',
+    startedAt: '2026-11-05T14:01:51.000Z',
+    durationMs: 1100,
+    status: 200,
+    modelTransforms: [],
+    effects: [],
+    ...overrides,
+  }
+}
+
+export function requests(overrides: Partial<RequestsResponse> = {}): RequestsResponse {
+  return {
+    ...envelope,
+    capacity: 256,
+    active: [],
+    recent: [],
+    totals: { started: 0, completed: 0, failed: 0, aborted: 0 },
+    effectCounts: {},
+    ...overrides,
+  }
+}
+
 /** Fake routes answering every read-only Dashboard GET (routing accounts). */
 export function dashboardRoutes(overrides: Record<string, RouteHandler> = {}): Record<string, RouteHandler> {
   return {
     '/dashboard/api/overview': () => overview(),
     '/dashboard/api/accounts': () => accountsRouting(),
+    '/dashboard/api/requests': () => requests(),
     'POST /dashboard/api/refresh': () => refreshResult(),
     ...overrides,
   }

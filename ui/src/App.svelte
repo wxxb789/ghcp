@@ -1,6 +1,8 @@
 <script lang='ts'>
+  import type { Component } from 'svelte'
+  import type { View } from './lib/router.svelte.ts'
   import ConfirmDialog from './components/ConfirmDialog.svelte'
-  import { navigate } from './lib/router.svelte.ts'
+  import { navigate, router } from './lib/router.svelte.ts'
   import { matchShortcut } from './lib/shortcuts.ts'
   import { app, toggleLive } from './lib/store.svelte.ts'
   import Announcer from './shell/Announcer.svelte'
@@ -10,14 +12,22 @@
   import ShortcutsDialog from './shell/ShortcutsDialog.svelte'
   import TopBar from './shell/TopBar.svelte'
   import Overview from './views/Overview.svelte'
+  import Requests from './views/Requests.svelte'
+
+  const VIEW_COMPONENTS: Record<View, Component> = { overview: Overview, requests: Requests }
+  const ActiveView = $derived(VIEW_COMPONENTS[router.view])
 
   function onkeydown(event: KeyboardEvent) {
-    const action = matchShortcut(event, app.prefs.shortcuts)
-    if (!action || action.kind === 'filter')
+    // `/` focuses a rendered search box; views without one do not claim the key.
+    const filter = document.querySelector<HTMLInputElement>('main input[type=search]')
+    const action = matchShortcut(event, app.prefs.shortcuts, filter)
+    if (!action)
       return
     event.preventDefault()
     if (action.kind === 'view')
       navigate(action.view)
+    else if (action.kind === 'filter')
+      filter?.focus()
     else if (action.kind === 'live')
       toggleLive()
     else
@@ -41,7 +51,7 @@
 <div class='main-col'>
   <ContextBar />
   <ConnectionStrip />
-  <main id='main'><Overview /></main>
+  <main id='main'><ActiveView /></main>
 </div>
 <Announcer />
 <ConfirmDialog />

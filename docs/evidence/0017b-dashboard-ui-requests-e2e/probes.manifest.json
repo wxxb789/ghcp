@@ -1,0 +1,36 @@
+{
+  "files": [
+    {
+      "path": "docs/evidence/0017b-dashboard-ui-requests-e2e/probes/check-generators.ts",
+      "sha256": "b1502085aa2386aae11098b28d0a48f89c868eb51c901ac039d1dd6de2d2627d"
+    },
+    {
+      "path": "docs/evidence/0017b-dashboard-ui-requests-e2e/probes/count-thresholds.oracle.json",
+      "sha256": "cc0d2d54d74c4dadbc03c3b95fd379862aa58f0893bc143d17938e8adae23166"
+    },
+    {
+      "path": "docs/evidence/0017b-dashboard-ui-requests-e2e/probes/generators.check.json",
+      "sha256": "a128499de8e2c7352c0a2b9376df72544acf89d1b906cffe458241df47d47908"
+    },
+    {
+      "path": "docs/evidence/0017b-dashboard-ui-requests-e2e/probes/mutation-plan.json",
+      "sha256": "6a585ca5d28fff94a04659f7b01cfee437e1b6cf3889cc4732666478d22d815f"
+    },
+    {
+      "path": "docs/evidence/0017b-dashboard-ui-requests-e2e/probes/oracle-run.ts",
+      "sha256": "c410480593d8fb810532ddf155359390480a5fd48d9854adabf33f31e2b305b2"
+    },
+    {
+      "path": "docs/evidence/0017b-dashboard-ui-requests-e2e/probes/parse-mutation-plan.ts",
+      "sha256": "2d0d238086b91681bd33850f9d162d2b8db85868ff081c146a27771e9eacb933"
+    },
+    {
+      "path": "docs/evidence/0017b-dashboard-ui-requests-e2e/probes/parse-requests-tables.ts",
+      "sha256": "60c7250c137095793089562ab6ea7e27088fd545d162216cfb5584d29ba98a63"
+    },
+    {
+      "path": "docs/evidence/0017b-dashboard-ui-requests-e2e/probes/ui-counts.oracle.json",
+      "sha256": "eb5e6fa6c1fc652d2895c46b729a7ab9f8dcec52e68d8ffbaa5c451fe9a542a4"
+    }
+  ]
+}

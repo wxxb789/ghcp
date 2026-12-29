@@ -11,6 +11,7 @@
     "build": "vite build && vite build --config theme-init.config.ts",
     "policy": "node scripts/build-policy.ts",
     "test": "vitest run",
+    "e2e": "playwright test",
     "typecheck": "svelte-check --fail-on-warnings",
     "contract:types": "node scripts/generate-contract.ts"
   },

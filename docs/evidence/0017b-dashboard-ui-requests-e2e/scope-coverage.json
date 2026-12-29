@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "scopes": [
+    {
+      "scope": "requests-view",
+      "tests": [
+        "Ghcp.CodecTests.DashboardRequestsProvenanceTests"
+      ],
+      "vitest": [
+        "ui/src/views/requests-view.test.ts",
+        "ui/src/views/requests/helpers.test.ts"
+      ],
+      "mutations": [
+        "u01",
+        "u02",
+        "u03"
+      ],
+      "screenshots": [
+        "requests-dark.png",
+        "requests-light.png"
+      ],
+      "smoke": []
+    },
+    {
+      "scope": "router-poller-shortcuts",
+      "tests": [
+        "Ghcp.CodecTests.DashboardRequestsMatrixCoverageTests"
+      ],
+      "vitest": [
+        "ui/src/lib/requests-router.test.ts",
+        "ui/src/lib/requests-poller.test.ts",
+        "ui/src/shell/requests-shell.test.ts"
+      ],
+      "mutations": [
+        "u01"
+      ],
+      "screenshots": [],
+      "smoke": []
+    },
+    {
+      "scope": "e2e-browser",
+      "tests": [
+        "Ghcp.CodecTests.DashboardRequestsProvenanceTests"
+      ],
+      "vitest": [
+        "ui/e2e/dashboard.spec.ts"
+      ],
+      "mutations": [
+        "u01",
+        "u02",
+        "u03"
+      ],
+      "screenshots": [
+        "overview-dark.png",
+        "overview-light.png",
+        "requests-dark.png",
+        "requests-light.png"
+      ],
+      "smoke": []
+    },
+    {
+      "scope": "ci-evidence",
+      "tests": [
+        "Ghcp.CodecTests.DashboardRequestsThresholdsTests",
+        "Ghcp.CodecTests.DashboardRequestsMutationPlanTests",
+        "Ghcp.CodecTests.DashboardRequestsProvenanceTests",
+        "Ghcp.CodecTests.DashboardRequestsMatrixCoverageTests"
+      ],
+      "vitest": [],
+      "mutations": [
+        "u01",
+        "u02",
+        "u03"
+      ],
+      "screenshots": [],
+      "smoke": []
+    }
+  ],
+  "parityTags": [
+    "dashboard-ui-tooling",
+    "dashboard-ui-embedded-build",
+    "dashboard-ui-brand",
+    "dashboard-ui-e2e-harness"
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "suite": "ui/src/views/requests-view.test.ts",
+    "cases": 16
+  },
+  {
+    "suite": "ui/src/views/requests/helpers.test.ts",
+    "cases": 9
+  },
+  {
+    "suite": "ui/src/lib/requests-router.test.ts",
+    "cases": 4
+  },
+  {
+    "suite": "ui/src/lib/requests-poller.test.ts",
+    "cases": 5
+  },
+  {
+    "suite": "ui/src/shell/requests-shell.test.ts",
+    "cases": 4
+  },
+  {
+    "suite": "ui/e2e/dashboard.spec.ts",
+    "cases": 3
+  }
+]

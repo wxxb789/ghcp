@@ -63,7 +63,7 @@ module EvidenceResults =
         else
             let full = Path.GetFullPath(relativePath, root)
 
-            [ "src"; "tools"; "tests"; ".harness"; "bench" ]
+            [ "src"; "tools"; "tests"; ".harness"; "bench"; "ui" ]
             |> List.exists (fun segment -> within (Path.Combine(root, segment)) full)
 
     let sha256Hex (bytes: byte[]) : string =

@@ -1,29 +1,47 @@
 import { tick } from 'svelte'
 import { announce, app } from './store.svelte.ts'
 
-export const VIEWS = ['overview'] as const
+export const VIEWS = ['overview', 'requests'] as const
 export type View = typeof VIEWS[number]
 
-export const VIEW_LABEL: Record<View, string> = { overview: 'Overview' }
+export const VIEW_LABEL: Record<View, string> = { overview: 'Overview', requests: 'Requests' }
 export type Params = Record<string, string>
 
 type ParamPatch = Record<string, string | undefined>
 
-function cleanParams(params: ParamPatch): Params {
-  return params.section === 'quota' ? { section: 'quota' } : {}
+const REQUEST_STATE_RE = /^(?:active|completed|failed|aborted|errors)$/
+const HASH_PREFIX_RE = /^#\/?/
+
+/** Accepted params per view; anything else (including `state=all`) is dropped from the URL. */
+const PARAM_RULES: Record<View, Record<string, (value: string) => boolean>> = {
+  overview: { section: value => value === 'quota' },
+  requests: { id: value => value.length > 0, state: value => REQUEST_STATE_RE.test(value), q: value => value.length > 0 },
+}
+
+const isView = (value: string): value is View => (VIEWS as readonly string[]).includes(value)
+
+function cleanParams(view: View, params: ParamPatch): Params {
+  const rules = PARAM_RULES[view]
+  const clean: Params = {}
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && Object.hasOwn(rules, key) && rules[key]!(value))
+      clean[key] = value
+  }
+  return clean
 }
 
 export function buildHash(view: View, params: ParamPatch = {}): string {
-  const query = new URLSearchParams(cleanParams(params)).toString()
+  const query = new URLSearchParams(cleanParams(view, params)).toString()
   return `#/${view}${query ? `?${query}` : ''}`
 }
 
 /** An empty hash is Overview; an unknown view is represented by `null`. */
 export function parseHash(hash: string): { view: View | null, params: Params } {
-  const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?')
-  if (path && path !== 'overview')
+  const [path = '', query = ''] = hash.replace(HASH_PREFIX_RE, '').split('?')
+  const view = path || 'overview'
+  if (!isView(view))
     return { view: null, params: {} }
-  return { view: 'overview', params: cleanParams(Object.fromEntries(new URLSearchParams(query))) }
+  return { view, params: cleanParams(view, Object.fromEntries(new URLSearchParams(query))) }
 }
 
 export const router = $state<{ view: View, params: Params }>({ view: 'overview', params: {} })
@@ -43,7 +61,7 @@ export function navigate(view: View, params?: ParamPatch): void {
 
 /** Merges params without a history entry. `undefined` removes a param. */
 export function replaceParams(patch: ParamPatch): void {
-  const params = cleanParams({ ...router.params, ...patch })
+  const params = cleanParams(router.view, { ...router.params, ...patch })
   history.replaceState(null, '', buildHash(router.view, params))
   router.params = params
 }

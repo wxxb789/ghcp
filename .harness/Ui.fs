@@ -48,6 +48,12 @@ module Ui =
         Console.Error.WriteLine("ui: " + message)
         1
 
+    /// Mutation evidence only: `ui-e2e` proofs need the mutated source compiled and embedded, and a
+    /// mutated view legitimately fails the unit suites it also covers. The plain command never sets
+    /// this; CI never sets it.
+    let private unitGateSkipped () : bool =
+        not (String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable "GHCP_UI_E2E_BUILD_ONLY"))
+
     let private runPnpm (root: string) (arguments: string list) : ProcCapture =
         Proc.runCapture (uiDirectory root) pnpmEnvironment (Some(TimeSpan.FromMinutes 15.0)) "pnpm" arguments
 
@@ -201,24 +207,31 @@ module Ui =
                 )
             )
 
-        let testResults = Path.Combine(uiDirectory root, "ui-test-results.json")
-        if File.Exists testResults then
-            File.Delete testResults
-        expectPnpm root "pnpm test" [ "run"; "test"; "--reporter=json"; "--outputFile=" + testResults ]
-        let total =
-            match vitestTotals testResults with
-            | Error message -> raise (UiFailure("vitest report: " + message))
-            | Ok(total, failed) ->
-                if failed > 0 then
-                    raise (UiFailure(sprintf "vitest reported %d failing of %d tests" failed total))
-                total
-        if File.Exists testResults then
-            File.Delete testResults
+        let unit =
+            if unitGateSkipped () then
+                Console.Out.WriteLine("ui: unit gate skipped for a mutation proof (GHCP_UI_E2E_BUILD_ONLY=1)")
+                ""
+            else
+                let testResults = Path.Combine(uiDirectory root, "ui-test-results.json")
+                if File.Exists testResults then
+                    File.Delete testResults
+                expectPnpm root "pnpm test" [ "run"; "test"; "--reporter=json"; "--outputFile=" + testResults ]
+                let total =
+                    match vitestTotals testResults with
+                    | Error message -> raise (UiFailure("vitest report: " + message))
+                    | Ok(total, failed) ->
+                        if failed > 0 then
+                            raise (UiFailure(sprintf "vitest reported %d failing of %d tests" failed total))
+                        total
+                if File.Exists testResults then
+                    File.Delete testResults
 
-        expectPnpm root "svelte-check" [ "exec"; "svelte-check"; "--fail-on-warnings" ]
+                expectPnpm root "svelte-check" [ "exec"; "svelte-check"; "--fail-on-warnings" ]
+                sprintf ", %d vitest cases, svelte-check" total
+
         let jsGzip, cssGzip = checkBudgets root
         Console.Out.WriteLine(
-            sprintf "ui: vite build, policy, %d vitest cases, svelte-check and gzip budgets (%d js, %d css) passed" total jsGzip cssGzip)
+            sprintf "ui: vite build, policy%s and gzip budgets (%d js, %d css) passed" unit jsGzip cssGzip)
 
         // The tracked-tree assertion is a CI invariant: CI runs both `ui` (artifact job) and
         // `ui --check`, and a developer tree is routinely dirty while the PR is being written.
