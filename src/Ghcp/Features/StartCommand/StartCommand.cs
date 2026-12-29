@@ -718,10 +718,16 @@ public static partial class StartCommand
         string account = origin?.Login
             ?? (table.RoutingEnabled && table.Routing is { } routing ? routing.DefaultAccount : "default");
 
+        string dashboardUrl = new UriBuilder(new Uri(new Uri(localProxy), "/dashboard"))
+        {
+            Host = "127.0.0.1",
+        }.Uri.AbsoluteUri;
+
         var input = new StartupBannerInput(
             GhcpVersion.Informational,
             account,
             endpoint,
+            dashboardUrl,
             localProxy,
             fallbacks);
 

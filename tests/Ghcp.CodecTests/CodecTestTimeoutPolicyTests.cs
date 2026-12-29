@@ -79,6 +79,10 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(DashboardContractThresholdsTests), violations);
         Inspect(typeof(DashboardContractMutationPlanTests), violations);
         Inspect(typeof(DashboardContractProvenanceTests), violations);
+        Inspect(typeof(DashboardShellThresholdsTests), violations);
+        Inspect(typeof(DashboardShellMutationPlanTests), violations);
+        Inspect(typeof(DashboardShellProvenanceTests), violations);
+        Inspect(typeof(DashboardShellMatrixCoverageTests), violations);
         Inspect(typeof(ModelRewritePolicyTests), violations);
         Inspect(typeof(ModelFamilyFallbackScopeTests), violations);
         Inspect(typeof(CompactModelRoutingTests), violations);

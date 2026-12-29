@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "entries": [
+    {
+      "id": "s01",
+      "file": "src/Ghcp/Features/DashboardShell/DashboardShellHandler.cs",
+      "line": 63,
+      "mutation": "serve the identity bytes regardless of Accept-Encoding",
+      "test": "Ghcp.HostTests.DashboardShellRouteTests.AssetsServeIdentityBrotliAndGzipVariants",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "s02",
+      "file": "src/Ghcp/Features/DashboardShell/DashboardShellHandler.cs",
+      "line": 49,
+      "mutation": "omit the CSP header on the shell HTML",
+      "test": "Ghcp.HostTests.DashboardShellRouteTests.ShellServesEmbeddedHtmlWithCspAndBaseHeaders",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "s03",
+      "file": "src/Ghcp/Features/DashboardShell/DashboardAssetIndex.cs",
+      "line": 200,
+      "mutation": "accept a declared hash without comparing the computed SHA-256",
+      "test": "Ghcp.CodecTests.DashboardAssetIndexTests.ManifestHashMismatchFails",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "s04",
+      "file": ".harness/UiContract.fs",
+      "line": 110,
+      "mutation": "skip the TypeScript comparison in --check",
+      "test": "harness:ui-contract.drift",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "s05",
+      "file": "src/Ghcp/Features/StartCommand/StartupBanner.cs",
+      "line": 33,
+      "mutation": "drop the Dashboard line",
+      "test": "Ghcp.CodecTests.StartupBannerTests.ColouredBannerMatchesConsolaBytes",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    }
+  ]
+}

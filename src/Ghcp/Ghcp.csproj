@@ -26,4 +26,11 @@
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
   </ItemGroup>
 
+  <!-- 0017a: the built Dashboard bundle (raw + br + gz + manifest) is embedded only when
+       `build.fsx ui` produced it; a clean checkout still compiles and serves the 503 path. -->
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)../../artifacts/ui/manifest.json')">
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../artifacts/ui/**/*"
+                      LogicalName="dashboard/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

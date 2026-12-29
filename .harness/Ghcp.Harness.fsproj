@@ -83,6 +83,7 @@
     <Compile Include="GuardRegistry.fs" />
     <Compile Include="HarnessCompile.fs" />
     <Compile Include="Publish.fs" />
+    <Compile Include="Ui.fs" />
     <Compile Include="UiContract.fs" />
     <Compile Include="CliContract.fs" />
     <Compile Include="SmokeSupport.fs" />
@@ -96,6 +97,7 @@
     <Compile Include="SmokeObservability.fs" />
     <Compile Include="SmokeDashboardAccounts.fs" />
     <Compile Include="SmokeDashboardRefresh.fs" />
+    <Compile Include="SmokeDashboardUi.fs" />
     <Compile Include="SmokeM365.fs" />
     <Compile Include="SmokeM365Dashboard.fs" />
     <Compile Include="SmokeEmbeddingsImages.fs" />
@@ -138,6 +140,7 @@
     <Compile Include="Gate.fs" />
     <Compile Include="CliUsage.fs" />
     <Compile Include="CliRuns.fs" />
+    <Compile Include="CliBench.fs" />
     <Compile Include="Cli.fs" />
   </ItemGroup>
 

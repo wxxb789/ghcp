@@ -11,6 +11,7 @@ using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
 using Ghcp.Features.DashboardRefresh;
 using Ghcp.Features.DashboardRequests;
+using Ghcp.Features.DashboardShell;
 using Ghcp.Features.Decisions;
 using Ghcp.Features.Embeddings;
 using Ghcp.Features.FailedPayloadDump;
@@ -376,6 +377,11 @@ public static class GhcpApplication
             options => M365BrokerCredential.Create(sp, options),
             timeProvider,
             options));
+        // Built eagerly so a malformed embedded manifest is a controlled startup failure, not a
+        // per-request 500. A build without `artifacts/ui` yields the empty index (the 503 path).
+        DashboardAssetIndex dashboardAssets = DashboardAssetIndex.FromAssembly(typeof(GhcpApplication).Assembly);
+        builder.Services.AddSingleton(dashboardAssets);
+        builder.Services.AddSingleton(sp => new DashboardShellHandler(sp.GetRequiredService<DashboardAssetIndex>()));
 
         configureBuilder?.Invoke(builder);
         WebApplication app = builder.Build();

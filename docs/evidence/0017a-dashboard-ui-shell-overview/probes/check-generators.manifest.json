@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0017a-dashboard-ui-shell-overview.md",
+    "docs/evidence/0017a-dashboard-ui-shell-overview.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0017a-dashboard-ui-shell-overview/probes/generators.check.json",
+      "sha256": "d9085f43102f6e6305d3a1573e7838d2bd55c8c44ad4bcc0130ae296195f7bb1"
+    }
+  ]
+}
