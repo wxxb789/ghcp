@@ -149,6 +149,16 @@ public sealed class SelfcheckProbeContractTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task DashboardProbeAcceptsWindowsResourceSeparators(CancellationToken ct)
+    {
+        (bool ok, string? error) = SelfcheckProbes.VerifyDashboardBundle(
+            await ReadFixtureAsync("manifest-valid.json", ct),
+            new Dictionary<string, byte[]> { ["dashboard\\index.html"] = "dashboard"u8.ToArray() });
+
+        await Assert.That(ok).IsTrue().Because(error ?? "a Windows build embeds dashboard\\index.html");
+    }
+
+    [Test, Timeout(10_000)]
     public async Task M365ProbePassesWhenRuntimeIsInapplicableNotInstalledOrVerified(CancellationToken ct)
     {
         foreach (M365BackendInstallState state in new M365BackendInstallState[]

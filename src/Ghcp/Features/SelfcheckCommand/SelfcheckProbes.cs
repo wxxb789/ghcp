@@ -356,7 +356,10 @@ public static class SelfcheckProbes
             var resources = new Dictionary<string, byte[]>(StringComparer.Ordinal);
             foreach (string resource in names)
             {
-                if (resource == ManifestResourceName || !resource.StartsWith("dashboard/", StringComparison.Ordinal))
+                // Embedded names keep the build host's directory separator: a Windows build yields
+                // dashboard\assets\app.js while the manifest lists dashboard/assets/app.js.
+                string normalized = resource.Replace('\\', '/');
+                if (normalized == ManifestResourceName || !normalized.StartsWith("dashboard/", StringComparison.Ordinal))
                 {
                     continue;
                 }
@@ -364,7 +367,7 @@ public static class SelfcheckProbes
                 using Stream stream = assembly.GetManifestResourceStream(resource)!;
                 using var buffer = new MemoryStream();
                 stream.CopyTo(buffer);
-                resources[resource] = buffer.ToArray();
+                resources[normalized] = buffer.ToArray();
             }
 
             (bool ok, string? error) = VerifyDashboardBundle(manifest, resources);
@@ -388,6 +391,11 @@ public static class SelfcheckProbes
     {
         ArgumentNullException.ThrowIfNull(manifestJson);
         ArgumentNullException.ThrowIfNull(resources);
+        // Windows builds embed dashboard\assets\app.js while the manifest lists dashboard/assets/app.js.
+        resources = resources.ToDictionary(
+            static entry => entry.Key.Replace('\\', '/'),
+            static entry => entry.Value,
+            StringComparer.Ordinal);
         try
         {
             using JsonDocument document = JsonDocument.Parse(manifestJson);
