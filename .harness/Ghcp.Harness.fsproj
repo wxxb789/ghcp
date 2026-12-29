@@ -83,6 +83,8 @@
     <Compile Include="GuardRegistry.fs" />
     <Compile Include="HarnessCompile.fs" />
     <Compile Include="Publish.fs" />
+    <Compile Include="ReleaseAssets.fs" />
+    <Compile Include="ReleaseAssetChecks.fs" />
     <Compile Include="Ui.fs" />
     <Compile Include="UiContract.fs" />
     <Compile Include="CliContract.fs" />
@@ -105,6 +107,7 @@
     <Compile Include="SmokeDecisions.fs" />
     <Compile Include="SmokeResponsesEmulator.fs" />
     <Compile Include="SmokeCliOps.fs" />
+    <Compile Include="SmokeCliRelease.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />
     <Compile Include="BenchJson.fs" />
@@ -142,6 +145,7 @@
     <Compile Include="SelfTestBench.fs" />
     <Compile Include="SelfTestTrx.fs" />
     <Compile Include="SelfTestParsersOnly.fs" />
+    <Compile Include="SelfTestReleaseAssets.fs" />
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
     <Compile Include="CliUsage.fs" />

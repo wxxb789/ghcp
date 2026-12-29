@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using Ghcp.Features.AccountRegistry;
 using Ghcp.Features.AccountRouting;
+using Ghcp.Features.ClaudeCodeLaunchLine;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubDeviceFlow;
@@ -21,6 +22,7 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using EnvProxy = Ghcp.Features.UpstreamProxyFromEnv.UpstreamProxyFromEnv;
+using LaunchLine = Ghcp.Features.ClaudeCodeLaunchLine.ClaudeCodeLaunchLine;
 using Registry = Ghcp.Features.AccountRegistry.AccountRegistry;
 using Target = Ghcp.Features.M365Target.M365Target;
 
@@ -35,7 +37,9 @@ public static partial class StartCommand
         Action<SocketsHttpHandler>? configureSocketsHandler,
         ILogger? configurationLogger = null,
         TimeProvider? timeProvider = null,
-        TextWriter? approvalError = null)
+        TextWriter? approvalError = null,
+        TextReader? consoleIn = null,
+        ICommandShellDetector? commandShellDetectorOverride = null)
     {
         var host = new Option<string?>("--host")
         {
@@ -142,6 +146,11 @@ public static partial class StartCommand
             Description = "Dump failed /responses payloads on upstream 400 errors.",
         };
 
+        var claudeCode = new Option<bool>("--claude-code", "-c")
+        {
+            Description = "Generate a command to launch Claude Code with Copilot API config",
+        };
+
         var gheDomain = new Option<string?>("--ghe-domain", "--ghe")
         {
             Description = "Company GHE domain for GitHub Enterprise Cloud (e.g. company.ghe.com).",
@@ -184,6 +193,7 @@ public static partial class StartCommand
         command.Options.Add(wait);
         command.Options.Add(manual);
         command.Options.Add(dumpFailedPayloads);
+        command.Options.Add(claudeCode);
         command.Options.Add(gheDomain);
         command.Options.Add(upstream);
         command.Options.Add(mscAuthAccount);
@@ -214,6 +224,7 @@ public static partial class StartCommand
                 Wait = parseResult.GetValue(wait),
                 Manual = parseResult.GetValue(manual),
                 DumpFailedPayloads = parseResult.GetValue(dumpFailedPayloads),
+                ClaudeCode = parseResult.GetValue(claudeCode),
                 GheDomain = parseResult.GetValue(gheDomain),
                 Upstream = parseResult.GetValue(upstream),
                 MscAuthAccount = parseResult.GetValue(mscAuthAccount),
@@ -225,7 +236,9 @@ public static partial class StartCommand
             consoleError,
             cancellationToken,
             configurationLogger: configurationLogger,
-            approvalError: approvalError));
+            approvalError: approvalError,
+            consoleIn: consoleIn,
+            commandShellDetectorOverride: commandShellDetectorOverride));
 
         return command;
     }
@@ -241,7 +254,9 @@ public static partial class StartCommand
         ILogger? configurationLogger = null,
         TextWriter? approvalError = null,
         IOwnerOnlyFileStore? ownerOnlyFileStoreOverride = null,
-        IProcessLiveness? processLivenessOverride = null)
+        IProcessLiveness? processLivenessOverride = null,
+        TextReader? consoleIn = null,
+        ICommandShellDetector? commandShellDetectorOverride = null)
     {
         ArgumentNullException.ThrowIfNull(requested);
         ArgumentNullException.ThrowIfNull(environment);
@@ -626,6 +641,13 @@ public static partial class StartCommand
                 reportBoundPort(localProxy);
             }
 
+            if (requested.ClaudeCode)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                WriteClaudeCodeLaunchLine(app.Services, localProxy, m365Only, consoleIn ?? Console.In,
+                    consoleOut, consoleError, commandShellDetectorOverride);
+            }
+
             WriteBanner(app, options, origin, environment, consoleOut, localProxy);
             await app.WaitForShutdownAsync(cancellationToken);
             return 0;
@@ -634,12 +656,41 @@ public static partial class StartCommand
         {
             return 0;
         }
+        catch (ClaudeCodeCancelledException)
+        {
+            consoleError.WriteLine("ghcp: Claude Code model selection was cancelled.");
+            return 2;
+        }
         catch (Exception ex)
             when (ex is UpstreamFailureException or ModelCatalogException or CopilotTokenExchangeException or AccountManagementException or InvalidOperationException or IOException or HttpRequestException or SocketException or UnauthorizedAccessException or FormatException)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
         }
+    }
+
+    private static void WriteClaudeCodeLaunchLine(
+        IServiceProvider services, string localProxy, bool m365Only, TextReader consoleIn,
+        TextWriter consoleOut, TextWriter consoleError, ICommandShellDetector? commandShellDetectorOverride)
+    {
+        AccountRuntimeTable table = services.GetRequiredService<AccountRuntimeTable>();
+        IReadOnlyList<string> ids = ClaudeCodeModelChoice.SelectableModelIds(table.DefaultRuntime.Catalog.Models);
+        if (ids.Count == 0)
+        {
+            if (!m365Only && !table.RoutingEnabled)
+            {
+                throw new InvalidOperationException("Models should be loaded by now");
+            }
+
+            consoleError.WriteLine("ghcp: warning: Skipping the Claude Code command: the default target has no models yet.");
+            return;
+        }
+
+        ICommandShellDetector detector = commandShellDetectorOverride ?? services.GetRequiredService<ICommandShellDetector>();
+        (string selected, string small) = new ClaudeCodePrompt(consoleIn, consoleOut).SelectModels(ids);
+        string line = LaunchLine.Build(detector.Detect(), localProxy, selected, small);
+        consoleOut.WriteLine("Claude Code command:");
+        consoleOut.WriteLine(line);
     }
 
     internal static ServiceCollection CreateBootstrapServices(

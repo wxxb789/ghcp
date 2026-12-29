@@ -708,6 +708,7 @@ module Smoke =
             SmokeDecisions.run root ghcp.Executable mock.Executable results
             SmokeResponsesEmulator.run root ghcp.Executable mock.Executable results
             SmokeCliOps.run root rid ghcp.Executable mock.Executable results
+            SmokeCliRelease.run root rid ghcp.Executable mock.Executable results
 
             List.ofSeq results
         finally

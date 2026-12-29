@@ -1,0 +1,47 @@
+[
+  {
+    "class": "ClaudeCodeLaunchLineTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 12
+  },
+  {
+    "class": "ClaudeCodeShellDetectionTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 10
+  },
+  {
+    "class": "ClaudeCodeModelChoiceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 6
+  },
+  {
+    "class": "CliReleaseThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CliReleaseMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CliReleaseProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 2
+  },
+  {
+    "class": "CliReleaseMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "ClaudeCodeStartTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 12
+  },
+  {
+    "class": "ReleaseWorkflowTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 8
+  }
+]

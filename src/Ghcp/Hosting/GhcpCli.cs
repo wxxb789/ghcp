@@ -7,6 +7,7 @@ using Ghcp.Features.GhcProxyImport;
 using Ghcp.Features.M365Command;
 using Ghcp.Features.SelfcheckCommand;
 using Ghcp.Features.StartCommand;
+using Ghcp.Platform;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Ghcp.Hosting;
@@ -27,29 +28,34 @@ public static class GhcpCli
         string[] args,
         TextWriter output,
         TextWriter error,
-        Ghcp.Platform.IPlatformEnvironment? environment = null,
+        IPlatformEnvironment? environment = null,
         Action<SocketsHttpHandler>? configureSocketsHandler = null,
-        Action<IServiceCollection>? configureServices = null) =>
-        InvokeCoreAsync(args, output, error, error, environment, configureSocketsHandler, configureServices);
+        Action<IServiceCollection>? configureServices = null,
+        TextReader? consoleIn = null,
+        ICommandShellDetector? commandShellDetectorOverride = null) =>
+        InvokeCoreAsync(args, output, error, error, environment, configureSocketsHandler, configureServices,
+            consoleIn, commandShellDetectorOverride);
 
     private static async Task<int> InvokeCoreAsync(
         string[] args,
         TextWriter output,
         TextWriter error,
         TextWriter? approvalError,
-        Ghcp.Platform.IPlatformEnvironment? environment = null,
+        IPlatformEnvironment? environment = null,
         Action<SocketsHttpHandler>? configureSocketsHandler = null,
-        Action<IServiceCollection>? configureServices = null)
+        Action<IServiceCollection>? configureServices = null,
+        TextReader? consoleIn = null,
+        ICommandShellDetector? commandShellDetectorOverride = null)
     {
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(error);
-        Ghcp.Platform.IPlatformEnvironment resolvedEnvironment =
-            environment ?? Ghcp.Platform.ProcessPlatformEnvironment.Instance;
+        IPlatformEnvironment resolvedEnvironment = environment ?? ProcessPlatformEnvironment.Instance;
 
         var root = new RootCommand("ghcp - GitHub Copilot to OpenAI-compatible local proxy.");
         root.Subcommands.Add(StartCommand.Create(
-            output, error, resolvedEnvironment, configureSocketsHandler, approvalError: approvalError));
+            output, error, resolvedEnvironment, configureSocketsHandler, approvalError: approvalError,
+            consoleIn: consoleIn, commandShellDetectorOverride: commandShellDetectorOverride));
         root.Subcommands.Add(AuthCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(CheckUsageCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(GhcProxyImportCommand.Create(output, error, resolvedEnvironment));

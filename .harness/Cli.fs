@@ -398,6 +398,8 @@ module Cli =
         | TestCommand(testFilter, aot) -> CliRuns.runTests root testFilter aot
         | TestEgressCommand expectDenied -> CliRuns.runTestEgress root expectDenied
         | PublishCommand rid -> CliRuns.runPublish root rid
+        | ReleaseAssetsCommand(rid, tag, input, notices, output) -> ReleaseAssets.runArchive Console.Out Console.Error root rid tag input notices output
+        | ReleaseChecksumsCommand(directory, output) -> ReleaseAssets.runChecksums Console.Error root directory output
         | SmokeCommand(rid, reusePublished, json, requireUi) -> CliRuns.runSmoke root rid reusePublished json requireUi
         | UiCommand check -> Ui.run root check
         | UiE2eCommand json -> UiE2e.run root json
@@ -604,6 +606,11 @@ module Cli =
                 | "test" -> parseTest rest
                 | "test-egress" -> parseTestEgress rest
                 | "publish" -> parsePublish rest
+                | "release-assets" ->
+                    parseRequired [ "--rid"; "--tag"; "--input"; "--notices"; "--out" ] rest (fun get ->
+                        ReleaseAssetsCommand(get "--rid", get "--tag", get "--input", get "--notices", get "--out"))
+                | "release-checksums" ->
+                    parseRequired [ "--dir"; "--out" ] rest (fun get -> ReleaseChecksumsCommand(get "--dir", get "--out"))
                 | "smoke" -> parseSmoke rest
                 | "mock" -> Ok(MockCommand rest)
                 | "format" -> if rest.IsEmpty then Ok FormatCommand else Error("unknown option: " + rest.Head)

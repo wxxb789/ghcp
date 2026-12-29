@@ -19,7 +19,7 @@ module ScrapeRules =
     let private sdk = Path.GetDirectoryName(Path.GetDirectoryName(typeof<FSharpChecker>.Assembly.Location))
     let private runtime = RuntimeEnvironment.GetRuntimeDirectory()
     let private referencePacks = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName sdk), "packs", "Microsoft.NETCore.App.Ref")
-    let private knownSimpleReferences = set [ "System.Net.ServerSentEvents"; "System.IO.FileSystem.AccessControl"; "System.Security.AccessControl"; "System.Security.Principal.Windows" ]
+    let private knownSimpleReferences = set [ "System.Net.ServerSentEvents"; "System.IO.FileSystem.AccessControl"; "System.Security.AccessControl"; "System.Security.Principal.Windows"; "System.Formats.Tar" ]
 
     let private resolvePath directory path =
         try Some(Path.GetFullPath(path, directory))

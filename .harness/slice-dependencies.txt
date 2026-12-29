@@ -157,6 +157,8 @@ M365TargetGate -> M365Target
 StartCommand -> M365Target
 StartCommand -> M365TargetGate
 StartCommand -> M365BrokerCredential
+StartCommand -> ClaudeCodeLaunchLine
+ClaudeCodeLaunchLine -> ModelCatalog
 Embeddings -> OpenAiChatProtocol
 Embeddings -> RequestActivity
 ImagesGenerations -> OpenAiChatProtocol

@@ -1,0 +1,133 @@
+{
+  "BashLineUsesExport": {
+    "shell": "Bash",
+    "serverUrl": "http://127.0.0.1:4141",
+    "selectedModel": "main-model-4.6",
+    "selectedSmallModel": "small-model-4.5",
+    "expected": "export ANTHROPIC_BASE_URL=http://127.0.0.1:4141 ANTHROPIC_AUTH_TOKEN=dummy ANTHROPIC_MODEL=main-model-4.6 ANTHROPIC_DEFAULT_SONNET_MODEL=main-model-4.6 ANTHROPIC_DEFAULT_HAIKU_MODEL=small-model-4.5 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 && claude"
+  },
+  "CmdDoubleQuotesAreDoubled": {
+    "shell": "Cmd",
+    "serverUrl": "http://127.0.0.1:4141/one\"two",
+    "selectedModel": "main \"quoted\"",
+    "selectedSmallModel": "small\"",
+    "expected": "set \"ANTHROPIC_BASE_URL=http://127.0.0.1:4141/one\"\"two\" & set \"ANTHROPIC_AUTH_TOKEN=dummy\" & set \"ANTHROPIC_MODEL=main \"\"quoted\"\"\" & set \"ANTHROPIC_DEFAULT_SONNET_MODEL=main \"\"quoted\"\"\" & set \"ANTHROPIC_DEFAULT_HAIKU_MODEL=small\"\"\" & set \"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1\" & claude"
+  },
+  "CmdLineUsesSetAndSingleAmpersand": {
+    "shell": "Cmd",
+    "serverUrl": "http://127.0.0.1:4141",
+    "selectedModel": "main-model-4.6",
+    "selectedSmallModel": "small-model-4.5",
+    "expected": "set \"ANTHROPIC_BASE_URL=http://127.0.0.1:4141\" & set \"ANTHROPIC_AUTH_TOKEN=dummy\" & set \"ANTHROPIC_MODEL=main-model-4.6\" & set \"ANTHROPIC_DEFAULT_SONNET_MODEL=main-model-4.6\" & set \"ANTHROPIC_DEFAULT_HAIKU_MODEL=small-model-4.5\" & set \"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1\" & claude"
+  },
+  "CustomCommandIsAppendedUnchanged": {
+    "shell": "Fish",
+    "serverUrl": "http://127.0.0.1:4141",
+    "selectedModel": "main-model-4.6",
+    "selectedSmallModel": "small-model-4.5",
+    "commandToRun": "claude --model \"my-choice\"",
+    "expected": "set -gx ANTHROPIC_BASE_URL http://127.0.0.1:4141; set -gx ANTHROPIC_AUTH_TOKEN dummy; set -gx ANTHROPIC_MODEL main-model-4.6; set -gx ANTHROPIC_DEFAULT_SONNET_MODEL main-model-4.6; set -gx ANTHROPIC_DEFAULT_HAIKU_MODEL small-model-4.5; set -gx CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 1 && claude --model \"my-choice\""
+  },
+  "EmptyBash": {
+    "shell": "Bash",
+    "serverUrl": "http://127.0.0.1:4141",
+    "selectedModel": "main-model-4.6",
+    "selectedSmallModel": "small-model-4.5",
+    "commandToRun": "",
+    "expected": "export ANTHROPIC_BASE_URL=http://127.0.0.1:4141 ANTHROPIC_AUTH_TOKEN=dummy ANTHROPIC_MODEL=main-model-4.6 ANTHROPIC_DEFAULT_SONNET_MODEL=main-model-4.6 ANTHROPIC_DEFAULT_HAIKU_MODEL=small-model-4.5 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1"
+  },
+  "EmptyCmd": {
+    "shell": "Cmd",
+    "serverUrl": "http://127.0.0.1:4141",
+    "selectedModel": "main-model-4.6",
+    "selectedSmallModel": "small-model-4.5",
+    "commandToRun": "",
+    "expected": "set \"ANTHROPIC_BASE_URL=http://127.0.0.1:4141\" & set \"ANTHROPIC_AUTH_TOKEN=dummy\" & set \"ANTHROPIC_MODEL=main-model-4.6\" & set \"ANTHROPIC_DEFAULT_SONNET_MODEL=main-model-4.6\" & set \"ANTHROPIC_DEFAULT_HAIKU_MODEL=small-model-4.5\" & set \"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1\""
+  },
+  "EmptyFish": {
+    "shell": "Fish",
+    "serverUrl": "http://127.0.0.1:4141",
+    "selectedModel": "main-model-4.6",
+    "selectedSmallModel": "small-model-4.5",
+    "commandToRun": "",
+    "expected": "set -gx ANTHROPIC_BASE_URL http://127.0.0.1:4141; set -gx ANTHROPIC_AUTH_TOKEN dummy; set -gx ANTHROPIC_MODEL main-model-4.6; set -gx ANTHROPIC_DEFAULT_SONNET_MODEL main-model-4.6; set -gx ANTHROPIC_DEFAULT_HAIKU_MODEL small-model-4.5; set -gx CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 1"
+  },
+  "EmptyPowerShell": {
+    "shell": "PowerShell",
+    "serverUrl": "http://127.0.0.1:4141",
+    "selectedModel": "main-model-4.6",
+    "selectedSmallModel": "small-model-4.5",
+    "commandToRun": "",
+    "expected": "$env:ANTHROPIC_BASE_URL = 'http://127.0.0.1:4141'; $env:ANTHROPIC_AUTH_TOKEN = 'dummy'; $env:ANTHROPIC_MODEL = 'main-model-4.6'; $env:ANTHROPIC_DEFAULT_SONNET_MODEL = 'main-model-4.6'; $env:ANTHROPIC_DEFAULT_HAIKU_MODEL = 'small-model-4.5'; $env:CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = '1'"
+  },
+  "EnvOrderAndModelPlacementMatchReference": {
+    "shell": "Bash",
+    "serverUrl": "http://base.localhost:49213",
+    "selectedModel": "primary-x.10",
+    "selectedSmallModel": "small-2.12",
+    "expected": "export ANTHROPIC_BASE_URL=http://base.localhost:49213 ANTHROPIC_AUTH_TOKEN=dummy ANTHROPIC_MODEL=primary-x.10 ANTHROPIC_DEFAULT_SONNET_MODEL=primary-x.10 ANTHROPIC_DEFAULT_HAIKU_MODEL=small-2.12 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 && claude"
+  },
+  "FishLineUsesSetGxAndAmpersand": {
+    "shell": "Fish",
+    "serverUrl": "http://127.0.0.1:4141",
+    "selectedModel": "main-model-4.6",
+    "selectedSmallModel": "small-model-4.5",
+    "expected": "set -gx ANTHROPIC_BASE_URL http://127.0.0.1:4141; set -gx ANTHROPIC_AUTH_TOKEN dummy; set -gx ANTHROPIC_MODEL main-model-4.6; set -gx ANTHROPIC_DEFAULT_SONNET_MODEL main-model-4.6; set -gx ANTHROPIC_DEFAULT_HAIKU_MODEL small-model-4.5; set -gx CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 1 && claude"
+  },
+  "PowerShellLineUsesEnvAssignments": {
+    "shell": "PowerShell",
+    "serverUrl": "http://127.0.0.1:4141",
+    "selectedModel": "main-model-4.6",
+    "selectedSmallModel": "small-model-4.5",
+    "expected": "$env:ANTHROPIC_BASE_URL = 'http://127.0.0.1:4141'; $env:ANTHROPIC_AUTH_TOKEN = 'dummy'; $env:ANTHROPIC_MODEL = 'main-model-4.6'; $env:ANTHROPIC_DEFAULT_SONNET_MODEL = 'main-model-4.6'; $env:ANTHROPIC_DEFAULT_HAIKU_MODEL = 'small-model-4.5'; $env:CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = '1' && claude"
+  },
+  "PowerShellSingleQuotesAreDoubled": {
+    "shell": "PowerShell",
+    "serverUrl": "http://127.0.0.1:4141/one'two",
+    "selectedModel": "it's John's",
+    "selectedSmallModel": "small'",
+    "expected": "$env:ANTHROPIC_BASE_URL = 'http://127.0.0.1:4141/one''two'; $env:ANTHROPIC_AUTH_TOKEN = 'dummy'; $env:ANTHROPIC_MODEL = 'it''s John''s'; $env:ANTHROPIC_DEFAULT_SONNET_MODEL = 'it''s John''s'; $env:ANTHROPIC_DEFAULT_HAIKU_MODEL = 'small'''; $env:CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = '1' && claude"
+  },
+  "RawBash": {
+    "shell": "Bash",
+    "serverUrl": "http://127.0.0.1:4141/with space?x=1&y=$x",
+    "selectedModel": "raw 'model' \"name\"",
+    "selectedSmallModel": "small;$x|&",
+    "expected": "export ANTHROPIC_BASE_URL=http://127.0.0.1:4141/with space?x=1&y=$x ANTHROPIC_AUTH_TOKEN=dummy ANTHROPIC_MODEL=raw 'model' \"name\" ANTHROPIC_DEFAULT_SONNET_MODEL=raw 'model' \"name\" ANTHROPIC_DEFAULT_HAIKU_MODEL=small;$x|& CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 && claude"
+  },
+  "RawFish": {
+    "shell": "Fish",
+    "serverUrl": "http://127.0.0.1:4141/with space?x=1&y=$x",
+    "selectedModel": "raw 'model' \"name\"",
+    "selectedSmallModel": "small;$x|&",
+    "expected": "set -gx ANTHROPIC_BASE_URL http://127.0.0.1:4141/with space?x=1&y=$x; set -gx ANTHROPIC_AUTH_TOKEN dummy; set -gx ANTHROPIC_MODEL raw 'model' \"name\"; set -gx ANTHROPIC_DEFAULT_SONNET_MODEL raw 'model' \"name\"; set -gx ANTHROPIC_DEFAULT_HAIKU_MODEL small;$x|&; set -gx CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 1 && claude"
+  },
+  "RawSh": {
+    "shell": "Sh",
+    "serverUrl": "http://127.0.0.1:4141/with space?x=1&y=$x",
+    "selectedModel": "raw 'model' \"name\"",
+    "selectedSmallModel": "small;$x|&",
+    "expected": "export ANTHROPIC_BASE_URL=http://127.0.0.1:4141/with space?x=1&y=$x ANTHROPIC_AUTH_TOKEN=dummy ANTHROPIC_MODEL=raw 'model' \"name\" ANTHROPIC_DEFAULT_SONNET_MODEL=raw 'model' \"name\" ANTHROPIC_DEFAULT_HAIKU_MODEL=small;$x|& CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 && claude"
+  },
+  "RawZsh": {
+    "shell": "Zsh",
+    "serverUrl": "http://127.0.0.1:4141/with space?x=1&y=$x",
+    "selectedModel": "raw 'model' \"name\"",
+    "selectedSmallModel": "small;$x|&",
+    "expected": "export ANTHROPIC_BASE_URL=http://127.0.0.1:4141/with space?x=1&y=$x ANTHROPIC_AUTH_TOKEN=dummy ANTHROPIC_MODEL=raw 'model' \"name\" ANTHROPIC_DEFAULT_SONNET_MODEL=raw 'model' \"name\" ANTHROPIC_DEFAULT_HAIKU_MODEL=small;$x|& CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 && claude"
+  },
+  "ShLineUsesExport": {
+    "shell": "Sh",
+    "serverUrl": "http://127.0.0.1:4141",
+    "selectedModel": "main-model-4.6",
+    "selectedSmallModel": "small-model-4.5",
+    "expected": "export ANTHROPIC_BASE_URL=http://127.0.0.1:4141 ANTHROPIC_AUTH_TOKEN=dummy ANTHROPIC_MODEL=main-model-4.6 ANTHROPIC_DEFAULT_SONNET_MODEL=main-model-4.6 ANTHROPIC_DEFAULT_HAIKU_MODEL=small-model-4.5 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 && claude"
+  },
+  "ZshLineUsesExport": {
+    "shell": "Zsh",
+    "serverUrl": "http://127.0.0.1:4141",
+    "selectedModel": "main-model-4.6",
+    "selectedSmallModel": "small-model-4.5",
+    "expected": "export ANTHROPIC_BASE_URL=http://127.0.0.1:4141 ANTHROPIC_AUTH_TOKEN=dummy ANTHROPIC_MODEL=main-model-4.6 ANTHROPIC_DEFAULT_SONNET_MODEL=main-model-4.6 ANTHROPIC_DEFAULT_HAIKU_MODEL=small-model-4.5 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 && claude"
+  }
+}

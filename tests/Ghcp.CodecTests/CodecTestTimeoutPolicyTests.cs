@@ -170,6 +170,13 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(CliOpsMutationPlanTests), violations);
         Inspect(typeof(CliOpsProvenanceTests), violations);
         Inspect(typeof(CliOpsMatrixCoverageTests), violations);
+        Inspect(typeof(ClaudeCodeLaunchLineTests), violations);
+        Inspect(typeof(ClaudeCodeShellDetectionTests), violations);
+        Inspect(typeof(ClaudeCodeModelChoiceTests), violations);
+        Inspect(typeof(CliReleaseThresholdsTests), violations);
+        Inspect(typeof(CliReleaseMutationPlanTests), violations);
+        Inspect(typeof(CliReleaseProvenanceTests), violations);
+        Inspect(typeof(CliReleaseMatrixCoverageTests), violations);
 
         await Assert.That(violations).IsEmpty();
     }
