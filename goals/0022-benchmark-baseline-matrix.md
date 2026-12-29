@@ -1,6 +1,6 @@
 # 0022 - Benchmark: ghc-proxy baseline, equivalence check, full metric matrix
 
-Status: Ready (2026-12-28 owner directive: contract and implementation in ONE PR with one Opus 5.5
+Status: Done (2026-12-28 owner directive: contract and implementation in ONE PR with one Opus 5.5
 review; no committed `docs/evidence/**` mutation logs or generated evidence; owner waiver for the
 single PR size, see Size and owner waiver below)
 
