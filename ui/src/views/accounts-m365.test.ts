@@ -185,6 +185,8 @@ describe('M365 panel', () => {
     await fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove' }))
     await waitFor(() => expect(fake.log.some(request => request.path === '/dashboard/api/accounts/m365')).toBe(true))
     await waitFor(() => expect(document.getElementById('accounts-status')).toHaveTextContent('Removed m365.'))
+    // The state GET after the removal changes the snapshot, so the panel returns to its not-added status.
+    await waitFor(() => expect(document.getElementById('m365-status')).toHaveTextContent('Not added.'))
   })
 
   it('explains the unavailable onboarding state and offers no forms', async () => {

@@ -297,7 +297,10 @@ test('accounts-m365-panel', async ({ page }) => {
       states += 1
   })
 
+  // A fresh document: the once-per-page probe and the first-visit state must start from scratch,
+  // and a same-document `goto` would reuse the previous case's SPA state.
   await page.goto('/dashboard#/accounts')
+  await page.reload()
   await expect(page.getByRole('heading', { level: 2, name: 'M365 Copilot target' })).toBeVisible()
   await expect(page.locator('#m365-status')).toHaveText('Not added.')
   await expect(page.locator('#m365-register'), 'm365 register offered').toBeVisible({ timeout: 20_000 })

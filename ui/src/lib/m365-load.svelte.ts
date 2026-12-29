@@ -102,10 +102,11 @@ export async function refreshM365State(): Promise<void> {
     app.m365.status = { text: faultMessage(error), tone: 'error' }
     return
   }
-  // Background parity: the state refreshes, but the last mutation's status message stays visible.
+  // Background parity: an unchanged state keeps the last mutation's status message visible, while a
+  // real change (for example a removed target) recomputes it.
   const status = app.m365.status
-  applyM365State(state)
-  app.m365.status = status
+  if (!applyM365State(state))
+    app.m365.status = status
 }
 
 /** The `loadAccounts` hook: refreshes only after the panel loaded once, so other views never fetch it. */
