@@ -385,6 +385,14 @@ analysis reports, per scenario: sample counts, on-CPU samples (idle waits exclud
 exclusive and inclusive method tables, and for copy/lock leaves the first ghcp frame in the stack, so
 each library bucket is charged to product code.
 
+The line the analysis draws, so a rerun matches: providers
+`Microsoft-DotNETCore-SampleProfiler` (Informational) and `Microsoft-Windows-DotNETRuntime`
+(Informational, keywords `0x4C14FCCBD`, `requestRundown: true`); events named `Thread/Sample`; idle
+leaves dropped (`LowLevelLifoSemaphore.Block`, `WaitForMultipleObjects*`, `IOCompletionPoller.Poll`,
+`LowLevelThreadBlocker.TimedWait`, `Kernel32.Sleep`, `Monitor.Wait`); leaf and inclusive tables over
+the remaining samples; copies (`System.Buffer*`, `System.Array*`, `System.SpanHelpers*`) and lock
+leaves (`*Lock.TryEnterSlow*`, spin waits) attributed to the first `Ghcp.*` frame in the stack.
+
 ### First numbers (Goal 0022)
 
 The exact reduced-window first-numbers runbook (S1-S7 ghcp vs Node/Bun, M2c, M5, M6, M7, report) is
