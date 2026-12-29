@@ -110,17 +110,21 @@ New guards and test tools follow the same parser rule.
   M365 smoke checks the CLI grammar and backend status on every RID and the unsupported-token
   exit on Unix. On Windows it activates the factory and queries its interop interface; it never
   discovers a provider, enumerates accounts, or calls a token endpoint.
-- `bench macro --scenario S1 --target ghcp,direct [--concurrency N]` publishes all three binaries,
-  runs `Ghcp.LoadClient` (warmup then measured window) against the mock and through ghcp, and writes
-  `bench/results/<date>-<shortsha>[-dirty]-<host>.json` with `run_kind: "ghcp-only"`,
-  `stage: "pre-parity"`, `source{commit,dirty}` naming the measured HEAD (and whether the worktree
-  was uncommitted), the mock settings, per-target `measured_requests` (successful samples only),
-  `errors`, `latency_us{min,mean,p50,p99,max}` and `overhead_us{p50,p99}`. Both targets send the
-  mock's Copilot bearer (the mock enforces it). It fails if a target reports fewer than 10,000 measured
-  requests or any error.
-  The load client writes its result — including every raw latency sample — to the path it is given
-  with `--result-file`, and keeps stdout for diagnostics: a 200,000-request window is larger than
-  `Proc.MaxCaptureBytes` (1 MiB), whose elided middle leaves a JSON suffix that parses as nothing.
+  `bench macro` (rewritten by 0022) publishes the three binaries unless `--no-publish` reuses them,
+  runs `Ghcp.LoadClient` with interleaved repetitions over `direct`, `ghcp`, `node` and `bun`
+  (warmup then measured window per repetition) in rule-3 isolated environments, and writes schema
+  version 2 results under `bench/results/`. Legacy 0001 rows keep `run_kind: "ghcp-only"`,
+  `stage: "pre-parity"`, `source{commit,dirty}`, per-target `measured_requests`, `errors`,
+  `latency_us` and `overhead_us`; `bench report` renders them in the Legacy rows table and never
+  computes a ghc-proxy ratio from them. New macro results carry `kind: "macro"`, `fingerprint`,
+  pinned settings, `isolation` (redirected variables, absolute candidates, headline flag),
+  per-target raw `repetitions` / `ttfb_repetitions` / `event_repetitions`, `cpu`, `rss`, optional
+  `gc`, `comparisons`, `floor_us` and top-level `overhead_us`/`baseline_overhead_us` so
+  `bench compare` accepts them unchanged. Every measured window must have at least one request and
+  zero errors. The load client writes its result — including every raw latency sample — to the path
+  it is given with `--result-file`, and keeps stdout for diagnostics: a 200,000-request window is
+  larger than `Proc.MaxCaptureBytes` (1 MiB), whose elided middle leaves a JSON suffix that parses
+  as nothing.
 - `smoke` runs nine cases: the Goal 0001 (a)-(f) cases plus a `ghcp start --host 0.0.0.0` run against
   the `--token-status 401` mock, which asserts the non-loopback exposure warning on stderr (the call
   site in `StartCommand.RunAsync`, not the warning function in isolation).
@@ -340,7 +344,7 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   CodecTests and HostTests. Retry waits use fake time. The published smoke exercises a replayed
   429 with identical request bytes, one-hop model fallback and the local rate limit using the
   mock's per-path FIFO response scripts.
-- `bench micro [--filter <glob>] [--job dry|short|default]` runs
+- `bench micro [--filter <glob>] [--aot] [--job dry|short|default]` runs
   `dotnet run --project bench/Ghcp.Benchmarks -c Release -p:RestoreLockedMode=true -- ...`
   (`dry` -> BenchmarkDotNet `Dry`) with `DotNet.environment` (telemetry opt-outs and nologo), and
   keeps each run's raw JSON export under an owner-only `artifacts/bench-micro/<run-id>/` directory
@@ -349,7 +353,7 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   instead of referencing `src/Ghcp`: BenchmarkDotNet 0.15.8 (the latest release) cannot drive its
   toolchain on a .NET 11 host (`GetRuntimeVersion not implemented for NotRecognized`). The pinned
   .NET 10 SDK supplies the same runtime and ref pack in CI. `bench micro --aot` (NativeAOT
-  toolchain) stays with 0022.
+  toolchain) passes `--runtimes nativeaot10.0` alongside the JIT run; 0022 lands it.
 - `Ghcp.CodecTests` carries `SseFrameReader` fixtures (`tests/Ghcp.CodecTests/Fixtures/Sse/`):
   byte-exact LF and CRLF streams (CRLF kept by a `-text` `.gitattributes` rule), multi-line `data`,
   comments, unknown fields and a one-byte-at-a-time replay, with `<case>.expect.json` as the expected
@@ -875,7 +879,7 @@ lands; the 0002c merging PR also flips 0002c itself to `Done` and appends its st
 | `Smoke.fs` | AOT binary smoke runner, including Goal 0019a M365 status/install/token CLI checks |
 | `SmokeChat.fs` | Goal 0005/0006 smoke helpers: captured upstream chat/Messages request readback, canonical JSON comparison and S1/S3/S4 upstream-shape assertions |
 | `SmokeAccountRouting.fs` | Goal 0013a smoke checks: routed hostname selection/421 and process-wide credential override refusals |
-| `BenchMacro.fs`, `BenchStatistics.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | `bench macro` orchestration, bootstrap CIs and floors, `bench compare`, `bench report` rendering, `bench micro` |
+| `BenchBaseline.fs`, `BenchJson.fs`, `BenchProcesses.fs`, `BenchEquivalence.fs`, `BenchStatistics.fs`, `BenchMacro.fs`, `BenchColdStart.fs`, `BenchSize.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | ghc-proxy pin/install; canonical JSON/SSE/bytes compare; rule-3 isolation, process orchestration, runtime-stats/GC/RSS/CPU; known-deltas validation and M1-M5 macro matrix; M6 cold start; M7 size; bootstrap CIs/floors/ratio CIs; `bench compare`; deterministic measured-vs-predicted report; `bench micro` (JIT + NativeAOT `--aot`) |
 | `TestEgress.fs`, `EgressGuard.fs` | canary run + egress report evaluation, the detector-reference guard (0002b) |
 | `EvidenceGuard.fs` | mutation evidence table and row checks over Markdig, TRX/JSON and descriptor data, plus the v1 hash freeze (0002c, 0002e) |
 | `EvidenceMechanical.fs` | uncommitted-row mechanical Done-when checks: Done-when sections, must-fail/base-red proof, threshold-covered test cites and real source coordinates (`MUT.mechanical-done-when`) |
@@ -891,8 +895,10 @@ lands; the 0002c merging PR also flips 0002c itself to `Done` and appends its st
 | `Ui.fs`, `UiContract.fs`, `SmokeDashboardUi.fs` | UI build and bundle, schema and TypeScript generation/check, and smoke for the embedded dashboard (0017a) |
 | `Cli.fs` | argument parsing and dispatch |
 
-Later goals add `UiE2e.fs` (0017b), `DeprecatedFieldGuard.fs` (0005) and
-`BenchProcesses.fs`/`BenchEquivalence.fs`/`BenchBaseline.fs`/`TlsFrontCa.fs` (0022).
+Later goals add `UiE2e.fs` (0017b), `DeprecatedFieldGuard.fs` (0005) and the 0022 benchmark modules
+`BenchBaseline.fs`, `BenchJson.fs`, `BenchProcesses.fs`, `BenchEquivalence.fs`, `BenchMacro.fs`,
+`BenchColdStart.fs`, `BenchSize.fs`, `BenchReport.fs`, with `MockTlsFront` and `MockEventStamper` in
+`tools/Ghcp.MockUpstream`.
 
 `.harness/Ghcp.Harness.fsproj` targets **net10.0** (D13), so harness code provably compiles for
 fsion's net10.0 daemon. It lists the same files in the same order as `All.fsx`, and the gate compiles it with
@@ -967,7 +973,7 @@ actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `
 | Workflow | Trigger | Jobs |
 |---|---|---|
 | `ci.yml` | push to `main`, PRs, `workflow_dispatch` (also used for `mut/*` mutation runs) | `scope` selects when self-tests run; the required `guards` check aggregates core, scrape, self-test, Windows self-test and CLI jobs. Tier 1 shares build and publish artifacts across its phase jobs; `tier1-test-tests` derives all per-goal filtered counts from one Gate test run. The required `tier1` aggregates retain the `windows-latest / win-x64` and `ubuntu-latest / linux-x64` check names. `egress-deny-tests` publishes with network, then runs Gate tests as the runner user with only loopback available; the required `egress-deny` aggregate checks its result and live self-test coverage. `tier2` publishes and smokes with `continue-on-error: true`. The `ui` job produces one shared bundle for the [UI consumers](#0017a-dashboard-ui-build-and-evidence). `ui-e2e` belongs to 0017b. |
-| `bench.yml` | `workflow_dispatch` (scenarios, targets, duration) | ubuntu-latest: baseline-setup, macro, equivalence, cold-start, size, report; uploads `bench/results` JSON |
+| `bench.yml` | `workflow_dispatch` (scenario, target, concurrency, duration, warmup_seconds, repetitions, cold_runs; defaults all / all / 1,32 / 5 / 2 / 1 / 5) | ubuntu-latest with pinned checkout, setup-dotnet 10.0.405, setup-node 26 and setup-bun: baseline-setup, equivalence all, macro (inputs, `--no-publish`), cold-start (inputs, `--no-publish`), size, report; uploads `bench/results/*.json` + `docs/perf/report.md` |
 | `release.yml` (0021b) | tag `v*` only | top `contents: read`, write only in the final `release` job; `guards` gate; conditional `ui` job/artifact (0017); tier-1 matrix equal to enabled CI RIDs: rebuild + gate, publish, `dependency-guard --binaries`, smoke, `release-assets`, staged archive re-guard, upload archive; tier-2 matrix (`continue-on-error`) same package/smoke/guard/upload; final job downloads/re-verifies/extracts archives, runs `dependency-guard --binaries`, writes sorted `SHA256SUMS` via `release-checksums`, creates a published GitHub release with `THIRD_PARTY_NOTICES.md` inside each archive and `GITHUB_TOKEN` |
 | `corpus-capture.yml` (0007b) | `workflow_dispatch` only (`cli-version`, required, no default) | `install` (network on: `npm install --ignore-scripts` of the pinned CLI, `cli-install.json`, uploads `corpus-capture-cli` = `cli.tar` + `cli-install.json`) -> `capture` (`needs: install`: restores the prefix, builds the mock, then runs `build.fsx corpus-capture` under `unshare --net` + `setpriv` as a non-root user; uploads `corpus-capture-redacted` and `corpus-capture-log`) |
 

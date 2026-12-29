@@ -20,6 +20,10 @@ internal static class TestCertificateAuthority
         bool codeSigning = false, string? subject = null) =>
         Create(issuer, ca: false, wrongName, expired, clientAuth, codeSigning, subject);
 
+    /// <summary>Leaf certificate for one CONNECT TLS front SNI host, issued by the harness CA.</summary>
+    public static X509Certificate2 CreateLeafForHost(X509Certificate2 issuer, string host) =>
+        Create(issuer, ca: false, dnsName: host);
+
     public static X509Certificate2 LoadTlsLeaf(X509Certificate2 leaf)
     {
         string password = Guid.NewGuid().ToString("N");
@@ -47,7 +51,7 @@ internal static class TestCertificateAuthority
 
     private static X509Certificate2 Create(
         X509Certificate2? issuer, bool ca, bool wrongName = false, bool expired = false, bool clientAuth = false,
-        bool codeSigning = false, string? subject = null)
+        bool codeSigning = false, string? subject = null, string? dnsName = null)
     {
         using RSA key = RSA.Create(2048);
         var request = new CertificateRequest(
@@ -61,8 +65,8 @@ internal static class TestCertificateAuthority
         if (!ca)
         {
             var san = new SubjectAlternativeNameBuilder();
-            san.AddDnsName(wrongName ? "other.test" : "localhost");
-            if (!wrongName)
+            san.AddDnsName(dnsName ?? (wrongName ? "other.test" : "localhost"));
+            if (!wrongName && dnsName is null)
             {
                 san.AddIpAddress(IPAddress.Loopback);
             }

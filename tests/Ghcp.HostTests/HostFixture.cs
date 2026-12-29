@@ -120,7 +120,8 @@ public static class HostFixture
         IReadOnlyList<ResponsesApiParameterFilter>? responsesApiParameterFilters = null,
         bool responsesApiParameterFiltersReplaceDefault = false,
         bool responsesOfficialEmulator = false,
-        int responsesOfficialEmulatorTtlSeconds = 14400) =>
+        int responsesOfficialEmulatorTtlSeconds = 14400,
+        bool runtimeStats = false) =>
         new()
         {
             Host = "127.0.0.1",
@@ -163,6 +164,7 @@ public static class HostFixture
             ResponsesApiParameterFiltersReplaceDefault = responsesApiParameterFiltersReplaceDefault,
             ResponsesOfficialEmulator = responsesOfficialEmulator,
             ResponsesOfficialEmulatorTtlSeconds = responsesOfficialEmulatorTtlSeconds,
+            RuntimeStats = runtimeStats,
         };
 
     public static async Task<HttpResponseMessage> PostChatAsync(HttpClient client, string path, byte[] body)
@@ -255,6 +257,7 @@ public static class HostFixture
         int responsesOfficialEmulatorTtlSeconds = 14400,
         IAccountIdentityRefresher? identityRefresher = null,
         IAccountModelRefresher? modelRefresher = null,
+        bool runtimeStats = false,
         [CallerFilePath] string sourcePath = "")
     {
         if (timeProvider is null && HostTestTimeoutPolicyTests.MustInjectTimeProvider(sourcePath))
@@ -293,7 +296,7 @@ public static class HostFixture
                 acceptToolReference, modelReasoningEfforts, responsesApiAutoCompactInput,
                 responsesApiAutoContextManagement, responsesApiContextManagementModels,
                 responsesApiParameterFilters, responsesApiParameterFiltersReplaceDefault,
-                responsesOfficialEmulator, responsesOfficialEmulatorTtlSeconds);
+                responsesOfficialEmulator, responsesOfficialEmulatorTtlSeconds, runtimeStats);
             Action<WebApplicationBuilder> builderAction = builder =>
                 {
                     builder.WebHost.UseTestServer();

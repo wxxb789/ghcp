@@ -1,0 +1,9 @@
+{
+  "name": "ghcp-bench-baseline",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Pinned ghc-proxy benchmark baseline (performance.md). Installed by `bench baseline-setup`.",
+  "dependencies": {
+    "ghc-proxy": "0.12.6"
+  }
+}

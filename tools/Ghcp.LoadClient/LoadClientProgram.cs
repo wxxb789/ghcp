@@ -1,5 +1,6 @@
 using System.CommandLine;
 using System.CommandLine.Parsing;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
@@ -31,13 +32,23 @@ public static class LoadClientProgram
         };
         var requests = new Option<int>("--requests")
         {
-            Description = "Measured request count.",
+            Description = "Measured request count when --duration is not set.",
             DefaultValueFactory = _ => 10_000,
         };
         var warmup = new Option<int>("--warmup")
         {
-            Description = "Warmup request count (not measured).",
+            Description = "Warmup request count when --warmup-seconds is not set.",
             DefaultValueFactory = _ => 1_000,
+        };
+        var duration = new Option<double>("--duration")
+        {
+            Description = "Measured window in seconds (closed loop); 0 uses --requests.",
+            DefaultValueFactory = _ => 0.0,
+        };
+        var warmupSeconds = new Option<double>("--warmup-seconds")
+        {
+            Description = "Warmup window in seconds (closed loop); 0 uses --warmup.",
+            DefaultValueFactory = _ => 0.0,
         };
         var bearer = new Option<string?>("--bearer")
         {
@@ -56,6 +67,8 @@ public static class LoadClientProgram
         root.Options.Add(concurrency);
         root.Options.Add(requests);
         root.Options.Add(warmup);
+        root.Options.Add(duration);
+        root.Options.Add(warmupSeconds);
         root.Options.Add(bearer);
         root.Options.Add(resultFile);
 
@@ -66,6 +79,8 @@ public static class LoadClientProgram
             parseResult.GetValue(concurrency),
             parseResult.GetValue(requests),
             parseResult.GetValue(warmup),
+            parseResult.GetValue(duration),
+            parseResult.GetValue(warmupSeconds),
             parseResult.GetValue(bearer),
             parseResult.GetValue(resultFile)!));
 
@@ -79,12 +94,15 @@ public static class LoadClientProgram
         int concurrency,
         int requests,
         int warmup,
+        double durationSeconds,
+        double warmupSeconds,
         string? bearer,
         string resultPath)
     {
-        if (concurrency < 1 || requests < 1 || warmup < 0)
+        if (concurrency < 1 || requests < 1 || warmup < 0 || durationSeconds < 0 || warmupSeconds < 0)
         {
-            Console.Error.WriteLine("ghcp-load: --concurrency and --requests must be positive, --warmup non-negative");
+            Console.Error.WriteLine(
+                "ghcp-load: --concurrency and --requests must be positive, --warmup/--duration/--warmup-seconds non-negative");
             return 2;
         }
 
@@ -108,14 +126,25 @@ public static class LoadClientProgram
             return 2;
         }
 
-        var options = new LoadClientOptions(target, uri, Path.GetFullPath(bodyPath), concurrency, requests, warmup, bearer);
+        var options = new LoadClientOptions(
+            target,
+            uri,
+            Path.GetFullPath(bodyPath),
+            concurrency,
+            requests,
+            warmup,
+            bearer,
+            durationSeconds,
+            warmupSeconds);
         LoadClientResult result = await LoadClientRun.ExecuteAsync(options, CancellationToken.None);
 
         // The result, including every raw sample, only travels through the file: `bench macro` reads a
         // 200,000-request window that is several times the capture limit of a redirected pipe.
         await File.WriteAllTextAsync(fullResultPath, Serialize(result) + "\n");
         Console.Out.WriteLine(
-            $"ghcp-load: {result.MeasuredRequests} measured, {result.Errors} errors, p50 {result.P50Us:0.###} us, p99 {result.P99Us:0.###} us -> {fullResultPath}");
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"ghcp-load: {result.MeasuredRequests} measured, {result.Errors} errors, p50 {result.P50Us:0.###} us, p99 {result.P99Us:0.###} us, {result.RequestsPerSecond:0.0} req/s -> {fullResultPath}"));
 
         return 0;
     }

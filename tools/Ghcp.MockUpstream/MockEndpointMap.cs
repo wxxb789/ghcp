@@ -30,6 +30,9 @@ public static partial class MockEndpointMap
 
     public const string EditorVersionPath = "/__mock/editor-version";
 
+    /// <summary>The AUR PKGBUILD URL ghc-proxy and ghcp fetch by default for the editor version.</summary>
+    public const string AurPkgbuildPath = "/cgit/aur.git/plain/PKGBUILD";
+
     public const string ControlPath = "/__mock/control";
 
     public const string NuGetFlatContainerPattern = "/v3-flatcontainer/{**path}";
@@ -98,6 +101,7 @@ public static partial class MockEndpointMap
         app.MapGet(ModelsPath, HandleModelsAsync);
         app.MapGet(UsagePath, HandleUsageAsync);
         app.MapGet(EditorVersionPath, HandleEditorVersionAsync);
+        app.MapGet(AurPkgbuildPath, HandleEditorVersionAsync);
         app.MapPost(ControlPath, HandleControlAsync);
         app.MapGet(NuGetFlatContainerPattern, HandleNuGetPrimaryAsync);
         app.MapGet(NuGetV2Pattern, HandleNuGetV2Async);
@@ -213,8 +217,12 @@ public static partial class MockEndpointMap
         await context.Response.Body.WriteAsync(body, context.RequestAborted);
     }
 
-    private static async Task HandleEditorVersionAsync(HttpContext context, MockControlState control)
+    private static async Task HandleEditorVersionAsync(
+        HttpContext context,
+        MockControlState control,
+        MockCaptureWriter capture)
     {
+        capture.Append(context.Request.Path.Value ?? EditorVersionPath, [], context.Request, credentialsValid: true);
         control.IncrementPath(EditorVersionPath);
         if (await TryWriteScriptAsync(context, control, EditorVersionPath))
         {
@@ -474,7 +482,7 @@ public static partial class MockEndpointMap
 
         if (IsStreaming(requestBody, readChatModel: true, out bool s5Model))
         {
-            await WriteSseAsync(context, scenarios.Require(s5Model ? "S5" : "S2").Response, options, gate);
+            await WriteSseAsync(context, scenarios.Require(s5Model ? "S5" : "S2").Response, options, gate, s5Model ? "S5" : "S2");
         }
         else
         {
@@ -486,7 +494,8 @@ public static partial class MockEndpointMap
         HttpContext context,
         MockControlState control,
         MockCaptureWriter capture,
-        MockModelsGate gate)
+        MockModelsGate gate,
+        MockUpstreamOptions options)
     {
         MockAccount? account = control.FindAccountByBearer(context.Request.Headers.Authorization.ToString());
         bool credentialsValid = !control.HasAccounts || account is not null;
@@ -528,7 +537,7 @@ public static partial class MockEndpointMap
             return;
         }
 
-        await WriteJsonAsync(context, StatusCodes.Status200OK, ModelsBody);
+        await WriteJsonAsync(context, StatusCodes.Status200OK, options.BenchModelLimits ? BenchModelsBody() : ModelsBody);
     }
 
     private static async Task HandleMessagesAsync(
@@ -572,7 +581,7 @@ public static partial class MockEndpointMap
 
         if (IsStreaming(requestBody))
         {
-            await WriteSseAsync(context, scenarios.Require("S4").Response, options, gate);
+            await WriteSseAsync(context, scenarios.Require("S4").Response, options, gate, "S4");
         }
         else
         {
@@ -752,37 +761,6 @@ public static partial class MockEndpointMap
         return WriteJsonAsync(context, status, UpstreamErrorBody);
     }
 
-    private static async Task WriteSseAsync(
-        HttpContext context,
-        byte[] response,
-        MockUpstreamOptions options,
-        MockStreamGate gate)
-    {
-        context.Response.StatusCode = StatusCodes.Status200OK;
-        context.Response.ContentType = "text/event-stream";
-
-        Stream body = context.Response.Body;
-        int start = 0;
-        bool firstFrame = true;
-
-        while (start < response.Length)
-        {
-            int end = FindFrameEnd(response, start);
-            await body.WriteAsync(response.AsMemory(start, end - start), context.RequestAborted);
-            await body.FlushAsync(context.RequestAborted);
-            start = end;
-
-            if (firstFrame && options.HoldStreamUntilReleased)
-            {
-                firstFrame = false;
-                await gate.Released.WaitAsync(context.RequestAborted);
-            }
-            else if (options.InterEventMs > 0 && start < response.Length)
-            {
-                await Task.Delay(TimeSpan.FromMilliseconds(options.InterEventMs), TimeProvider.System, context.RequestAborted);
-            }
-        }
-    }
 
     private static int FindFrameEnd(byte[] response, int start)
     {

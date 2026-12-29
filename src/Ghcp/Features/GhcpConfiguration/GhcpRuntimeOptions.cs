@@ -128,6 +128,9 @@ public sealed partial class GhcpRuntimeOptions
 
     public bool Manual { get; init; }
 
+    /// <summary>Opt-in loopback-only benchmark snapshot endpoint (performance.md M4).</summary>
+    public bool RuntimeStats { get; init; }
+
     public TextWriter? ConsoleOut { get; init; }
 
     /// <summary>Diagnostics: warnings and startup messages the host chose to capture.</summary>

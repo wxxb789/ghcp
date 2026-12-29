@@ -52,6 +52,15 @@ public sealed record MockUpstreamOptions
 
     public int? TlsPort { get; init; }
 
+    public int? TlsFrontPort { get; init; }
+
+    public string? TlsFrontDirectory { get; init; }
+
+    public bool StampEvents { get; init; }
+
+    /// <summary>Publish catalog limits required by the ghc-proxy benchmark baseline (S6).</summary>
+    public bool BenchModelLimits { get; init; }
+
     public string? RequiredSocksCredentials { get; init; }
 
     public string? ProxyLogPath { get; init; }

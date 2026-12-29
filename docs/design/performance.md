@@ -23,13 +23,18 @@ from them.
    headers). For each scenario, the harness compares what ghcp and ghc-proxy sent: canonicalized
    JSON bodies (sorted keys, normalized numbers) must be equal, and header sets must be equal
    after removing per-request values (`x-request-id`, `X-Interaction-Id`, `X-Client-*` ids,
-   `editor-version` value).
+   `editor-version` value) and HTTP-stack transport defaults that no proxy controls (`accept`,
+   `accept-encoding`, `accept-language`, `connection`, `content-length`, `host`, `sec-fetch-mode`,
+   `transfer-encoding`, `user-agent`).
    The mock also replays the same response bytes to both, and the harness checks that the bytes
    each proxy returned to the load client are equal after the same canonicalization. The only
    normalizations beyond canonicalization are the entries in `bench/scenarios/known-deltas.json`:
    one per parity-matrix delta row tagged `bytes: upstream` or `client` (parity-matrix.md). Every
    Chat scenario normalizes `chat-token-field` (ghcp sends `max_completion_tokens`, ghc-proxy
-   `max_tokens`, with equal value); other entries are `exclude` and no headline scenario triggers
+   `max_tokens`, with equal value); `normalize-json` and `compare-event-lists` entries name the
+   canonical JSON / SSE event-list comparison already used for response bytes; `exact` entries
+   require strict field equality inside that comparison; `drop-header` entries remove the listed
+   upstream header names; `exclude` entries are not applied and no headline scenario triggers
    them. Any other mismatch fails the scenario.
 2. **Normal configuration.** ghc-proxy runs the way users run it: no `--proxy-env` (its per-URL
    undici dispatcher adds per-request work). Startup calls are routed through the mock's TLS front
@@ -71,7 +76,7 @@ from them.
 | M1 | Overhead, non-stream, p50/p99 | `Q(t_proxied) - Q(t_direct)` for quantile Q; same payload, mock and load client; `t` = request start to last body byte. c=1 and c=32 (below queue limit) | >= 100x | p50 c=1: 20-60x (S1/S2), 50-150x (S3-S6). p99 c=32: 50-200x | ghcp adds a second loopback hop (~15-40 us) no implementation avoids; ghc-proxy rebuilds and re-serializes every chat request/chunk (~0.5-2 ms). Translated paths add ms of JS mapping vs tens of us of span codecs. p99 is driven by event-loop queueing and GC in ghc-proxy. |
 | M2 | Overhead, SSE | (a) TTFB overhead; (b) completion overhead; (c) per-event forwarding latency p99 = client receive stamp - mock send stamp embedded in the event (same-host monotonic clock), proxied minus direct | >= 100x | (a)(b) as M1; (c) 20-100x | Per-event cost is one frame patch/copy or one decode/encode; floor is the loopback hop + flush. |
 | M3 | Throughput at saturation | max sustained req/s with error rate < 0.1%, concurrency sweep 1..512 (queue limit raised to 512 for both); proxy pinned to the same 2 cores; also req/s per proxy CPU-second | report | 5-20x raw; 10-40x per CPU-second | Bounded by loopback syscalls for two hops and mock/client CPU on the same host; ghc-proxy is single event loop. |
-| M4 | GC work per request | ghcp: allocated bytes/request, GC count and pause per 100k requests, from two snapshots of `GET /_ghcp/runtime-stats` (opt-in `--runtime-stats`, loopback-only; BCL `GC.GetTotalAllocatedBytes(true)`, `GC.CollectionCount(0..2)`, `GC.GetTotalPauseDuration()`; no EventSource) taken at the start and end of the measured window. ghc-proxy (Node): GC count and pause per 100k requests parsed from `--trace-gc` output in the same window. Bun: n/a unless a stable source exists. Micro: BenchmarkDotNet `[MemoryDiagnoser]` bytes/op on hot-path components | >= 100x on GC pause per 100k req | >= 100x patched paths; 30-100x translated | ghcp targets <= 4 KB/request on patched paths. Bytes/request is ghcp-only (not comparable across runtimes). |
+| M4 | GC work per request | ghcp: allocated bytes/request, GC count and pause per 100k requests, from two snapshots of `GET /_ghcp/runtime-stats` (opt-in `--runtime-stats`, loopback-only; BCL `GC.GetTotalAllocatedBytes(true)`, `GC.CollectionCount(0..2)`, `GC.GetTotalPauseDuration()`; no EventSource) taken at the start and end of the measured window. ghc-proxy (Node): n/a with the observed reason (`--trace-gc` writes to a pipe-buffered stdout; no file redirect in this slice, so no fabricated zero count) until a stable capture exists. Bun: n/a unless a stable source exists. Micro: BenchmarkDotNet `[MemoryDiagnoser]` bytes/op on hot-path components | >= 100x on GC pause per 100k req | >= 100x patched paths; 30-100x translated | ghcp targets <= 4 KB/request on patched paths. Bytes/request is ghcp-only (not comparable across runtimes). |
 | M5 | Steady-state RSS | RSS after 60 s at c=32 on S1; idle RSS after startup | report | 3-8x | Floor: AOT image + Kestrel + thread stacks + GC regions ~15-25 MB vs Node/Bun ~60-150 MB. 100x would need < 1.5 MB: impossible for any managed HTTP server. |
 | M6 | Cold start to first served request | spawn -> first `200` of S1 (client polls connect every 1 ms); includes credential load, token exchange through the TLS front, model catalog and editor-version lookup against the mock; 20 runs | >= 100x vs Node | 15-40x vs Node, 5-15x vs Bun | AOT start ~10-30 ms incl. mock round trips; Node module graph ~300-800 ms; Bun ~80-200 ms. |
 | M7 | Binary / install size | ghcp: published single file per RID (incl. embedded UI). ghc-proxy: (a) package = `dist/` + production `node_modules`; (b) (a) + `node` or `bun` executable | report | (a) ghcp larger (~0.2-0.5x); (b) 4-8x smaller | AOT includes runtime + Kestrel (~12-20 MB) + tokenizer data; npm excludes its runtime. Both reported. |
@@ -88,6 +93,9 @@ from them.
   is reported as `>= baseline_overhead / floor (floor-limited)` rather than a point value.
 - **Zero events.** If ghcp records 0 GCs in N requests, report "0 GCs in N requests" and
   `>= ghc-proxy_count_per_100k / (100k / N)` (floor-limited), never a division by zero.
+- **Insufficient samples.** A comparison with fewer than 20 measured requests on either side is
+  `n/a (insufficient samples: ...)` in results and the report; a per-event interval with a negative
+  lower CI bound is `n/a (unstable interval)`.
 - **Regression threshold** (used by goals as "no regression"): p50 overhead regression is
   `< max(5 us, 10%)`, or the 95% bootstrap CIs of before and after overlap. `bench compare
   <before.json> <after.json>` applies the rule and exits non-zero on regression.
@@ -128,9 +136,22 @@ from them.
   zero-GC pairs plus an overlap pair (delta above the threshold, CIs still overlapping, so the
   verdict stays `no regression`) and compares the whole rendering against a committed golden per
   pair for the fixed seed.
+- The same 10,000-resample bootstrap produces the ratio CI for each runtime in a macro result:
+  `(Q(node) - Q(direct)) / (Q(ghcp) - Q(direct))` (and likewise Bun), stratified by repetition and
+  seeded `20260102`; the lower CI bound decides the >=100x target and floor-limited labels use the
+  direct p50 spread as above. `bench macro` writes schema_version 2 `kind: "macro"` results with a
+  deterministic `fingerprint` (source commit/dirty, scenario request SHA-256, pinned settings,
+  runtimes), `source`, `isolation`, `settings`, `mock`, per-target `repetitions` /
+  `ttfb_repetitions` / `event_repetitions`, first-window summary fields, `cpu`, `rss`, optional
+  `gc`, `comparisons`, `floor_us`, top-level `overhead_us` and `baseline_overhead_us` (so `bench
+  compare` accepts it unchanged), and `gc {count, requests}` when M4 ran. Cold-start and size
+  results use the same schema_version 2 with `kind: "cold-start"` / `"size"`; no result carries a
+  timestamp, temp path or host-absolute path.
 - `bench report [--input <file>]` renders `docs/perf/report.md` from the checked-in
   `bench/results/*.json` rows (one file, or all, sorted by file name) with invariant formatting, no
-  timestamps and no host paths, so two renders are byte-identical. Numbers are never hand-edited.
+  timestamps and no host paths, so two renders are byte-identical. It renders Provenance, Measured
+  vs predicted M1-M7, Macro measurements, Overhead comparisons, Legacy rows, Cold start and Binary
+  size tables; numbers are never hand-edited.
 
 `bench micro` drives `bench/Ghcp.Benchmarks` through BenchmarkDotNet. That project targets
 **net10.0** and compiles the product sources each row drives directly. The shared source set
@@ -146,7 +167,8 @@ The pinned .NET 10 SDK supplies the same runtime and ref pack in CI. The compile
 contract: every file it picks up must be net10-safe and host-free — nothing it compiles may reach
 `Platform`, `GhcpConfiguration` or `UpstreamDispatch`. Host probing that feeds a measured slice stays
 in the command slice that runs it (`EditorVersionResolver` in `StartCommand`), so a change to the
-probe cannot break the benchmark. `bench micro --aot` (NativeAOT toolchain) lands with 0022.
+probe cannot break the benchmark. `bench micro --aot` passes `--runtimes nativeaot10.0` to
+BenchmarkDotNet (the `NativeAot10` toolchain) alongside the default JIT run.
 `JsonStreamRewriterBenchmarks` (Goal 0005b) measures the two passthrough-patched Chat work units with
 `[MemoryDiagnoser]`: the S1 request through the whole `CopilotChatPatchPlan` op list (charging a
 fresh pooled buffer per request, as the runner does) and one S2 chunk through
@@ -228,14 +250,24 @@ excluded from the equivalence comparison.
   PFX export/import with a persisted key (SChannel cannot use ephemeral `CertificateRequest` keys).
   Unmatched paths are logged and fail the run.
 - `tools/Ghcp.LoadClient` (AOT): closed-loop fixed concurrency or sweep, warmup then measured
-  window, SSE-aware (first/last event and per-event receive stamps), log-linear histogram (1 us
-  resolution, in-repo), raw per-request samples for bootstrap, JSON output. In-repo because no
-  common tool measures per-event SSE latency.
+  window (`--duration`, `--warmup-seconds`), SSE-aware (TTFB samples, first/last event and per-event
+  receive stamps matched against the mock's `[[ghcp-send=<20 digits>]]` marker), log-linear
+  histogram (1 us resolution, in-repo), raw per-request samples for bootstrap (`samples_us`,
+  `ttfb_samples_us`, `event_latency_samples_us`), JSON output to `--result-file`. In-repo because
+  no common tool measures per-event SSE latency.
 - `bench/Ghcp.Benchmarks` (BenchmarkDotNet): codecs, `JsonStreamRewriter`, patch lists,
   `SseFrameReader`, wire selection, token counting; `[MemoryDiagnoser]`; JIT and NativeAOT toolchains.
-- `.harness/Bench*.fs`: process orchestration; CPU affinity via `Process.ProcessorAffinity` on
-  **Linux and Windows only** (proxy, mock and client on disjoint cores; macOS runs unpinned and the
-  result is labeled so); repetitions, statistics, equivalence check, report rendering.
+- `.harness/Bench*.fs`: `BenchBaseline.fs` (pin/install), `BenchJson.fs` (canonical JSON/SSE/bytes,
+  stamp stripping), `BenchProcesses.fs` (rule-3 isolation, process startup, runtime versions,
+  runtime-stats fetch, CPU/RSS, Node trace-GC parser, affinity), `BenchEquivalence.fs`
+  (known-deltas validation and capture compare), `BenchStatistics.fs` (bootstrap CIs, ratio CIs),
+  `BenchMacro.fs` (M1-M5, interleaved repetitions, floor/ratio labels, result JSON),
+  `BenchColdStart.fs` (M6), `BenchSize.fs` (M7), `BenchReport.fs` (measured vs predicted),
+  `BenchCompare.fs`, `BenchMicro.fs`. CPU affinity uses `Process.ProcessorAffinity` on **Linux and
+  Windows only**: the proxy is pinned to the same 2 cores (`--proxy-cores 2`), the mock to the next
+  core and the load client to the remaining cores, when at least 4 logical cores exist; macOS or a
+  smaller host runs unpinned and the result's `settings.affinity` labels `applied: false` with the
+  reason.
 
 ## Running the ghc-proxy baseline
 
@@ -244,8 +276,11 @@ ghc-proxy has no upstream base-URL override: `GITHUB_API_BASE_URL` is a constant
 (`src/clients/copilot-token.ts`), and GHE/M365 endpoints are restricted to real domains. The
 baseline therefore runs **unmodified**:
 
-1. `bench/baseline/package.json` pins `ghc-proxy` to an exact version with a lockfile;
-   `build.fsx bench baseline-setup` installs it into `artifacts/baseline/`.
+1. `bench/baseline/package.json` pins `ghc-proxy` to exact **0.12.6** (dated choice 2026-12-28:
+   the released package whose source matches the parity oracle commit `ee0b3d56`; npm latest
+   `0.14.4` is not in the parity audit) with a committed lockfile; `build.fsx bench baseline-setup`
+   installs it into `artifacts/baseline/` (`npm ci --omit=dev`). The package `engines` require
+   Node >=26 and Bun >=1.4; `bench.yml` pins those runtimes.
 2. Node: `node <pkg>/dist/main.mjs start --github-token <fake> --port <p>` with
    `NODE_USE_ENV_PROXY=1`, `HTTPS_PROXY=http://127.0.0.1:<tlsFront>`, `NO_PROXY=127.0.0.1,localhost`,
    `NODE_EXTRA_CA_CERTS=<harness CA>`, the isolated environment from rule 3 (with a config under the
@@ -261,16 +296,21 @@ documented one-line `GITHUB_API_BASE_URL` env override patch, labeled as a devia
 
 ## Where runs happen
 
-- Results are JSON under `bench/results/<date>-<shortsha>[-dirty]-<host>.json`; `source{commit,dirty}`
-  records the measured HEAD and whether tracked files had uncommitted changes. 0001 rows record
+- Results are JSON under `bench/results/<date>-<shortsha>[-dirty]-<host>-<scenario>-c<conc>[-events|-steady|-stats|-gc].json`
+  (macro; option suffixes keep M1/M2, M2(c), M3/M4 and M5 runs distinct), `...-coldstart.json` and
+  `...-size.json`; legacy 0001 rows use
+  `<date>-<shortsha>[-dirty]-<host>.json`. `source{commit,dirty}` records the measured HEAD and
+  whether tracked files had uncommitted changes. 0001 rows record
   `machine` (lower-case host name), `os` (`RuntimeInformation.OSDescription`), `logical_cores` and
   `dotnet_version` (`Environment.Version` for the harness runtime). CPU model, kernel build,
-  Node/Bun versions, power plan and pinned settings belong to the Goal 0022 baseline report.
+  Node/Bun versions, power plan and pinned settings are in the Goal 0022 result JSON (`runtimes`,
+  `settings`). Headline numbers come from the owner Windows 11 workstation `cpc-lhan-awgglb`
+  (`win-x64`, Node `v26.15.1`, Bun `1.5.0`, .NET SDK `11.0.101`).
   `docs/perf/report.md` is rendered from the result JSON by `bench report`; numbers are never
   hand-edited.
-- Headline numbers come from a quiet local machine (the owner's Windows 11 machine or a Linux box)
-  and say which. `.github/workflows/bench.yml` (`workflow_dispatch`, ubuntu-latest) runs the same
-  commands and uploads JSON for reproducibility, not headlines.
+- `.github/workflows/bench.yml` (`workflow_dispatch`, ubuntu-latest, Node 26, Bun latest, .NET
+  10.0.405) runs the same commands and uploads `bench/results/*.json` + `docs/perf/report.md` for
+  reproducibility, not headlines.
 - PR CI runs only `bench micro --job dry` (BenchmarkDotNet `Dry` job: one invocation per benchmark,
   no allocation-threshold assertions; a failed benchmark or missing row still fails) to keep the
   suite compiling and runnable.
@@ -280,23 +320,35 @@ documented one-line `GITHUB_API_BASE_URL` env override patch, labeled as a devia
 ```text
 fsion build.fsx -- bench micro [--filter <glob>] [--aot] [--job dry|short|default]
 fsion build.fsx -- bench baseline-setup
-fsion build.fsx -- bench macro --target ghcp|node|bun|direct|all --scenario S1..S7|all [--concurrency 1,32] [--duration 30] [--repetitions N]
-fsion build.fsx -- bench equivalence --scenario S1..S7|all     (fairness rule 1 alone)
-fsion build.fsx -- bench cold-start --target ...  |  bench size
+fsion build.fsx -- bench equivalence [--scenario S1..S7|all] [--json <path>]   (fairness rule 1 alone)
+fsion build.fsx -- bench macro [--target direct|ghcp|node|bun|all] [--scenario S1..S7|all]
+    [--concurrency 1,32 | --sweep] [--duration 30] [--warmup-seconds 10] [--repetitions 5]
+    [--inter-event 0] [--stamp-events] [--runtime-stats] [--trace-gc] [--steady-seconds 0]
+    [--proxy-cores 2] [--queue-concurrency N] [--label <text>] [--no-publish]
+fsion build.fsx -- bench cold-start [--target ghcp,node,bun|all] [--runs 20] [--timeout 30] [--no-publish]
+fsion build.fsx -- bench size [--rid <rid>] [--no-publish]
 fsion build.fsx -- bench report [--input <file>]  |  bench compare <before.json> <after.json>
 ```
 (`dotnet fsi build.fsx bench ...` is equivalent.)
 
-### Pre-parity rows (Goal 0001)
+### First numbers (Goal 0022)
 
-`bench macro --scenario S1 --target ghcp,direct --concurrency 1` writes the labeled row described in
-[harness-and-ci.md](harness-and-ci.md#0001-delivery-notes): `run_kind: "ghcp-only"`,
-`stage: "pre-parity"`, mock `ttfb=0`, `interEvent=0`, per-target p50/p99 and `overhead_us`.
-`direct` is the same `Ghcp.LoadClient` with the same payload against the mock with no proxy; startup
-is outside the measured window on both sides. No ratio against ghc-proxy is computed from this row.
-The measured window repeats `--repetitions` times per target (default 3) and each window's raw
-`samples_us` lands in `targets.<t>.repetitions`, the array shape `bench compare` reads.
-The 0001 build sets the minimum log level to `Warning` in ghcp and the mock, filtering out
+The exact reduced-window first-numbers runbook (S1-S7 ghcp vs Node/Bun, M2c, M5, M6, M7, report) is
+the command block in [Goal 0022 section 6](../goals/0022-benchmark-baseline-matrix.md).
+Every reduced run carries `--label` and the actual pinned settings; full headline runs use the M1-M7
+matrix in that goal. `bench macro` uses `direct` = the same `Ghcp.LoadClient` posting the scenario's
+upstream request fixture to the mock (or the scenario request for S2, which has no separate upstream
+fixture) with no proxy, so the proxied and direct paths time the same mock response work; startup is
+outside the measured window. The mock capture writer is off during load windows (equivalence runs
+capture separately).
+
+### Pre-parity rows (Goal 0001, legacy)
+
+The 0001 rows already under `bench/results/` keep `run_kind: "ghcp-only"`, `stage: "pre-parity"`,
+`run_kind`/`stage` provenance and `targets.<t>.repetitions`; `bench report` renders them in a Legacy
+rows table and never computes a ghc-proxy ratio from them. Since Goal 0022, `bench macro` writes
+schema_version 2 `kind: "macro"` rows only; no new pre-parity row is produced.
+The 0001 build set the minimum log level to `Warning` in ghcp and the mock, filtering out
 `Information` logs from ASP.NET Core request logging and `HttpClient` to keep host-level logging
 noise out of the measured overhead. Goal 0023 measures the cost of logged output before deciding
 what to log, including whether to enable request logging.
