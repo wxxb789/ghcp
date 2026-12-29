@@ -3,6 +3,7 @@ import type { View } from './router.svelte.ts'
 import type { DataScope, Scope } from './store.svelte.ts'
 import { api, ApiError } from './api.ts'
 import { formatClock } from './format.ts'
+import { refreshM365StateIfLoaded } from './m365-load.svelte.ts'
 import { router } from './router.svelte.ts'
 import { isRestart, pushSample, sampleFrom } from './samples.ts'
 import { announce, app, clearFault, faultMessage, metadataUnavailableReason, raiseFault, samples, timers } from './store.svelte.ts'
@@ -129,6 +130,11 @@ export async function loadAccounts(): Promise<void> {
     app.accountsMode = 'unavailable'
     app.data.accounts = null
     app.loadedAt.accounts = new Date()
+  }
+  finally {
+    // Reference parity: every accounts reload also re-reads the M365 state (GET only, the broker
+    // probe stays latched once per page), so routing and availability never go stale.
+    await refreshM365StateIfLoaded()
   }
 }
 

@@ -21,8 +21,8 @@ public sealed class DashboardM365PanelThresholdsTests
 
         int[] cases = [.. suites.RootElement.EnumerateArray().Select(row => row.GetProperty("cases").GetInt32())];
         await Assert.That(cases.All(count => count > 0)).IsTrue();
-        // The three panel suites total 19 cases and the browser row counts logical cases, not theme runs.
-        await Assert.That(cases.Sum()).IsEqualTo(26);
+        // The three panel suites total 24 cases and the browser row counts logical cases, not theme runs.
+        await Assert.That(cases.Sum()).IsEqualTo(31);
         JsonElement browser = suites.RootElement.EnumerateArray().Single(row => row.GetProperty("suite").GetString() == "ui/e2e/dashboard.spec.ts");
         // The browser row counts all seven logical cases the shared harness runs.
         await Assert.That(browser.GetProperty("cases").GetInt32()).IsEqualTo(7);

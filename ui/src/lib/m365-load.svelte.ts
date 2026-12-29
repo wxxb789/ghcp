@@ -88,6 +88,32 @@ export async function loadM365Once(): Promise<void> {
   await loadM365()
 }
 
+/**
+ * GET-only refresh after an Accounts reload (reference parity: ghc-proxy reloads the M365 state in
+ * `loadAccounts`' `finally`). The auto-probe stays latched, so Live never probes the broker.
+ */
+export async function refreshM365State(): Promise<void> {
+  let state: DashboardM365Response
+  try {
+    state = await api.m365()
+  }
+  catch (error) {
+    app.m365.snapshotKey = ''
+    app.m365.status = { text: faultMessage(error), tone: 'error' }
+    return
+  }
+  // Background parity: the state refreshes, but the last mutation's status message stays visible.
+  const status = app.m365.status
+  applyM365State(state)
+  app.m365.status = status
+}
+
+/** The `loadAccounts` hook: refreshes only after the panel loaded once, so other views never fetch it. */
+export async function refreshM365StateIfLoaded(): Promise<void> {
+  if (app.m365.view && app.m365.snapshotKey)
+    await refreshM365State()
+}
+
 /** Test hook: forget the once-per-page latch. */
 export function resetM365Load(): void {
   loaded = false

@@ -143,6 +143,7 @@ DashboardContract -> DashboardBehavior
 DashboardContract -> DashboardAccounts
 DashboardContract -> DashboardRefresh
 DashboardContract -> DashboardAccessGuard
+DashboardContract -> DashboardM365
 AccountRegistry -> GitHubEnterpriseDomain
 AccountRegistry -> M365Target
 AccountRegistry -> M365BrokerCredential

@@ -67,7 +67,7 @@ describe('M365 panel mutations', () => {
   })
 
   it('registers the target with the selected broker account, hostname and endpoint and reloads accounts', async () => {
-    const state = m365State()
+    const state = m365Registered()
     const fake = createFakeFetch({
       '/dashboard/api/accounts': () => accountsRouting(),
       '/dashboard/api/m365': () => state,

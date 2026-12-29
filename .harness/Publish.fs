@@ -21,9 +21,9 @@ module Publish =
         | "Ghcp.LoadClient" -> "ghcp-load"
         | other -> other
 
-    let private projectOutput root rid project =
+    let private projectOutput (outputBase: string) root rid project =
         if executableName project = "ghcp" then
-            outputDirectory root rid
+            Path.Combine(outputBase, rid)
         else
             Path.Combine(root, "artifacts", "publish-tools", rid, executableName project)
 
@@ -39,7 +39,8 @@ module Publish =
             || line.Contains(": error IL", StringComparison.Ordinal))
         |> Array.length
 
-    let publishProjectsWith
+    let private publishProjectsInto
+        (outputBase: string)
         (properties: string list)
         (root: string)
         (rid: string)
@@ -50,7 +51,7 @@ module Publish =
 
         projects
         |> List.map (fun project ->
-            let output = projectOutput root rid project
+            let output = projectOutput outputBase root rid project
             let staging = output + ".staging-" + Guid.NewGuid().ToString("N")
             Directory.CreateDirectory staging |> ignore
             try
@@ -104,6 +105,25 @@ module Publish =
             finally
                 Directory.Delete(staging, recursive = true))
 
+    let publishProjectsWith
+        (properties: string list)
+        (root: string)
+        (rid: string)
+        (projects: string list)
+        : PublishArtifact list =
+        publishProjectsInto (Path.Combine(root, "artifacts", "publish")) properties root rid projects
+
+    /// Like `publishProjectsWith`, but the executables land under `outputBase` so a flavored build
+    /// (the ui-e2e M365 seam) never replaces the normal `artifacts/publish/<rid>` output.
+    let publishProjectsFor
+        (outputBase: string)
+        (properties: string list)
+        (root: string)
+        (rid: string)
+        (projects: string list)
+        : PublishArtifact list =
+        publishProjectsInto outputBase properties root rid projects
+
     let publishProjects (root: string) (rid: string) (projects: string list) : PublishArtifact list =
         publishProjectsWith [] root rid projects
 
@@ -111,7 +131,7 @@ module Publish =
     let reusableArtifacts (root: string) (rid: string) (projects: string list) : PublishArtifact list =
         projects
         |> List.map (fun project ->
-            let output = projectOutput root rid project
+            let output = projectOutput (Path.Combine(root, "artifacts", "publish")) root rid project
             let executable = Path.Combine(output, executableName project + Host.executableSuffix())
 
             if not (File.Exists executable) then

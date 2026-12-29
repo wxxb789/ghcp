@@ -198,4 +198,47 @@ describe('M365 panel', () => {
     expect(screen.queryByRole('button', { name: 'Sign in another M365 account' })).toBeNull()
     expect(fake.log.some(request => request.path === '/dashboard/api/m365/probe')).toBe(false)
   })
+
+  it.each([
+    [{ kind: 'installing' }, 'installing', null],
+    [{ kind: 'not_installed' }, 'not_installed', null],
+    [{ kind: 'failed', cause: 'Authenticode verification failed.' }, 'failed', 'Authenticode verification failed.'],
+  ])('renders backend A install state %o', async (installState, expected, cause) => {
+    setup({
+      '/dashboard/api/m365': () => m365Registered({ servingBackend: 'winrt', installState }),
+      'POST /dashboard/api/m365/probe': () => m365Probe(),
+    })
+    render(App)
+    await waitFor(() => expect(document.getElementById('m365-active')).toBeTruthy())
+    expect(document.getElementById('m365-install')).toHaveTextContent(expected)
+    const warning = document.querySelector('.m365 .fg-warn')
+    if (cause)
+      expect(warning).toHaveTextContent(cause)
+    else
+      expect(warning).toBeNull()
+  })
+
+  it('keeps a dirty hostname draft through a broker re-probe', async () => {
+    setup({
+      '/dashboard/api/m365': () => m365Registered(),
+      'POST /dashboard/api/m365/probe': () => m365Probe(),
+    })
+    render(App)
+    await waitFor(() => expect(document.getElementById('m365-hostname')).toHaveValue('m365.localhost'))
+    await fireEvent.input(document.getElementById('m365-hostname')!, { target: { value: 'copilot.localhost' } })
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Refresh broker accounts' })[0]!)
+    await waitFor(() => expect(document.getElementById('m365-readiness')).toHaveTextContent('Platform: supported'))
+    expect(document.getElementById('m365-hostname')).toHaveValue('copilot.localhost')
+  })
+
+  it('re-reads the state on an accounts reload without probing again', async () => {
+    const fake = setup({})
+    render(App)
+    await waitFor(() => expect(document.getElementById('m365-register')).toBeTruthy())
+    const loads = () => fake.log.filter(request => request.path === '/dashboard/api/m365')
+    const before = loads().length
+    await poller.loadAccounts()
+    await waitFor(() => expect(loads().length).toBeGreaterThan(before))
+    expect(fake.log.filter(request => request.path === '/dashboard/api/m365/probe')).toHaveLength(1)
+  })
 })

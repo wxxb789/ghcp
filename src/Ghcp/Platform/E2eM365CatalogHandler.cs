@@ -1,13 +1,12 @@
-#if GHCP_E2E_SEAMS
 using System.Text.Json;
 
 namespace Ghcp.Platform;
 
 /// <summary>
 /// ui-e2e only: serves a canonical M365 gateway catalog for the three built-in endpoints so the
-/// browser proof can register the M365 target hermetically. Compiled out of release builds (the
-/// `GhcpE2eSeams` MSBuild property defines <c>GHCP_E2E_SEAMS</c>; the published release never sets it)
-/// and inert unless the fake M365 broker switch is on. Every other request passes through.
+/// browser proof can register the M365 target hermetically. Absent from release builds (`Ghcp.csproj`
+/// drops this source unless `-p:GhcpE2eSeams=true` or the configuration is `Debug`) and inert unless
+/// the fake M365 broker switch is on. Every other request passes through.
 /// </summary>
 internal sealed class E2eM365CatalogHandler : DelegatingHandler
 {
@@ -45,4 +44,3 @@ internal sealed class E2eM365CatalogHandler : DelegatingHandler
         return base.SendAsync(request, cancellationToken);
     }
 }
-#endif

@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Ghcp.Platform;
 
-public static class PlatformRegistration
+public static partial class PlatformRegistration
 {
     public static IServiceCollection AddGhcpApprovalConsole(IServiceCollection services, TextWriter? consoleError = null)
     {
@@ -83,16 +83,8 @@ public static class PlatformRegistration
         services.AddSingleton(processLiveness);
         services.AddSingleton(commandShellDetector);
 
-#if GHCP_E2E_SEAMS
-        // ui-e2e only, compiled out of release builds (see E2eM365TokenBroker): replace the platform
-        // broker chain with deterministic fakes when the browser harness opts in.
-        if (string.Equals(resolvedEnvironment.GetVariable(E2eM365CatalogHandler.SwitchVariable), "1", StringComparison.Ordinal))
-        {
-            services.RemoveAll<IM365TokenBroker>();
-            services.AddSingleton<IM365TokenBroker>(_ => new E2eM365TokenBroker("winrt", serving: false, resolvedTime));
-            services.AddSingleton<IM365TokenBroker>(_ => new E2eM365TokenBroker("msal", serving: true, resolvedTime));
-        }
-#endif
+        // ui-e2e only: the implementation file compiles only for -p:GhcpE2eSeams=true.
+        AddE2eSeams(services, resolvedEnvironment, resolvedTime);
 
         return services;
     }
@@ -108,6 +100,12 @@ public static class PlatformRegistration
                 () => provider.GetRequiredService<MsalRuntimeHttpClient>()(),
                 time));
     }
+
+    /// <summary>
+    /// ui-e2e only: implemented by `PlatformRegistration.E2eSeams.cs`, which the project compiles only
+    /// for `-p:GhcpE2eSeams=true`; a release build removes the call and its arguments.
+    /// </summary>
+    static partial void AddE2eSeams(IServiceCollection services, IPlatformEnvironment environment, TimeProvider time);
 
     private static void AddUnsupportedM365(IServiceCollection services)
     {

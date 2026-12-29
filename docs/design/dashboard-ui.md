@@ -212,7 +212,7 @@ from `GHCP_E2E_BASE_URL`, `GHCP_E2E_MOCK_URL`, `GHCP_E2E_SCREENSHOT_DIR` and `GH
   and selects a row so `Copy selected` enables.
 - `behavior-effect-counters` seeds a chat completion, reads `strategy.chat_completions`, sends another request,
   reloads and asserts the count grew (`behavior counters increase`).
-- `accounts-m365-panel` runs against a binary published with the compiled-out M365 seam (`-p:GhcpE2eSeams=true`)
+- `accounts-m365-panel` runs against a binary published with the M365 seam (`-p:GhcpE2eSeams=true`), absent from release builds
   and started with `GHCP_E2E_M365_FAKE=1`: it asserts the broker probe fires once on the first Accounts visit and
   never on a Live tick (`m365 auto-probe once`), the custom-endpoint rejection (`m365 custom endpoint rejected`),
   the broker sign-in, the registration with backend `msal` and install `installed` shown without a reload

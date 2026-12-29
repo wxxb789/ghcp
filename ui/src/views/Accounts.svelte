@@ -17,6 +17,7 @@
   $effect(() => {
     void loadM365Once()
   })
+
 </script>
 
 <ViewHeader title='Accounts'>

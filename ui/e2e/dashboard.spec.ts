@@ -304,9 +304,10 @@ test('accounts-m365-panel', async ({ page }) => {
   expect(probes, 'm365 auto-probe once').toBe(1)
 
   // Live polls the accounts scope; neither the panel state nor the broker probe is a poller scope.
+  // The state GET is refreshed with each accounts reload (reference parity), the probe never is.
   await page.waitForTimeout(2500)
   expect(probes, 'm365 no probe on Live poll').toBe(1)
-  expect(states, 'm365 state loaded once').toBe(1)
+  expect(states, 'm365 state re-read with accounts').toBeGreaterThanOrEqual(2)
 
   await page.locator('#m365-custom-endpoint').fill('https://example.test/api/v1/llmapi')
   await page.locator('#m365-custom-endpoint-save').click()

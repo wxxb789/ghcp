@@ -16,10 +16,19 @@
     <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64;linux-arm64;win-arm64</RuntimeIdentifiers>
     <Version>0.1.0</Version>
     <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
-    <!-- ui-e2e publishes with -p:GhcpE2eSeams=true; a release build never sets it, so the fake
-         M365 broker and catalog are compiled out. -->
-    <DefineConstants Condition="'$(GhcpE2eSeams)' == 'true'">$(DefineConstants);GHCP_E2E_SEAMS</DefineConstants>
   </PropertyGroup>
+
+  <!-- Goal 0020: ui-e2e publishes with -p:GhcpE2eSeams=true, which compiles the fake M365 broker,
+       catalog handler and their registration hooks. A release build never includes those files, so
+       the types are absent from the assembly rather than disabled by preprocessor directives
+       (the host scan forbids inactive code). Debug configurations keep them compiled so the host
+       scan owns and audits the sources; they stay inert unless the seam property is set. -->
+  <ItemGroup Condition="'$(GhcpE2eSeams)' != 'true' and '$(Configuration)' != 'Debug'">
+    <Compile Remove="Platform/E2eM365TokenBroker.cs" />
+    <Compile Remove="Platform/E2eM365CatalogHandler.cs" />
+    <Compile Remove="Platform/PlatformRegistration.E2eSeams.cs" />
+    <Compile Remove="Features/UpstreamDispatch/CopilotHttpClientSetup.E2eSeams.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.ML.Tokenizers" />

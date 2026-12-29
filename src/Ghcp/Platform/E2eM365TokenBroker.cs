@@ -1,12 +1,11 @@
-#if GHCP_E2E_SEAMS
 namespace Ghcp.Platform;
 
 /// <summary>
 /// ui-e2e only: a deterministic M365 token broker that stands in for the Windows chain so the
 /// published binary can be driven by the browser proof on any RID. The <c>winrt</c> instance always
 /// fails silent acquisition, so the chain falls back to the serving <c>msal</c> instance and the
-/// dashboard reports that backend without a reload. Compiled out of release builds (the
-/// `GhcpE2eSeams` MSBuild property defines <c>GHCP_E2E_SEAMS</c>).
+/// dashboard reports that backend without a reload. Absent from release builds: `Ghcp.csproj`
+/// drops this source unless `-p:GhcpE2eSeams=true` (or the configuration is `Debug`).
 /// </summary>
 internal sealed class E2eM365TokenBroker : IM365TokenBroker
 {
@@ -82,4 +81,3 @@ internal sealed class E2eM365TokenBroker : IM365TokenBroker
             tenant: "contoso.onmicrosoft.com",
             environment: account.Environment);
 }
-#endif

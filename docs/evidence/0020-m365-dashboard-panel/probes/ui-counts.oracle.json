@@ -1,7 +1,7 @@
 [
   {
     "suite": "ui/src/views/accounts-m365.test.ts",
-    "cases": 9
+    "cases": 14
   },
   {
     "suite": "ui/src/lib/m365-load.test.ts",

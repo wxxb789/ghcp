@@ -41,7 +41,7 @@ Implementation base: `origin/main` `b8adc37e` (2026-12-30). Reference: ghc-proxy
 
 | Suite | Cases | Composition |
 |---|---:|---|
-| `ui/src/views/accounts-m365.test.ts` | 9 | probe once, register, backend/install/models, endpoint save, custom endpoint error, hostname, sign-in, removal, unavailable onboarding |
+| `ui/src/views/accounts-m365.test.ts` | 14 | probe once, register, backend/install/models, endpoint save, custom endpoint error, hostname, sign-in, removal, unavailable onboarding, three backend A install states, dirty hostname through a re-probe, state re-read on accounts reload |
 | `ui/src/lib/m365-load.test.ts` | 5 | snapshot key, de-duplicated apply, resting status, once-per-page load and auto-probe, readiness and probe failure |
 | `ui/src/lib/m365-actions.test.ts` | 5 | endpoint options/account candidates, register body, endpoint save, custom endpoint error, sign-in preselection |
 | `ui/e2e/dashboard.spec.ts` | 7 | logical browser cases (each run by the dark and light projects) |

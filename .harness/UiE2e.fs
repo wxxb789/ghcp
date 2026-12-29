@@ -215,7 +215,7 @@ module UiE2e =
 
     let private publishProducts (root: string) : string * string =
         let artifacts =
-            Publish.publishProjectsWith [ "-p:GhcpE2eSeams=true" ] root (Host.hostRuntimeIdentifier ())
+            Publish.publishProjectsFor (Path.Combine(root, "artifacts", "ui-e2e", "publish")) [ "-p:GhcpE2eSeams=true" ] root (Host.hostRuntimeIdentifier ())
                 [ "src/Ghcp/Ghcp.csproj"; "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj" ]
 
         let find (project: string) =

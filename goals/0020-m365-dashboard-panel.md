@@ -94,13 +94,13 @@ sign-in is the only path that opens the Windows account picker (`POST /dashboard
   definitions, so the panel imports `DashboardM365Response`/`DashboardM365ProbeResponse`/`DashboardM365SignInResponse`
   from `@contract` and derives the broker-account type from the probe response. The 0016c/0017a consumer tests and the
   contract docs move to eleven; 0016c's frozen schema manifest keeps its own ten-schema record.
-- The **only** product change: `Ghcp.csproj` defines `GHCP_E2E_SEAMS` only when published with
-  `-p:GhcpE2eSeams=true`, `PlatformRegistration` then replaces the platform `IM365TokenBroker` chain with
+- The **only** product change: `Ghcp.csproj` keeps the seam sources out of compilation unless published with
+  `-p:GhcpE2eSeams=true` (or built in `Debug`, so the host scan owns and audits them; no preprocessor directive),
+  `PlatformRegistration` then replaces the platform `IM365TokenBroker` chain with
   `E2eM365TokenBroker` fakes (a `winrt` backend that reports unavailable so the chain serves `msal`, which lists two
   accounts, signs in and reports `installed` `msalruntime` 1.2.3) when `GHCP_E2E_M365_FAKE=1`, and
   `CopilotHttpClientSetup` adds `E2eM365CatalogHandler`, which answers the three built-in M365 gateway GETs with a
-  canonical catalog. Both types are inside `#if GHCP_E2E_SEAMS`; release builds compile them out, and every other
-  request passes through. `.harness/{DotNet,Publish}.fs` gain the property plumbing and `.harness/UiE2e.fs` publishes
+  canonical catalog. Release builds drop both types; every other request passes through. `.harness/{DotNet,Publish}.fs` gain the property plumbing and `.harness/UiE2e.fs` publishes
   the binary with the seam and starts it with the switch.
 
 ### D. Tests and browser proof
@@ -194,7 +194,7 @@ The base tree keeps the 0017a/0017b/0018 `ui`/`ui-e2e` files, shell views, contr
 
 Done when (implementation PR, after the last edit):
 
-1. `dotnet fsi build.fsx -- ui --check` is green: 29 Vitest suites (>= 293 cases, 19 new), svelte-check 0 warnings,
+1. `dotnet fsi build.fsx -- ui --check` is green: 29 Vitest suites (>= 298 cases, 24 new), svelte-check 0 warnings,
    js gzip under the 0017a soft limit (58120 of 58200) and css under its limit, `artifacts/ui` still 13 files;
    `dotnet fsi build.fsx -- ui && dotnet fsi build.fsx -- ui-contract --check` green with the eleventh schema and the
    regenerated client.
@@ -277,12 +277,13 @@ evidence and docs ~1.5 h.
   twelve-screenshot contract and the test-only seam note; view ownership moves to 0020.
 - **`docs/design/harness-and-ci.md`**: the `ui-e2e` row names seven cases, the M365 seam publish property and the
   seed switch; `TrxCountsDerived` maps `0020-m365-dashboard-panel`; the mutation path rule.
-- **`docs/design/security.md`**: the compiled-out `GHCP_E2E_SEAMS` seam and its single env switch, absent from release
+- **`docs/design/security.md`**: the compiled-out seam sources and their single env switch, absent from release
   builds; the panel never renders tokens (only expiry) and the endpoint warning.
 - **`docs/design/parity-matrix.md`**: unchanged; row `Accounts -> M365 panel` already names the 0020 slice and the
   `m365-dashboard-fields`/`m365-in-process` deltas describe the fields the panel renders.
-- **`docs/design/slice-map.md` / `.harness/slice-dependencies.txt`**: no new C# slice; the seam lives in
-  `src/Ghcp/Platform/` and the UI consumes the existing `DashboardM365` API.
+- **`docs/design/slice-map.md` / `.harness/slice-dependencies.txt`**: no new C# slice; `DashboardContractCatalog`
+  now names the existing `DashboardM365` types, so the allowlist gains one `DashboardContract -> DashboardM365` row.
+  The seam lives in `src/Ghcp/Platform/` and the UI consumes the existing `DashboardM365` API.
 - **`docs/design/aot-and-dependencies.md`**: no new runtime dependency; Playwright stays dev/CI-only.
 
 ## Section H pins (every existing file this implementation edits, and why)

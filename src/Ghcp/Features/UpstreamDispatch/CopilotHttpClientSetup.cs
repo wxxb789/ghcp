@@ -3,7 +3,7 @@ using Ghcp.Platform;
 
 namespace Ghcp.Features.UpstreamDispatch;
 
-public static class CopilotHttpClientSetup
+public static partial class CopilotHttpClientSetup
 {
     public const string ClientName = "copilot";
 
@@ -87,12 +87,8 @@ public static class CopilotHttpClientSetup
         AddCopilotClient(services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
         Add(services, NuGetClientName, client => client.Timeout = TimeSpan.FromSeconds(120),
             primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
-#if GHCP_E2E_SEAMS
-        // ui-e2e only, compiled out of release builds: answer M365 gateway GETs with a canonical
-        // catalog so registering the target through the dashboard stays hermetic.
-        services.AddHttpClient(ClientName).AddHttpMessageHandler(provider =>
-            new E2eM365CatalogHandler(provider.GetRequiredService<IPlatformEnvironment>()));
-#endif
+        // ui-e2e only: the implementation file compiles only for -p:GhcpE2eSeams=true.
+        AddE2eSeams(services);
         services.AddSingleton<MsalRuntimeHttpClient>(provider =>
         {
             var factory = provider.GetRequiredService<IHttpClientFactory>();
@@ -125,6 +121,12 @@ public static class CopilotHttpClientSetup
                 return primary;
             })
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
+
+    /// <summary>
+    /// ui-e2e only: implemented by `CopilotHttpClientSetup.E2eSeams.cs`, which the project compiles
+    /// only for `-p:GhcpE2eSeams=true`; a release build removes the call and its arguments.
+    /// </summary>
+    static partial void AddE2eSeams(IServiceCollection services);
 
     private static void DisableAutomaticRedirects(HttpMessageHandler handler)
     {

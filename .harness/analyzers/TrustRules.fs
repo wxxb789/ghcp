@@ -18,6 +18,11 @@ module TrustRules =
 
     [<Literal>]
     let private HttpClientSetupPath = "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs"
+    /// Goal 0020: the ui-e2e M365 seam is a partial aspect of the setup type and registers its own
+    /// handler; the primary file above stays required by the allowlist.
+    let private HandlerFactoryPaths =
+        set [ HttpClientSetupPath
+              "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.E2eSeams.cs" ]
 
     [<Literal>]
     let private TrustDecisionTestsPath = "tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs"
@@ -461,7 +466,7 @@ module TrustRules =
     let private checkOperations (source: ScanSource) (snapshot: HashSet<TextSpan> option) report =
         let isSource = source.File.Area = "src"
         let path = source.File.RelativePath
-        let handlerAllowed = not isSource || path = HttpClientSetupPath
+        let handlerAllowed = not isSource || HandlerFactoryPaths.Contains path
         let mutable hasHandlerFactory = false
 
         let snapshotAllows (operation: IOperation) =
