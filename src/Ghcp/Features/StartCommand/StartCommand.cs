@@ -157,6 +157,11 @@ public static partial class StartCommand
             Description = "Explicit M365 broker account selector (username or home account ID).",
         };
 
+        var runtimeStats = new Option<bool>("--runtime-stats")
+        {
+            Description = "Expose the loopback-only GET /_ghcp/runtime-stats benchmark snapshot endpoint.",
+        };
+
         var command = new Command("start", "Start the local proxy.");
         command.Options.Add(host);
         command.Options.Add(port);
@@ -182,6 +187,7 @@ public static partial class StartCommand
         command.Options.Add(gheDomain);
         command.Options.Add(upstream);
         command.Options.Add(mscAuthAccount);
+        command.Options.Add(runtimeStats);
 
         command.SetAction((parseResult, cancellationToken) => RunAsync(
             new StartCommandOptions(
@@ -211,6 +217,7 @@ public static partial class StartCommand
                 GheDomain = parseResult.GetValue(gheDomain),
                 Upstream = parseResult.GetValue(upstream),
                 MscAuthAccount = parseResult.GetValue(mscAuthAccount),
+                RuntimeStats = parseResult.GetValue(runtimeStats),
             },
             environment,
             timeProvider ?? TimeProvider.System,
@@ -518,6 +525,7 @@ public static partial class StartCommand
             Wait = options.Wait.Value,
             Manual = options.Manual.Value,
             DumpFailedPayloads = options.DumpFailedPayloads.Value,
+            RuntimeStats = requested.RuntimeStats,
             UseFunctionApplyPatch = options.File.EffectiveUseFunctionApplyPatch,
             ResponsesChatCompletionsFallback = options.File.EffectiveResponsesChatCompletionsFallback,
             ResponsesOfficialEmulator = options.File.EffectiveResponsesOfficialEmulator,

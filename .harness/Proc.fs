@@ -245,6 +245,15 @@ module Proc =
     let startBackgroundLogged root name environment executable arguments =
         startBackgroundObserved root name environment executable arguments false (fun _ _ -> ())
 
+    /// Restricts a running child to a processor mask. Windows and Linux only; returns false when the
+    /// platform or the process rejects the mask.
+    let setAffinity (child: ChildProcess) (mask: nativeint) : bool =
+        try
+            child.Process.ProcessorAffinity <- mask
+            true
+        with _ ->
+            false
+
     let stopChild (child: ChildProcess) : unit =
         try
             if not child.Process.HasExited then
@@ -284,24 +293,43 @@ module Proc =
             with
             | :? OperationCanceledException -> proc.HasExited
 
+    /// Waits for a background child and returns its exit code, or -1 on timeout.
+    let waitForExitCode (child: ChildProcess) (timeout: TimeSpan) : int =
+        let exited = waitForExitResponsive child.Process (Some timeout)
+        if exited then
+            try
+                child.Process.ExitCode
+            with _ ->
+                -1
+        else
+            -1
+
     let private drainCaptured (task: Task<string * bool>) : string * bool =
         if task.IsCompletedSuccessfully then
             task.GetAwaiter().GetResult()
         else
             "", false
 
-    let tryRunCaptureBounded
+    let private runBoundedCore
         (maxCaptureBytes: int)
         (workingDirectory: string)
         (environment: (string * string option) list)
         (timeout: TimeSpan option)
         (executable: string)
         (arguments: string list)
+        (affinity: nativeint option)
         : ProcessResult =
         let info = startInfo executable arguments workingDirectory true environment
         use proc = new Process()
         proc.StartInfo <- info
         if not (proc.Start()) then failwithf "failed to start %s" executable
+        match affinity with
+        | Some mask ->
+            try
+                proc.ProcessorAffinity <- mask
+            with _ ->
+                ()
+        | None -> ()
         let stdoutTask = readBoundedStreamAsync maxCaptureBytes proc.StandardOutput.BaseStream
         let stderrTask = readBoundedStreamAsync maxCaptureBytes proc.StandardError.BaseStream
         let exitedInTime = waitForExitResponsive proc timeout
@@ -388,6 +416,34 @@ module Proc =
         let stderr, errTrunc = drainCaptured stderrTask
         let exitCode = if exitedInTime then proc.ExitCode else -1
         ProcCapture.create exitCode stdout stderr (not exitedInTime) (outTrunc || errTrunc)
+
+    let tryRunCaptureBounded
+        (maxCaptureBytes: int)
+        (workingDirectory: string)
+        (environment: (string * string option) list)
+        (timeout: TimeSpan option)
+        (executable: string)
+        (arguments: string list)
+        : ProcessResult =
+        runBoundedCore maxCaptureBytes workingDirectory environment timeout executable arguments None
+
+    /// Runs a captured child pinned to a processor mask (Windows and Linux).
+    let runCaptureWithAffinity
+        (workingDirectory: string)
+        (environment: (string * string option) list)
+        (timeout: TimeSpan option)
+        (executable: string)
+        (arguments: string list)
+        (mask: nativeint)
+        : ProcessResult =
+        let result =
+            runBoundedCore MaxCaptureBytes workingDirectory environment timeout executable arguments (Some mask)
+
+        if result.TimedOut then
+            let secs = timeout |> Option.map (fun t -> t.TotalSeconds) |> Option.defaultValue 0.0
+            failwithf "%s timed out after %.1f seconds" executable secs
+        else
+            result
 
     let runCaptureBounded
         (maxCaptureBytes: int)

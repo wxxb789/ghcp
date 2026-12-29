@@ -145,6 +145,43 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
         }
     }
 
+    /// <summary>
+    /// Read-only availability for <c>debug</c>/<c>m365 status</c>: derived from the on-disk image
+    /// verification, so reporting it never loads the native runtime or calls <c>Startup</c>.
+    /// </summary>
+    public ValueTask<M365BackendAvailability> InspectAvailabilityAsync(CancellationToken cancellationToken)
+    {
+        if (abandonment.Disabled)
+        {
+            return ValueTask.FromResult(new M365BackendAvailability(
+                M365AvailabilityKind.Unavailable, "MSALRuntime abandoned operation limit reached; restart ghcp"));
+        }
+
+        lock (lifetimeSync)
+        {
+            if (startupFailure is { } failed)
+            {
+                return ValueTask.FromResult(new M365BackendAvailability(
+                    M365AvailabilityKind.Unavailable, failed.Cause, failed.Code));
+            }
+        }
+
+        M365BackendInstallState install = provisioner.VerifyInstalled(cancellationToken);
+        return ValueTask.FromResult(install.Kind switch
+        {
+            M365InstallKind.Installed when install.Verified is true => new M365BackendAvailability(M365AvailabilityKind.Ready),
+            M365InstallKind.Installed => new M365BackendAvailability(
+                M365AvailabilityKind.Installable,
+                install.Cause ?? "installed MSALRuntime failed verification; reinstall"),
+            M365InstallKind.Installing => new M365BackendAvailability(
+                M365AvailabilityKind.Installable, "installation in progress"),
+            M365InstallKind.NotInstalled => new M365BackendAvailability(
+                M365AvailabilityKind.Installable, "native library is not installed"),
+            _ => new M365BackendAvailability(
+                M365AvailabilityKind.Unavailable, install.Cause ?? "MSALRuntime is not available on this platform"),
+        });
+    }
+
     public M365BackendInstallState GetInstallState() => provisioner.GetInstallState();
 
     public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(

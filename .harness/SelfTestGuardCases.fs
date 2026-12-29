@@ -45,6 +45,8 @@ module SelfTestGuardCases =
           "workflow-guard", "fail-testingplatform-telemetry", "WF.telemetry-env"
           "workflow-guard", "fail-shallow-guards", "WF.guards-full-history"
           "workflow-guard", "fail-no-evidence-base", "WF.guards-full-history"
+          "workflow-guard", "fail-artifact-name-attempt", "WF.artifact-rerun"
+          "workflow-guard", "fail-capture-attempt", "WF.capture-run"
           "egress-guard", "fail-detector-missing", "EGRESS.detector-missing"
           "evidence-guard", "fail-log-missing", "MUT.log-missing"
           "evidence-guard", "fail-log-name", "MUT.log-name"

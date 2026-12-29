@@ -61,7 +61,7 @@ public static partial class MockEndpointMap
         if (IsStreaming(requestBody, out bool s6Model))
         {
             // The translated-cell fixture model streams the reasoning-carrier scenario.
-            await WriteSseAsync(context, scenarios.Require(s6Model ? "S6" : "S7").Response, options, gate);
+            await WriteSseAsync(context, scenarios.Require(s6Model ? "S6" : "S7").Response, options, gate, s6Model ? "S6" : "S7");
         }
         else
         {

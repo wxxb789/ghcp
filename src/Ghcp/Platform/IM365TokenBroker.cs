@@ -18,6 +18,13 @@ public interface IM365TokenBroker
         ValueTask.FromResult(GetInstallState());
 
     ValueTask<M365BackendAvailability> GetAvailabilityAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Load-free availability for diagnostics: the default is the regular probe; a backend that owns a
+    /// native runtime reports from its on-disk state instead, so a status read never loads or starts it.
+    /// </summary>
+    ValueTask<M365BackendAvailability> InspectAvailabilityAsync(CancellationToken cancellationToken) =>
+        GetAvailabilityAsync(cancellationToken);
     ValueTask<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> ListAccountsAsync(CancellationToken cancellationToken);
     ValueTask<M365BrokerResult<M365BrokerToken>> AcquireSilentAsync(string homeAccountId, CancellationToken cancellationToken);
     ValueTask<M365BrokerResult<M365BrokerToken>> SignInAsync(

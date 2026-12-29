@@ -287,7 +287,7 @@ module SelfTest =
               let rendered = BenchReport.render rows.Value
               rendered = BenchReport.render rows.Value && rendered.Contains("bench/results/", StringComparison.Ordinal),
               sprintf "%d rows, %d chars" rows.Value.Length rendered.Length)
-          "bench.load-result-file", oversizedResult ]
+          "bench.load-result-file", oversizedResult ] @ SelfTestBench.extraCases root
 
     /// Each canned report must be rejected: missing, self-check failed, a violation, a pending connect,
     /// and two reports for one process.

@@ -128,13 +128,11 @@ public static class DebugCommandHandler
         using M365BrokerCredential.M365BrokerCredential credential = M365BrokerCredential.M365BrokerCredential.Create(
             services, options, notice: null, stopping: cancellationToken);
         IReadOnlyList<M365BackendStatus> statuses = await credential.StatusAsync(cancellationToken);
-        IReadOnlyList<M365BackendInstallState> installs = await credential.VerifyInstalledAsync(cancellationToken);
 
         var backends = new List<DebugInfo.M365Backend>(statuses.Count);
-        for (int index = 0; index < statuses.Count; index++)
+        foreach (M365BackendStatus status in statuses)
         {
-            M365BackendStatus status = statuses[index];
-            M365BackendInstallState install = index < installs.Count ? installs[index] : status.InstallState;
+            M365BackendInstallState install = status.InstallState;
             backends.Add(new DebugInfo.M365Backend(
                 status.Backend,
                 Availability(status.Availability),

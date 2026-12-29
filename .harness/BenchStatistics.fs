@@ -269,8 +269,134 @@ module BenchStatistics =
 
     let ratio (baseline: float) (value: float) : float = baseline / value
 
+    [<Literal>]
+    let MinimumRequests = 20
+
+    let private finite (value: float) : bool =
+        not (Double.IsNaN value) && not (Double.IsInfinity value)
+
+    /// True when the ghcp overhead CI upper bound is below the resolution floor.
+    let floorLimited (ghcpOverheadUpper: float) (floor: float) : bool =
+        floor > 0.0 && finite ghcpOverheadUpper && ghcpOverheadUpper < floor
+
+    /// Lower-bound ratio when ghcp overhead is floor-limited: other overhead / floor.
+    let floorLimitedRatio (otherOverhead: float) (floor: float) : float =
+        if floor > 0.0 && finite otherOverhead then otherOverhead / floor else nan
+
+    /// The 100x target is met only when the ratio CI lower bound reaches it.
+    let meetsTarget (lowerBound: float) : bool = finite lowerBound && lowerBound >= 100.0
+
     let perHundredThousand (count: int) (requests: int) : float =
         if requests <= 0 then
             invalidArg (nameof requests) "requests must be positive"
 
         float count * 100000.0 / float requests
+
+    /// 95% bootstrap CI of `(Q(other) - Q(direct)) / (Q(baseline) - Q(direct))`, stratified by
+    /// repetition. Used for the M1-M2 ratio target (baseline = ghcp, other = ghc-proxy runtime).
+    let ratioIntervals
+        (quantiles: float[])
+        (resamples: int)
+        (seed: int)
+        (direct: float[][])
+        (baseline: float[][])
+        (other: float[][])
+        : Interval[] =
+        if resamples <= 0 then
+            invalidArg (nameof resamples) "resamples must be positive"
+
+        if quantiles.Length = 0 then
+            invalidArg (nameof quantiles) "at least one quantile is required"
+
+        if direct.Length = 0 || baseline.Length <> direct.Length || other.Length <> direct.Length then
+            invalidArg (nameof other) "all targets need the same number of repetitions"
+
+        for index in 0 .. direct.Length - 1 do
+            if direct[index].Length = 0 || baseline[index].Length = 0 || other[index].Length = 0 then
+                invalidArg (nameof other) (sprintf "repetition %d has no samples" index)
+
+        let directPool = buildPool direct
+        let baselinePool = buildPool baseline
+        let otherPool = buildPool other
+
+        let directRanks, directSlots = planRanks quantiles directPool.Sorted.Length
+        let baselineRanks, baselineSlots = planRanks quantiles baselinePool.Sorted.Length
+        let otherRanks, otherSlots = planRanks quantiles otherPool.Sorted.Length
+
+        let estimates = quantiles |> Array.map (fun _ -> Array.zeroCreate<float> resamples)
+        let chunkCount = Math.Min(resamples, Math.Max(1, Environment.ProcessorCount))
+
+        let seedFor (resample: int) (target: uint32) : uint32 =
+            let mixed = uint32 (resample + 1) * 2654435761u + uint32 (int seed) * 40503u + target
+            if mixed = 0u then 0x9E3779B9u else mixed
+
+        let worker (chunk: int) : unit =
+            let directCounts = ArrayPool<int>.Shared.Rent directPool.Sorted.Length
+            let baselineCounts = ArrayPool<int>.Shared.Rent baselinePool.Sorted.Length
+            let otherCounts = ArrayPool<int>.Shared.Rent otherPool.Sorted.Length
+            let directValues = Array.zeroCreate<float> directRanks.Length
+            let baselineValues = Array.zeroCreate<float> baselineRanks.Length
+            let otherValues = Array.zeroCreate<float> otherRanks.Length
+
+            try
+                let mutable resample = chunk
+
+                while resample < resamples do
+                    Array.Clear(directCounts, 0, directPool.Sorted.Length)
+                    Array.Clear(baselineCounts, 0, baselinePool.Sorted.Length)
+                    Array.Clear(otherCounts, 0, otherPool.Sorted.Length)
+
+                    drawCounts directPool directCounts (seedFor resample 1u) |> ignore
+                    drawCounts baselinePool baselineCounts (seedFor resample 2u) |> ignore
+                    drawCounts otherPool otherCounts (seedFor resample 3u) |> ignore
+
+                    orderStatistics directPool.Sorted directCounts directRanks directValues
+                    orderStatistics baselinePool.Sorted baselineCounts baselineRanks baselineValues
+                    orderStatistics otherPool.Sorted otherCounts otherRanks otherValues
+
+                    for index in 0 .. quantiles.Length - 1 do
+                        let directRankL, directRankU, directFraction = directSlots[index]
+                        let baselineRankL, baselineRankU, baselineFraction = baselineSlots[index]
+                        let otherRankL, otherRankU, otherFraction = otherSlots[index]
+
+                        let directValue = interpolate directValues directRankL directRankU directFraction
+                        let baselineValue = interpolate baselineValues baselineRankL baselineRankU baselineFraction
+                        let otherValue = interpolate otherValues otherRankL otherRankU otherFraction
+                        let denominator = baselineValue - directValue
+
+                        estimates[index][resample] <-
+                            if denominator <= 0.0 then nan else (otherValue - directValue) / denominator
+
+                    resample <- resample + chunkCount
+            finally
+                ArrayPool<int>.Shared.Return directCounts
+                ArrayPool<int>.Shared.Return baselineCounts
+                ArrayPool<int>.Shared.Return otherCounts
+
+        if chunkCount = 1 then
+            worker 0
+        else
+            Parallel.For(0, chunkCount, fun chunk -> worker chunk) |> ignore
+
+        quantiles
+        |> Array.mapi (fun index quantile ->
+            let finite =
+                estimates[index]
+                |> Array.filter (fun value -> not (Double.IsNaN value) && not (Double.IsInfinity value))
+                |> Array.sort
+
+            let estimateDirect = quantileSorted quantile directPool.Sorted
+            let estimateBaseline = quantileSorted quantile baselinePool.Sorted - estimateDirect
+            let estimateOther = quantileSorted quantile otherPool.Sorted - estimateDirect
+
+            let point =
+                if estimateBaseline <= 0.0 then nan else estimateOther / estimateBaseline
+
+            if finite.Length = 0 then
+                { Estimate = point
+                  Lower = nan
+                  Upper = nan }
+            else
+                { Estimate = point
+                  Lower = quantileSorted 0.025 finite
+                  Upper = quantileSorted 0.975 finite })

@@ -286,6 +286,7 @@ public sealed class M365BrokerChainTests
         SynchronizationContext? previous = SynchronizationContext.Current;
         var deferred = new DeferredContinuations();
         Task<M365BrokerResult<M365BrokerToken>> pending;
+        bool woke;
         try
         {
             SynchronizationContext.SetSynchronizationContext(deferred);
@@ -296,8 +297,15 @@ public sealed class M365BrokerChainTests
 
             // The acquire call records its own cancellation inside itself, then the cap fires while the
             // chain's continuation is still pending: the only window a cap could be seen first.
+            // Drain every cleanup continuation queued before the result: once nothing else is running,
+            // the next post is this call's caller wake-up, which the gate publishes only after
+            // TryCompleteBackend, so the cap cannot overtake a backend result that already settled.
+            while (deferred.PumpPending())
+            {
+            }
+
             release.Set();
-            deferred.WaitForPost();
+            woke = deferred.WaitForPost();
             time.Advance(timeouts.Pass);
         }
         finally
@@ -309,6 +317,8 @@ public sealed class M365BrokerChainTests
         M365BrokerResult<M365BrokerToken> result = await pending.WaitAsync(ct);
 
         // The backend returned its own cancellation before the cap fired, whatever the continuation observed.
+        await Assert.That(woke).IsTrue()
+            .Because("the caller wake-up must be posted only after the backend result settled the gate");
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Cancelled);
     }
 

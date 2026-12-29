@@ -63,6 +63,10 @@ public sealed partial class FailedPayloadDump
             await PruneAsync(directory, cancellationToken);
             LogDumped(_logger, Path.GetFileName(path));
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The client went away: there is nothing to report and the request is already failing.
+        }
         catch (Exception exception)
         {
             // A dump never reaches the client and never fails the request. The type name is bounded and
@@ -86,6 +90,10 @@ public sealed partial class FailedPayloadDump
             {
                 await _store.DeleteIfExistsAsync(Path.Combine(directory, name), cancellationToken);
             }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Cancellation during best-effort pruning is not a dump failure.
         }
         catch (Exception exception)
         {
