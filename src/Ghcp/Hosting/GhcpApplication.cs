@@ -32,6 +32,7 @@ using Ghcp.Features.RequestCorrelation;
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.Responses;
 using Ghcp.Features.ResponsesResources;
+using Ghcp.Features.RuntimeStats;
 using Ghcp.Features.SystemOne;
 using Ghcp.Features.TokenStatus;
 using Ghcp.Features.UpstreamAdmission;
@@ -258,6 +259,7 @@ public static class GhcpApplication
             sp.GetRequiredService<CopilotUsageClient>(),
             sp.GetRequiredService<RequestActivityAccessor>()));
         builder.Services.AddSingleton(sp => new HealthHandler(sp.GetRequiredService<AccountRuntimeAccessor>()));
+        builder.Services.AddSingleton<RuntimeStatsHandler>();
         builder.Services.AddSingleton(sp => new CopilotBearerSource(
             options.GitHubApiBaseUrl,
             options.GitHubToken,
@@ -465,6 +467,11 @@ public static class GhcpApplication
                 await UnknownRouteEndpoint.WriteNotFoundAsync(context, rawPath);
             }
         });
+        if (options.RuntimeStats)
+        {
+            RuntimeStatsEndpoint.Map(app);
+        }
+
         GhcpEndpointMap.Map(app);
         return app;
     }

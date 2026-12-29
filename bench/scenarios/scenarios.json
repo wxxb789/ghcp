@@ -26,8 +26,7 @@
       "upstream_wire": "copilot-messages",
       "mode": "non-stream",
       "request": "s3/request.json",
-      "response": "s3/response.json",
-      "stage": "pre-parity"
+      "response": "s3/response.json"
     },
     {
       "id": "S4",
@@ -36,8 +35,7 @@
       "upstream_wire": "copilot-messages",
       "mode": "stream",
       "request": "s4/request.json",
-      "response": "s4/response.sse",
-      "stage": "pre-parity"
+      "response": "s4/response.sse"
     },
     {
       "id": "S5",
@@ -46,8 +44,7 @@
       "upstream_wire": "copilot-chat",
       "mode": "stream",
       "request": "s5/request.json",
-      "response": "s5/response.sse",
-      "stage": "pre-parity"
+      "response": "s5/response.sse"
     },
     {
       "id": "S6",
@@ -56,8 +53,7 @@
       "upstream_wire": "copilot-responses",
       "mode": "stream",
       "request": "s6/request.json",
-      "response": "s6/response.sse",
-      "stage": "pre-parity"
+      "response": "s6/response.sse"
     },
     {
       "id": "S7",
@@ -66,8 +62,7 @@
       "upstream_wire": "copilot-responses",
       "mode": "stream",
       "request": "s7/request.json",
-      "response": "s7/response.sse",
-      "stage": "pre-parity"
+      "response": "s7/response.sse"
     }
   ]
 }

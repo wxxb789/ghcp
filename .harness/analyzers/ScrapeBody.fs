@@ -14,7 +14,8 @@ module ScrapeBody =
 
     // `gh` runs the artifact listing of Goal 0007b's capture run; `claude` is the pinned CLI the capture driver
     // launches headless inside the sandbox.
-    let private executables = set [ "dotnet"; "git"; "gitleaks"; "ast-grep"; "ghcp"; "ghcp.exe"; "Ghcp.CodecTests"; "Ghcp.CodecTests.exe"; "gh"; "claude" ]
+    // `npm` installs the pinned benchmark baseline; `node` and `bun` run ghc-proxy (Goal 0022).
+    let private executables = set [ "dotnet"; "git"; "gitleaks"; "ast-grep"; "ghcp"; "ghcp.exe"; "Ghcp.CodecTests"; "Ghcp.CodecTests.exe"; "gh"; "claude"; "npm"; "node"; "bun" ]
 
     let private gitForwarders =
         Map.ofList [ "Repo.gitLines", ".harness/Repo.fs"
@@ -177,6 +178,7 @@ module ScrapeBody =
         Map.ofList [
             "ProcCapture.create",
                 set [ ".harness/Proc.fs:Ghcp.Harness.Proc.tryRunCaptureBounded"
+                      ".harness/Proc.fs:Ghcp.Harness.Proc.runBoundedCore"
                       ".harness/Proc.fs:Ghcp.Harness.Proc.tryRunCaptureBoundedWithStdin"
                       ".harness/DotNet.fs:Ghcp.Harness.DotNet.rejected"
                       ".harness/RestoreSdkWorker.fs:Ghcp.Harness.RestoreSdkWorker.run"

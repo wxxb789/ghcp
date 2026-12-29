@@ -3,12 +3,43 @@ namespace Ghcp.Harness
 module Cli =
 
     open System
+    open System.Globalization
     open System.IO
+    open System.Text
 
     /// A comma-separated option list, trimmed with empty entries dropped.
     let splitList (text: string) : string list =
         text.Split([| ',' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
         |> Array.toList
+
+    /// Comma-separated option list for the benchmark commands, trimmed with empty entries dropped.
+    let private splitCommaItems (text: string) : string list =
+        let items = ResizeArray<string>()
+        let builder = StringBuilder()
+        let mutable pendingSpaces = 0
+        let push () =
+            let value = builder.ToString()
+            if value.Length > 0 then
+                items.Add value
+            builder.Clear() |> ignore
+            pendingSpaces <- 0
+        use reader = new StringReader(text)
+        let mutable code = reader.Read()
+        while code >= 0 do
+            let character = char code
+            if character = ',' then
+                push ()
+            elif character = ' ' || character = '\t' || character = '\r' then
+                if builder.Length > 0 then
+                    pendingSpaces <- pendingSpaces + 1
+            else
+                while pendingSpaces > 0 do
+                    builder.Append(' ') |> ignore
+                    pendingSpaces <- pendingSpaces - 1
+                builder.Append(character) |> ignore
+            code <- reader.Read()
+        push ()
+        [ for item in items -> item ]
 
     type Command =
         | BuildCommand of configuration: string
@@ -44,9 +75,13 @@ module Cli =
         | ScrapeBaselineCommand
         | ScanParityCommand of oldPath: string * newPath: string * reconciliation: string option * oldRoot: string option * json: string option
         | BenchMacroCommand of options: BenchMacro.BenchMacroOptions
+        | BenchBaselineSetupCommand
+        | BenchEquivalenceCommand of scenario: string option * json: string option * skipPublish: bool
+        | BenchColdStartCommand of options: BenchColdStart.ColdStartOptions
+        | BenchSizeCommand of options: BenchSize.SizeOptions
         | BenchCompareCommand of before: string * after: string
         | BenchReportCommand of input: string option
-        | BenchMicroCommand of filter: string option * job: string option
+        | BenchMicroCommand of filter: string option * job: string option * aot: bool
 
     /// Folds `--flag [value]` arguments into a map keyed by each option's canonical (first) name.
     let private parseOptions
@@ -87,6 +122,27 @@ module Cli =
         match Int32.TryParse text with
         | true, parsed when parsed >= 0 -> Ok parsed
         | _ -> Error(sprintf "invalid %s: %s" name text)
+
+    let private parseFloat (name: string) (allowed: float -> bool) (text: string) : Result<float, string> =
+        let mutable parsed = 0.0
+        let provider: IFormatProvider = CultureInfo.InvariantCulture
+        if Double.TryParse(text, NumberStyles.Float, provider, &parsed) && allowed parsed then
+            Ok parsed
+        else
+            Error(sprintf "invalid %s: %s" name text)
+
+    let private parsePositiveList (name: string) (text: string) : Result<int list, string> =
+        let rec loop (accepted: int list) (items: string list) =
+            match items with
+            | [] -> Ok(List.rev accepted)
+            | head :: tail ->
+                let mutable value = 0
+                if Int32.TryParse(head, &value) && value > 0 then
+                    loop (value :: accepted) tail
+                else
+                    Error(sprintf "invalid %s: %s" name text)
+        let items = splitCommaItems text
+        if items.IsEmpty then Error(sprintf "invalid %s: %s" name text) else loop [] items
 
     let private number
         (parse: string -> string -> Result<int, string>)
@@ -220,56 +276,171 @@ module Cli =
             [ [ "--scenario" ], true
               [ "--target" ], true
               [ "--concurrency" ], true
-              [ "--requests" ], true
-              [ "--warmup" ], true
+              [ "--duration" ], true
+              [ "--warmup-seconds" ], true
               [ "--repetitions" ], true
+              [ "--inter-event" ], true
+              [ "--stamp-events" ], false
+              [ "--runtime-stats" ], false
+              [ "--trace-gc" ], false
+              [ "--steady-seconds" ], true
+              [ "--proxy-cores" ], true
+              [ "--queue-concurrency" ], true
+              [ "--sweep" ], false
+              [ "--label" ], true
               [ "--no-publish" ], false ]
 
         match parseOptions specs arguments with
         | Error message -> Error message
         | Ok values ->
-            match
-                number parsePositive "--concurrency" 1 values,
-                number parsePositive "--requests" 10000 values,
-                number parseNonNegative "--warmup" 1000 values,
-                number parsePositive "--repetitions" 3 values
-            with
-            | Ok concurrency, Ok requests, Ok warmup, Ok repetitions ->
-                let targets =
-                    match find "--target" values with
-                    | None -> [ "ghcp"; "direct" ]
-                    | Some text ->
-                        text.Split(',')
-                        |> Array.map (fun item -> item.Trim())
-                        |> Array.filter (fun item -> item <> "")
-                        |> Array.toList
-
+            let scenarios =
+                match find "--scenario" values with
+                | None -> Ok [ "S1" ]
+                | Some text ->
+                    if text = "all" then Ok [ "all" ]
+                    else
+                        let items = splitCommaItems text
+                        if items.IsEmpty then Error "invalid --scenario: empty list" else Ok items
+            let targets =
+                match find "--target" values with
+                | None -> Ok [ "ghcp"; "direct" ]
+                | Some text ->
+                    if text = "all" then Ok [ "all" ]
+                    else
+                        let items = splitCommaItems text
+                        if items.IsEmpty then Error "invalid --target: empty list" else Ok items
+            let concurrency =
+                if flag "--sweep" values then
+                    Ok [ 1; 2; 4; 8; 16; 32; 64; 128; 256; 512 ]
+                else
+                    match find "--concurrency" values with
+                    | None -> Ok [ 1; 32 ]
+                    | Some text -> parsePositiveList "--concurrency" text
+            let duration =
+                match find "--duration" values with
+                | None -> Ok 30.0
+                | Some text -> parseFloat "--duration" (fun value -> value > 0.0) text
+            let warmup =
+                match find "--warmup-seconds" values with
+                | None -> Ok 10.0
+                | Some text -> parseFloat "--warmup-seconds" (fun value -> value >= 0.0) text
+            let repetitions =
+                match find "--repetitions" values with
+                | None -> Ok 5
+                | Some text -> parsePositive "--repetitions" text
+            let interEvent =
+                match find "--inter-event" values with
+                | None -> Ok 0
+                | Some text -> parseNonNegative "--inter-event" text
+            let steady =
+                match find "--steady-seconds" values with
+                | None -> Ok 0
+                | Some text -> parseNonNegative "--steady-seconds" text
+            let proxyCores =
+                match find "--proxy-cores" values with
+                | None -> Ok 2
+                | Some text -> parseNonNegative "--proxy-cores" text
+            let queue =
+                match find "--queue-concurrency" values with
+                | None -> Ok None
+                | Some text -> parsePositive "--queue-concurrency" text |> Result.map Some
+            let label =
+                match find "--label" values with
+                | None -> Ok None
+                | Some text when String.IsNullOrWhiteSpace text -> Error "--label must be nonblank"
+                | Some text -> Ok(Some text)
+            match scenarios, targets, concurrency, duration, warmup, repetitions, interEvent, steady, proxyCores, queue, label with
+            | Ok scenarioValues, Ok targetValues, Ok concurrencyValues, Ok durationValue, Ok warmupValue, Ok repetitionsValue, Ok interEventValue, Ok steadyValue, Ok proxyCoresValue, Ok queueValue, Ok labelValue ->
                 Ok(
                     BenchMacroCommand
-                        { Scenario = Option.defaultValue "S1" (find "--scenario" values)
-                          Targets = targets
-                          Concurrency = concurrency
-                          Requests = requests
-                          Warmup = warmup
-                          Repetitions = repetitions
-                          SkipPublish = flag "--no-publish" values }
+                        { Scenarios = scenarioValues
+                          Targets = targetValues
+                          Concurrency = concurrencyValues
+                          DurationSeconds = durationValue
+                          WarmupSeconds = warmupValue
+                          Repetitions = repetitionsValue
+                          InterEventMs = interEventValue
+                          StampEvents = flag "--stamp-events" values
+                          RuntimeStats = flag "--runtime-stats" values
+                          TraceGc = flag "--trace-gc" values
+                          SteadySeconds = steadyValue
+                          ProxyCores = proxyCoresValue
+                          QueueConcurrency = queueValue
+                          SkipPublish = flag "--no-publish" values
+                          Label = labelValue }
                 )
-            | Error message, _, _, _ -> Error message
-            | _, Error message, _, _ -> Error message
-            | _, _, Error message, _ -> Error message
-            | _, _, _, Error message -> Error message
+            | Error message, _, _, _, _, _, _, _, _, _, _
+            | _, Error message, _, _, _, _, _, _, _, _, _
+            | _, _, Error message, _, _, _, _, _, _, _, _
+            | _, _, _, Error message, _, _, _, _, _, _, _
+            | _, _, _, _, Error message, _, _, _, _, _, _
+            | _, _, _, _, _, Error message, _, _, _, _, _
+            | _, _, _, _, _, _, Error message, _, _, _, _
+            | _, _, _, _, _, _, _, Error message, _, _, _
+            | _, _, _, _, _, _, _, _, Error message, _, _
+            | _, _, _, _, _, _, _, _, _, Error message, _
+            | _, _, _, _, _, _, _, _, _, _, Error message -> Error message
+
+    let private parseBenchColdStart (arguments: string list) : Result<Command, string> =
+        let specs =
+            [ [ "--target" ], true
+              [ "--runs" ], true
+              [ "--timeout" ], true
+              [ "--no-publish" ], false ]
+        match parseOptions specs arguments with
+        | Error message -> Error message
+        | Ok values ->
+            let targets =
+                match find "--target" values with
+                | None -> Ok [ "all" ]
+                | Some text ->
+                    if text = "all" then Ok [ "all" ]
+                    else
+                        let items = splitCommaItems text
+                        if items.IsEmpty then Error "invalid --target: empty list" else Ok items
+            let runs =
+                match find "--runs" values with
+                | None -> Ok 20
+                | Some text -> parsePositive "--runs" text
+            let timeout =
+                match find "--timeout" values with
+                | None -> Ok 30
+                | Some text -> parsePositive "--timeout" text
+            match targets, runs, timeout with
+            | Ok targetValues, Ok runValues, Ok timeoutValue ->
+                Ok(
+                    BenchColdStartCommand
+                        { Targets = targetValues
+                          Runs = runValues
+                          SkipPublish = flag "--no-publish" values
+                          TimeoutSeconds = timeoutValue }
+                )
+            | Error message, _, _
+            | _, Error message, _
+            | _, _, Error message -> Error message
 
     let private parseBench (arguments: string list) : Result<Command, string> =
         match arguments with
+        | "baseline-setup" :: [] -> Ok BenchBaselineSetupCommand
+        | "equivalence" :: tail ->
+            match parseOptions [ [ "--scenario" ], true; [ "--json" ], true; [ "--no-publish" ], false ] tail with
+            | Error message -> Error message
+            | Ok values ->
+                Ok(BenchEquivalenceCommand(find "--scenario" values, find "--json" values, flag "--no-publish" values))
+        | "cold-start" :: tail -> parseBenchColdStart tail
+        | "size" :: tail ->
+            match parseOptions [ [ "--rid" ], true; [ "--no-publish" ], false ] tail with
+            | Error message -> Error message
+            | Ok values -> Ok(BenchSizeCommand { Rid = find "--rid" values; SkipPublish = flag "--no-publish" values })
         | "macro" :: tail -> parseBenchMacro tail
         | "micro" :: tail ->
-            match parseOptions [ [ "--filter" ], true; [ "--job" ], true ] tail with
+            match parseOptions [ [ "--filter" ], true; [ "--job" ], true; [ "--aot" ], false ] tail with
             | Error message -> Error message
             | Ok values ->
                 match find "--job" values with
                 | Some job when not (List.contains job [ "dry"; "short"; "default" ]) ->
                     Error(sprintf "invalid --job: %s (expected dry, short or default)" job)
-                | _ -> Ok(BenchMicroCommand(find "--filter" values, find "--job" values))
+                | _ -> Ok(BenchMicroCommand(find "--filter" values, find "--job" values, flag "--aot" values))
         | "compare" :: tail ->
             match tail with
             | [ before; after ] -> Ok(BenchCompareCommand(before, after))
@@ -278,8 +449,8 @@ module Cli =
             match parseOptions [ ([ "--input" ], true) ] tail with
             | Error message -> Error message
             | Ok values -> Ok(BenchReportCommand(find "--input" values))
-        | other :: _ -> Error("bench expects macro, micro, compare or report, got " + other)
-        | [] -> Error "bench expects macro, micro, compare or report"
+        | other :: _ -> Error("bench expects baseline-setup, equivalence, macro, cold-start, size, micro, compare or report, got " + other)
+        | [] -> Error "bench expects baseline-setup, equivalence, macro, cold-start, size, micro, compare or report"
 
     let private runMock (root: string) (arguments: string list) : int =
         let rid = Host.hostRuntimeIdentifier ()
@@ -302,6 +473,12 @@ module Cli =
         with ex ->
             Console.Error.WriteLine("bench report failed: " + ex.Message)
             1
+
+    let private printBenchOutcome (label: string) (passed: bool) (lines: string list) : int =
+        for line in lines do
+            Console.Out.WriteLine line
+        Console.Out.WriteLine(if passed then label + ": PASS" else label + ": FAIL")
+        if passed then 0 else 1
 
     let private runCommand (root: string) (command: Command) : int =
         match command with
@@ -469,19 +646,35 @@ module Cli =
             ScanParity.run Console.Out Console.Error root oldPath newPath reconciliation oldRoot jsonPath
         | BenchMacroCommand options ->
             try
-                let outcome = BenchMacro.run root options
-
-                for line in outcome.Lines do
-                    Console.Out.WriteLine(line)
-
-                Console.Out.WriteLine(if outcome.Passed then "BENCH: PASS" else "BENCH: FAIL")
-                if outcome.Passed then 0 else 1
+                let outcome = BenchMacroRun.run root options
+                printBenchOutcome "BENCH" outcome.Passed outcome.Lines
             with ex ->
                 Console.Error.WriteLine("bench macro failed: " + ex.Message)
                 1
+        | BenchBaselineSetupCommand -> BenchBaseline.setup root
+        | BenchEquivalenceCommand(scenario, json, skipPublish) ->
+            try
+                BenchEquivalence.run root scenario json skipPublish
+            with ex ->
+                Console.Error.WriteLine("bench equivalence failed: " + ex.Message)
+                1
+        | BenchColdStartCommand options ->
+            try
+                let outcome = BenchColdStart.run root options
+                printBenchOutcome "BENCH-COLD-START" outcome.Passed outcome.Lines
+            with ex ->
+                Console.Error.WriteLine("bench cold-start failed: " + ex.Message)
+                1
+        | BenchSizeCommand options ->
+            try
+                let outcome = BenchSize.run root options
+                printBenchOutcome "BENCH-SIZE" outcome.Passed outcome.Lines
+            with ex ->
+                Console.Error.WriteLine("bench size failed: " + ex.Message)
+                1
         | BenchCompareCommand(before, after) -> CliRuns.runBenchCompare before after
         | BenchReportCommand input -> runBenchReport root input
-        | BenchMicroCommand(filter, job) -> BenchMicro.run root filter job
+        | BenchMicroCommand(filter, job, aot) -> BenchMicro.run root filter job aot
 
     let main (argv: string array) : int =
         let withoutScript =

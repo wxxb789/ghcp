@@ -270,7 +270,7 @@ module BenchMicro =
     /// Runs the BenchmarkDotNet suite from the repo root and forwards its verdict. Each run keeps its
     /// own owner-only export directory under `artifacts/bench-micro/<run-id>/` and prints the path, so
     /// the raw JSON survives the process and concurrent runs cannot collide.
-    let run (root: string) (filter: string option) (job: string option) : int =
+    let run (root: string) (filter: string option) (job: string option) (aot: bool) : int =
         match jobParameter job with
         | Error message ->
             Console.Error.WriteLine("bench micro: " + message)
@@ -299,6 +299,7 @@ module BenchMicro =
                   artifacts
                   "--filter"
                   filterArgument ]
+                @ (if aot then [ "--runtimes"; "nativeaot10.0" ] else [])
                 @ (match jobName with
                    | Some name -> [ "--job"; name ]
                    | None -> [])

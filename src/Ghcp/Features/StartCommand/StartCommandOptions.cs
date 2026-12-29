@@ -41,6 +41,8 @@ public sealed record StartCommandOptions(
 
     public string? MscAuthAccount { get; init; }
 
+    public bool RuntimeStats { get; init; }
+
     public Action<IServiceCollection>? ConfigureServices { get; init; }
 
     public Func<HttpMessageHandler>? PrimaryHandlerFactory { get; init; }

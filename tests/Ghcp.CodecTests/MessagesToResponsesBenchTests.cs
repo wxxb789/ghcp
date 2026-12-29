@@ -38,7 +38,7 @@ public sealed class MessagesToResponsesBenchTests
         JsonElement row = scenarios.RootElement.GetProperty("scenarios").EnumerateArray()
             .Single(entry => entry.GetProperty("id").GetString() == "S6");
         await Assert.That(row.GetProperty("response").GetString()).IsEqualTo("s6/response.sse");
-        await Assert.That(row.GetProperty("stage").GetString()).IsEqualTo("pre-parity");
+        await Assert.That(row.TryGetProperty("stage", out _)).IsFalse().Because("all scenarios are post-parity since 0022");
         await Assert.That(row.GetProperty("upstream_wire").GetString()).IsEqualTo("copilot-responses");
     }
 

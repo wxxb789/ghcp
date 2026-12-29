@@ -178,3 +178,4 @@ ResponsesResources -> ResponsesEmulator
 ResponsesResources -> ModelCatalog
 GenerativePipeline -> ResponsesEmulator
 AccountRouting -> ResponsesEmulator
+RuntimeStats -> LoopbackPeerGuard

@@ -1,0 +1,112 @@
+name: bench
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: "Scenario id (S1..S7) or all"
+        required: false
+        default: "all"
+        type: string
+      target:
+        description: "Targets: direct,ghcp,node,bun or all"
+        required: false
+        default: "all"
+        type: string
+      concurrency:
+        description: "Comma-separated client concurrency levels"
+        required: false
+        default: "1,32"
+        type: string
+      duration:
+        description: "Measured window in seconds"
+        required: false
+        default: "5"
+        type: string
+      warmup_seconds:
+        description: "Warmup window in seconds"
+        required: false
+        default: "2"
+        type: string
+      repetitions:
+        description: "Measured repetitions per target"
+        required: false
+        default: "1"
+        type: string
+      cold_runs:
+        description: "Cold-start runs per target"
+        required: false
+        default: "5"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+
+jobs:
+  bench:
+    name: bench
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/setup-node@1e60f620b9541d16bece96c5465dc8ee9832be0b # v4.0.3
+        with:
+          node-version: "26.15.1"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.5.0"
+      - name: Install pinned ghc-proxy baseline
+        run: dotnet fsi build.fsx -- bench baseline-setup
+      - name: Equivalence check (S1-S7)
+        run: dotnet fsi build.fsx -- bench equivalence --scenario all
+      - name: Macro matrix
+        env:
+          BENCH_SCENARIO: ${{ inputs.scenario }}
+          BENCH_TARGET: ${{ inputs.target }}
+          BENCH_CONCURRENCY: ${{ inputs.concurrency }}
+          BENCH_DURATION: ${{ inputs.duration }}
+          BENCH_WARMUP_SECONDS: ${{ inputs.warmup_seconds }}
+          BENCH_REPETITIONS: ${{ inputs.repetitions }}
+        run: |
+          set -euo pipefail
+          dotnet fsi build.fsx -- bench macro \
+            --scenario "$BENCH_SCENARIO" \
+            --target "$BENCH_TARGET" \
+            --concurrency "$BENCH_CONCURRENCY" \
+            --duration "$BENCH_DURATION" \
+            --warmup-seconds "$BENCH_WARMUP_SECONDS" \
+            --repetitions "$BENCH_REPETITIONS" \
+            --label "bench.yml workflow_dispatch" \
+            --no-publish
+      - name: Cold start (S1)
+        env:
+          BENCH_COLD_RUNS: ${{ inputs.cold_runs }}
+        run: |
+          set -euo pipefail
+          dotnet fsi build.fsx -- bench cold-start --target all --runs "$BENCH_COLD_RUNS" --no-publish
+      - name: Binary size
+        run: dotnet fsi build.fsx -- bench size
+      - name: Render report
+        run: dotnet fsi build.fsx -- bench report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-results
+          path: |
+            bench/results/*.json
+            docs/perf/report.md
+          if-no-files-found: error
+          retention-days: 14
