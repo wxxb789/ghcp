@@ -26,15 +26,15 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID into `artifacts/aot-tests/<rid>/`, runs it, and requires the same TRX `total` and `passed` counts as the JIT run with zero failures | 0002 (TRX comparison from 0007a) |
 | `test-egress [--expect-denied]` | runs the `[Explicit]` canary suite `tests/Ghcp.TestEgress.Canary` JIT, then NativeAOT for the host RID: the loopback cases must pass with 0 violations, the TEST-NET-1 `192.0.2.1:9` cases (500 ms timeouts) must fail with exactly 3 attributed violations, a never-stopped test-owned connect activity must produce 1 `pending` violation, a reflection-disposed listener and an early session end must both fail the run, a non-loopback connect that starts after the session seal must fail the whole process (whether it stops or is still running at exit) while a loopback one is allowed, a test cannot seal the session early through the public hook and a result override cannot hide its violation, the lifecycle API must stay internal, failing runs must still leave a report, and the detector self-check must pass (30 cases). Denied mode (`--expect-denied` or `GHCP_TEST_EGRESS_EXPECT_DENIED=1`, set by the `egress-deny` job) also requires `network_unreachable` in under 1 s and a flagged reverse-DNS case (34 cases). `test` and `test --aot` additionally require one clean egress report per suite process (section "Test egress guard") | 0002b |
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
-| `smoke [--rid <rid>] [--no-publish] [--json [<path>]] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--json` emits `{schema_version, ok, checks:[{name, status, detail}]}` to stdout or the given path; `--require-ui` adds the dashboard shell/asset and access-guard checks | 0001 (`--require-ui` from 0017a; JSON file output from 0007a) |
+| `smoke [--rid <rid>] [--no-publish] [--json [<path>]] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--json` emits `{schema_version, ok, checks:[{name, status, detail}]}` to stdout or the given path; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017a; JSON file output from 0007a) |
 | `mock [--port <p>] [--connect-proxy <p>] [--proxy-log <path>] [--socks-require-auth <user:pass>] [--tls-port <p> --tls-dir <dir>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` serves HTTP `CONNECT`/absolute-form and sniffs SOCKS5 on the same loopback listener. The stub relays only to loopback and records the method and authority in JSONL (`--proxy-log` sets the path). `--socks-require-auth` requires RFC 1929 with synthetic credentials. `--tls-port` adds HTTPS with a throwaway leaf and writes only public `ca-a.pem` and `ca-b.pem` to `--tls-dir`. `--tls-front` adds the separate benchmark TLS front. With `GHCP_MOCK_CAPTURE_DIR` set, received upstream requests are appended to `<dir>/*.jsonl` | 0001 (HTTP proxy flags 0004, SOCKS5 and HTTPS 0004c, `--tls-front` 0022) |
-| `gate [--group build\|guards\|tests\|ui\|all] [--check <id>]... [--skip <id>]... [--json [<path>]] [--no-publish]` | runs the check registry; repeatable `--check`/`--skip` select named checks inside the group; `--no-publish` makes `smoke` reuse the published binaries. JSON includes complete structured guard findings and, for runs that scanned through the analyzer host, `analyzerMemory` (the child's peak working set/private bytes, budget and per-request `wallMs`). | 0001 (`ui` group from 0017a) |
+| `gate [--group build\|guards\|tests\|all] [--check <id>]... [--skip <id>]... [--json [<path>]] [--no-publish]` | runs the check registry; repeatable `--check`/`--skip` select named checks inside the group; `--no-publish` makes `smoke` reuse the published binaries. JSON includes complete structured guard findings and, for runs that scanned through the analyzer host, `analyzerMemory` (the child's peak working set/private bytes, budget and per-request `wallMs`). | 0001 |
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
 | `naming-guard` | rules R1-R7 and the R8 ui pass (slice-map.md) | 0001 (R1-R7), 0017a (R8) |
 | `platform-guard` | rule R9: OS checks only under `<project>/Platform/`, including `using static` and `using Os = ...` aliases of the OS APIs; interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `UnmanagedCallersOnly`, function-pointer types) only under `Platform/`; `R9.native-library-load` bans `NativeLibrary.Load`/`TryLoad` in `src/` code, including whitespace variants and `using static System.Runtime.InteropServices.NativeLibrary`; outside `Platform/` only `M365BrokerChain` handles more than one M365 backend, and the backend types are named only in `PlatformRegistration` (test projects exempt) 0002d: Roslyn semantic model; `R9.os-check-outside-platform`, `R9.platform-directive`, `R9.interop-outside-platform`, `R9.native-library-load`, `R9.broker-type`, `R9.broker-seam`. | 0002 (OS checks), 0019 (interop, M365 backend naming), 0019a (native-load rule) |
 | `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`), including unqualified sibling-slice names and `global using` | 0002 |
-| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`), with no write scope beyond that allowlist at workflow or job level; telemetry 1 wherever it is set, block or flow mapping; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard); the `egress-deny` job runs on `ubuntu-24.04`, has no `continue-on-error`, and its `run:` contains `unshare --net`, `setpriv --reuid`, `GHCP_TEST_EGRESS_EXPECT_DENIED=1` and `build.fsx gate --group tests` (`WF.egress-deny-job`); the `guards` job checks out with `fetch-depth: 0` and resolves `GHCP_EVIDENCE_BASE` per event (`WF.guards-full-history`) | 0002 (egress-deny job from 0002b; full-history/base from 0002c) |
+| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`), with no write scope beyond that allowlist at workflow or job level; telemetry 1 wherever it is set, block or flow mapping; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard); the `egress-deny` job runs on `ubuntu-24.04`, has no `continue-on-error`, and its `run:` contains `unshare --net`, `setpriv --reuid`, `GHCP_TEST_EGRESS_EXPECT_DENIED=1` and `build.fsx gate --group tests` (`WF.egress-deny-job`); the `guards` job checks out with `fetch-depth: 0` and resolves `GHCP_EVIDENCE_BASE` per event (`WF.guards-full-history`); `ci.yml` artifact names and capture run directories are drawn from the registered attempt-stable sets, so a failed-only rerun reads the name a skipped producer uploaded (`WF.artifact-rerun`, `WF.capture-run`) | 0002 (egress-deny job from 0002b; full-history/base from 0002c; rerun rules 2026-12-29) |
 | `filetype-guard` | rejects tracked `*.sh`, `*.ps1`, `*.mjs`, `*.cjs`, `*.js`; rejects tracked `bin/`, `obj/`, `node_modules/`, `artifacts/` | 0002 |
 | `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; every `nuget.config` (root or nested) names only nuget.org; registry.npmjs.org for `ui/`; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors` and no `SuppressTrimAnalysisWarnings`/`IlcTreatWarningsAsErrors=false`; `Ghcp.CodecTests` has no TestHost reference, lock entry or `Directory.Build.*` import, and no project references `Ghcp.HostTests` 0002d: `XDocument` with line info and evaluated MSBuild `-getProperty` values; `LOCK.feed`, `LOCK.il-nowarn` raw+evaluated with the single SDK `IL2121` exemption, `LOCK.unrestored`, `LOCK.testhost-codec`. | 0002 |
 | `dependency-guard [--binaries <dir>]` | D17 (aot-and-dependencies.md "Guards"), module `.harness/DependencyGuard.fs`. No `Microsoft.Identity.*` ID in project, props, targets or lock files; the C# rule remains `Microsoft.Identity.Client*`. `DEPEND.tracked-native` rejects tracked `msalruntime*` names except C# and Markdown, and tracked `microsoft.identity.*.nupkg` files. The binary half (default `artifacts/publish/<rid>`) rejects prohibited names, embedded pinned image prefixes or unsigned images, and the UTF-8 NativeInterop DLL module name. No fetch cache is required to scan binaries. 0002d: Roslyn source model, `XDocument` XML values and STJ lock-file ids for the source half. | 0019 (source half, file names), 0019a (expanded packages, tracked files, binary content) |
@@ -60,8 +60,8 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `scan-host [--json <path>]` | runs the analyzer host on `src/Ghcp` and writes `{schema:1, rid, host, findings}` on every tier-1 RID | 0002d |
 | `scrape-guard [--baseline] [--json]` | FCS typed-tree meta-guard: banned scraping APIs, process rules, hash directives, primitives, docs, list format and waiver ratchet; `--baseline` lowers counts only | 0002d |
 | `scan-parity --old <json> --new <json> [--reconcile <file> --old-root <dir>] [--json <file>]` | compares finding multisets, verifies moves and comment-only exceptions, and can write JSON; `newRule` permits only the [D11 `fail-prompt` move from `SECRETLOG.banned-placeholder` to `RS0030`](../evidence/0002d-parser-rule-security-guards/parity-reconciliations/secret-log-guard.fail-prompt.json) | 0002d |
-| `ui [--check]` | installs the frozen frontend lockfile, builds with Vite, checks the CSP policy, runs Vitest and svelte-check (0 warnings), enforces gzip budgets and writes the precompressed [bundle](dashboard-ui.md#build-and-policy). `--check` validates the bundle in a temporary directory instead of writing `artifacts/ui/`. | 0017a |
-| `ui-contract [--check] [--dir <path>] [--ts <path>]` | runs `tools/Ghcp.ContractExport` in Release for `contract/dashboard/*.schema.json`, then generates `ui/src/lib/contract.generated.ts` via `ui/scripts/generate-contract.ts`. `--dir` and `--ts` override the snapshot directory and generated file. `--check` compares schema bytes and generated TypeScript text, reporting drift paths without rewriting them. Node, standalone pnpm and installed `ui/node_modules` are required. | 0016c (schemas), 0017a (TS generation) |
+| `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017a |
+| `ui-contract [--check] [--dir <path>]` | builds/runs `tools/Ghcp.ContractExport` in Release (`dotnet run --project tools/Ghcp.ContractExport/Ghcp.ContractExport.csproj -c Release --no-restore --`, no pnpm/Node/`ui/`); writes the checked-in schema snapshots `contract/dashboard/*.schema.json`; `--dir` targets another snapshot directory; `--check` compares byte-for-byte and fails on drift naming the relative paths. 0017a adds `--ts <path>` and programmatic `json-schema-to-typescript` generation through `ui/scripts/generate-contract.ts` (fixed root names from file stems, derived aliases; no schema edits) | 0016c (schema snapshots only), 0017a (TS generation) |
 | `cli-contract [--check] [--dir <path>]` | runs `tools/Ghcp.ContractExport --cli` (Release, `--no-restore`, no pnpm/Node) and writes/checks `contract/cli/{debug,selfcheck}.schema.json`; `--check` compares byte-for-byte and fails on drift naming the relative path; `--dir` targets another snapshot directory | 0021a |
 | `release-assets --rid <rid> --tag <tag> --input <dir> --notices <path> --out <dir>` | deterministic release archive `ghcp-<tag>-<rid>.zip` (`win-*`) or `.tar.gz` containing exactly `ghcp[.exe]` + `THIRD_PARTY_NOTICES.md` (fixed mtime/modes); prints `<sha256>  <filename>` | 0021b |
 | `release-checksums --dir <dir> --out <file>` | writes sorted ordinal `<64-hex>  <filename>\n` lines (UTF-8 no BOM, LF) for every archive in `<dir>`; refuses an empty set | 0021b |
@@ -178,8 +178,8 @@ New guards and test tools follow the same parser rule.
 - Goal 0016c adds `.harness/SmokeDashboardRefresh.fs` (called once from `Smoke.fs` after
   `SmokeDashboardAccounts.run`) with `Goal 0016c dashboard metadata refresh`, and
   `.harness/UiContract.fs` (`ui-contract [--check] [--dir <path>]`) with `ui-contract --check` in
-  the `guards` group until 0017a, plus the `ui-contract.drift` self-test. Its count thresholds are
-  derived from the single Gate test TRX by `trx-counts --capture`; it has no per-goal capture step. Its evidence
+  the `guards` group and the `ui-contract.drift` self-test. Its count thresholds are derived from the
+  single Gate test TRX by `trx-counts --capture`; it has no per-goal capture step. Its evidence
   layout is `docs/evidence/0016c-dashboard-refresh-contract.md` plus its
   directory with schema-2 mutation descriptors and red/green TRX logs, `probes/` (count-threshold
   and mutation-plan parsers, `check-generators`, `fixtures.manifest.json` and
@@ -292,7 +292,10 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   job id `tier1` matrix exactly win-x64/linux-x64/osx-arm64, so a future `bench.yml`/`release.yml`
   without that job is not a false positive) and `WF.setup-dotnet-pin` (every
   `actions/setup-dotnet` sets `global-json-file: global.json` and the exact `dotnet-version` from
-  `.harness/dotnet10-sdk.txt`; a wildcard fails).
+  `.harness/dotnet10-sdk.txt`; a wildcard fails). Two rules keep a failed-only rerun working in
+  `ci.yml` (section "Failed-only reruns"): `WF.artifact-rerun` (every artifact `name:`, upload or
+  download, is a member of the module's attempt-stable registry) and `WF.capture-run` (every
+  `GHCP_MOCK_CAPTURE_RUN` value is a member of the module's attempt-stable capture-run registry).
 - `filetype-guard` runs over `git ls-files`: `FT.script` for `.sh/.ps1/.mjs/.cjs/.js`,
   `FT.generated-directory` for `bin`, `obj`, `node_modules`, `artifacts` segments and `ui/dist/`.
   Paths under `.harness/fixtures/` are exempt because those trees are guard data (a `fail` fixture
@@ -892,13 +895,12 @@ lands; the 0002c merging PR also flips 0002c itself to `Done` and appends its st
 | `RoslynSupport.fs` | shared `latest < supported` language-version comparison |
 | `FilterOutcome.fs` | zero-match filter message/exit policy |
 | `SelfTestMore.fs`, `SelfTestScrape.fs`, `SelfTestHost.fs`, `SelfTestTrust.fs`, `SelfTestEvidence.fs` | self-test case modules |
-| `Ui.fs`, `UiContract.fs`, `SmokeDashboardUi.fs` | UI build and bundle, schema and TypeScript generation/check, and smoke for the embedded dashboard (0017a) |
 | `Cli.fs` | argument parsing and dispatch |
 
-Later goals add `UiE2e.fs` (0017b), `DeprecatedFieldGuard.fs` (0005) and the 0022 benchmark modules
-`BenchBaseline.fs`, `BenchJson.fs`, `BenchProcesses.fs`, `BenchEquivalence.fs`, `BenchMacro.fs`,
-`BenchColdStart.fs`, `BenchSize.fs`, `BenchReport.fs`, with `MockTlsFront` and `MockEventStamper` in
-`tools/Ghcp.MockUpstream`.
+Later goals add `UiContract.fs` (0016c), `Ui.fs`/`UiE2e.fs` (0017a/0017b), `DeprecatedFieldGuard.fs` (0005) and the
+0022 benchmark modules `BenchBaseline.fs`, `BenchJson.fs`, `BenchProcesses.fs`, `BenchEquivalence.fs`,
+`BenchMacro.fs`, `BenchColdStart.fs`, `BenchSize.fs`, `BenchReport.fs`, with `MockTlsFront` and
+`MockEventStamper` in `tools/Ghcp.MockUpstream`.
 
 `.harness/Ghcp.Harness.fsproj` targets **net10.0** (D13), so harness code provably compiles for
 fsion's net10.0 daemon. It lists the same files in the same order as `All.fsx`, and the gate compiles it with
@@ -972,7 +974,7 @@ actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
-| `ci.yml` | push to `main`, PRs, `workflow_dispatch` (also used for `mut/*` mutation runs) | `scope` selects when self-tests run; the required `guards` check aggregates core, scrape, self-test, Windows self-test and CLI jobs. Tier 1 shares build and publish artifacts across its phase jobs; `tier1-test-tests` derives all per-goal filtered counts from one Gate test run. The required `tier1` aggregates retain the `windows-latest / win-x64` and `ubuntu-latest / linux-x64` check names. `egress-deny-tests` publishes with network, then runs Gate tests as the runner user with only loopback available; the required `egress-deny` aggregate checks its result and live self-test coverage. `tier2` publishes and smokes with `continue-on-error: true`. The `ui` job produces one shared bundle for the [UI consumers](#0017a-dashboard-ui-build-and-evidence). `ui-e2e` belongs to 0017b. |
+| `ci.yml` | push to `main`, PRs, `workflow_dispatch` (also used for `mut/*` mutation runs) | `scope` (path filter: PR self-tests only when `.harness/**`, workflows or guarded configs change; always on push/dispatch); `guards` job id is the core check (`gate --group guards --skip self-test --skip scrape-guard --json`), split with `guards-scrape`, `guards-selftest`, `guards-selftest-win` (Windows cache-backed `dependency-guard.CL-7.*` cases) and `guards-cli`; the stable required check `guards` aggregates them. Tier 1 runs parallel `tier1-build`, `tier1-format`, `tier1-scan`, `tier1-publish`, `tier1-test`, `tier1-aot`, `tier1-smoke` and `tier1-captures` jobs per `{windows-latest/win-x64, ubuntu-latest/linux-x64}` that share the NuGet cache and attempt-stable build/publish artifacts, and every artifact consumer rebuilds when this attempt has no artifact (section "Failed-only reruns"); `tier1-test` derives all per-goal filtered counts from one Gate TRX. The stable required names `windows-latest / win-x64` and `ubuntu-latest / linux-x64` are aggregate `tier1` jobs; `ui` (ubuntu: `build.fsx ui` + `ui-contract --check`, uploads `artifacts/ui`; from 0017a) runs before tier1 and tier1 jobs download `artifacts/ui` (once it exists), with `smoke --require-ui` (from 0017a) and `dependency-guard --binaries` (from 0019; windows runs `msalruntime-fetch` before `gate --group tests` from 0019a); `guards` checks out with `fetch-depth: 0` and sets `GHCP_EVIDENCE_BASE` (from 0002c); `egress-deny` runs independently on ubuntu-24.04 (from 0002b): restore + publish with network, then `gate --group tests --no-publish` with `GHCP_TEST_EGRESS_EXPECT_DENIED=1` inside `sudo unshare --net` (only `lo` up) as the runner user via `setpriv`; `tier2` keeps publish + smoke with `continue-on-error: true`; `ui-e2e` (ubuntu, from 0017b): runs `build.fsx ui` and publishes fresh linux-x64 ghcp + mock with that manifest (no artifact download), then Playwright against that binary, both themes, screenshots as artifacts. |
 | `bench.yml` | `workflow_dispatch` (scenario, target, concurrency, duration, warmup_seconds, repetitions, cold_runs; defaults all / all / 1,32 / 5 / 2 / 1 / 5) | ubuntu-latest with pinned checkout, setup-dotnet 10.0.405, setup-node 26 and setup-bun: baseline-setup, equivalence all, macro (inputs, `--no-publish`), cold-start (inputs, `--no-publish`), size, report; uploads `bench/results/*.json` + `docs/perf/report.md` |
 | `release.yml` (0021b) | tag `v*` only | top `contents: read`, write only in the final `release` job; `guards` gate; conditional `ui` job/artifact (0017); tier-1 matrix equal to enabled CI RIDs: rebuild + gate, publish, `dependency-guard --binaries`, smoke, `release-assets`, staged archive re-guard, upload archive; tier-2 matrix (`continue-on-error`) same package/smoke/guard/upload; final job downloads/re-verifies/extracts archives, runs `dependency-guard --binaries`, writes sorted `SHA256SUMS` via `release-checksums`, creates a published GitHub release with `THIRD_PARTY_NOTICES.md` inside each archive and `GITHUB_TOKEN` |
 | `corpus-capture.yml` (0007b) | `workflow_dispatch` only (`cli-version`, required, no default) | `install` (network on: `npm install --ignore-scripts` of the pinned CLI, `cli-install.json`, uploads `corpus-capture-cli` = `cli.tar` + `cli-install.json`) -> `capture` (`needs: install`: restores the prefix, builds the mock, then runs `build.fsx corpus-capture` under `unshare --net` + `setpriv` as a non-root user; uploads `corpus-capture-redacted` and `corpus-capture-log`) |
@@ -984,6 +986,38 @@ sub-job cannot make a required check green. `scope` also treats `*.csproj`, `pac
 and `bench/results/**` as self-test inputs. `guards-selftest-win` runs the Windows-specific cases
 (`dependency-guard.CL-7.*`, `corpus-capture.stdout-to-file`, `scrape.process-published-ghcp`) and
 both CLI process checks, while Ubuntu keeps the full self-test and its CLI checks.
+
+### Failed-only reruns (2026-12-29)
+
+`gh run rerun --failed` is the cheap way to re-test one flaky job, so it must succeed. What GitHub
+does with it, measured on run [52376479048](https://github.com/wxxb789/ghcp/actions/runs/52376479048)
+(5 attempts, 2026-12-28) and on PR #67's run 52417954036 (2 attempts, 2026-12-29):
+
+- attempts 2 and 4 were failed-only reruns: `tier1-test-tests (windows-latest, win-x64)` executed
+  again (20:35:27, 21:00:38) together with the `tier1` aggregates that depend on it, while
+  `tier1-build` kept its attempt-1 timestamps (20:12:52-20:19:20) and its `success` conclusion;
+- that attempt-2 failure is a name mismatch, not a missing artifact: attempt 1 had uploaded
+  `build-win-x64-1` and the download asked for `build-win-x64-2`. Artifacts are kept per attempt and
+  a rerun reads the copy an earlier attempt uploaded: run 52417954036's attempt 2 downloaded the
+  `build-win-x64` and `publish-win-x64` artifacts created in attempt 1 (00:41:42 and 00:39:22), so
+  the skipped producers never had to rerun, and a stable name re-uploaded in a later attempt
+  coexists with its earlier copy (`test-trx-win-x64-test` is listed twice, from attempt 1's 00:52:09
+  and attempt 2's 01:03:52);
+- a job skipped because a dependency failed (such as `tier1-captures`) is re-executed by a
+  failed-only rerun; a job that succeeded is not.
+
+Two names therefore have to be attempt-independent, and `WF.artifact-rerun`/`WF.capture-run` (section
+"0002 delivery notes") keep them registered:
+
+- Artifact names (`build-<rid>`, `publish-<rid>`, `test-trx-<rid>-test`, `smoke-captures-<rid>`,
+  `test-egress-<job>`, ...) carry no `github.run_attempt`. The producer job that a failed-only rerun
+  skips keeps serving its artifact under that name, and an attempt suffix asks for a name no attempt
+  ever uploaded.
+- `GHCP_MOCK_CAPTURE_RUN` is `<run-id>-<rid>`, without the attempt, because it names a *directory
+  inside* the artifact: the capture guard job must read the directory the producing jobs wrote, and
+  an attempt suffix pointed it at an empty directory even when the download succeeded.
+
+Retention is unchanged, so a rerun after the artifacts expire (7 days) still needs a full rerun.
 
 `corpus-capture.yml` lands on `main` as a precursor before Goal 0007b: GitHub offers
 `workflow_dispatch` only for workflows on the default branch, and a run dispatched with `ref:
@@ -1061,7 +1095,7 @@ now runs `scope`, the five guard roles, the ten tier-1 phase jobs per RID, `egre
 `tier1-build` uploads the Release/obj tree consumed by the `tier1-test*`/`tier1-aot*` jobs, and
 `tier1-publish` uploads both
 `artifacts/publish/<rid>` and `artifacts/publish-tools/<rid>` for `tier1-smoke` and the release
-artifacts. `trx-counts --capture` runs once per RID in `tier1-test-tests` and derives all filtered
+artifacts. `trx-counts --capture` runs once per RID in `tier1-test-tests` and derives all 63 filtered
 counts from the single Gate test TRX, removing the 20 per-goal filtered test processes. Guard
 self-tests run full on Ubuntu; Windows runs the OS-specific set in `guards-selftest-win`
 (`dependency-guard.CL-7.*`, `corpus-capture.stdout-to-file`, `scrape.process-published-ghcp` and
@@ -1081,6 +1115,10 @@ For a direct evidence test run, also generate `artifacts/smoke.json` with
 `GHCP_SMOKE_RESULTS` to the absolute paths of existing reports. The evidence tests compare
 report names against independent expectation files, not lists generated from the commands.
 
+Embedded-UI build order: `ui` runs once per workflow, and every publish job consumes the same
+artifact, so all RIDs embed byte-identical assets. Before 0017a no UI exists and `smoke` does not
+pass `--require-ui`.
+
 From 0019a, `ci.yml` sets `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` alongside the existing telemetry
 opts. `guards-selftest-win` (windows-latest) runs `dotnet fsi build.fsx msalruntime-fetch` before
 `self-test --filter-prefix dependency-guard.CL-7.`; the win-x64 tier-1 test and AOT jobs also run
@@ -1093,44 +1131,6 @@ cases only need the cached image
 bytes, so they run on any host that has the cache (any OS or RID); only the NativeAOT fixture case
 needs a win-x64 host too. Linux and macOS jobs build, AOT-publish, run `dependency-guard
 --binaries` (the content check needs no cache) and smoke `m365 install` with the unsupported cause.
-
-## 0017a Dashboard UI build and evidence
-
-`gate --group ui` runs exactly `ui --check` and `ui-contract --check`. `gate --group all` includes
-them. `guards` no longer runs `ui-contract` directly; its `self-test` still runs `ui-contract.drift`
-against both schema and TypeScript drift. Local guard gates and self-tests that include that case
-need Node 24, standalone pnpm on PATH, and `pnpm install --frozen-lockfile` run in `ui/` first. In CI,
-`guards-selftest` installs these prerequisites when `scope` enables it. The Windows-specific
-`guards-selftest-win` job runs a narrower selection that does not include `ui-contract.drift`.
-
-CI builds the [dashboard bundle](dashboard-ui.md#build-and-policy) once in the independent Ubuntu
-`ui` job, with the Node and standalone pnpm pins in [aot-and-dependencies.md](aot-and-dependencies.md).
-It runs `dotnet fsi build.fsx -- ui` then `dotnet fsi build.fsx -- ui-contract --check`. In CI, the
-`ui` command also fails if the tracked tree is dirty after generation. The job uploads `artifacts/ui/`
-as `ui` for seven days, failing if the bundle is missing. Consumers download it to `artifacts/ui/`:
-
-| Job | Uses the bundle for |
-|---|---|
-| `tier1-publish` | Embedding before AOT publish on every enabled tier-1 RID. |
-| `tier1-smoke` | Comparing the downloaded AOT binary's dashboard responses to the same build inputs. |
-| `egress-deny-tests` | Embedding before publish with network, then smoke with only loopback available. |
-| `tier2` | Embedding before AOT publish and running `smoke --no-publish --require-ui`. |
-
-Gate's `smoke` check requires the UI when the bundle is present. `--require-ui` adds
-`Goal 0017a dashboard UI shell and assets` (headers, encodings and response bytes) and
-`Goal 0017a dashboard access guard on shell and assets` (loopback success, rejected requests and
-unknown path). A local smoke without the bundle need not pass `--require-ui`.
-
-The 0017a evidence layout is `docs/evidence/0017a-dashboard-ui-shell-overview.md` plus a sibling
-directory for `count-thresholds.json` (TUnit), `ui-counts.json` (Vitest), and the handwritten `probes/` and
-oracles for the goal tables, mutation plan and generators. The existing `Derive filtered test counts
-from Gate TRX` step in `tier1-test-tests` picks up the 0017a plan and writes to `artifacts/counts/0017a/`
-without another test run. Generated evidence uses `asset-size.json` (manifest bytes and totals),
-`binary-size.json` (base, unbundled head, bundled head and delta per measured RID), the fixture and
-probe manifests, scope coverage and base-red results. The `mutations/` layout uses schema-2
-descriptors and red/green TRX for TUnit or JSON for `ui-contract.drift`; generated descriptors and logs
-stay in local or CI artifacts under the [mutation evidence policy](#goal-lifecycle-from-0002c).
-Playwright and screenshots belong to 0017b.
 
 ## Parser rule (0002d)
 
@@ -1220,11 +1220,6 @@ decoder's output re-encoded to text (`Convert.ToBase64String (Convert.FromBase64
 so a guard would have to misuse it deliberately to launder. This repository also admits `gh` and
 `claude` as constant executables: the capture driver lists the run's artifacts through `gh` and
 launches the pinned CLI headless inside its sandbox.
-
-Goal 0017a allows the compile-time executable literal `pnpm` only in `.harness/Ui.fs`,
-`.harness/UiContract.fs` and `.harness/UiE2e.fs`, through `Proc` capture/launch calls. Nonconstant
-executables and calls from other files fail `SCRAPE.process`; this does not allow shells or
-`pnpm.cmd`.
 
 Goal 0002e makes a one-time, base-pinned registry migration (pinned to its pre-0002e
 `.harness/parser-primitives.json` SHA-256) to register `EvidenceLifecycle.mergedGoalStemsAt`
@@ -1359,7 +1354,7 @@ owning project settings; `.npmrc` stays on its temporary waiver until 0002f.
 - Never add Regex, Split, Contains, IndexOf, StartsWith/EndsWith, Substring or char loops over source text, logs or tool output.
 - String work is legal only in a named primitive from .harness/parser-primitives.json (or a ratcheted waiver with a reason and decision anchor).
 - New primitive: add doc row + must-fail self-test case + planned entry; never widen callers/delimiters without review.
-- Process calls only through Proc.* with a compile-time constant executable from dotnet/git/gitleaks/ast-grep/product binaries/gh/claude; no shells, grep, rg, sed, awk, jq. Literal pnpm is allowed only in .harness/Ui.fs, .harness/UiContract.fs and .harness/UiE2e.fs. Use Node 24 and standalone pnpm (not pnpm.cmd); the UI harness passes PNPM_CONFIG_PM_ON_FAIL=ignore to support newer local pnpm versions while CI uses the exact pin.
+- Process calls only through Proc.* with a compile-time constant executable from dotnet/git/gitleaks/ast-grep/product binaries/gh/claude; no shells, grep, rg, sed, awk, jq.
 - F# files must be Compile items of the harness projects (or build.fsx/.harness/All.fsx); no unlisted files or ad-hoc #r paths.
 - Scanner/rule output is structured JSON/SARIF/TRX/binlog/git -z; never scrape console layout.
 - Zero-match filters fail; never accept MTP exit code 8 as success.

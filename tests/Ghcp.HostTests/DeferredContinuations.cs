@@ -69,4 +69,19 @@ internal sealed class DeferredContinuations : SynchronizationContext
             SetSynchronizationContext(previous);
         }
     }
+
+    /// <summary>Runs every continuation currently posted; false when none was queued.</summary>
+    internal bool PumpPending()
+    {
+        lock (sync)
+        {
+            if (posted.Count == 0)
+            {
+                return false;
+            }
+        }
+
+        Pump();
+        return true;
+    }
 }

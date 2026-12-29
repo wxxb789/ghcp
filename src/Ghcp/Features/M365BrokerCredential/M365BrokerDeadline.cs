@@ -131,14 +131,17 @@ internal static class M365BrokerDeadline
     {
         try
         {
-            await task;
+            // Fire-and-forget cleanup must never post to an ambient SynchronizationContext: a host
+            // context would otherwise interleave this continuation with the caller wake-up and make
+            // the backend/deadline arbitration order unobservable.
+            await task.ConfigureAwait(false);
         }
         catch (Exception)
         {
         }
         finally
         {
-            await gate.WaitForCancelAsync();
+            await gate.WaitForCancelAsync().ConfigureAwait(false);
             backendCancellation.Dispose();
         }
     }
