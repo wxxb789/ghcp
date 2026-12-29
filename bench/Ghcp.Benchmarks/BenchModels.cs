@@ -1,0 +1,32 @@
+using System.Text.Json;
+using Ghcp.Features.ModelCatalog;
+using Ghcp.Features.ModelResolution;
+
+namespace Ghcp.Benchmarks;
+
+/// <summary>The Claude-shaped profile the S3/S6 rows run with, so their plans match the product's.</summary>
+internal static class BenchModels
+{
+    public static ModelProfile Claude()
+    {
+        using var document = JsonDocument.Parse("""{"id":"claude-sonnet-4.5","max_output_tokens":64000}""");
+        var model = new CopilotModel
+        {
+            Id = document.RootElement.GetProperty("id").Clone(),
+            SupportedEndpoints = ["/chat/completions", "/v1/messages"],
+            Capabilities = new CopilotModelCapabilities
+            {
+                Supports = new CopilotModelSupports
+                {
+                    AdaptiveThinking = true,
+                    ReasoningEffort = ["low", "medium", "high"],
+                },
+                Limits = new CopilotModelLimits
+                {
+                    MaxOutputTokens = document.RootElement.GetProperty("max_output_tokens").Clone(),
+                },
+            },
+        };
+        return new ModelProfile(model);
+    }
+}

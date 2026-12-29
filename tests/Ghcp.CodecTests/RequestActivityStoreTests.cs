@@ -351,4 +351,49 @@ public sealed class RequestActivityStoreTests
         await Assert.That(ReferenceEquals(first.Recent[0].Effects, store.Snapshot().Recent[0].Effects)).IsFalse();
         await Assert.That(first.Recent[0].ErrorSummary).IsEqualTo("Upstream timeout");
     }
+
+    [Test]
+    public async Task ConcurrentLifecyclesAndSnapshotsKeepTotalsExact(CancellationToken ct)
+    {
+        (RequestActivityStore store, _) = NewStore();
+        const int Workers = 16;
+        const int PerWorker = 100;
+        long observedStarted = 0;
+        var reader = Task.Run(
+            async () =>
+            {
+                for (int round = 0; round < 200; round++)
+                {
+                    RequestActivitySummary summary = store.Summary();
+                    await Assert.That(summary.Totals.Started >= observedStarted).IsTrue();
+                    observedStarted = summary.Totals.Started;
+                }
+            },
+            ct);
+
+        Task[] writers = Enumerable.Range(0, Workers)
+            .Select(worker => Task.Run(
+                () =>
+                {
+                    for (int index = 0; index < PerWorker; index++)
+                    {
+                        string id = $"w{worker}-{index}";
+                        store.Start(id, null, "POST", "/v1/messages");
+                        store.RecordEffect(id, "messages.thinking_blocks_filtered");
+                        store.MarkStreamOwned(id);
+                        store.CompleteStream(id, 200);
+                    }
+                },
+                ct))
+            .ToArray();
+
+        await Task.WhenAll(writers);
+        await reader;
+        RequestActivitySnapshot snapshot = store.Snapshot();
+        int requests = Workers * PerWorker;
+        await Assert.That(snapshot.Totals).IsEqualTo(new RequestActivityTotals(requests, requests, 0, 0));
+        await Assert.That(snapshot.Active).IsEmpty();
+        await Assert.That(snapshot.Recent.Count).IsEqualTo(RequestActivityStore.RecentRequestLimit);
+        await Assert.That(snapshot.EffectCounts["messages.thinking_blocks_filtered"]).IsEqualTo(requests);
+    }
 }

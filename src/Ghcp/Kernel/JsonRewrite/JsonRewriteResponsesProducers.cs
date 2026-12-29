@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Ghcp.Kernel.JsonRewrite;
 
 /// <summary>The Responses tool subtree producer (canonical-ir.md section 5, op 3).</summary>
@@ -24,6 +26,8 @@ internal static class JsonRewriteResponsesProducers
         "contentEncoding",
         "contentMediaType",
     };
+
+    private static readonly string[] AnnotationNames = [.. Annotations];
 
     private static readonly HashSet<string> NamedSchemaContainers = new(StringComparer.Ordinal)
     {
@@ -140,6 +144,57 @@ internal static class JsonRewriteResponsesProducers
     /// half), for the translated cell that builds its tool list instead of rewriting one.
     /// </summary>
     internal static JsonRewriteNode NormalizeParameters(JsonRewriteNode schema) => NormalizeSchema(schema).Node;
+
+    /// <summary>
+    /// True when any property name anywhere in the document is a schema annotation, i.e. when
+    /// <see cref="NormalizeParameters"/> could remove something. Callers use the false answer to copy
+    /// the schema verbatim instead of parsing it into a tree that normalization and serialization
+    /// would allocate again (Goal 0023 phase B: a tool schema without annotations was the S6 encode's
+    /// largest allocation).
+    /// </summary>
+    internal static bool ContainsSchemaAnnotation(ReadOnlySpan<byte> schema)
+    {
+        var reader = new Utf8JsonReader(schema, new JsonReaderOptions
+        {
+            CommentHandling = JsonCommentHandling.Disallow,
+            AllowTrailingCommas = false,
+            MaxDepth = 1024,
+        });
+
+        try
+        {
+            while (reader.Read())
+            {
+                if (reader.TokenType != JsonTokenType.PropertyName)
+                {
+                    continue;
+                }
+
+                // ValueTextEquals transcodes the name and throws InvalidOperationException for an
+                // escaped lone surrogate ("\ud800"), which a valid schema may carry. Escaped names
+                // take the parsing path, whose string decode preserves unpaired surrogates verbatim.
+                if (reader.ValueIsEscaped)
+                {
+                    return true;
+                }
+
+                foreach (string name in AnnotationNames)
+                {
+                    if (reader.ValueTextEquals(name))
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            // Invalid schema JSON takes the parsing path so it keeps its existing failure behaviour.
+            return true;
+        }
+
+        return false;
+    }
 
     private static (JsonRewriteNode Node, bool Changed) NormalizeSchema(JsonRewriteNode node)
     {

@@ -69,7 +69,8 @@ public static class GhcpApplication
         RoutedAccountStartupInput? routed,
         Action<WebApplicationBuilder>? configureBuilder,
         CancellationToken cancellationToken,
-        string? legacyGitHubLogin = null)
+        string? legacyGitHubLogin = null,
+        Task<string>? editorVersionTask = null)
     {
         ArgumentNullException.ThrowIfNull(options);
 
@@ -385,6 +386,12 @@ public static class GhcpApplication
 
         configureBuilder?.Invoke(builder);
         WebApplication app = builder.Build();
+        // Awaiting the probe only now lets host construction and DI run while the network probe is in
+        // flight; every consumer of options.EditorVersion resolves after this point.
+        if (editorVersionTask is not null)
+        {
+            options.SetResolvedEditorVersion(await editorVersionTask.ConfigureAwait(false));
+        }
 
         RoutedHostingFactories hostingFactories = app.Services.GetRequiredService<RoutedHostingFactories>();
         RoutedHostingContext hostingContext = app.Services.GetRequiredService<RoutedHostingContext>();

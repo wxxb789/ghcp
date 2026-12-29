@@ -83,6 +83,60 @@ public sealed class EditorVersionHeaderTests
         }
     }
 
+    /// <summary>
+    /// The startup path resolves the editor version concurrently with host construction. The resolved
+    /// value must be published before services read it, so the token exchange cannot fall back to the
+    /// default when the probe finishes after the host has been built.
+    /// </summary>
+    [Test, Timeout(10_000)]
+    public async Task TheEditorVersionTaskIsPublishedBeforeTheTokenExchange(CancellationToken ct)
+    {
+        string captureDirectory = NewTempDirectory();
+        (WebApplication mock, TestServer mockServer, _) = await HostFixture.StartMockAsync(
+            captureDirectory: captureDirectory);
+        var resolved = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        WebApplication ghcp = await GhcpApplication.CreateAsync(
+            HostFixture.GhcpOptions(mockServer.CreateHandler),
+            routed: null,
+            builder =>
+            {
+                builder.WebHost.UseTestServer();
+                // Completes while the host is built, after the option's default was captured.
+                resolved.SetResult("2.3.4");
+            },
+            ct,
+            editorVersionTask: resolved.Task);
+        await ghcp.StartAsync(ct);
+
+        try
+        {
+            HttpClient client = ghcp.GetTestClient();
+            byte[] chatRequest = await File.ReadAllBytesAsync(
+                Path.Combine(HostFixture.ScenariosDirectory(), "s1", "request.json"),
+                ct);
+            using HttpResponseMessage chat = await HostFixture.PostChatAsync(client, "/chat/completions", chatRequest);
+            await Assert.That((int)chat.StatusCode).IsEqualTo(200);
+
+            List<EditorVersionCapturedRequest> requests = ReadCapture(captureDirectory);
+            foreach (string path in new[] { MockEndpointMap.TokenPath, MockEndpointMap.ChatPath })
+            {
+                EditorVersionCapturedRequest[] matching = requests.Where(entry => entry.Path == path).ToArray();
+                await Assert.That(matching.Length).IsGreaterThan(0);
+                foreach (EditorVersionCapturedRequest request in matching)
+                {
+                    await Assert.That(request.EditorVersion).IsEqualTo("vscode/2.3.4");
+                }
+            }
+        }
+        finally
+        {
+            await ghcp.StopAsync(CancellationToken.None);
+            await ghcp.DisposeAsync();
+            await HostFixture.StopAsync(mock);
+            Directory.Delete(captureDirectory, recursive: true);
+        }
+    }
+
     [Test, Timeout(15_000)]
     public async Task AuthCarriesNoEditorVersion(CancellationToken ct)
     {
