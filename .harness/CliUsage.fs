@@ -28,6 +28,7 @@ module CliUsage =
         writer.WriteLine "  dotnet fsi build.fsx -- self-test --list-expected | source-literal-guard [--write-unions]"
         writer.WriteLine "  dotnet fsi build.fsx -- ui [--check]"
         writer.WriteLine "  dotnet fsi build.fsx -- ui-contract [--check] [--dir <path>] [--ts <path>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- cli-contract [--check] [--dir <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- oracle-regen --check | evidence-clauses (--trx <dir> | --verify)"
         writer.WriteLine "  dotnet fsi build.fsx -- trx-counts --trx <dir> --thresholds <path> --out <path>"
         writer.WriteLine "  dotnet fsi build.fsx -- trx-counts --capture --trx <dir> --thresholds <file|dir> [--source <gate-trx-dir>] (tier-1 CI only)"

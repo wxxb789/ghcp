@@ -91,6 +91,7 @@ public static class GhcpOptionsResolver
                 "Using default upstream queue max delay.", file.UpstreamQueueMaxDelaySeconds, GhcpRuntimeOptions.DefaultUpstreamQueueMaxDelaySeconds, configurationLogger),
             Wait = ResolveSwitch(inputs.Wait),
             Manual = ResolveSwitch(inputs.Manual),
+            DumpFailedPayloads = ResolveDumpFailedPayloads(inputs.DumpFailedPayloads, environment),
             File = file,
         };
     }
@@ -202,6 +203,24 @@ public static class GhcpOptionsResolver
 
     private static Sourced<bool> ResolveSwitch(bool value) =>
         new(value, value ? GhcpOptionSource.CommandLine : GhcpOptionSource.Default);
+
+    private static Sourced<bool> ResolveDumpFailedPayloads(bool cliValue, IPlatformEnvironment environment)
+    {
+        if (cliValue)
+        {
+            return new Sourced<bool>(true, GhcpOptionSource.CommandLine);
+        }
+
+        string? raw = environment.GetVariable(GhcpEnvironment.DumpFailedPayloads);
+        // The reference accepts the literal "1" or a case-insensitive "true"; every other value is off.
+        if (string.Equals(raw, "1", StringComparison.Ordinal)
+            || string.Equals(raw, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            return new Sourced<bool>(true, GhcpOptionSource.Environment);
+        }
+
+        return new Sourced<bool>(false, GhcpOptionSource.Default);
+    }
 
     private static Sourced<UpstreamProxyMode> ResolveUpstreamProxyMode(
         bool proxyEnvFlag,

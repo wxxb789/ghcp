@@ -1,0 +1,16 @@
+{
+  "commit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "reference": {
+    "path": "src/debug.ts",
+    "sha256": "c423c10974c182d64ca1a51f25f017c535f869004c0ae7c846d6645fd6828851",
+    "runtimeFields": ["name", "version", "platform", "arch"],
+    "pathFields": ["APP_DIR", "CONFIG_PATH", "CONFIG_MIGRATION_BACKUP_PATH", "CREDENTIALS_PATH"]
+  },
+  "ghcp": {
+    "runtimeName": "ghcp",
+    "runtimeFields": ["name", "version", "rid"],
+    "pathFields": ["APP_DIR", "CONFIG_PATH", "CREDENTIALS_PATH"],
+    "requiredFields": ["version", "runtime", "paths", "configExists", "credentialMigrationPending", "tokenExists", "m365"],
+    "optionalFields": ["credentialError", "gheDomain"]
+  }
+}

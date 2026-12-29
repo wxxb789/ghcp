@@ -51,6 +51,8 @@ public sealed class GhcpOptions
 
     public Sourced<bool> Manual { get; init; }
 
+    public Sourced<bool> DumpFailedPayloads { get; init; } = new(false, GhcpOptionSource.Default);
+
     public OverloadFallbackMap OverloadFallbacks => File.OverloadFallbacks ?? OverloadFallbackMap.Empty;
 
     public required GhcpConfigFile File { get; init; }

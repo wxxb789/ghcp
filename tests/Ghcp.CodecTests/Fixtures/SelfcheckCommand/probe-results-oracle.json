@@ -1,0 +1,24 @@
+{
+  "encodings": ["o200k_base", "cl100k_base"],
+  "runtimeNames": [
+    "server-lifecycle-contract",
+    "http-error-response-contract",
+    "protocol-payload-contract",
+    "connection-error-classification",
+    "caller-cancellation",
+    "dashboard-bundle-integrity",
+    "m365-installed-runtime-contract"
+  ],
+  "failureSample": {
+    "ok": false,
+    "probes": [
+      {"encoding": "o200k_base", "ok": true, "tokenCount": 12},
+      {"encoding": "cl100k_base", "ok": false, "error": "tokenizer failed"}
+    ],
+    "runtimeProbes": [
+      {"name": "server-lifecycle-contract", "ok": true},
+      {"name": "m365-installed-runtime-contract", "ok": false, "error": "msal: verification failed"}
+    ],
+    "failedCount": 2
+  }
+}

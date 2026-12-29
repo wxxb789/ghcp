@@ -36,4 +36,5 @@
 0015-responses-emulator
 0019c-m365-dashboard-persistence
 0022-benchmark-baseline-matrix
+0021a-cli-ops-diagnostics
 0017a-dashboard-ui-shell-overview

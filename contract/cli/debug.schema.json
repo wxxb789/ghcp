@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "debug.schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "additionalProperties": false
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "additionalProperties": false
+        },
+        "version": {
+          "type": "string",
+          "additionalProperties": false
+        },
+        "rid": {
+          "type": "string",
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "rid"
+      ],
+      "additionalProperties": false
+    },
+    "paths": {
+      "type": "object",
+      "properties": {
+        "APP_DIR": {
+          "type": "string",
+          "additionalProperties": false
+        },
+        "CONFIG_PATH": {
+          "type": "string",
+          "additionalProperties": false
+        },
+        "CREDENTIALS_PATH": {
+          "type": "string",
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "APP_DIR",
+        "CONFIG_PATH",
+        "CREDENTIALS_PATH"
+      ],
+      "additionalProperties": false
+    },
+    "configExists": {
+      "type": "boolean",
+      "additionalProperties": false
+    },
+    "credentialError": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "additionalProperties": false
+    },
+    "credentialMigrationPending": {
+      "type": "boolean",
+      "additionalProperties": false
+    },
+    "tokenExists": {
+      "type": "boolean",
+      "additionalProperties": false
+    },
+    "gheDomain": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "additionalProperties": false
+    },
+    "m365": {
+      "type": "object",
+      "properties": {
+        "configuredOrder": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "additionalProperties": false
+          },
+          "additionalProperties": false
+        },
+        "lastServingBackend": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "additionalProperties": false
+        },
+        "backends": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "additionalProperties": false
+              },
+              "availability": {
+                "type": "string",
+                "additionalProperties": false,
+                "enum": [
+                  "ready",
+                  "installable",
+                  "unavailable"
+                ]
+              },
+              "pinnedVersion": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "additionalProperties": false
+              },
+              "install": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "additionalProperties": false,
+                    "enum": [
+                      "notApplicable",
+                      "notInstalled",
+                      "installing",
+                      "installed",
+                      "failed"
+                    ]
+                  },
+                  "path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "verified": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "cause": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "kind",
+                  "path",
+                  "version",
+                  "verified",
+                  "cause"
+                ],
+                "additionalProperties": false
+              },
+              "cause": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "name",
+              "availability",
+              "pinnedVersion",
+              "install",
+              "cause"
+            ],
+            "additionalProperties": false
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "configuredOrder",
+        "lastServingBackend",
+        "backends"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "runtime",
+    "paths",
+    "configExists",
+    "credentialMigrationPending",
+    "tokenExists",
+    "m365"
+  ],
+  "additionalProperties": false
+}

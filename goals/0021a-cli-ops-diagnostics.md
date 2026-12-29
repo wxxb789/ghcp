@@ -1,6 +1,6 @@
 # 0021a - CLI diagnostics: debug, selfcheck and failed-payload dumps
 
-Status: Ready (2026-12-28, split from 0021 under the 12 h ceiling: ~11.5 h, band 11-12 h, no waiver)
+Status: Done (2026-12-28, split from 0021 under the 12 h ceiling: ~11.5 h, band 11-12 h, no waiver)
 
 Prerequisite: **0013a, 0013b, 0019, 0019a and 0019b merged** (verified on initial activation base
 `3489c1e8`; activation branch merged `79ba81b0`, 2026-12-28, including 0016c). May run in parallel

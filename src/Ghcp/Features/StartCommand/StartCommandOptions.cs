@@ -35,6 +35,8 @@ public sealed record StartCommandOptions(
 
     public bool Manual { get; init; }
 
+    public bool DumpFailedPayloads { get; init; }
+
     public string? GheDomain { get; init; }
 
     public string? Upstream { get; init; }

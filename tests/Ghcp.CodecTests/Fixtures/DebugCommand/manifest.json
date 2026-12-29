@@ -1,0 +1,13 @@
+{
+  "commit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DebugCommand/debug-oracle.json",
+      "sha256": "4b88a55310706d431c50b8ac86efcaf2cc5a836d050328df5ccac9bdf2f73873"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DebugCommand/m365-status-cases.json",
+      "sha256": "ed23384212fbe3a655111eaf6bc9d7f6a0226cfa4d40d651c075ee61c2b563a9"
+    }
+  ]
+}

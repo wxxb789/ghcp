@@ -2,8 +2,10 @@ using System.CommandLine;
 using System.CommandLine.Parsing;
 using Ghcp.Features.AuthCommand;
 using Ghcp.Features.CheckUsageCommand;
+using Ghcp.Features.DebugCommand;
 using Ghcp.Features.GhcProxyImport;
 using Ghcp.Features.M365Command;
+using Ghcp.Features.SelfcheckCommand;
 using Ghcp.Features.StartCommand;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -51,6 +53,10 @@ public static class GhcpCli
         root.Subcommands.Add(AuthCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(CheckUsageCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(GhcProxyImportCommand.Create(output, error, resolvedEnvironment));
+        root.Subcommands.Add(DebugCommand.Create(
+            output, error, resolvedEnvironment, timeProvider: null, configureServices));
+        root.Subcommands.Add(SelfcheckCommand.Create(
+            output, error, resolvedEnvironment, timeProvider: null, configureServices));
         root.Subcommands.Add(M365Command.Create(
             output: output, error: error, environment: resolvedEnvironment,
             configureSocketsHandler: configureSocketsHandler, configureServices: configureServices));

@@ -5,6 +5,11 @@ internal interface IMsalRuntimeProvisioner : IDisposable
     M365BackendInstallState GetInstallState();
 
     /// <summary>
+    /// Read-only verification of the pinned installed image: no load, no startup, no install, no removal.
+    /// </summary>
+    M365BackendInstallState VerifyInstalled(CancellationToken cancellationToken);
+
+    /// <summary>
     /// Active probe used before an operation: a cached image that fails verification is removed so an
     /// install can repair it, and a failure records the install backoff.
     /// </summary>

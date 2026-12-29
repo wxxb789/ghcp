@@ -12,6 +12,13 @@ public static class CopilotHttpClientSetup
     public const string NuGetClientName = "nuget";
     public const string EditorVersionClientName = "editor-version";
 
+    /// <summary>A direct loopback client for selfcheck probes: no proxy, bounded timeout.</summary>
+    public static HttpClient CreateSelfcheckLoopbackClient()
+    {
+        var handler = new SocketsHttpHandler { UseProxy = false };
+        return new HttpClient(handler, disposeHandler: true) { Timeout = TimeSpan.FromSeconds(5) };
+    }
+
     public static void AddCopilotClient(IServiceCollection services, Func<HttpMessageHandler>? primaryHandlerFactory) =>
         AddCopilotClient(services, primaryHandlerFactory, proxy: null, configureSocketsHandler: null);
 
