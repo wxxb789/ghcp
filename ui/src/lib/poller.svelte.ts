@@ -1,4 +1,4 @@
-import type { DashboardOverviewResponse, MetadataRefreshResponse, RequestsResponse } from '@contract'
+import type { BehaviorResponse, DashboardModelsResponse, DashboardOverviewResponse, MetadataRefreshResponse, RequestsResponse } from '@contract'
 import type { View } from './router.svelte.ts'
 import type { DataScope, Scope } from './store.svelte.ts'
 import { api, ApiError } from './api.ts'
@@ -139,7 +139,32 @@ async function loadRequests(): Promise<void> {
   app.loadedAt.requests = new Date()
 }
 
-const LOADERS: Record<DataScope, () => Promise<void>> = { overview: loadOverview, accounts: loadAccounts, requests: loadRequests }
+/** One target's catalog; the selected target comes from `?target=` (the picker re-enters this loader). */
+async function loadModels(): Promise<void> {
+  const models: DashboardModelsResponse = await api.models(router.params.target)
+  app.data.models = models
+  app.loadedAt.models = new Date()
+}
+
+/** The whole configuration plus live effect counters; the first load since process start is the delta baseline. */
+async function loadBehavior(): Promise<void> {
+  const behavior: BehaviorResponse = await api.behavior()
+  app.data.behavior = behavior
+  app.loadedAt.behavior = new Date()
+  if (!app.effectsBaseline.captured || app.effectsBaseline.restartedAt !== app.restartedAt) {
+    app.effectsBaseline.captured = true
+    app.effectsBaseline.restartedAt = app.restartedAt
+    app.effectsBaseline.counts = Object.fromEntries(behavior.effects.map(effect => [effect.id, effect.count ?? 0]))
+  }
+}
+
+const LOADERS: Record<DataScope, () => Promise<void>> = {
+  overview: loadOverview,
+  accounts: loadAccounts,
+  requests: loadRequests,
+  models: loadModels,
+  behavior: loadBehavior,
+}
 
 /** Each scope updates its data and fault independently. */
 async function settle(scopes: readonly DataScope[]): Promise<void> {
@@ -221,10 +246,12 @@ function onVisibilityChange(): void {
 
 export function startPolling(): Promise<void> {
   const initial = loadAllViews()
+  // The initial load covers the Monitor scopes; a deep link to a configure view adds that scope once.
+  const entered = router.view === 'models' || router.view === 'behavior' ? router.view : null
   clearInterval(timers.live)
   timers.live = setInterval(() => void liveTick(), LIVE_INTERVAL_MS)
   document.addEventListener('visibilitychange', onVisibilityChange)
-  return initial
+  return entered ? initial.then(() => settle([entered])) : initial
 }
 
 export function stopAll(): void {

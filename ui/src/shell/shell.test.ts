@@ -55,17 +55,23 @@ afterEach(() => {
 })
 
 describe('dashboard shell', () => {
-  it('shows the ghcp brand and both Monitor entries with Overview active', () => {
+  it('shows the ghcp brand and every Monitor entry with Overview active', () => {
     render(App)
     const nav = screen.getByRole('navigation', { name: 'Dashboard views' })
     const overviewLink = within(nav).getByRole('link', { name: 'Overview' })
     const requestsLink = within(nav).getByRole('link', { name: 'Requests' })
-    expect(within(nav).getAllByRole('link')).toEqual([overviewLink, requestsLink])
+    const accountsLink = within(nav).getByRole('link', { name: 'Accounts' })
+    const modelsLink = within(nav).getByRole('link', { name: 'Models' })
+    const behaviorLink = within(nav).getByRole('link', { name: 'Behavior' })
+    expect(within(nav).getAllByRole('link')).toEqual([overviewLink, requestsLink, accountsLink, modelsLink, behaviorLink])
     expect(overviewLink).toHaveAttribute('aria-current', 'page')
     expect(overviewLink).toHaveAttribute('aria-keyshortcuts', '1')
     expect(requestsLink).not.toHaveAttribute('aria-current')
     expect(requestsLink).toHaveAttribute('aria-keyshortcuts', '2')
     expect(requestsLink).toHaveAttribute('href', '#/requests')
+    expect(accountsLink).toHaveAttribute('aria-keyshortcuts', '3')
+    expect(modelsLink).toHaveAttribute('aria-keyshortcuts', '4')
+    expect(behaviorLink).toHaveAttribute('aria-keyshortcuts', '5')
     expect(screen.getByText('ghcp', { exact: true })).toBeVisible()
     expect(screen.getByText('v0.11.4')).toBeVisible()
   })

@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "scopes": [
+    {
+      "scope": "accounts-view",
+      "tests": [
+        "Ghcp.CodecTests.DashboardConfigureProvenanceTests"
+      ],
+      "vitest": [
+        "ui/src/views/accounts-view.test.ts",
+        "ui/src/lib/accounts-mutations.test.ts",
+        "ui/src/lib/device-auth.test.ts"
+      ],
+      "mutations": [
+        "u01",
+        "u02",
+        "u03"
+      ],
+      "screenshots": [
+        "accounts-dark.png",
+        "accounts-light.png"
+      ],
+      "smoke": []
+    },
+    {
+      "scope": "models-behavior-views",
+      "tests": [
+        "Ghcp.CodecTests.DashboardConfigureProvenanceTests"
+      ],
+      "vitest": [
+        "ui/src/views/models-view.test.ts",
+        "ui/src/views/behavior-view.test.ts"
+      ],
+      "mutations": [
+        "u04",
+        "u05"
+      ],
+      "screenshots": [
+        "models-dark.png",
+        "models-light.png",
+        "behavior-dark.png",
+        "behavior-light.png"
+      ],
+      "smoke": []
+    },
+    {
+      "scope": "shell-router-poller",
+      "tests": [
+        "Ghcp.CodecTests.DashboardConfigureMatrixCoverageTests"
+      ],
+      "vitest": [
+        "ui/src/lib/models-router.test.ts"
+      ],
+      "mutations": [
+        "u04"
+      ],
+      "screenshots": [],
+      "smoke": []
+    },
+    {
+      "scope": "e2e-evidence",
+      "tests": [
+        "Ghcp.CodecTests.DashboardConfigureThresholdsTests",
+        "Ghcp.CodecTests.DashboardConfigureMutationPlanTests",
+        "Ghcp.CodecTests.DashboardConfigureProvenanceTests",
+        "Ghcp.CodecTests.DashboardConfigureMatrixCoverageTests"
+      ],
+      "vitest": [
+        "ui/e2e/dashboard.spec.ts"
+      ],
+      "mutations": [
+        "u01",
+        "u02",
+        "u03",
+        "u04",
+        "u05"
+      ],
+      "screenshots": [
+        "overview-dark.png",
+        "overview-light.png",
+        "requests-dark.png",
+        "requests-light.png"
+      ],
+      "smoke": []
+    }
+  ],
+  "parityTags": [
+    "dashboard-ui-tooling",
+    "dashboard-ui-embedded-build",
+    "dashboard-ui-brand",
+    "dashboard-ui-e2e-harness"
+  ]
+}

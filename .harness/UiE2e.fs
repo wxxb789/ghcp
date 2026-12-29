@@ -2,8 +2,9 @@ namespace Ghcp.Harness
 
 /// `ui-e2e`: browser proof of the published Dashboard. Every invocation rebuilds `ui` (frozen
 /// install, policy, Vite, Vitest, svelte-check, budgets, `artifacts/ui`), publishes ghcp and the
-/// mock upstream for the host RID with those freshly embedded assets, starts both on loopback
-/// ephemeral ports, and runs the Playwright suite in both themes.
+/// mock upstream for the host RID with those freshly embedded assets, seeds a routed home through
+/// the published `ghcp auth` device flow against the mock, starts both on loopback ephemeral
+/// ports, and runs the Playwright suite in both themes.
 module UiE2e =
 
     open System
@@ -13,13 +14,23 @@ module UiE2e =
     open System.Text.Json
 
     /// One Playwright spec title per logical case; both theme projects must pass each one.
-    let cases = [ "theme-persisted-no-flash"; "overview-live-counts"; "requests-filters-detail" ]
+    let cases =
+        [ "theme-persisted-no-flash"
+          "overview-live-counts"
+          "requests-filters-detail"
+          "accounts-add-default-remove"
+          "models-target-picker"
+          "behavior-effect-counters" ]
+
     let themes = [ "dark"; "light" ]
+
     let screenshots =
-        [ "overview-dark.png"; "overview-light.png"; "requests-dark.png"; "requests-light.png" ]
+        [ "overview-dark.png"; "overview-light.png"; "requests-dark.png"; "requests-light.png"
+          "accounts-dark.png"; "accounts-light.png"; "models-dark.png"; "models-light.png"
+          "behavior-dark.png"; "behavior-light.png" ]
 
     let private requirement =
-        "ui-e2e needs Node 24 LTS, the standalone pnpm executable on PATH and the Playwright Chromium build (pnpm exec playwright install chromium)"
+        "ui-e2e needs Node 24 LTS, the standalone pnpm executable on PATH and the Playwright Chromium build (pnpm exec playwright install chromium); it seeds two routed accounts through ghcp auth against the loopback mock"
 
     let private reportDirectory = "artifacts/ui-e2e"
 
@@ -212,6 +223,39 @@ module UiE2e =
 
         find "src/Ghcp/Ghcp.csproj", find "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj"
 
+    /// The routed process points both GitHub bases at the mock; no process-wide token is passed.
+    let private routingArguments (mockUrl: string) : string list =
+        [ "--github-api-base-url"; mockUrl; "--github-base-url"; mockUrl ]
+
+    /// Seeds two named accounts through the published device-flow command, then enables routing.
+    /// `ghcp auth` writes credentials with the platform's owner-only protection, which is why the
+    /// harness never hand-writes credentials.json.
+    let private seedRoutedHome (root: string) (ghcp: string) (home: string) (mockUrl: string) : unit =
+        let environment = [ ("GHCP_HOME", Some home) ] @ SmokeSupport.clearedProxyEnv
+
+        for account in [ "work"; "personal" ] do
+            let result =
+                Proc.runCapture root environment (Some(TimeSpan.FromMinutes 3.0)) ghcp
+                    ([ "auth"; "--account"; account ] @ routingArguments mockUrl)
+
+            if result.ExitCode <> 0 then
+                let detail = Output.failLines (Output.combined result.Stdout result.Stderr) |> String.concat " | "
+                raise (UiE2eFailure(sprintf "seeding account %s failed (exit %d): %s" account result.ExitCode detail))
+
+        let config =
+            """{
+  "accountRouting": {
+    "baseHostname": "base.localhost",
+    "defaultAccount": "work",
+    "hostnames": {
+      "work.localhost": "work",
+      "personal.localhost": "personal"
+    }
+  }
+}
+"""
+        File.WriteAllText(Path.Combine(home, "config.json"), config, UTF8Encoding(false))
+
     let private execute (root: string) : bool * CaseResult list * ScreenshotResult list =
         match Ui.run root false with
         | 0 -> ()
@@ -236,10 +280,12 @@ module UiE2e =
         let mutable ghcpChild = None
 
         try
-            let mockPort, startedMock = SmokeSupport.startMock root mock captures []
+            let mockPort, startedMock = SmokeSupport.startMock root mock captures [ "--device-interval"; "1" ]
             mockChild <- Some startedMock
+            let mockUrl = SmokeSupport.localUrl mockPort
+            seedRoutedHome root ghcp home mockUrl
             let proxyPort, startedGhcp =
-                SmokeSupport.startGhcpWithEnv root ghcp [ ("GHCP_HOME", Some home) ] (SmokeSupport.mockStartArgs mockPort)
+                SmokeSupport.startGhcpWithEnv root ghcp [ ("GHCP_HOME", Some home) ] (routingArguments mockUrl)
             ghcpChild <- Some startedGhcp
 
             let total = TimeSpan.FromMinutes 20.0

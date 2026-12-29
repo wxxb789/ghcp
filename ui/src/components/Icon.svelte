@@ -1,5 +1,5 @@
 <script lang='ts' module>
-  export type IconName = 'mark' | 'overview' | 'requests' | 'refresh' | 'copy' | 'check' | 'x' | 'triangle' | 'menu' | 'keyboard'
+  export type IconName = 'mark' | 'overview' | 'requests' | 'accounts' | 'models' | 'behavior' | 'refresh' | 'copy' | 'check' | 'x' | 'triangle' | 'menu' | 'keyboard'
 </script>
 
 <script lang='ts'>

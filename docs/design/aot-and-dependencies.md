@@ -72,7 +72,7 @@ Frontend build and test dependencies (`ui/package.json`, checked-in `ui/pnpm-loc
 `@sveltejs/vite-plugin-svelte` 7.3.1, `typescript` 5.9.3, `svelte-check` 4.7.7, `vitest` 5.0.5,
 `@testing-library/dom` 10.4.2, `@testing-library/jest-dom` 7.0.1, `@testing-library/svelte` 5.4.2,
 `@testing-library/user-event` 14.6.8, `jsdom` 30.1.3, `json-schema-to-typescript` 16.0.0 and
-`@playwright/test` 1.66.1 (e2e in 0017b). `@types/node` 24.9.2 is dev-only and supplies Node types
+`@playwright/test` 1.66.1 (e2e in 0017b/0018). `@types/node` 24.9.2 is dev-only and supplies Node types
 for `ui/scripts/*.ts` and tool configuration. There is no new NuGet package. CI installs Node
 24.24.0 (`engines.node`) through `actions/setup-node` and pnpm 10.34.10 (`packageManager`) through
 `pnpm/action-setup` with `standalone: true`. The harness needs the native executable on PATH;
@@ -80,8 +80,8 @@ for `ui/scripts/*.ts` and tool configuration. There is no new NuGet package. CI 
 The Playwright browser is never shipped and never enters the AOT binary: the `ui-e2e` job runs
 `pnpm install --frozen-lockfile` and `pnpm exec playwright install --with-deps chromium` in `ui/`
 before `build.fsx ui-e2e`; `ui-e2e` itself only spawns the literal `pnpm` executable and fails with
-a message naming that install command when the Chromium build is missing. Its `results.json` and four
-screenshots are CI artifacts, never package content.
+a message naming that install command when the Chromium build is missing. Its `results.json` and ten
+screenshots (0017b: four, 0018: ten, including the routed account/model/behavior views) are CI artifacts, never package content.
 The [dashboard build](dashboard-ui.md#build-and-policy) enforces gzip budgets (bytes): JavaScript
 58,200 soft / 60,500 hard for `app.js` and `theme-init.js` combined; CSS 12,000 soft / 20,000 hard.
 

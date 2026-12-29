@@ -283,10 +283,12 @@ module NamingGuard =
         for finding in endpointFindings root do
             findings.Add finding
 
-        // These synthetic fixture roots exercise a protocol pair rather than a single slice.
+        // These synthetic fixture roots exercise a protocol pair or a set of views spanning slices
+        // rather than a single slice (0018: Accounts/Models/Behavior browser cases).
         let crossSliceFixtures =
             set
                 [ "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat"
+                  "tests/Ghcp.CodecTests/Fixtures/DashboardConfigure"
                   "tests/Ghcp.CodecTests/Fixtures/Corpus"
                   "tests/Ghcp.CodecTests/Fixtures/ValidatorBoundaries"
                   "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses"

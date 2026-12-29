@@ -1,0 +1,23 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0018-dashboard-ui-configure-views.md",
+    "docs/evidence/0018-dashboard-ui-configure-views.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0018-dashboard-ui-configure-views/probes/count-thresholds.oracle.json",
+      "sha256": "94e52cb5397bdbc5d1756337066dfd0c36eb56d675ea7a207291fb4d93ac0f18"
+    },
+    {
+      "path": "docs/evidence/0018-dashboard-ui-configure-views/probes/ui-counts.oracle.json",
+      "sha256": "2c75a06a8f7f7e40d9cf9729b00733f0b1ae1fce90f73b4078d59fa56caa3801"
+    },
+    {
+      "path": "docs/evidence/0018-dashboard-ui-configure-views/base-red.json",
+      "sha256": "20600753625bf4cc1542e132b71a1b9e5fa2211fe4e882da898eb38cc64ef84d"
+    }
+  ]
+}
