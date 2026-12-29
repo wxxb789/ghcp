@@ -416,11 +416,13 @@ public static partial class StartCommand
             options.Verbose.Value,
             bootstrapPrimaryHandlerFactory);
 
-        string editorVersion;
         GitHubTokenOrigin? origin = null;
         RoutedAccountStartupInput? routedInput = null;
         LegacyStartResolved? legacyResolved = null;
         await using ServiceProvider provider = bootstrapServices.BuildServiceProvider();
+        // Start the editor probe now: it overlaps credential/config work and host construction, and
+        // GhcpApplication.CreateAsync publishes the result before any service reads options.EditorVersion.
+        Task<string> editorVersionProbe = ResolveEditorVersionAsync(options, provider, timeProvider, cancellationToken);
         try
         {
             RoutedM365Settings m365Settings = BuildM365Settings(options.File.M365, requested.MscAuthAccount);
@@ -433,7 +435,6 @@ public static partial class StartCommand
                     options.AccountType.Value,
                     gitHubApiBaseUrlOverridden: false,
                     m365: m365Settings);
-                editorVersion = await ResolveEditorVersionAsync(options, provider, timeProvider, cancellationToken);
             }
             else if (options.File.AccountRouting is { } routing)
             {
@@ -461,11 +462,9 @@ public static partial class StartCommand
                     options.AccountType.Value,
                     gitHubApiBaseUrlOverridden: options.GitHubApiBaseUrl.Source != GhcpOptionSource.Default,
                     m365: m365Settings);
-                editorVersion = await ResolveEditorVersionAsync(options, provider, timeProvider, cancellationToken);
             }
             else
             {
-                editorVersion = await ResolveEditorVersionAsync(options, provider, timeProvider, cancellationToken);
                 IAppDataLocation appDataLocation = provider.GetRequiredService<IAppDataLocation>();
                 var configStore = new ConfigFileStore(
                     paths.ConfigPath,
@@ -525,7 +524,6 @@ public static partial class StartCommand
             AccountType = accountType,
             GheDomain = gheDomain,
             LegacyAccountName = legacyResolved?.RuntimeAccountName,
-            EditorVersion = editorVersion,
             ModelFallback = options.ModelFallback,
             M365Config = options.File.M365,
             OverloadFallbacks = options.OverloadFallbacks,
@@ -574,7 +572,8 @@ public static partial class StartCommand
                     ? null
                     : builder => requested.ConfigureServices(builder.Services),
                 cancellationToken,
-                legacyGitHubLogin: origin?.Login);
+                legacyGitHubLogin: origin?.Login,
+                editorVersionTask: editorVersionProbe);
             if (legacyResolved?.Migration is { } initialMigration && legacyResolved.ConfigStore is { } legacyConfigStore)
             {
                 GitHubTokenStore.GitHubTokenStore tokenStore = provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>();

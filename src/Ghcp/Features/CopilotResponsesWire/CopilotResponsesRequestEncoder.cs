@@ -56,7 +56,9 @@ public static partial class CopilotResponsesRequestEncoder
 
         Reject(request);
 
-        var output = new ArrayBufferWriter<byte>(Math.Max(1024, request.Turns.Length * 256));
+        // A pooled growable buffer: an ArrayBufferWriter allocated every doubling (about 2x the
+        // final body) for each translated request, which gen2-collected on the S6 stream.
+        using var output = new JsonRewriteBuffer(Math.Max(1024, request.Turns.Length * 256));
         var scan = new InputScan();
         using (var writer = new Utf8JsonWriter(output))
         {
@@ -111,8 +113,9 @@ public static partial class CopilotResponsesRequestEncoder
             writer.WriteEndObject();
         }
 
-        CopilotResponsesTranslatedFacts facts = BuildFacts(output.WrittenMemory, scan, request, policies);
-        return new CopilotResponsesEncodedRequest(output.WrittenMemory, effects, facts);
+        ReadOnlyMemory<byte> body = output.WrittenMemory.ToArray();
+        CopilotResponsesTranslatedFacts facts = BuildFacts(body, scan, request, policies);
+        return new CopilotResponsesEncodedRequest(body, effects, facts);
     }
 
     private static void Reject(ConversationRequest request)

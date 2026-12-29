@@ -1,26 +1,32 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 
 namespace Ghcp.Features.RequestActivity;
 
-/// <summary>The bounded request activity store: active map plus a fixed newest-first ring.</summary>
+/// <summary>
+/// The bounded request activity store: active map plus a fixed newest-first ring.
+/// Every request owns one <see cref="Slot"/>; mutations take that slot's lock only, so concurrent
+/// requests never serialize on a store-wide monitor (Goal 0023 phase B: the single lock was 40.8 %
+/// of S1 on-CPU at c=32). Totals are interlocked counters and effect totals live in a concurrent
+/// map; the ring, the dynamic-effect cap and a few short structural transitions keep their own locks.
+/// </summary>
 public sealed class RequestActivityStore
 {
     public const int RecentRequestLimit = 256;
     public const int MaxDynamicEffectIds = 256;
     public const string DynamicEffectOverflowId = "lossy_dynamic_effects_capped";
 
-    private readonly Lock _gate = new();
     private readonly TimeProvider _timeProvider;
     private readonly int _capacity;
-    private readonly Dictionary<string, ActiveRequest> _active = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, StreamState> _streamOwned = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, Dictionary<string, int>> _effectBuffers = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, int> _effectCounts = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Slot> _active = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, long> _effectCounts = new(StringComparer.Ordinal);
+    private readonly Lock _effectAdmission = new();
+    private readonly Lock _ringGate = new();
     private ActivityRing _recent;
-    private int _started;
-    private int _completed;
-    private int _failed;
-    private int _aborted;
+    private long _started;
+    private long _completed;
+    private long _failed;
+    private long _aborted;
 
     public RequestActivityStore(TimeProvider? timeProvider = null, RequestActivityStoreOptions? options = null)
     {
@@ -44,36 +50,32 @@ public sealed class RequestActivityStore
         string? requestedModel = null)
     {
         ArgumentNullException.ThrowIfNull(requestId);
-        lock (_gate)
+        var slot = new Slot
         {
-            if (_active.ContainsKey(requestId))
-            {
-                return;
-            }
-
-            _active[requestId] = new ActiveRequest
-            {
-                RequestId = requestId,
-                AccountName = string.IsNullOrEmpty(accountName) ? null : RequestErrorSanitizer.SanitizeTag(accountName),
-                Method = RequestErrorSanitizer.SanitizeMethod(method),
-                Endpoint = endpoint,
-                State = ObservedRequestState.InFlight,
-                StartedAt = _timeProvider.GetUtcNow(),
-                RequestedModel = string.IsNullOrEmpty(requestedModel)
-                    ? null
-                    : RequestErrorSanitizer.SanitizeModelId(requestedModel),
-            };
-            _started++;
+            RequestId = requestId,
+            AccountName = string.IsNullOrEmpty(accountName) ? null : RequestErrorSanitizer.SanitizeTag(accountName),
+            Method = RequestErrorSanitizer.SanitizeMethod(method),
+            Endpoint = endpoint,
+            State = ObservedRequestState.InFlight,
+            StartedAt = _timeProvider.GetUtcNow(),
+            RequestedModel = string.IsNullOrEmpty(requestedModel)
+                ? null
+                : RequestErrorSanitizer.SanitizeModelId(requestedModel),
+        };
+        if (_active.TryAdd(requestId, slot))
+        {
+            Interlocked.Increment(ref _started);
         }
     }
 
     public void RecordRequestedModel(string requestId, string model)
     {
-        lock (_gate)
+        string sanitized = RequestErrorSanitizer.SanitizeModelId(model);
+        if (_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (_active.TryGetValue(requestId, out ActiveRequest? request))
+            lock (slot.Gate)
             {
-                request.RequestedModel = RequestErrorSanitizer.SanitizeModelId(model);
+                slot.RequestedModel = sanitized;
             }
         }
     }
@@ -81,32 +83,32 @@ public sealed class RequestActivityStore
     public void RecordModelMapping(string requestId, ObservedModelMapping mapping)
     {
         ArgumentNullException.ThrowIfNull(mapping);
-        lock (_gate)
+        if (!_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (!_active.TryGetValue(requestId, out ActiveRequest? request))
-            {
-                return;
-            }
+            return;
+        }
 
-            int previouslyRecordedSteps = request.ModelTransforms.Count;
+        lock (slot.Gate)
+        {
+            int previouslyRecordedSteps = slot.ModelTransforms.Count;
             if (!string.IsNullOrEmpty(mapping.OriginalModel))
             {
-                request.RequestedModel = RequestErrorSanitizer.SanitizeModelId(mapping.OriginalModel);
+                slot.RequestedModel = RequestErrorSanitizer.SanitizeModelId(mapping.OriginalModel);
             }
 
-            request.ModelTransforms = mapping.Steps
+            slot.ModelTransforms = mapping.Steps
                 .Select(static step => new ObservedModelTransform(
                     step.Tag,
                     RequestErrorSanitizer.SanitizeModelId(step.From),
                     RequestErrorSanitizer.SanitizeModelId(step.To)))
                 .ToList();
-            if (request.ModelTransforms.Count > 0)
+            if (slot.ModelTransforms.Count > 0)
             {
-                request.EffectiveModel = request.ModelTransforms[^1].To;
+                slot.EffectiveModel = slot.ModelTransforms[^1].To;
             }
-            else if (request.RequestedModel is not null)
+            else if (slot.RequestedModel is not null)
             {
-                request.EffectiveModel = request.RequestedModel;
+                slot.EffectiveModel = slot.RequestedModel;
             }
 
             for (int i = previouslyRecordedSteps; i < mapping.Steps.Count; i++)
@@ -114,7 +116,7 @@ public sealed class RequestActivityStore
                 string? effect = RequestEffectCatalog.EffectForModelTransform(mapping.Steps[i].Tag);
                 if (effect is not null)
                 {
-                    RecordEffectLocked(requestId, effect, 1);
+                    RecordEffectLocked(slot, effect, 1);
                 }
             }
         }
@@ -122,51 +124,58 @@ public sealed class RequestActivityStore
 
     public void RecordStrategy(string requestId, string strategy)
     {
-        lock (_gate)
+        string sanitized = RequestErrorSanitizer.SanitizeTag(strategy);
+        if (_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (_active.TryGetValue(requestId, out ActiveRequest? request))
+            lock (slot.Gate)
             {
-                request.SelectedStrategy = RequestErrorSanitizer.SanitizeTag(strategy);
+                slot.SelectedStrategy = sanitized;
             }
         }
     }
 
     public void RecordPath(string requestId, ObservedRequestPath path)
     {
-        lock (_gate)
+        if (_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (_active.TryGetValue(requestId, out ActiveRequest? request))
+            lock (slot.Gate)
             {
-                request.Path = path;
+                slot.Path = path;
             }
         }
     }
 
     public void BeginEffectBuffer(string requestId)
     {
-        lock (_gate)
+        if (_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (_active.ContainsKey(requestId) && !_effectBuffers.ContainsKey(requestId))
+            lock (slot.Gate)
             {
-                _effectBuffers[requestId] = new Dictionary<string, int>(StringComparer.Ordinal);
+                slot.EffectBuffer ??= new Dictionary<string, int>(StringComparer.Ordinal);
             }
         }
     }
 
     public void CommitEffectBuffer(string requestId)
     {
-        lock (_gate)
+        if (!_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (!_effectBuffers.Remove(requestId, out Dictionary<string, int>? buffer))
+            return;
+        }
+
+        lock (slot.Gate)
+        {
+            if (slot.EffectBuffer is not { } buffer)
             {
                 return;
             }
 
+            slot.EffectBuffer = null;
             foreach ((string effect, int count) in buffer)
             {
                 if (count > 0)
                 {
-                    RecordEffectLocked(requestId, effect, count);
+                    RecordEffectLocked(slot, effect, count);
                 }
             }
         }
@@ -174,17 +183,23 @@ public sealed class RequestActivityStore
 
     public void DiscardEffectBuffer(string requestId)
     {
-        lock (_gate)
+        if (_active.TryGetValue(requestId, out Slot? slot))
         {
-            _effectBuffers.Remove(requestId);
+            lock (slot.Gate)
+            {
+                slot.EffectBuffer = null;
+            }
         }
     }
 
     public void RecordEffect(string requestId, string effect, int count = 1)
     {
-        lock (_gate)
+        if (_active.TryGetValue(requestId, out Slot? slot))
         {
-            RecordEffectLocked(requestId, effect, count);
+            lock (slot.Gate)
+            {
+                RecordEffectLocked(slot, effect, count);
+            }
         }
     }
 
@@ -200,130 +215,160 @@ public sealed class RequestActivityStore
 
     public void RecordError(string requestId, string summary)
     {
-        lock (_gate)
+        if (_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (_active.TryGetValue(requestId, out ActiveRequest? request))
+            lock (slot.Gate)
             {
-                request.ErrorSummary = RequestErrorSanitizer.SanitizeStoredErrorSummary(summary);
+                slot.ErrorSummary = RequestErrorSanitizer.SanitizeStoredErrorSummary(summary);
             }
         }
     }
 
     public void RecordErrorIfMissing(string requestId, string summary)
     {
-        lock (_gate)
+        if (_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (_active.TryGetValue(requestId, out ActiveRequest? request) && request.ErrorSummary is null)
+            lock (slot.Gate)
             {
-                request.ErrorSummary = RequestErrorSanitizer.SanitizeStoredErrorSummary(summary);
+                if (slot.ErrorSummary is null)
+                {
+                    slot.ErrorSummary = RequestErrorSanitizer.SanitizeStoredErrorSummary(summary);
+                }
             }
         }
     }
 
     public void MarkStreaming(string requestId)
     {
-        lock (_gate)
+        if (_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (_active.TryGetValue(requestId, out ActiveRequest? request)
-                && request.State != ObservedRequestState.Aborted)
+            lock (slot.Gate)
             {
-                request.State = ObservedRequestState.Streaming;
+                if (slot.State != ObservedRequestState.Aborted)
+                {
+                    slot.State = ObservedRequestState.Streaming;
+                }
             }
         }
     }
 
     public void MarkStreamOwned(string requestId)
     {
-        lock (_gate)
+        if (_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (_active.ContainsKey(requestId) && !_streamOwned.ContainsKey(requestId))
+            lock (slot.Gate)
             {
-                _streamOwned[requestId] = new StreamState();
+                if (!slot.StreamOwned)
+                {
+                    slot.StreamOwned = true;
+                    slot.StreamStatus = null;
+                }
             }
         }
     }
 
-    public bool IsStreamOwned(string requestId)
-    {
-        lock (_gate)
-        {
-            return _streamOwned.ContainsKey(requestId);
-        }
-    }
+    public bool IsStreamOwned(string requestId) =>
+        _active.TryGetValue(requestId, out Slot? slot) && Volatile.Read(ref slot.StreamOwnedFlag) != 0;
 
     public void MarkAborted(string requestId)
     {
-        lock (_gate)
+        if (_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (_active.TryGetValue(requestId, out ActiveRequest? request))
+            lock (slot.Gate)
             {
-                request.State = ObservedRequestState.Aborted;
-                return;
+                slot.State = ObservedRequestState.Aborted;
             }
 
+            return;
+        }
+
+        lock (_ringGate)
+        {
             if (_recent.UpdateFirst(
                     entry => entry.RequestId == requestId && entry.State == ObservedRequestState.Completed,
                     entry => CloneWithState(entry, ObservedRequestState.Aborted)))
             {
-                _completed--;
-                _aborted++;
+                Interlocked.Decrement(ref _completed);
+                Interlocked.Increment(ref _aborted);
             }
         }
     }
 
     public ObservedRequest? Complete(string requestId, int status)
     {
-        lock (_gate)
+        if (!_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (_streamOwned.TryGetValue(requestId, out StreamState? stream))
+            return null;
+        }
+
+        ObservedRequest completed;
+        bool aborted;
+        bool failed;
+        lock (slot.Gate)
+        {
+            if (slot.StreamOwned)
             {
-                stream.Status ??= status;
+                slot.StreamStatus ??= status;
                 return null;
             }
 
-            if (!_active.Remove(requestId, out ActiveRequest? request))
+            if (slot.Completed)
             {
                 return null;
             }
 
-            _effectBuffers.Remove(requestId);
-            bool aborted = request.State == ObservedRequestState.Aborted && request.ErrorSummary is null;
-            bool failed = !aborted && (status >= 400 || request.ErrorSummary is not null);
-            ObservedRequest completed = Project(request, _timeProvider.GetUtcNow(), aborted
+            slot.Completed = true;
+            aborted = slot.State == ObservedRequestState.Aborted && slot.ErrorSummary is null;
+            failed = !aborted && (status >= 400 || slot.ErrorSummary is not null);
+            completed = Project(slot, _timeProvider.GetUtcNow(), aborted
                 ? ObservedRequestState.Aborted
                 : failed ? ObservedRequestState.Failed : ObservedRequestState.Completed, status);
-            _recent.Push(completed);
-            if (aborted)
-            {
-                _aborted++;
-            }
-            else
-            {
-                _completed++;
-            }
-
-            if (failed)
-            {
-                _failed++;
-            }
-
-            return completed;
         }
+
+        _active.TryRemove(new KeyValuePair<string, Slot>(requestId, slot));
+        lock (_ringGate)
+        {
+            _recent.Push(completed);
+        }
+
+        if (aborted)
+        {
+            Interlocked.Increment(ref _aborted);
+        }
+        else
+        {
+            Interlocked.Increment(ref _completed);
+        }
+
+        if (failed)
+        {
+            Interlocked.Increment(ref _failed);
+        }
+
+        return completed;
     }
 
     public ObservedRequest? CompleteStream(string requestId, int? status = null)
     {
         int resolved;
-        lock (_gate)
+        if (_active.TryGetValue(requestId, out Slot? slot))
         {
-            if (!_streamOwned.Remove(requestId, out StreamState? stream))
+            lock (slot.Gate)
             {
-                resolved = status ?? 200;
+                if (!slot.StreamOwned)
+                {
+                    resolved = status ?? 200;
+                }
+                else
+                {
+                    resolved = status ?? slot.StreamStatus ?? 200;
+                    slot.StreamOwned = false;
+                }
             }
-            else
-            {
-                resolved = status ?? stream.Status ?? 200;
-            }
+        }
+        else
+        {
+            resolved = status ?? 200;
         }
 
         return Complete(requestId, resolved);
@@ -331,63 +376,95 @@ public sealed class RequestActivityStore
 
     public RequestActivitySnapshot Snapshot()
     {
-        lock (_gate)
+        DateTimeOffset at = _timeProvider.GetUtcNow();
+        var active = new List<ObservedRequest>(_active.Count);
+        foreach (Slot slot in _active.Values)
         {
-            DateTimeOffset at = _timeProvider.GetUtcNow();
-            List<ObservedRequest> active = _active.Values
-                .OrderByDescending(static request => request.StartedAt)
-                .Select(request => Project(request, at, request.State, status: null))
-                .ToList();
-            List<ObservedRequest> recent = _recent.NewestFirst().Select(Clone).ToList();
-            return new RequestActivitySnapshot(
-                active,
-                recent,
-                new RequestActivityTotals(_started, _completed, _failed, _aborted),
-                new Dictionary<string, int>(_effectCounts, StringComparer.Ordinal));
+            lock (slot.Gate)
+            {
+                if (!slot.Completed)
+                {
+                    active.Add(Project(slot, at, slot.State, status: null));
+                }
+            }
         }
+
+        active.Sort(static (left, right) => right.StartedAt.CompareTo(left.StartedAt));
+        List<ObservedRequest> recent;
+        int recentCount;
+        lock (_ringGate)
+        {
+            recentCount = _recent.Count;
+            recent = _recent.NewestFirst().Select(Clone).ToList();
+        }
+
+        return new RequestActivitySnapshot(
+            active,
+            recent,
+            new RequestActivityTotals(ReadStarted(), ReadCompleted(), ReadFailed(), ReadAborted()),
+            CopyEffectCounts());
     }
 
     public RequestActivitySummary Summary()
     {
-        lock (_gate)
+        int recentCount;
+        lock (_ringGate)
         {
-            return new RequestActivitySummary(
-                _active.Count,
-                _recent.Count,
-                new RequestActivityTotals(_started, _completed, _failed, _aborted),
-                new Dictionary<string, int>(_effectCounts, StringComparer.Ordinal));
+            recentCount = _recent.Count;
         }
+
+        return new RequestActivitySummary(
+            _active.Count,
+            recentCount,
+            new RequestActivityTotals(ReadStarted(), ReadCompleted(), ReadFailed(), ReadAborted()),
+            CopyEffectCounts());
     }
 
     public void Reset()
     {
-        lock (_gate)
+        _active.Clear();
+        _effectCounts.Clear();
+        lock (_ringGate)
         {
-            _active.Clear();
-            _streamOwned.Clear();
-            _effectBuffers.Clear();
             _recent = new ActivityRing(_capacity);
-            _effectCounts.Clear();
-            _started = 0;
-            _completed = 0;
-            _failed = 0;
-            _aborted = 0;
         }
+
+        Interlocked.Exchange(ref _started, 0);
+        Interlocked.Exchange(ref _completed, 0);
+        Interlocked.Exchange(ref _failed, 0);
+        Interlocked.Exchange(ref _aborted, 0);
     }
 
-    private void RecordEffectLocked(string requestId, string effect, int count)
+    private int ReadStarted() => (int)Interlocked.Read(ref _started);
+
+    private int ReadCompleted() => (int)Interlocked.Read(ref _completed);
+
+    private int ReadFailed() => (int)Interlocked.Read(ref _failed);
+
+    private int ReadAborted() => (int)Interlocked.Read(ref _aborted);
+
+    private Dictionary<string, int> CopyEffectCounts()
+    {
+        var copy = new Dictionary<string, int>(_effectCounts.Count, StringComparer.Ordinal);
+        foreach ((string effect, long count) in _effectCounts)
+        {
+            if (count > 0)
+            {
+                copy[effect] = (int)Math.Min(int.MaxValue, count);
+            }
+        }
+
+        return copy;
+    }
+
+    private void RecordEffectLocked(Slot slot, string effect, int count)
     {
         if (count <= 0 || !RequestEffectNormalizer.IsValidEffectId(effect))
         {
             return;
         }
 
-        if (!_active.TryGetValue(requestId, out ActiveRequest? request))
-        {
-            return;
-        }
-
-        if (_effectBuffers.TryGetValue(requestId, out Dictionary<string, int>? buffer))
+        if (slot.EffectBuffer is { } buffer)
         {
             string buffered = ResolveCappedEffect(effect, buffer);
             buffer[buffered] = buffer.GetValueOrDefault(buffered) + count;
@@ -395,9 +472,12 @@ public sealed class RequestActivityStore
         }
 
         string resolved = ResolveCappedEffect(effect, buffer: null);
-        _effectCounts[resolved] = _effectCounts.GetValueOrDefault(resolved) + count;
-        request.EffectCounts[resolved] = request.EffectCounts.GetValueOrDefault(resolved) + count;
+        AddEffectTotal(resolved, count);
+        slot.EffectCounts[resolved] = slot.EffectCounts.GetValueOrDefault(resolved) + count;
     }
+
+    private void AddEffectTotal(string effect, int count)
+        => _effectCounts.AddOrUpdate(effect, count, (_, value) => value + count);
 
     private string ResolveCappedEffect(string effect, Dictionary<string, int>? buffer)
     {
@@ -409,13 +489,30 @@ public sealed class RequestActivityStore
             return effect;
         }
 
-        int dynamicCount = CountDynamicKeys(_effectCounts);
-        if (buffer is not null)
+        lock (_effectAdmission)
         {
-            dynamicCount += CountDynamicKeys(buffer);
-        }
+            if (_effectCounts.ContainsKey(effect) || (buffer is not null && buffer.ContainsKey(effect)))
+            {
+                return effect;
+            }
 
-        return dynamicCount < MaxDynamicEffectIds ? effect : DynamicEffectOverflowId;
+            int dynamicCount = CountDynamicKeys(_effectCounts);
+            if (buffer is not null)
+            {
+                dynamicCount += CountDynamicKeys(buffer);
+            }
+
+            if (dynamicCount >= MaxDynamicEffectIds)
+            {
+                return DynamicEffectOverflowId;
+            }
+
+            // Reserve the id under the admission lock so two requests cannot both pass the cap
+            // check and then insert the (N+1)th dynamic id. The reservation carries count 0 until
+            // the caller's AddOrUpdate publishes its real count.
+            _effectCounts.TryAdd(effect, 0);
+            return effect;
+        }
     }
 
     private static int CountDynamicKeys(Dictionary<string, int> counts)
@@ -432,8 +529,22 @@ public sealed class RequestActivityStore
         return count;
     }
 
+    private static int CountDynamicKeys(ConcurrentDictionary<string, long> counts)
+    {
+        int count = 0;
+        foreach (string key in counts.Keys)
+        {
+            if (key != DynamicEffectOverflowId && !RequestEffectCatalog.IsCatalogId(key))
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
     private static ObservedRequest Project(
-        ActiveRequest request,
+        Slot request,
         DateTimeOffset now,
         ObservedRequestState state,
         int? status)
@@ -509,14 +620,16 @@ public sealed class RequestActivityStore
     private static string FormatIso(DateTimeOffset value) =>
         value.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
 
-    private sealed class ActiveRequest
+    private sealed class Slot
     {
+        public readonly Lock Gate = new();
+        public int StreamOwnedFlag;
         public required string RequestId { get; init; }
         public string? AccountName { get; init; }
         public required string Method { get; init; }
         public required string Endpoint { get; init; }
-        public required ObservedRequestState State { get; set; }
-        public required DateTimeOffset StartedAt { get; init; }
+        public ObservedRequestState State { get; set; }
+        public DateTimeOffset StartedAt { get; init; }
         public string? RequestedModel { get; set; }
         public string? EffectiveModel { get; set; }
         public List<ObservedModelTransform> ModelTransforms { get; set; } = [];
@@ -524,11 +637,15 @@ public sealed class RequestActivityStore
         public string? ErrorSummary { get; set; }
         public ObservedRequestPath? Path { get; set; }
         public Dictionary<string, int> EffectCounts { get; } = new(StringComparer.Ordinal);
-    }
+        public Dictionary<string, int>? EffectBuffer { get; set; }
+        public bool Completed { get; set; }
+        public int? StreamStatus { get; set; }
 
-    private sealed class StreamState
-    {
-        public int? Status { get; set; }
+        public bool StreamOwned
+        {
+            get => Volatile.Read(ref StreamOwnedFlag) != 0;
+            set => Volatile.Write(ref StreamOwnedFlag, value ? 1 : 0);
+        }
     }
 
     private sealed class ActivityRing

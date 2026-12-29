@@ -5,7 +5,9 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using BenchmarkDotNet.Attributes;
+using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
+using Ghcp.Features.CopilotMessagesWire;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiChatProtocol;
@@ -36,6 +38,9 @@ public class JsonStreamRewriterBenchmarks : IDisposable
     private CopilotChatPatchPlan _plan = null!;
     private RequestFacts? _facts;
     private CopilotChatStreamProjection _projection = null!;
+    private byte[] _s3Request = [];
+    private CopilotMessagesPatchPlan _s3Plan = null!;
+    private RequestFacts? _s3Facts;
 
     [GlobalSetup]
     public void Setup()
@@ -69,6 +74,21 @@ public class JsonStreamRewriterBenchmarks : IDisposable
         _s2ExpectedContent = Encoding.UTF8.GetBytes(delta["content"]!.GetValue<string>());
         _s2Chunk = Encoding.UTF8.GetBytes(frame.ToJsonString());
         _projection = new CopilotChatStreamProjection();
+
+        _s3Request = File.ReadAllBytes(Path.Combine(root, "bench", "scenarios", "s3", "request.json"));
+        AnthropicMessagesValidationResult s3 = AnthropicMessagesRequestValidator.Validate(_s3Request, "application/json");
+        if (s3.Error is not null || s3.Facts is null)
+        {
+            throw new InvalidOperationException("the S3 request does not pass messages validation");
+        }
+
+        _s3Plan = CopilotMessagesPatchPlan.Build(
+            s3.Facts,
+            new ModelResolutionResult(s3.Facts.Model, s3.Facts.Model, model: null),
+            BenchModels.Claude(),
+            new CopilotRequestContext(),
+            anthropicBetaHeader: null);
+        _s3Facts = s3.Facts.GenericFacts;
     }
 
     [GlobalCleanup]
@@ -88,6 +108,33 @@ public class JsonStreamRewriterBenchmarks : IDisposable
         }
 
         return body.Length;
+    }
+
+    [Benchmark]
+    public int S3RequestThroughFullPlan()
+    {
+        using var buffer = new JsonRewriteBuffer(Math.Max(256, _s3Request.Length + 64));
+
+        JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(
+            _s3Request,
+            _s3Plan.RequestOps,
+            _s3Facts,
+            headers: null,
+            buffer);
+        return rewritten.Body.Length;
+    }
+
+    [Benchmark]
+    public int S3RewriteDocumentTotal()
+    {
+        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(_s3Request, rejectDuplicateKeys: true);
+        JsonRewriteResult rewritten = JsonStreamRewriter.RewriteDocument(
+            parsed.Root!,
+            _s3Request,
+            parsed.HadBom,
+            _s3Plan.RequestOps,
+            _s3Facts);
+        return rewritten.Body.Length;
     }
 
     [Benchmark]

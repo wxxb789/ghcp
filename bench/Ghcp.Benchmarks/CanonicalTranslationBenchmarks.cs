@@ -5,6 +5,7 @@ using BenchmarkDotNet.Attributes;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotRequestHeaders;
+using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.Sse;
 using static Ghcp.Kernel.Conversation.ConversationStreamEvent;
@@ -22,6 +23,7 @@ public class CanonicalTranslationBenchmarks : IDisposable
     private RequestBufferLease _s3Lease = null!;
     private RequestBufferLease _s5Lease = null!;
     private AnthropicMessagesRequestFacts _s3Facts = null!;
+    private ConversationRequest _s3Request = null!;
     private ConversationRequest _s5Request = null!;
     private ReadOnlyMemory<byte>[] _frames = [];
     private ConversationStreamEvent[] _events = [];
@@ -34,6 +36,7 @@ public class CanonicalTranslationBenchmarks : IDisposable
         _s3Lease = await ReadRequestAsync("s3").ConfigureAwait(false);
         _s5Lease = await ReadRequestAsync("s5").ConfigureAwait(false);
         _s3Facts = Validate(_s3Lease);
+        _s3Request = AnthropicMessagesRequestDecoder.Decode(_s3Lease, _s3Facts, _s3Facts.Model, _context);
         _s5Request = AnthropicMessagesRequestDecoder.Decode(_s5Lease, Validate(_s5Lease), ChatModel, _context);
         _frames = ParseFrames(File.ReadAllBytes(ScenarioPath("s5", "response.sse")));
 
@@ -64,6 +67,21 @@ public class CanonicalTranslationBenchmarks : IDisposable
     [Benchmark]
     public ConversationRequest AnthropicDecode() =>
         AnthropicMessagesRequestDecoder.Decode(_s3Lease, _s3Facts, _s3Facts.Model, _context);
+
+    [Benchmark]
+    public bool S3RequestValidate() =>
+        AnthropicMessagesRequestValidator.Validate(_s3Lease.Memory, "application/json").Error is null;
+
+    [Benchmark]
+    public int S6RequestTranslate()
+    {
+        ConversationRequest request = AnthropicMessagesRequestDecoder.Decode(_s3Lease, _s3Facts, _s3Facts.Model, _context);
+        return CopilotResponsesRequestEncoder.Encode(request, BenchModels.Claude()).Body.Length;
+    }
+
+    [Benchmark]
+    public int S6RequestEncodeOnly() =>
+        CopilotResponsesRequestEncoder.Encode(_s3Request, BenchModels.Claude()).Body.Length;
 
     [Benchmark]
     public ReadOnlyMemory<byte> ChatEncode() => CopilotChatRequestEncoder.Encode(_s5Request).Body;
