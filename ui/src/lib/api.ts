@@ -1,4 +1,4 @@
-import type { DashboardAccountsResponse, DashboardOverviewResponse, MetadataRefreshResponse } from '@contract'
+import type { DashboardAccountsResponse, DashboardOverviewResponse, MetadataRefreshResponse, RequestsResponse } from '@contract'
 
 /** An HTTP failure carrying the server's error message and status. */
 export class ApiError extends Error {
@@ -36,6 +36,7 @@ export function createApi(fetchImpl: Fetch = (input, init) => fetch(input, init)
   return {
     overview: () => request<DashboardOverviewResponse>(fetchImpl, '/dashboard/api/overview'),
     accounts: () => request<DashboardAccountsResponse>(fetchImpl, '/dashboard/api/accounts'),
+    requests: () => request<RequestsResponse>(fetchImpl, '/dashboard/api/requests'),
     refreshMetadata: () => request<MetadataRefreshResponse>(fetchImpl, '/dashboard/api/refresh', 'POST'),
   }
 }

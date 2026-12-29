@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "proof": "harness:requests-filters-detail",
+  "test": "Ghcp.CodecTests.DashboardRequestsMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+  "mutations": [
+    {
+      "id": "u01",
+      "file": "ui/src/views/requests/helpers.ts",
+      "mutation": "matchesQuery returns true for any query",
+      "detailSubstring": "query narrows rows"
+    },
+    {
+      "id": "u02",
+      "file": "ui/src/views/requests/RequestDetail.svelte",
+      "mutation": "the errorSummary callout block is skipped",
+      "detailSubstring": "error summary callout"
+    },
+    {
+      "id": "u03",
+      "file": "ui/src/views/requests/helpers.ts",
+      "mutation": "inState treats failed like all",
+      "detailSubstring": "failed filter shows only failed rows"
+    }
+  ]
+}

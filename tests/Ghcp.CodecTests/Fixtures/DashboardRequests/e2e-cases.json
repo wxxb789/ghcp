@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "cases": [
+    "theme-persisted-no-flash",
+    "overview-live-counts",
+    "requests-filters-detail"
+  ],
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "screenshots": [
+    "overview-dark.png",
+    "overview-light.png",
+    "requests-dark.png",
+    "requests-light.png"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "baseCommit": "bb33506e",
+  "commands": [
+    {
+      "command": "dotnet fsi build.fsx -- ui-e2e",
+      "exitCode": 2,
+      "observed": "error: unknown command: ui-e2e (the command is added by this goal)"
+    },
+    {
+      "command": "dotnet fsi build.fsx -- test --filter \"/*/*/DashboardRequests*/*\"",
+      "exitCode": 1,
+      "observed": "0 cases matched filter '/*/*/DashboardRequests*/*' (FilterOutcome.fs:15-17)"
+    },
+    {
+      "command": "cd ui && pnpm exec vitest run src/views/Requests.test.ts src/views/requests/helpers.test.ts src/lib/requests-router.test.ts src/lib/requests-poller.test.ts src/shell/requests-shell.test.ts",
+      "exitCode": 1,
+      "observed": "No test files found, exiting with code 1 (the suites are added by this goal)"
+    }
+  ]
+}

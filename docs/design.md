@@ -198,7 +198,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0016b](../goals/0016b-dashboard-account-api-contract.md) | Dashboard account API, account mutations and device auth (split from 0016) | Done (2026-12-27) | 0016a |
 | [0016c](../goals/0016c-dashboard-refresh-contract.md) | Dashboard metadata refresh and contract export (split from 0016) | Done (2026-12-28) | 0016a, 0016b |
 | [0017a](../goals/0017a-dashboard-ui-shell-overview.md) | Dashboard UI shell and Overview: embedded serving on all RIDs, build/contract TS tooling, shell, startup banner line (split from 0017 at the view seam) | Done (2026-12-28 D19: ~12.0 h, band 11.0-13.0 h, point <= 12 h no waiver; 0017b ~7.0 h; split ~18.5 h) | 0016a, 0016b, 0016c |
-| [0017b](../goals/0017b-dashboard-ui-requests-e2e.md) | Dashboard UI Requests view and Playwright e2e (split from 0017 at the view seam) | Ready (2026-12-28 D19: ~7.0 h, band 6.0-8.0 h, <= 12 h no waiver; waits on 0017a) | 0017a |
+| [0017b](../goals/0017b-dashboard-ui-requests-e2e.md) | Dashboard UI Requests view and Playwright e2e (split from 0017 at the view seam) | Done (2026-12-29; 0017a split under D19: ~7.0 h, band 6.0-8.0 h, <= 12 h no waiver) | 0017a |
 | [0018](../goals/0018-dashboard-ui-configure-views.md) | Dashboard UI: Accounts, Models, Behavior | Provisional | 0017b |
 | [0019](../goals/0019-m365-broker-chain-winrt.md) | M365 broker chain, credential core, backend B (WinRT WAM), `ghcp m365` CLI ([evidence](evidence/0019-m365-broker-chain-winrt.md)) | Done | 0003 |
 | [0019a](../goals/0019a-m365-broker-msalruntime.md) | M365 backend A (msalruntime C API, verified on-demand download), `m365 install` ([evidence](evidence/0019a-m365-broker-msalruntime.md)) | Done (PR #13) | 0019, 0004 |

@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "entries": [
+    {
+      "id": "u01",
+      "file": "ui/src/views/requests/helpers.ts",
+      "line": 28,
+      "mutation": "matchesQuery returns true for any query",
+      "test": "Ghcp.CodecTests.DashboardRequestsMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "u02",
+      "file": "ui/src/views/requests/RequestDetail.svelte",
+      "line": 51,
+      "mutation": "the {#if request.errorSummary} callout block is skipped",
+      "test": "Ghcp.CodecTests.DashboardRequestsMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "u03",
+      "file": "ui/src/views/requests/helpers.ts",
+      "line": 22,
+      "mutation": "inState returns true so failed behaves like all",
+      "test": "Ghcp.CodecTests.DashboardRequestsMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    }
+  ]
+}

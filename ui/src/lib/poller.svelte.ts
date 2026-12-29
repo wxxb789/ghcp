@@ -1,4 +1,4 @@
-import type { DashboardOverviewResponse, MetadataRefreshResponse } from '@contract'
+import type { DashboardOverviewResponse, MetadataRefreshResponse, RequestsResponse } from '@contract'
 import type { View } from './router.svelte.ts'
 import type { DataScope, Scope } from './store.svelte.ts'
 import { api, ApiError } from './api.ts'
@@ -10,8 +10,9 @@ import { announce, app, clearFault, faultMessage, metadataUnavailableReason, rai
 const PRIORITY = { selected: 1, all: 2, metadata: 3 } as const
 type Pending = keyof typeof PRIORITY
 
-const ALL_SCOPES = ['overview', 'accounts'] as const
-const LIVE_SCOPES: Partial<Record<View, DataScope>> = {}
+const ALL_SCOPES = ['overview', 'accounts', 'requests'] as const
+/** Views whose scope Live also polls; Overview adds nothing to its own refresh. */
+const LIVE_SCOPES: Partial<Record<View, DataScope>> = { requests: 'requests' }
 const OVERVIEW_SCOPES = ['overview'] as const
 
 let refreshing = false
@@ -131,7 +132,14 @@ export async function loadAccounts(): Promise<void> {
   }
 }
 
-const LOADERS: Record<DataScope, () => Promise<void>> = { overview: loadOverview, accounts: loadAccounts }
+/** The recent-request ring spans every account; it never drives the connection state. */
+async function loadRequests(): Promise<void> {
+  const requests: RequestsResponse = await api.requests()
+  app.data.requests = requests
+  app.loadedAt.requests = new Date()
+}
+
+const LOADERS: Record<DataScope, () => Promise<void>> = { overview: loadOverview, accounts: loadAccounts, requests: loadRequests }
 
 /** Each scope updates its data and fault independently. */
 async function settle(scopes: readonly DataScope[]): Promise<void> {

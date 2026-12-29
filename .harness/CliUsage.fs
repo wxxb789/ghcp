@@ -27,6 +27,7 @@ module CliUsage =
         writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case> | --filter-prefix <prefix>] [--json [<path>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- self-test --list-expected | source-literal-guard [--write-unions]"
         writer.WriteLine "  dotnet fsi build.fsx -- ui [--check]"
+        writer.WriteLine "  dotnet fsi build.fsx -- ui-e2e [--json [<path>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- ui-contract [--check] [--dir <path>] [--ts <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- cli-contract [--check] [--dir <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- oracle-regen --check | evidence-clauses (--trx <dir> | --verify)"
