@@ -1,14 +1,27 @@
-# Performance: the 100x target
+# Performance: Goal 0023 phase B targets
 
 ## Interpretation (binding)
 
-The owner's target is **100x vs ghc-proxy**. End-to-end latency of a real request is dominated by
-the Copilot round trip (hundreds of ms to tens of seconds), so no proxy can make wall-clock
-end-to-end time 100x faster. The target applies to **proxy-owned costs**, measured against a
-deterministic local mock upstream, each reported as a ratio `ghc-proxy value / ghcp value`
-(inverse for throughput). Where 100x is physically unreachable this document predicts the
-achievable ratio and why. The final report (Goal 0024) states measured results against these
-predictions without moving the targets.
+**The owner dropped the 100x-vs-ghc-proxy target on 2026-12-29 (decision item 78).** It is recorded
+here as history because the M1-M7 table below, Goal 0022's measured-vs-predicted rows and the
+`bench report` "predicted" column were built against it; it is no longer an acceptance target.
+
+Goal 0023 phase B (binding, owner decision 2026-12-29):
+
+1. **No scenario slower than Node.** Measured on a quiet host against a same-run Node baseline;
+   end-to-end scenario numbers (M1-M7 / S1-S7 as applicable) decide.
+2. **Small-request S1 added overhead p50 <= 250 us** (`ghcp - direct`, c=1, quiet host).
+3. **Cold start to first served request <= 200 ms p50** (spawn -> first served S1 200, 20 runs).
+
+Phase B also closes the four ranked phase-A bottlenecks (payload-scaled JSON pipeline, translated
+Responses S6, allocation amplification/GC, S4 SSE forwarding wait) when a profile-targeted change
+measures a gain; a change that does not measurably help is dropped. Goal 0024's final report states
+the phase-B measurements against these three targets and the recorded physical floors.
+
+The historical 100x interpretation, still used by the M1-M7 *predicted* column: end-to-end latency of
+a real request is dominated by the Copilot round trip, so the ratio applied to **proxy-owned costs**
+against a deterministic local mock upstream, reported as `ghc-proxy value / ghcp value` (inverse for
+throughput), with an achievable-ratio prediction where 100x is physically unreachable.
 
 ## Fairness rules (a comparison run violating any rule is invalid)
 
@@ -237,6 +250,30 @@ on the translated cell fails the smoke run, not only the codec fixtures.
 Mock settings: `ttfb=0ms, interEvent=0ms` for overhead; `interEvent=5ms` for M2(c). The mock stamps
 a monotonic send timestamp into a designated text field of each event for M2(c); the field is
 excluded from the equivalence comparison.
+
+## Phase B implementation decisions (binding)
+
+**Request activity store (Goal 0023 phase B, owner-directed).** The store keeps one mutable slot per
+request. Every request-scoped mutation takes that slot's lock only, so concurrent requests never
+serialize on a store-wide monitor; totals are interlocked counters; effect totals are a concurrent
+map whose dynamic-id cap is decided under one short admission lock (the admission path reserves the
+id, so two requests cannot both pass the cap); the 256-entry newest-first ring has its own lock and
+is touched only at completion, abort and snapshot. `Start` still refuses a duplicate id and the
+public string-keyed API is unchanged, so the recorder, middleware, dashboard and tests keep their
+read-after-write semantics.
+
+A `System.Threading.Channels` consumer was rejected rather than tried: a bounded channel write
+contends on the same shared head/tail state the phase-A lock contended on, the consumer adds a hop
+to every read-after-write (dashboard `Snapshot`/`Summary`), and the store has no single mutator to
+give the consumer (each request owns its own slot). Sharded dictionaries are coarser than per-slot
+state for the same reason: every mutation of one request would still take a shard lock. The
+measured evidence is the `RequestActivityStoreBenchmarks` row (single and 32-request cycles,
+`[MemoryDiagnoser]`) plus the S1 c=32 profile cell; neither a channel nor a shard design has a
+measured reason to exist until a slot design stops winning.
+
+Nothing else moved in this phase: a pooled-buffer experiment in the JSON rewriter measured no gain
+and was reverted, and the remaining ranked phase-A hot spots still stand as reported (payload-scaled
+JSON parsing/copying, translated Responses S6, allocation amplification, S4 SSE forwarding wait).
 
 ## Harness components
 

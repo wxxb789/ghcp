@@ -1,9 +1,11 @@
-# 0023 - Profiling pass first, then tuning toward the 100x targets
+# 0023 - Profiling pass first, then tuning against the owner's measured targets
 
-Status: Ready (2026-12-29 owner directive, decision item 78: profiling phase first; **no tuning
-change until the owner has seen the ranked report and picked a target per metric**)
-Activation: phase A (profiling) is the contract below. Phase B (tuning) stays blocked on the owner
-gate and is refined only after the owner answers.
+Status: In Progress (2026-12-29 owner directive, decision item 78: phase A profiling merged in
+PR #69; phase B started under the owner target pick below. The three end-to-end targets are **not
+yet met**; the activity-store contention item is fixed and measured, the remaining ranked
+bottlenecks are not)
+Activation: phase A (profiling) closed in PR #69. Phase B (tuning) is the contract in "Phase B
+contract" below; its targets were chosen by the owner on 2026-12-29.
 Prerequisite: 0022 accepted
 Design: [performance](../docs/design/performance.md) (binding), [parity matrix](../docs/design/parity-matrix.md)
 
@@ -121,14 +123,53 @@ Each row is a self-test case, so it fails mechanically rather than by inspection
   at least `BenchStatistics.MinimumRequests` requests on both sides, and every omitted comparison is
   printed and serialized as `n/a (insufficient samples: N < 20)`.
 
-## Phase B (blocked; contract sketch only)
+## Phase B contract (owner target chosen 2026-12-29, item 78)
 
-After the owner's target pick: close the chosen gap with micro benchmarks and profiles, keep parity,
-and satisfy the original 0023 pass condition (a `bench compare` improvement whose 95% CI excludes
-zero with an identified cause, or a measured physical floor). No benchmark-specific code path; no
-weakening of fidelity, security or observability. Phase B is refined into its own contract (and its
-own PR) once the target is picked; a split is expected if more than about three independent hot paths
-need work.
+The owner dropped the 100x-vs-ghc-proxy target (recorded in
+[performance.md](../docs/design/performance.md)). Phase B is measured on a quiet host against a
+same-run Node baseline; end-to-end scenario numbers decide:
+
+1. **No scenario slower than Node.** Every M1-M7 / S1-S7 cell where Node runs: ghcp end-to-end p50
+   (or the row's own end-to-end number) is at most Node's in the same run.
+2. **Small-request S1 added overhead p50 <= 250 us** (ghcp minus `direct`, c=1, quiet host).
+3. **Cold start to first served request <= 200 ms p50** (`bench cold-start --phases`, 20 runs).
+
+It also closes the four ranked phase-A bottlenecks: the payload-scaled JSON pipeline (65.6 % of S3
+on-CPU), the translated Responses path S6 (37.3 % copy samples, +52 % CPU per payload byte over S3),
+allocation amplification and gen2 GC (7.4 B per request byte + 18.4 KB per request), and the S4 SSE
+forwarding wait (27.8 ms of 34.6 ms overhead over 200 events). Protocol equivalence S1-S7 stays
+green and no baseline row is rewritten.
+
+**Rules.** Profile-targeted only: every accepted change names the measured hot spot it moves and is
+kept only if a BenchmarkDotNet row (`[MemoryDiagnoser]`, time and allocated bytes) or the end-to-end
+profile shows a real gain; a change that does not measurably help is dropped rather than shipped.
+Native AOT where the benchmark toolchain allows it (the store row runs under both, the synthetic
+S1/S3 host rows run JIT per the existing `bench micro` contract). No benchmark-specific product
+path; no weakening of fidelity, security or observability; no committed result dumps.
+
+## Phase B Done when
+
+Mechanical, in the phase-B PR, all on one quiet host and one same-run baseline:
+
+```text
+dotnet fsi build.fsx -- bench profile --scenario all --target direct,ghcp,node,bun --concurrency 1 \
+    --duration 10 --warmup-seconds 5 --repetitions 2 --label "phase B quiet" --no-publish
+# every scenario cell: ghcp p50 <= node p50; S1 overhead_p50 <= 250 us
+
+dotnet fsi build.fsx -- bench profile --scenario S1 --target direct,ghcp --concurrency 32 \
+    --duration 10 --warmup-seconds 5 --repetitions 2 --label "phase B c=32" --no-publish
+# the c=32 throughput cell improves over the phase-A c=32 cell (activity-store contention)
+
+dotnet fsi build.fsx -- bench cold-start --target ghcp,node,bun --runs 20 --timeout 30 --phases --no-publish
+# ghcp p50 spawn -> first 200 <= 200 ms
+
+dotnet fsi build.fsx -- bench equivalence --scenario all   # S1-S7 still equivalent
+dotnet fsi build.fsx -- bench micro --filter "*RequestActivityStoreBenchmarks*" --job short  # rows run
+dotnet fsi build.fsx -- gate --group all                   # green
+```
+
+Until every target command meets its threshold, the goal stays `In Progress` and the PR says
+plainly which target is unmet and why.
 
 ## Out of scope
 

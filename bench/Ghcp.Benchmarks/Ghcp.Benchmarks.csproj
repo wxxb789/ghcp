@@ -33,6 +33,11 @@
     <!-- The stream driver maps host read failures; the benchmark decodes already-framed data. -->
     <Compile Include="../../src/Ghcp/Features/CopilotChatWire/*.cs" Exclude="../../src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.Stream.cs" />
     <Compile Include="../../src/Ghcp/Features/CopilotRequestHeaders/*.cs" />
+    <!-- Goal 0023 phase B: the activity store's per-request slot lock, measured as one BDN row.
+         The exception-shaped sanitizer aspect reaches the host's UpstreamDispatch types and is
+         excluded; the shape-only aspect (tags, methods, model ids) compiles. -->
+    <Compile Include="../../src/Ghcp/Features/RequestActivity/*.cs"
+             Exclude="../../src/Ghcp/Features/RequestActivity/RequestErrorSanitizer.Exceptions.cs" />
     <Compile Include="../../src/Ghcp/Features/ModelCatalog/CopilotModel*.cs" />
     <Compile Include="../../src/Ghcp/Features/ModelResolution/ModelResolutionResult.cs" />
     <Compile Include="../../src/Ghcp/Features/ModelResolution/ModelResolutionReason.cs" />
