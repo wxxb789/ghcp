@@ -1,0 +1,60 @@
+{
+  "schema": 2,
+  "entries": [
+    {
+      "id": "u01",
+      "file": "ui/src/lib/device-auth.svelte.ts",
+      "line": 60,
+      "mutation": "the poll timer never schedules, so the session card never advances",
+      "label": "device auth completes",
+      "test": "Ghcp.CodecTests.DashboardConfigureMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "u02",
+      "file": "ui/src/lib/account-actions.svelte.ts",
+      "line": 35,
+      "mutation": "the default POST is skipped and the status still claims success",
+      "label": "default switches",
+      "test": "Ghcp.CodecTests.DashboardConfigureMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "u03",
+      "file": "ui/src/lib/account-actions.svelte.ts",
+      "line": 67,
+      "mutation": "the DELETE is skipped and the view reloads unchanged rows",
+      "label": "non-default removed",
+      "test": "Ghcp.CodecTests.DashboardConfigureMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "u04",
+      "file": "ui/src/views/Models.svelte",
+      "line": 99,
+      "mutation": "the target picker keeps the previous catalog and URL",
+      "label": "model picker per target",
+      "test": "Ghcp.CodecTests.DashboardConfigureMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "u05",
+      "file": "ui/src/views/Behavior.svelte",
+      "line": 118,
+      "mutation": "the count cell renders zero regardless of the snapshot",
+      "label": "behavior counters increase",
+      "test": "Ghcp.CodecTests.DashboardConfigureMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "cases": [
+    "theme-persisted-no-flash",
+    "overview-live-counts",
+    "requests-filters-detail",
+    "accounts-add-default-remove",
+    "models-target-picker",
+    "behavior-effect-counters"
+  ],
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "screenshots": [
+    "overview-dark.png",
+    "overview-light.png",
+    "requests-dark.png",
+    "requests-light.png",
+    "accounts-dark.png",
+    "accounts-light.png",
+    "models-dark.png",
+    "models-light.png",
+    "behavior-dark.png",
+    "behavior-light.png"
+  ]
+}

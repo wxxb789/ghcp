@@ -1,0 +1,30 @@
+[
+  {
+    "suite": "ui/src/views/accounts-view.test.ts",
+    "cases": 7
+  },
+  {
+    "suite": "ui/src/views/models-view.test.ts",
+    "cases": 12
+  },
+  {
+    "suite": "ui/src/views/behavior-view.test.ts",
+    "cases": 8
+  },
+  {
+    "suite": "ui/src/lib/accounts-mutations.test.ts",
+    "cases": 7
+  },
+  {
+    "suite": "ui/src/lib/device-auth.test.ts",
+    "cases": 5
+  },
+  {
+    "suite": "ui/src/lib/models-router.test.ts",
+    "cases": 7
+  },
+  {
+    "suite": "ui/e2e/dashboard.spec.ts",
+    "cases": 6
+  }
+]

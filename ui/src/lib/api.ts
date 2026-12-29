@@ -1,4 +1,13 @@
-import type { DashboardAccountsResponse, DashboardOverviewResponse, MetadataRefreshResponse, RequestsResponse } from '@contract'
+import type {
+  BehaviorResponse,
+  DashboardAccountAuthenticationResponse,
+  DashboardAccountsResponse,
+  DashboardModelsResponse,
+  DashboardOverviewResponse,
+  DashboardRoutingSummaryResponse,
+  MetadataRefreshResponse,
+  RequestsResponse,
+} from '@contract'
 
 /** An HTTP failure carrying the server's error message and status. */
 export class ApiError extends Error {
@@ -11,12 +20,40 @@ export class ApiError extends Error {
   }
 }
 
+/** `POST /dashboard/api/accounts` body, sent exactly as typed. */
+export interface AddAccountBody {
+  accountName: string
+  hostname: string
+  gheDomain?: string
+}
+
+export interface SetDefaultBody {
+  accountName: string
+}
+
+export interface BootstrapBody {
+  hostname: string
+}
+
 type Fetch = typeof fetch
 
-async function request<T>(fetchImpl: Fetch, path: string, method = 'GET'): Promise<T> {
+interface RequestOptions {
+  method?: string
+  /** A JSON body: the request then carries `Content-Type: application/json`. */
+  body?: unknown
+}
+
+async function request<T>(fetchImpl: Fetch, path: string, init: RequestOptions = {}): Promise<T> {
   // Body-less mutations must not send a JSON content type: the server rejects an empty JSON body.
-  const init: RequestInit = { method, cache: 'no-store', credentials: 'same-origin', headers: { accept: 'application/json' } }
-  const response = await fetchImpl(path, init)
+  const options: RequestInit = {
+    method: init.method ?? 'GET',
+    cache: 'no-store',
+    credentials: 'same-origin',
+    headers: { accept: 'application/json', ...(init.body === undefined ? {} : { 'content-type': 'application/json' }) },
+  }
+  if (init.body !== undefined)
+    options.body = JSON.stringify(init.body)
+  const response = await fetchImpl(path, options)
   let data: unknown = {}
   try {
     data = await response.json()
@@ -37,7 +74,15 @@ export function createApi(fetchImpl: Fetch = (input, init) => fetch(input, init)
     overview: () => request<DashboardOverviewResponse>(fetchImpl, '/dashboard/api/overview'),
     accounts: () => request<DashboardAccountsResponse>(fetchImpl, '/dashboard/api/accounts'),
     requests: () => request<RequestsResponse>(fetchImpl, '/dashboard/api/requests'),
-    refreshMetadata: () => request<MetadataRefreshResponse>(fetchImpl, '/dashboard/api/refresh', 'POST'),
+    /** One target's catalog; the picker passes another account's name. */
+    models: (target?: string) => request<DashboardModelsResponse>(fetchImpl, target ? `/dashboard/api/models?target=${encodeURIComponent(target)}` : '/dashboard/api/models'),
+    behavior: () => request<BehaviorResponse>(fetchImpl, '/dashboard/api/behavior'),
+    refreshMetadata: () => request<MetadataRefreshResponse>(fetchImpl, '/dashboard/api/refresh', { method: 'POST' }),
+    addAccount: (body: AddAccountBody) => request<DashboardAccountAuthenticationResponse>(fetchImpl, '/dashboard/api/accounts', { method: 'POST', body }),
+    accountAuth: (id: string) => request<DashboardAccountAuthenticationResponse>(fetchImpl, `/dashboard/api/account-auth/${encodeURIComponent(id)}`),
+    setDefault: (body: SetDefaultBody) => request<DashboardRoutingSummaryResponse>(fetchImpl, '/dashboard/api/accounts/default', { method: 'POST', body }),
+    removeAccount: (name: string) => request<DashboardRoutingSummaryResponse>(fetchImpl, `/dashboard/api/accounts/${encodeURIComponent(name)}`, { method: 'DELETE' }),
+    bootstrap: (body: BootstrapBody) => request<DashboardRoutingSummaryResponse>(fetchImpl, '/dashboard/api/accounts/bootstrap', { method: 'POST', body }),
   }
 }
 
