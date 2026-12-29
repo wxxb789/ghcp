@@ -6,6 +6,7 @@ using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotMessagesWire;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotResponsesWire;
+using Ghcp.Features.FailedPayloadDump;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.ModelRoutingPolicy;
 using Ghcp.Features.OpenAiChatProtocol;
@@ -23,6 +24,7 @@ using Ghcp.Kernel.UpstreamCredentials;
 using Ghcp.Kernel.Wire;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
+using Dump = Ghcp.Features.FailedPayloadDump.FailedPayloadDump;
 using SelectedWire = Ghcp.Features.WireSelection.WireSelection;
 
 namespace Ghcp.Features.GenerativePipeline;
@@ -47,6 +49,7 @@ public sealed partial class GenerativePipelineRunner
     private readonly RequestActivityAccessor? _activityAccessor;
     private readonly bool _crossWireReach;
     private readonly bool _responsesOfficialEmulator;
+    private readonly Dump? _failedPayloadDump;
 
     public GenerativePipelineRunner(
         AccountRuntimeAccessor accessor,
@@ -56,7 +59,8 @@ public sealed partial class GenerativePipelineRunner
         OverloadFallbackMap? overloadFallbacks = null,
         ModelRoutingOptions? modelRouting = null,
         RequestPolicyOptions? requestPolicies = null,
-        RequestActivityAccessor? activityAccessor = null)
+        RequestActivityAccessor? activityAccessor = null,
+        Dump? failedPayloadDump = null)
     {
         ArgumentNullException.ThrowIfNull(accessor);
         ArgumentNullException.ThrowIfNull(modelResolver);
@@ -71,6 +75,7 @@ public sealed partial class GenerativePipelineRunner
         _activityAccessor = activityAccessor;
         _crossWireReach = shapingOptions?.CrossWireReach ?? true;
         _responsesOfficialEmulator = shapingOptions?.ResponsesOfficialEmulator ?? false;
+        _failedPayloadDump = failedPayloadDump;
     }
 
     public Task<PatchOutcome?> ExecuteAsync(
@@ -347,7 +352,7 @@ public sealed partial class GenerativePipelineRunner
     private static bool RejectsImageOnlyModel(ClientProtocol protocol, ModelResolutionResult resolution) =>
         protocol != ClientProtocol.OpenAiResponses && ModelResolver.IsImageOnly(resolution.Model);
 
-    private static Task<UpstreamExchange> DispatchAsync(
+    private Task<UpstreamExchange> DispatchAsync(
         PipelineActiveRuntime active,
         GenerationRequest request,
         GenerationPlan plan,
@@ -371,8 +376,18 @@ public sealed partial class GenerativePipelineRunner
                 Timeout: timeout,
                 FallbackAttempt: fallbackAttempt,
                 OfferLocalModelCooldown: offerLocalModelCooldown,
-                DefaultError: plan.DefaultError),
+                DefaultError: plan.DefaultError,
+                OnFailedPayload: FailedPayloadHook(request, plan)),
             cancellationToken);
+
+    private Func<UpstreamFailedPayload, CancellationToken, ValueTask>? FailedPayloadHook(
+        GenerationRequest request,
+        GenerationPlan plan) =>
+        _failedPayloadDump is { Enabled: true }
+        && request.Protocol == ClientProtocol.OpenAiResponses
+        && plan.Selection.Decision.Wire == UpstreamWire.CopilotResponses
+            ? _failedPayloadDump.DumpAsync
+            : null;
 
     private static ProxyErrorException UnsupportedProtocol() =>
         new(ProxyError.InvalidRequest(400, "Unsupported client protocol"));

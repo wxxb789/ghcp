@@ -19,4 +19,6 @@ public static class GhcpEnvironment
     public const string ModelFallbackClaudeSonnet = "MODEL_FALLBACK_CLAUDE_SONNET";
 
     public const string ModelFallbackClaudeHaiku = "MODEL_FALLBACK_CLAUDE_HAIKU";
+
+    public const string DumpFailedPayloads = "DUMP_FAILED_PAYLOADS";
 }

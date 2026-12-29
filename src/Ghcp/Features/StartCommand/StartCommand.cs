@@ -137,6 +137,11 @@ public static partial class StartCommand
             Description = "Ask for approval of guarded requests.",
         };
 
+        var dumpFailedPayloads = new Option<bool>("--dump-failed-payloads", "-D")
+        {
+            Description = "Dump failed /responses payloads on upstream 400 errors.",
+        };
+
         var gheDomain = new Option<string?>("--ghe-domain", "--ghe")
         {
             Description = "Company GHE domain for GitHub Enterprise Cloud (e.g. company.ghe.com).",
@@ -173,6 +178,7 @@ public static partial class StartCommand
         command.Options.Add(rateLimit);
         command.Options.Add(wait);
         command.Options.Add(manual);
+        command.Options.Add(dumpFailedPayloads);
         command.Options.Add(gheDomain);
         command.Options.Add(upstream);
         command.Options.Add(mscAuthAccount);
@@ -201,6 +207,7 @@ public static partial class StartCommand
                 RateLimitSeconds = parseResult.GetValue(rateLimit),
                 Wait = parseResult.GetValue(wait),
                 Manual = parseResult.GetValue(manual),
+                DumpFailedPayloads = parseResult.GetValue(dumpFailedPayloads),
                 GheDomain = parseResult.GetValue(gheDomain),
                 Upstream = parseResult.GetValue(upstream),
                 MscAuthAccount = parseResult.GetValue(mscAuthAccount),
@@ -280,6 +287,7 @@ public static partial class StartCommand
                     RateLimitSeconds = requested.RateLimitSeconds,
                     Wait = requested.Wait,
                     Manual = requested.Manual,
+                    DumpFailedPayloads = requested.DumpFailedPayloads,
                 },
                 environment,
                 platformFileStore,
@@ -509,6 +517,7 @@ public static partial class StartCommand
             RateLimitSeconds = options.RateLimitSeconds.Value,
             Wait = options.Wait.Value,
             Manual = options.Manual.Value,
+            DumpFailedPayloads = options.DumpFailedPayloads.Value,
             UseFunctionApplyPatch = options.File.EffectiveUseFunctionApplyPatch,
             ResponsesChatCompletionsFallback = options.File.EffectiveResponsesChatCompletionsFallback,
             ResponsesOfficialEmulator = options.File.EffectiveResponsesOfficialEmulator,

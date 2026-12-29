@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "selfcheck.schema",
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "additionalProperties": false
+    },
+    "probes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "encoding": {
+            "type": "string",
+            "additionalProperties": false
+          },
+          "ok": {
+            "type": "boolean",
+            "additionalProperties": false
+          },
+          "tokenCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "default": null,
+            "additionalProperties": false
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null,
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "encoding",
+          "ok"
+        ],
+        "additionalProperties": false
+      },
+      "additionalProperties": false
+    },
+    "runtimeProbes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "additionalProperties": false
+          },
+          "ok": {
+            "type": "boolean",
+            "additionalProperties": false
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null,
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "ok"
+        ],
+        "additionalProperties": false
+      },
+      "additionalProperties": false
+    },
+    "failedCount": {
+      "type": "integer",
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "ok",
+    "probes",
+    "runtimeProbes",
+    "failedCount"
+  ],
+  "additionalProperties": false
+}

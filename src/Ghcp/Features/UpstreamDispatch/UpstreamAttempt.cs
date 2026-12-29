@@ -1,4 +1,5 @@
 using Ghcp.Features.UpstreamRecovery;
+using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.UpstreamCredentials;
 
 namespace Ghcp.Features.UpstreamDispatch;
@@ -16,7 +17,8 @@ public sealed record UpstreamAttempt(
     bool FallbackAttempt = false,
     bool OfferLocalModelCooldown = false,
     string? ApiVersion = null,
-    string? DefaultError = null)
+    string? DefaultError = null,
+    Func<UpstreamFailedPayload, CancellationToken, ValueTask>? OnFailedPayload = null)
 {
     internal static bool CanReplayStatus(UpstreamRetryClass retryClass, int status) => retryClass switch
     {

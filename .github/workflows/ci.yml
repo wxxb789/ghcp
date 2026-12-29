@@ -516,6 +516,10 @@ jobs:
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts --thresholds docs/evidence --source artifacts/test-results/test
+      - name: Derive Goal 0021a filtered test counts from Gate TRX
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0021a --thresholds docs/evidence/0021a-cli-ops-diagnostics/count-thresholds.json --source artifacts/test-results/test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

@@ -1,0 +1,17 @@
+{
+  "commit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/FailedPayloadDump/dump-oracle.json",
+      "sha256": "1d5e7c40e14e89510167a88818a88d3c6589f58cdb0e3e64ab4263c41b810d2f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/FailedPayloadDump/prune-cases.json",
+      "sha256": "03b26049d37f2dd10bc30b0c4e6ddcc097ff34c7bfac540b44ff5a3cad8fd232"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/FailedPayloadDump/shape-cases.json",
+      "sha256": "3084a4f09ea1daa23aa23bade9fbd782295c7845832d0b2bd8c661a03b0070d4"
+    }
+  ]
+}

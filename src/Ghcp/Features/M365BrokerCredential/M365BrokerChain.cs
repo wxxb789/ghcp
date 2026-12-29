@@ -35,7 +35,21 @@ internal sealed class M365BrokerChain(
             M365BackendInstallState install = backend.GetInstallState();
             states.Add(new(name, availability?.Kind ?? M365AvailabilityKind.Unavailable,
                 (availability?.Cause ?? result.Failure?.Cause) is { } cause ? M365FailureText.Bound(cause) : null,
-                install.Cause is { } installCause ? install with { Cause = M365FailureText.Bound(installCause) } : install));
+                install.Cause is { } installCause ? install with { Cause = M365FailureText.Bound(installCause) } : install,
+                backend.PinnedVersion));
+        }
+
+        return states;
+    }
+
+    internal async Task<IReadOnlyList<M365BackendInstallState>> VerifyInstalledAsync(
+        M365BrokerOptions options, CancellationToken ct)
+    {
+        var states = new List<M365BackendInstallState>(options.AuthBackends.Count);
+        foreach (string name in options.AuthBackends)
+        {
+            ct.ThrowIfCancellationRequested();
+            states.Add(await registered[name].VerifyInstalledAsync(ct));
         }
 
         return states;

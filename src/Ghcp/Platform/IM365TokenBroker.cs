@@ -7,6 +7,16 @@ public interface IM365TokenBroker
     /// <summary>False when this platform has no M365 broker implementation (Linux/macOS).</summary>
     bool PlatformSupported => true;
 
+    /// <summary>The runtime version this backend pins, or null when it ships no native runtime.</summary>
+    string? PinnedVersion => null;
+
+    /// <summary>
+    /// Read-only on-disk install verification: never downloads, loads, starts or removes anything.
+    /// The default is the cached install state; only a backend with a verifiable runtime overrides it.
+    /// </summary>
+    ValueTask<M365BackendInstallState> VerifyInstalledAsync(CancellationToken cancellationToken) =>
+        ValueTask.FromResult(GetInstallState());
+
     ValueTask<M365BackendAvailability> GetAvailabilityAsync(CancellationToken cancellationToken);
     ValueTask<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> ListAccountsAsync(CancellationToken cancellationToken);
     ValueTask<M365BrokerResult<M365BrokerToken>> AcquireSilentAsync(string homeAccountId, CancellationToken cancellationToken);

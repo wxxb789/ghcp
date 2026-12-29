@@ -699,7 +699,10 @@ module SelfTest =
                   yield false, withoutRules (SelfTestParsersOnly.cases root)
                   yield false, bannedCases
                   yield false, withoutRules (SelfTestCli.cases root includeProductProcesses splitList)
-                  yield false, withoutRules [ ("ui-contract.drift", lazy (UiContract.driftCase root)) ]
+                  yield false, withoutRules [
+                      "ui-contract.drift", lazy (UiContract.driftCase root)
+                      "cli-contract.drift", lazy (CliContract.driftCase root)
+                      "cli-contract.clean", lazy (CliContract.cleanCase root) ]
                   yield true, evidenceCases ]
             if filter.IsNone then
                 let counts = groups |> List.collect snd |> List.countBy (fun (name, _, _) -> name) |> Map.ofList
@@ -737,7 +740,7 @@ module SelfTest =
             // checkout-mutating fixture, and product builds away from concurrent fixture work too.
             let isolatedNames =
                 [ "scrape.primitive-body-seed"; "scrape.unchecked-file"; "deprecated-field-guard.temp-tree-git-env-isolated"
-                  "ui-contract.drift" ]
+                  "ui-contract.drift"; "cli-contract.drift"; "cli-contract.clean" ]
                 @ evidencePrimaryNames @ SelfTestCli.productCaseNames
                 |> Set.ofList
             let serialGroup, parallelGroups =

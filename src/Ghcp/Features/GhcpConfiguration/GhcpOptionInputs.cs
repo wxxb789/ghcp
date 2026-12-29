@@ -36,4 +36,6 @@ public sealed record GhcpOptionInputs
     public bool Wait { get; init; }
 
     public bool Manual { get; init; }
+
+    public bool DumpFailedPayloads { get; init; }
 }

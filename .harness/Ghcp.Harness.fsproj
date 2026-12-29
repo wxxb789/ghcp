@@ -84,6 +84,7 @@
     <Compile Include="HarnessCompile.fs" />
     <Compile Include="Publish.fs" />
     <Compile Include="UiContract.fs" />
+    <Compile Include="CliContract.fs" />
     <Compile Include="SmokeSupport.fs" />
     <Compile Include="SmokeChat.fs" />
     <Compile Include="SmokeRecovery.fs" />
@@ -100,6 +101,7 @@
     <Compile Include="SmokeEmbeddingsImages.fs" />
     <Compile Include="SmokeDecisions.fs" />
     <Compile Include="SmokeResponsesEmulator.fs" />
+    <Compile Include="SmokeCliOps.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />
     <Compile Include="BenchMacro.fs" />

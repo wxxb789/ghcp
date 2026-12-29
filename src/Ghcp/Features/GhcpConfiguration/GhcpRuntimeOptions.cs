@@ -128,6 +128,9 @@ public sealed partial class GhcpRuntimeOptions
 
     public bool Manual { get; init; }
 
+    /// <summary>Write the shaped upstream /responses body to dumps/400-*.json on an upstream 400.</summary>
+    public bool DumpFailedPayloads { get; init; }
+
     public TextWriter? ConsoleOut { get; init; }
 
     /// <summary>Diagnostics: warnings and startup messages the host chose to capture.</summary>

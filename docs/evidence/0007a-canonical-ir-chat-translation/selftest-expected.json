@@ -44,5 +44,7 @@
   "evidence-clauses.receipt",
   "trx-counts.provenance",
   "trx-counts.incomplete",
-  "cli.blank-filter"
+  "cli.blank-filter",
+  "cli-contract.drift",
+  "cli-contract.clean"
 ]

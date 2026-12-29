@@ -84,6 +84,11 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
 
     public string Name => "msal";
 
+    public string? PinnedVersion => MsalRuntimePins.Version;
+
+    public ValueTask<M365BackendInstallState> VerifyInstalledAsync(CancellationToken cancellationToken) =>
+        ValueTask.FromResult(provisioner.VerifyInstalled(cancellationToken));
+
     internal long IgnoredAccounts => Interlocked.Read(ref ignoredAccounts);
 
     internal static M365FailureClass ClassifyStatus(int status) =>

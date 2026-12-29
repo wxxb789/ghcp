@@ -71,6 +71,9 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(RequestPolicyParityTests),
         typeof(ResponsesEmulatorParityTests),
         typeof(ResponsesEmulatorConfigTests),
+        typeof(DebugCommandTests),
+        typeof(SelfcheckCommandTests),
+        typeof(FailedPayloadDumpRouteTests),
     ];
 
     internal static bool MustInjectTimeProvider(string sourcePath) =>

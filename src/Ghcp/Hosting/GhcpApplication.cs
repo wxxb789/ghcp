@@ -13,6 +13,7 @@ using Ghcp.Features.DashboardRefresh;
 using Ghcp.Features.DashboardRequests;
 using Ghcp.Features.Decisions;
 using Ghcp.Features.Embeddings;
+using Ghcp.Features.FailedPayloadDump;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.Health;
@@ -46,6 +47,7 @@ using Ghcp.Kernel.Wire;
 using Ghcp.Platform;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Hosting;
+using Dump = Ghcp.Features.FailedPayloadDump.FailedPayloadDump;
 using ModelCatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
 
 namespace Ghcp.Hosting;
@@ -218,7 +220,14 @@ public static class GhcpApplication
             sp.GetRequiredService<OverloadFallbackMap>(),
             sp.GetRequiredService<ModelRoutingOptions>(),
             sp.GetRequiredService<RequestPolicyOptions>(),
-            sp.GetRequiredService<RequestActivityAccessor>()));
+            sp.GetRequiredService<RequestActivityAccessor>(),
+            sp.GetRequiredService<Dump>()));
+        builder.Services.AddSingleton(sp => new Dump(
+            sp.GetRequiredService<IAppDataLocation>(),
+            sp.GetRequiredService<IOwnerOnlyFileStore>(),
+            timeProvider,
+            options.DumpFailedPayloads,
+            sp.GetService<ILogger<Dump>>() ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<Dump>.Instance));
         builder.Services.AddSingleton<ChatCompletionsHandler>();
         builder.Services.AddSingleton<MessagesHandler>();
         builder.Services.AddSingleton(sp => new MessagesCountTokensHandler(

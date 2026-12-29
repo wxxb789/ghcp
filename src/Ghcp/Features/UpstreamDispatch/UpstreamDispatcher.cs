@@ -399,16 +399,8 @@ public sealed partial class UpstreamDispatcher
 
                 if (!retryAvailable || retryBudgetExhausted)
                 {
-                    if (capacity && retryAfter != sourceRetryAfter)
-                    {
-                        response.Headers.Remove("retry-after");
-                        response.Headers.TryAddWithoutValidation("retry-after", retryAfter);
-                    }
-
-                    UpstreamFailureException failure = await UpstreamFailureException.FromResponseAsync(
-                        defaultError, response, token, recovery);
-                    token.ThrowIfCancellationRequested();
-                    throw status == 529 ? new TerminalCapacityException(failure, recovery) : failure;
+                    throw await TerminalFailureAsync(
+                        attempt, response, status, capacity, retryAfter, sourceRetryAfter, defaultError, recovery, token);
                 }
 
                 response.Dispose();

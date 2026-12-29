@@ -1,0 +1,106 @@
+[
+  {
+    "id": "d01",
+    "path": "src/Ghcp/Features/DebugCommand/DebugCommandHandler.cs",
+    "line": 98,
+    "mutation": "Report tokenExists as false despite a valid stored token.",
+    "test": "Ghcp.HostTests.DebugCommandTests.TokenExistsReportsStoredCredentialAndNeverToken",
+    "result": "not run"
+  },
+  {
+    "id": "d02",
+    "path": "src/Ghcp/Features/DebugCommand/DebugCommandHandler.cs",
+    "line": 154,
+    "mutation": "Return backends in alphabetical order instead of configured order.",
+    "test": "Ghcp.HostTests.DebugCommandTests.M365BackendsFollowConfiguredOrder",
+    "result": "not run"
+  },
+  {
+    "id": "d03",
+    "path": "src/Ghcp/Features/DebugCommand/DebugCommandHandler.cs",
+    "line": 75,
+    "mutation": "Use File.Exists alone as the config-exists test, accepting empty files.",
+    "test": "Ghcp.HostTests.DebugCommandTests.ConfigExistsRequiresNonWhitespaceRegularFile",
+    "result": "not run"
+  },
+  {
+    "id": "d04",
+    "path": "src/Ghcp/Features/DebugCommand/DebugCommandHandler.cs",
+    "line": 106,
+    "mutation": "Drop credentialError on a credential read failure.",
+    "test": "Ghcp.HostTests.DebugCommandTests.CredentialErrorReportedAndSanitized",
+    "result": "not run"
+  },
+  {
+    "id": "s01",
+    "path": "src/Ghcp/Features/SelfcheckCommand/SelfcheckCommandHandler.cs",
+    "line": 30,
+    "mutation": "Count failed token probes but not failed runtime probes.",
+    "test": "Ghcp.HostTests.SelfcheckCommandTests.RuntimeProbeFailureMakesExitOneAndFailedCount",
+    "result": "not run"
+  },
+  {
+    "id": "s02",
+    "path": "src/Ghcp/Features/SelfcheckCommand/SelfcheckProbes.cs",
+    "line": 68,
+    "mutation": "Accept zero tokens from a nonempty input as a successful probe.",
+    "test": "Ghcp.CodecTests.SelfcheckProbeContractTests.TokenProbeZeroTokensFails",
+    "result": "not run"
+  },
+  {
+    "id": "s03",
+    "path": "src/Ghcp/Features/SelfcheckCommand/SelfcheckProbes.cs",
+    "line": 444,
+    "mutation": "Ignore a dashboard resource SHA-256 mismatch.",
+    "test": "Ghcp.CodecTests.SelfcheckProbeContractTests.DashboardManifestHashMismatchFails",
+    "result": "not run"
+  },
+  {
+    "id": "s04",
+    "path": "src/Ghcp/Features/SelfcheckCommand/SelfcheckProbes.cs",
+    "line": 526,
+    "mutation": "Accept an installed M365 runtime whose verification failed.",
+    "test": "Ghcp.CodecTests.SelfcheckProbeContractTests.M365VerifiedFalseFailsProbe",
+    "result": "not run"
+  },
+  {
+    "id": "s05",
+    "path": "src/Ghcp/Features/SelfcheckCommand/SelfcheckCommandHandler.cs",
+    "line": 32,
+    "mutation": "Set ok to true despite failed probes.",
+    "test": "Ghcp.HostTests.SelfcheckCommandTests.JsonShapeMatchesReferenceWithFailures",
+    "result": "not run"
+  },
+  {
+    "id": "f01",
+    "path": "src/Ghcp/Features/FailedPayloadDump/FailedPayloadDumpWriter.cs",
+    "line": 47,
+    "mutation": "Remove the status 400 check.",
+    "test": "Ghcp.CodecTests.FailedPayloadDumpTests.DumpWritesOnlyOnStatusCode400",
+    "result": "not run"
+  },
+  {
+    "id": "f02",
+    "path": "src/Ghcp/Features/FailedPayloadDump/FailedPayloadDumpWriter.cs",
+    "line": 69,
+    "mutation": "Replace the timestamp and error wrapper with the provisional {payload,status,message} shape.",
+    "test": "Ghcp.CodecTests.FailedPayloadDumpTests.DumpFileShapeMatchesReference",
+    "result": "not run"
+  },
+  {
+    "id": "f03",
+    "path": "src/Ghcp/Features/FailedPayloadDump/FailedPayloadDumpWriter.cs",
+    "line": 19,
+    "mutation": "Retain 21 files instead of the newest 20.",
+    "test": "Ghcp.CodecTests.FailedPayloadDumpTests.PruneKeepsNewestTwentyLexicographic",
+    "result": "not run"
+  },
+  {
+    "id": "f04",
+    "path": "src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs",
+    "line": 387,
+    "mutation": "Pass the enabled dump callback for every client and wire.",
+    "test": "Ghcp.HostTests.FailedPayloadDumpRouteTests.ChatAndTranslatedResponsesRequestsDoNotDump",
+    "result": "not run"
+  }
+]

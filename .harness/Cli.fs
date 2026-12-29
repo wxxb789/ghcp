@@ -29,6 +29,7 @@ module Cli =
         | SecretsCommand
         | SelfTestCommand of filter: string option * filterPrefix: string option * json: string option option
         | UiContractCommand of check: bool * directory: string option
+        | CliContractCommand of check: bool * directory: string option
         | ListExpectedSelfTestsCommand
         | WriteIrUnionsCommand
         | OracleRegenCommand
@@ -158,6 +159,13 @@ module Cli =
             match find "--dir" values with
             | Some value when String.IsNullOrWhiteSpace value -> Error "--dir must be nonblank"
             | _ -> Ok(UiContractCommand(flag "--check" values, find "--dir" values)))
+
+    let private parseCliContract arguments =
+        parseOptions [ [ "--check" ], false; [ "--dir" ], true ] arguments
+        |> Result.bind (fun values ->
+            match find "--dir" values with
+            | Some value when String.IsNullOrWhiteSpace value -> Error "--dir must be nonblank"
+            | _ -> Ok(CliContractCommand(flag "--check" values, find "--dir" values)))
 
     let private parseBuild (arguments: string list) : Result<Command, string> =
         match parseOptions [ ([ "--configuration"; "-c" ], true) ] arguments with
@@ -435,6 +443,7 @@ module Cli =
 
                 if failed = 0 then 0 else 1
         | UiContractCommand(check, directory) -> UiContract.run root check directory
+        | CliContractCommand(check, directory) -> CliContract.run root check directory
         | ListExpectedSelfTestsCommand ->
             CaseResults.listExpectedSelfTests root
             0
@@ -553,6 +562,7 @@ module Cli =
                 | "self-test" when rest = [ "--list-expected" ] -> Ok ListExpectedSelfTestsCommand
                 | "self-test" -> parseSelfTest rest
                 | "ui-contract" -> parseUiContract rest
+                | "cli-contract" -> parseCliContract rest
                 | "source-literal-guard" when rest = [ "--write-unions" ] -> Ok WriteIrUnionsCommand
                 | "oracle-regen" when rest = [ "--check" ] -> Ok OracleRegenCommand
                 | "corpus-capture" -> Ok(CorpusCaptureCommand rest)

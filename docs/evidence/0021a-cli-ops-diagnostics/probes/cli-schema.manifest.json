@@ -1,0 +1,14 @@
+{
+  "reference": "ee0b3d56",
+  "exporter": "tools/Ghcp.ContractExport/CliContractCommand.cs",
+  "files": [
+    {
+      "path": "contract/cli/debug.schema.json",
+      "sha256": "f93a4f0283c78596b61b15f4fde2bfa2f90761c598c1d4ede9957bcda5e75740"
+    },
+    {
+      "path": "contract/cli/selfcheck.schema.json",
+      "sha256": "ae10c71805d073d14f35278e7eeabe42febbdf9ff90a1510f531cf977bad8b24"
+    }
+  ]
+}
