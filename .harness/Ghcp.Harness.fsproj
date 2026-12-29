@@ -87,6 +87,7 @@
     <Compile Include="UiContract.fs" />
     <Compile Include="CliContract.fs" />
     <Compile Include="SmokeSupport.fs" />
+    <Compile Include="UiE2e.fs" />
     <Compile Include="SmokeChat.fs" />
     <Compile Include="SmokeRecovery.fs" />
     <Compile Include="SmokeAccountRouting.fs" />

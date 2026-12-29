@@ -14,6 +14,9 @@ BenchmarkDotNet.Artifacts/
 # frontend
 node_modules/
 ui/dist/
+ui/test-results/
+ui/ui-test-results.json
+ui/playwright-report/
 .vite/
 
 # bench / harness scratch

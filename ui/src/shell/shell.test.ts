@@ -55,13 +55,17 @@ afterEach(() => {
 })
 
 describe('dashboard shell', () => {
-  it('shows the ghcp brand and only the active Overview entry', () => {
+  it('shows the ghcp brand and both Monitor entries with Overview active', () => {
     render(App)
     const nav = screen.getByRole('navigation', { name: 'Dashboard views' })
     const overviewLink = within(nav).getByRole('link', { name: 'Overview' })
-    expect(within(nav).getAllByRole('link')).toEqual([overviewLink])
+    const requestsLink = within(nav).getByRole('link', { name: 'Requests' })
+    expect(within(nav).getAllByRole('link')).toEqual([overviewLink, requestsLink])
     expect(overviewLink).toHaveAttribute('aria-current', 'page')
     expect(overviewLink).toHaveAttribute('aria-keyshortcuts', '1')
+    expect(requestsLink).not.toHaveAttribute('aria-current')
+    expect(requestsLink).toHaveAttribute('aria-keyshortcuts', '2')
+    expect(requestsLink).toHaveAttribute('href', '#/requests')
     expect(screen.getByText('ghcp', { exact: true })).toBeVisible()
     expect(screen.getByText('v0.11.4')).toBeVisible()
   })
@@ -174,7 +178,7 @@ describe('dashboard shell', () => {
   it.each([
     ['overview', 'Retry', ['GET /dashboard/api/overview']],
     ['accounts', 'Retry', ['GET /dashboard/api/accounts']],
-    ['metadata', 'Retry refresh', ['POST /dashboard/api/refresh', 'GET /dashboard/api/overview', 'GET /dashboard/api/accounts']],
+    ['metadata', 'Retry refresh', ['POST /dashboard/api/refresh', 'GET /dashboard/api/overview', 'GET /dashboard/api/accounts', 'GET /dashboard/api/requests']],
   ] as const)('retries %s without dispatching unrelated operations', async (scope, label, calls) => {
     raiseFault(scope, new Error('Temporary HTTP failure'))
     render(App)

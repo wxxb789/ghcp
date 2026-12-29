@@ -1,6 +1,6 @@
 # 0017b - Dashboard Requests view and browser end-to-end proof
 
-Status: Ready (2026-12-28, split from 0017 under D19: 0017b ~7.0 h band 6.0-8.0 h, <= 12 h, no waiver;
+Status: Done (2026-12-29, split from 0017 under D19: 0017b ~7.0 h band 6.0-8.0 h, <= 12 h, no waiver;
 0017a ~12.0 h)
 
 Activation: full contract body below. Implement only after **0017a** has merged; re-pin every anchor and base-red
@@ -302,6 +302,8 @@ Base-red (after 0017a merge):
   `FullyQualifiedName~` syntax; harness maps zero-match to exit 1 via `FilterOutcome.fs:15-17`).
 - `cd ui && pnpm exec vitest run src/views/Requests.test.ts src/views/requests/helpers.test.ts src/lib/requests-router.test.ts src/lib/requests-poller.test.ts src/shell/requests-shell.test.ts` -> red (files absent).
 - Record in `base-red.json`; existing `build.fsx ui --check` and 0017a smoke checks stay green on base.
+
+## Mechanical Done-when
 
 Done when (implementation PR, after last edit):
 1. `dotnet fsi build.fsx -- ui --check` green (Vitest >= 139 cases across 20 suites = 102 + 37; svelte-check 0

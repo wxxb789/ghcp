@@ -7,6 +7,7 @@ import * as store from './store.svelte.ts'
 
 const OVERVIEW = 'GET /dashboard/api/overview'
 const ACCOUNTS = 'GET /dashboard/api/accounts'
+const REQUESTS = 'GET /dashboard/api/requests'
 const REFRESH = 'POST /dashboard/api/refresh'
 const NOW = Date.parse('2026-11-05T14:10:00Z')
 
@@ -40,28 +41,30 @@ afterEach(() => {
 })
 
 describe('initial load and Live', () => {
-  it('loads Overview and Accounts independently and attaches the failure only to its scope', async () => {
+  it('loads every data scope independently and attaches the failure only to its scope', async () => {
     const { fake, poller, store } = await setup({ '/dashboard/api/accounts': () => jsonError(500, 'Accounts offline') })
     await poller.loadAllViews()
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS])
+    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS])
     expect(store.app.connection.state).toBe('connected')
     expect(store.app.data.overview?.auth.accounts.currentAccount).toBe('work')
     expect(store.app.loadedAt.overview).toEqual(new Date(NOW))
     expect(store.app.loadedAt.accounts).toBeNull()
+    expect(store.app.data.requests?.capacity).toBe(256)
+    expect(store.app.loadedAt.requests).toEqual(new Date(NOW))
     expect(store.faults).toMatchObject({ accounts: { message: 'Accounts offline', since: new Date(NOW), count: 1 } })
     expect(store.faults.overview).toBeUndefined()
   })
 
-  it('starts with both scopes and polls only Overview every 2000 ms', async () => {
+  it('starts with every scope and polls only Overview every 2000 ms on Overview', async () => {
     const { fake, poller } = await setup()
     await poller.startPolling()
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS])
+    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS])
     await vi.advanceTimersByTimeAsync(1999)
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS])
+    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS])
     await vi.advanceTimersByTimeAsync(1)
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, OVERVIEW])
+    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS, OVERVIEW])
     await vi.advanceTimersByTimeAsync(2000)
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, OVERVIEW, OVERVIEW])
+    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS, OVERVIEW, OVERVIEW])
   })
 
   it('drops rather than enqueues ticks while paused, hidden or busy', async () => {
@@ -105,7 +108,7 @@ describe('initial load and Live', () => {
 describe('locking and retries', () => {
   it.each([
     { requests: ['metadata', 'all', 'selected', 'all', 'metadata'], replay: [OVERVIEW], winner: 'selected' },
-    { requests: ['metadata', 'all', 'metadata', 'all'], replay: [OVERVIEW, ACCOUNTS], winner: 'all' },
+    { requests: ['metadata', 'all', 'metadata', 'all'], replay: [OVERVIEW, ACCOUNTS, REQUESTS], winner: 'all' },
   ] as const)('coalesces queued refreshes into a single $winner reload', async ({ requests, replay }) => {
     const { fake, poller, flush } = await setup()
     const hold = fake.hold(OVERVIEW)
@@ -153,7 +156,7 @@ describe('locking and retries', () => {
     hold.release()
     await active
     await flush()
-    expect(fake.calls()).toEqual([OVERVIEW, OVERVIEW, ACCOUNTS])
+    expect(fake.calls()).toEqual([OVERVIEW, OVERVIEW, ACCOUNTS, REQUESTS])
   })
 
   it('does not replay requests queued before stop', async () => {
@@ -165,7 +168,7 @@ describe('locking and retries', () => {
     hold.release()
     await active
     await vi.advanceTimersByTimeAsync(4000)
-    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS])
+    expect(fake.calls()).toEqual([OVERVIEW, ACCOUNTS, REQUESTS])
     expect(poller.isRefreshing()).toBe(false)
   })
 })
@@ -186,7 +189,7 @@ describe('metadata refresh', () => {
     expect(store.app.busy.metadata).toBe(true)
     post.release()
     await flush()
-    expect(fake.calls()).toEqual([OVERVIEW, REFRESH, OVERVIEW, ACCOUNTS])
+    expect(fake.calls()).toEqual([OVERVIEW, REFRESH, OVERVIEW, ACCOUNTS, REQUESTS])
     expect(store.app.busy.metadata).toBe(false)
   })
 
@@ -208,7 +211,7 @@ describe('metadata refresh', () => {
     const { fake, poller, store } = await setup({ [REFRESH]: () => refreshResult({ status: 'unavailable' }) })
     await poller.refreshMetadata()
     expect(store.faults.metadata?.message).toBe('Metadata refresh incomplete.')
-    expect(fake.calls()).toEqual([REFRESH, OVERVIEW, ACCOUNTS])
+    expect(fake.calls()).toEqual([REFRESH, OVERVIEW, ACCOUNTS, REQUESTS])
   })
 
   it.each([

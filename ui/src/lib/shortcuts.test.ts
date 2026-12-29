@@ -13,9 +13,10 @@ afterEach(() => {
 })
 
 describe('matchShortcut (spec §8.4)', () => {
-  it('maps 1, l and ?, ignoring view keys that are not available', () => {
+  it('maps 1, 2, l and ?, ignoring view keys that are not available', () => {
     expect(matchShortcut(press('1'), true)).toEqual({ kind: 'view', view: 'overview' })
-    for (const key of ['2', '3', '4', '5'])
+    expect(matchShortcut(press('2'), true)).toEqual({ kind: 'view', view: 'requests' })
+    for (const key of ['3', '4', '5'])
       expect(matchShortcut(press(key), true)).toBeNull()
     expect(matchShortcut(press('l'), true)).toEqual({ kind: 'live' })
     expect(matchShortcut(press('?', { shiftKey: true }), true)).toEqual({ kind: 'help' })

@@ -41,7 +41,7 @@ module WorkflowGuard =
     /// that varies with `github.run_attempt` describes an artifact no rerun job can read. Adding an artifact or a
     /// capture suite means adding its value here in the same change.
     let private ciArtifactNames =
-        set [ "self-test"; "ui"; "build-${{ matrix.rid }}"; "build-linux-x64"
+        set [ "self-test"; "ui"; "ui-e2e-main"; "build-${{ matrix.rid }}"; "build-linux-x64"
               "scan-host-${{ matrix.rid }}"; "ghcp-${{ matrix.rid }}"; "publish-${{ matrix.rid }}"
               "filtered-counts-${{ matrix.rid }}"; "test-captures-${{ matrix.rid }}"
               "test-egress-${{ matrix.rid }}-test"; "test-trx-${{ matrix.rid }}-test"

@@ -1,4 +1,4 @@
-import type { DashboardAccountsResponse, DashboardOverviewResponse } from '@contract'
+import type { DashboardAccountsResponse, DashboardOverviewResponse, ObservedRequest } from '@contract'
 import type { Sample } from './samples.ts'
 import type { AccountsMode, ConnectionState, Faults, Scope } from './store.svelte.ts'
 import type { ToneKind } from './tone.ts'
@@ -48,7 +48,7 @@ export interface IssueInputs {
 const FIVE_MINUTES = 300_000
 const VIEW_QUOTA: IssueAction = { label: 'View quota', kind: 'link', href: '#/overview?section=quota' }
 const REFRESH_METADATA: IssueAction = { label: 'Refresh metadata', kind: 'refresh' }
-const DATA_SCOPES = ['overview', 'accounts'] as const
+const DATA_SCOPES = ['overview', 'accounts', 'requests'] as const
 
 /** `/dashboard#/overview` on `localhost`, same protocol and port. */
 export function localhostDashboardUrl(href: string): string {
@@ -243,4 +243,73 @@ export function summarySentence(overview: DashboardOverviewResponse | null): { t
   if (Number.isFinite(premium?.percentRemaining) && quota.status !== 'not_applicable' && quota.status !== 'unavailable')
     return { tone: 'ok', text: `All normal. ${formatPercent(premium?.percentRemaining)} of premium requests left.` }
   return { tone: 'ok', text: 'All normal.' }
+}
+
+/** Nearest-rank percentile over an ascending array. */
+export function percentile(sorted: readonly number[], p: number): number {
+  return sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)]!
+}
+
+export interface LatencyStats { n: number, p50: number, p95: number, max: number }
+
+/** Latency over completed rows; `null` below 5 samples. */
+export function latencyStats(rows: readonly ObservedRequest[]): LatencyStats | null {
+  const sorted = rows.filter(row => row.state === 'completed').map(row => row.durationMs ?? 0).sort((a, b) => a - b)
+  if (sorted.length < 5)
+    return null
+  return { n: sorted.length, p50: percentile(sorted, 0.5), p95: percentile(sorted, 0.95), max: sorted.at(-1)! }
+}
+
+export interface Share { label: string, count: number, pct: number }
+
+/** Count desc, label asc; beyond `top` the rest folds into `N others`. Floored percentages never sum above 100. */
+export function shares(labels: readonly string[], top = Infinity): Share[] {
+  const counts = new Map<string, number>()
+  for (const label of labels)
+    counts.set(label, (counts.get(label) ?? 0) + 1)
+  const sorted = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  const rest = sorted.splice(top)
+  if (rest.length)
+    sorted.push([plural(rest.length, 'other'), rest.reduce((sum, [, count]) => sum + count, 0)])
+  return sorted.map(([label, count]) => ({ label, count, pct: Math.floor((count / labels.length) * 100) }))
+}
+
+export interface RingInsights {
+  finished: number
+  spanMs: number | null
+  latency: LatencyStats | null
+  mix: { ok: number, client: number, server: number, aborted: number, errorRate: number | null }
+  topModels: Share[]
+  strategies: Share[]
+  /** Only when at least two distinct accounts appear. */
+  accounts: Share[] | null
+}
+
+/** Requests insights over the shown rows: finished `recent` rows, plus aborted `active` rows for the status mix. */
+export function ringInsights(recent: readonly ObservedRequest[], active: readonly ObservedRequest[], now: number): RingInsights {
+  const mix = { ok: 0, client: 0, server: 0, aborted: 0, errorRate: null as number | null }
+  const terminal = [...recent, ...active.filter(row => row.state === 'aborted')]
+  for (const row of terminal) {
+    if (row.state === 'aborted')
+      mix.aborted++
+    else if ((row.status ?? 0) >= 500 || (row.state === 'failed' && row.status === undefined))
+      mix.server++
+    else if ((row.status ?? 0) >= 400)
+      mix.client++
+    else
+      mix.ok++
+  }
+  if (terminal.length)
+    mix.errorRate = ((mix.client + mix.server) / terminal.length) * 100
+  const starts = recent.map(row => Date.parse(row.startedAt)).filter(Number.isFinite)
+  const accountShares = shares(recent.map(row => row.accountName || 'none'))
+  return {
+    finished: recent.length,
+    spanMs: starts.length ? now - Math.min(...starts) : null,
+    latency: latencyStats(recent),
+    mix,
+    topModels: shares(recent.map(row => row.effectiveModel || row.requestedModel || 'unknown'), 3),
+    strategies: shares(recent.map(row => row.selectedStrategy || 'none')),
+    accounts: accountShares.length >= 2 ? accountShares : null,
+  }
 }

@@ -60,6 +60,7 @@ module Cli =
         | SecretsCommand
         | SelfTestCommand of filter: string option * filterPrefix: string option * json: string option option
         | UiCommand of check: bool
+        | UiE2eCommand of json: string option option
         | UiContractCommand of check: bool * directory: string option * typeScript: string option
         | CliContractCommand of check: bool * directory: string option
         | ListExpectedSelfTestsCommand
@@ -213,6 +214,14 @@ module Cli =
     let private parseUi arguments =
         parseOptions [ ([ "--check" ], false) ] arguments
         |> Result.map (fun values -> UiCommand(flag "--check" values))
+
+    let private parseUiE2e arguments =
+        match arguments with
+        | [] -> Ok(UiE2eCommand None)
+        | [ "--json" ] -> Ok(UiE2eCommand(Some None))
+        | [ "--json"; value ] when not (String.IsNullOrWhiteSpace value) -> Ok(UiE2eCommand(Some(Some value)))
+        | [ "--json"; _ ] -> Error "missing value for --json"
+        | unknown :: _ -> Error("unknown option: " + unknown)
 
     let private parseUiContract arguments =
         parseOptions [ [ "--check" ], false; [ "--dir" ], true; [ "--ts" ], true ] arguments
@@ -624,6 +633,7 @@ module Cli =
 
                 if failed = 0 then 0 else 1
         | UiCommand check -> Ui.run root check
+        | UiE2eCommand json -> UiE2e.run root json
         | UiContractCommand(check, directory, typeScript) -> UiContract.run root check directory typeScript
         | CliContractCommand(check, directory) -> CliContract.run root check directory
         | ListExpectedSelfTestsCommand ->
@@ -737,6 +747,7 @@ module Cli =
                 | "self-test" when rest = [ "--list-expected" ] -> Ok ListExpectedSelfTestsCommand
                 | "self-test" -> parseSelfTest rest
                 | "ui" -> parseUi rest
+                | "ui-e2e" -> parseUiE2e rest
                 | "ui-contract" -> parseUiContract rest
                 | "cli-contract" -> parseCliContract rest
                 | "source-literal-guard" when rest = [ "--write-unions" ] -> Ok WriteIrUnionsCommand
