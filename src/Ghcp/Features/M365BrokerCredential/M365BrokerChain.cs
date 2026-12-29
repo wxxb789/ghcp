@@ -26,16 +26,30 @@ internal sealed class M365BrokerChain(
 
     internal async Task<IReadOnlyList<M365BackendStatus>> StatusAsync(M365BrokerOptions options, CancellationToken ct)
     {
-        var states = new List<M365BackendStatus>();
+        var states = new List<M365BackendStatus>(options.AuthBackends.Count);
         foreach (string name in options.AuthBackends)
         {
             IM365TokenBroker backend = registered[name];
-            M365BrokerResult<M365BackendAvailability> result = await AvailabilityAsync(backend, null, ct);
+            M365BrokerResult<M365BackendAvailability> result = await AvailabilityAsync(backend, null, ct, inspect: true);
             M365BackendAvailability? availability = result.Value;
-            M365BackendInstallState install = backend.GetInstallState();
+            M365BackendInstallState install = await backend.VerifyInstalledAsync(ct);
             states.Add(new(name, availability?.Kind ?? M365AvailabilityKind.Unavailable,
                 (availability?.Cause ?? result.Failure?.Cause) is { } cause ? M365FailureText.Bound(cause) : null,
-                install.Cause is { } installCause ? install with { Cause = M365FailureText.Bound(installCause) } : install));
+                install.Cause is { } installCause ? install with { Cause = M365FailureText.Bound(installCause) } : install,
+                backend.PinnedVersion));
+        }
+
+        return states;
+    }
+
+    internal async Task<IReadOnlyList<M365BackendInstallState>> VerifyInstalledAsync(
+        M365BrokerOptions options, CancellationToken ct)
+    {
+        var states = new List<M365BackendInstallState>(options.AuthBackends.Count);
+        foreach (string name in options.AuthBackends)
+        {
+            ct.ThrowIfCancellationRequested();
+            states.Add(await registered[name].VerifyInstalledAsync(ct));
         }
 
         return states;
@@ -259,9 +273,11 @@ internal sealed class M365BrokerChain(
     }
 
     private ValueTask<M365BrokerResult<M365BackendAvailability>> AvailabilityAsync(
-        IM365TokenBroker backend, M365PassCap? cap, CancellationToken ct) =>
+        IM365TokenBroker backend, M365PassCap? cap, CancellationToken ct, bool inspect = false) =>
         M365BrokerDeadline.RunAsync(async token =>
-            M365BrokerResults.Success<M365BackendAvailability>(await backend.GetAvailabilityAsync(token)),
+            M365BrokerResults.Success<M365BackendAvailability>(inspect
+                ? await backend.InspectAvailabilityAsync(token)
+                : await backend.GetAvailabilityAsync(token)),
             timeouts.Call, time, ct, cap);
 
     private async ValueTask<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> ReadAccountsAsync(

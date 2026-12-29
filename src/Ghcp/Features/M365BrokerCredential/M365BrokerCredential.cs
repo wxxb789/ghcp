@@ -172,6 +172,9 @@ public sealed partial class M365BrokerCredential : IUpstreamBearerSource, IDispo
     public Task<IReadOnlyList<M365BackendStatus>> StatusAsync(CancellationToken ct = default) =>
         chain.StatusAsync(Snapshot().Options, ct);
 
+    public Task<IReadOnlyList<M365BackendInstallState>> VerifyInstalledAsync(CancellationToken ct = default) =>
+        chain.VerifyInstalledAsync(Snapshot().Options, ct);
+
     public Task<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> AccountsAsync(CancellationToken ct = default) =>
         chain.AccountsAsync(Snapshot().Options, ct);
 

@@ -79,6 +79,10 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(DashboardContractThresholdsTests), violations);
         Inspect(typeof(DashboardContractMutationPlanTests), violations);
         Inspect(typeof(DashboardContractProvenanceTests), violations);
+        Inspect(typeof(DashboardShellThresholdsTests), violations);
+        Inspect(typeof(DashboardShellMutationPlanTests), violations);
+        Inspect(typeof(DashboardShellProvenanceTests), violations);
+        Inspect(typeof(DashboardShellMatrixCoverageTests), violations);
         Inspect(typeof(ModelRewritePolicyTests), violations);
         Inspect(typeof(ModelFamilyFallbackScopeTests), violations);
         Inspect(typeof(CompactModelRoutingTests), violations);
@@ -151,6 +155,13 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(DecisionsMutationPlanTests), violations);
         Inspect(typeof(DecisionsProvenanceTests), violations);
         Inspect(typeof(DecisionsMatrixCoverageTests), violations);
+        Inspect(typeof(FailedPayloadDumpTests), violations);
+        Inspect(typeof(SelfcheckProbeContractTests), violations);
+        Inspect(typeof(CliSchemaContractTests), violations);
+        Inspect(typeof(CliOpsThresholdsTests), violations);
+        Inspect(typeof(CliOpsMutationPlanTests), violations);
+        Inspect(typeof(CliOpsProvenanceTests), violations);
+        Inspect(typeof(CliOpsMatrixCoverageTests), violations);
 
         await Assert.That(violations).IsEmpty();
     }

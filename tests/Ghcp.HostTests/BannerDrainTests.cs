@@ -62,6 +62,7 @@ public sealed class BannerDrainTests
                     GhcpVersion.Informational,
                     "default",
                     mock.Url,
+                    $"http://127.0.0.1:{probe.Port}/dashboard",
                     $"http://127.0.0.1:{probe.Port}",
                     new ModelFallbackValues("claude-opus-5.5", "claude-sonnet-5", "claude-haiku-4.5")),
                 color: false) + "\n" + "Shutting down gracefully..." + Environment.NewLine;
@@ -117,6 +118,7 @@ public sealed class BannerDrainTests
                     GhcpVersion.Informational,
                     "mock-user",
                     mock.Url,
+                    $"http://127.0.0.1:{probe.Port}/dashboard",
                     $"http://localhost:{probe.Port}",
                     new ModelFallbackValues("claude-opus-5.5", "claude-sonnet-5", "claude-haiku-4.5")),
                 color: false) + "\n" + "Shutting down gracefully..." + Environment.NewLine;
@@ -177,6 +179,7 @@ public sealed class BannerDrainTests
                     GhcpVersion.Informational,
                     "default",
                     mock.Url,
+                    $"http://127.0.0.1:{probe.Port}/dashboard",
                     $"http://127.0.0.1:{probe.Port}",
                     new ModelFallbackValues("env-opus", "file-sonnet", "file-haiku")),
                 color: false) + "\n" + "Shutting down gracefully..." + Environment.NewLine;

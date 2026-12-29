@@ -174,13 +174,14 @@ and replaces the file.
   passed and never to the structured request log. It is documented as unsafe for shared terminals.
 - Upstream error bodies are sanitized (length cap, token patterns masked) before reaching the
   dashboard.
-- `--dump-failed-payloads` / `DUMP_FAILED_PAYLOADS` (parity; 0021a) writes only the shaped upstream
+- `--dump-failed-payloads` / `-D` / `DUMP_FAILED_PAYLOADS` (opt-in; 0021a) writes only the shaped upstream
   request body actually sent (`UpstreamAttempt.Body`; not the raw pre-shaping client body) as
   `payload` plus `{timestamp, error:{status, message}}` for a native-wire `/responses` upstream
   **400**. Files go to owner-only `<app dir>/dumps/400-<ts>.json` (directory `0700`, file `0600`
   on Unix; owner-only ACL on Windows) through `IOwnerOnlyFileStore`, never contain headers, and
   the directory is pruned to the newest 20 matching files (`MAX_DUMPS = 20`). Dump failures never
-  alter the client response and warn without payload content.
+  alter the client response. Logs never include tokens, prompts or payload contents. The dump itself
+  contains the shaped request and can include prompt text; review it before sharing.
 - `debug` and `selfcheck` (0021a) never print tokens, ciphertext or payloads: `debug` reports only
   `tokenExists` and a bounded sanitized `credentialError`; `selfcheck`'s M365 probe verifies an
   installed msalruntime with pinned length/SHA-256 + Authenticode read-only (no load, no download,
@@ -193,7 +194,8 @@ and replaces the file.
   serves a non-loopback peer (403), and an M365-only process never binds non-loopback.
 - `/token` and `/usage` are loopback-peer only (403 `invalid_request_error`), whatever the bind
   address.
-- Dashboard (`/dashboard*`), exactly as ghc-proxy `src/routes/dashboard/route.ts`:
+- Dashboard (`/dashboard*`), with the access and header policy from ghc-proxy
+  `src/routes/dashboard/route.ts`:
   - Access: loopback peer, loopback request hostname, `Sec-Fetch-Site` in {`same-origin`, `none`,
     absent}, and `Origin` (if present) equal to the request origin.
   - Mutations (`POST`/`PUT`/`PATCH`/`DELETE` on `/dashboard/api/*`): any `Content-Type` that is
@@ -201,15 +203,19 @@ and replaces the file.
     `accounts/bootstrap`, `accounts/default`, `m365/{account,endpoint,hostname,register,sign-in}`)
     also *require* it. Bodyless mutations (`refresh`, `m365/probe`, `DELETE accounts/:name`) are
     accepted without a `Content-Type`.
-  - Every dashboard response (HTML, assets, API, errors) carries the base headers:
+  - Every response on a registered dashboard route carries the base headers, including guard
+    rejections:
     `Cache-Control: no-store`, `Cross-Origin-Resource-Policy: same-origin`,
     `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`.
   - The two HTML responses (the shell and the 503 "Dashboard not built" page) also carry the CSP:
     `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self';
     img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none';
-    object-src 'none'`. Assets and API responses carry no CSP (ghc-proxy `route.ts`).
-  - No ETag or conditional caching (`no-store` makes it moot). Precompressed variants are still
-    chosen by `Accept-Encoding`.
+    object-src 'none'`. The fixed assets, their 503 JSON errors and the API responses carry no CSP.
+  - The shell HTML is served as identity and carries `Vary: Accept-Encoding`. The three built asset
+    routes set `Vary: Accept-Encoding` and choose Brotli, then gzip, then identity. A coding with `q=0` is not accepted;
+    `Content-Encoding` is present only for Brotli and gzip. There is no `ETag` or `Last-Modified`.
+  - UI assets contain no secrets. They are built without runtime credentials or process
+    configuration, and are served only through the same loopback guard as the shell.
 - M365 target gates: path allowlist (Messages family, Responses create, `/`, `/health`, `/models`,
   `/dashboard*`). `/token`, `/usage` and Responses resources are refused.
 - Goal 0019b implements the M365 gates and bind: `M365TargetGate` refuses non-loopback peers (403),

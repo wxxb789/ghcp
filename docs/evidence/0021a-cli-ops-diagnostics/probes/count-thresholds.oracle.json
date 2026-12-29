@@ -1,0 +1,52 @@
+[
+  {
+    "class": "FailedPayloadDumpTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 14
+  },
+  {
+    "class": "SelfcheckProbeContractTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 12
+  },
+  {
+    "class": "CliSchemaContractTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 8
+  },
+  {
+    "class": "CliOpsThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CliOpsMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CliOpsProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 2
+  },
+  {
+    "class": "CliOpsMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 2
+  },
+  {
+    "class": "DebugCommandTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 14
+  },
+  {
+    "class": "SelfcheckCommandTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 11
+  },
+  {
+    "class": "FailedPayloadDumpRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 14
+  }
+]

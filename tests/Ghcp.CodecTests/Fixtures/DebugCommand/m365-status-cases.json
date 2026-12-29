@@ -1,0 +1,20 @@
+{
+  "availability": ["ready", "installable", "unavailable"],
+  "installKinds": ["notApplicable", "notInstalled", "installing", "installed", "failed"],
+  "backends": [
+    {
+      "name": "winrt",
+      "availability": "unavailable",
+      "pinnedVersion": null,
+      "install": {"kind": "notApplicable", "path": null, "version": null, "verified": null, "cause": null},
+      "cause": "not supported on this platform"
+    },
+    {
+      "name": "msal",
+      "availability": "ready",
+      "pinnedVersion": "0.20.7",
+      "install": {"kind": "installed", "path": "/app/native/msalruntime.dll", "version": "0.20.7", "verified": true, "cause": null},
+      "cause": null
+    }
+  ]
+}

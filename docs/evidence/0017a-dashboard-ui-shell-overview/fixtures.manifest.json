@@ -1,0 +1,56 @@
+{
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/assets/app.css",
+      "sha256": "76ddef535acb833e7127f3c476d25a951fa2ae4df1a296717a9a5b06064e286c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/assets/app.css.br",
+      "sha256": "ee03829a4b508146e99c916a9d610a0f1cbee72ec5f7568573ced4ac4d1553a7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/assets/app.css.gz",
+      "sha256": "1f0c29f6e5fa326ea6ef2d970924f805a8ce24bfd51e11f8e913629c480b4526"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/assets/app.js.br",
+      "sha256": "8ca794a6b066e7fc88cf9db42120dfea3c319ade57ac43ce8d8ca1ead8693b16"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/assets/app.js.gz",
+      "sha256": "c7942d0b47b7a54d54b3834203cd39a463fcb30d71deae703da48a8af5e0f636"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/assets/app.js.txt",
+      "sha256": "bf1f30982cbee165cf3b13f74ae2611ef55afd85bc56a024b5650e1892df92df"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/index.html",
+      "sha256": "76f7ae503e11c36ac34f2fb16c051e3dad604cc393049fc8822812e6c84d94d3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/index.html.br",
+      "sha256": "0da2a6c1a21cf29f8cd99adba9f250a2d0aef373a52cf598e8526606a74e2efd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/index.html.gz",
+      "sha256": "cc0f09af366a0979983eb27889dcd6a9ed579099dc286d98f5450d6b58166b59"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/manifest.json",
+      "sha256": "ed76f68bb5da81077375385049bfeb3fa56272bdc0a0a459b35c795b944b8c5f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/theme-init.js.br",
+      "sha256": "7a86c4272a66c00ce9fd624db3474b672f11ef580e496a064dec30cb2691fafa"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/theme-init.js.gz",
+      "sha256": "72a0d7dd6667eef02d0f19a0d6d9b4ff0b8fa9a7096705e2bf36dbb24c55ff94"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardShell/theme-init.js.txt",
+      "sha256": "bb3932f8dce633745cd3ce6ddc1804ad14637bf48c9b58a681d85ff0a619a3f2"
+    }
+  ]
+}

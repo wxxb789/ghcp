@@ -37,6 +37,7 @@ MessagesCountTokens -> ModelRoutingPolicy
 GenerativePipeline -> UpstreamDispatch
 GenerativePipeline -> UpstreamRecovery
 GenerativePipeline -> RequestActivity
+GenerativePipeline -> FailedPayloadDump
 StartCommand -> CopilotTokenExchange
 StartCommand -> GhcpConfiguration
 StartCommand -> GitHubTokenStore
@@ -60,6 +61,19 @@ Health -> ModelCatalog
 M365Command -> M365BrokerCredential
 M365Command -> GhcpConfiguration
 M365Command -> UpstreamProxyFromEnv
+DebugCommand -> GhcpConfiguration
+DebugCommand -> GitHubTokenStore
+DebugCommand -> AccountRegistry
+DebugCommand -> M365Target
+DebugCommand -> M365BrokerCredential
+SelfcheckCommand -> MessagesCountTokens
+SelfcheckCommand -> M365BrokerCredential
+SelfcheckCommand -> M365Target
+SelfcheckCommand -> UpstreamRecovery
+SelfcheckCommand -> OpenAiChatProtocol
+SelfcheckCommand -> OpenAiResponsesProtocol
+SelfcheckCommand -> AnthropicMessagesProtocol
+SelfcheckCommand -> UpstreamDispatch
 # `check-usage` reuses 0004's fetch, origin resolution and proxy switch.
 CheckUsageCommand -> GhcpConfiguration
 CheckUsageCommand -> GitHubTokenStore
@@ -98,6 +112,7 @@ Health -> RequestActivity
 TokenStatus -> RequestActivity
 UsageStatus -> RequestActivity
 MessagesCountTokens -> RequestActivity
+DashboardShell -> DashboardAccessGuard
 DashboardOverview -> RequestActivity
 DashboardOverview -> AccountRegistry
 DashboardOverview -> UsageStatus

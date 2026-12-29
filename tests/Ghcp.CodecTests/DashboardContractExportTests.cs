@@ -438,7 +438,8 @@ public sealed class DashboardContractExportTests
         }
 
         string root = DashboardContractEvidence.Root();
-        await Assert.That(Directory.Exists(Path.Combine(root, "ui"))).IsFalse();
+        // 0017a adds the ui/ tree and lets UiContract.fs invoke the programmatic TypeScript
+        // generator: only the schema exporter and the export tool stay free of pnpm/Node/ui paths.
         string[] scanned =
         [
             "src/Ghcp/Features/DashboardContract/DashboardContractSchemaExporter.cs",
@@ -446,7 +447,6 @@ public sealed class DashboardContractExportTests
             "src/Ghcp/Features/DashboardContract/DashboardContractCatalog.cs",
             "tools/Ghcp.ContractExport/Program.cs",
             "tools/Ghcp.ContractExport/DashboardContractCommand.cs",
-            ".harness/UiContract.fs",
         ];
         foreach (string relative in scanned)
         {
@@ -455,5 +455,11 @@ public sealed class DashboardContractExportTests
             await Assert.That(content.Contains("node_modules", StringComparison.OrdinalIgnoreCase)).IsFalse().Because(relative);
             await Assert.That(content.Contains("ui/", StringComparison.Ordinal)).IsFalse().Because(relative);
         }
+
+        string harness = await File.ReadAllTextAsync(Path.Combine(root, ".harness", "UiContract.fs"), ct);
+        await Assert.That(harness.Contains("pnpm", StringComparison.Ordinal)).IsTrue()
+            .Because("0017a generates contract.generated.ts through pnpm");
+        await Assert.That(harness.Contains("contract.generated.ts", StringComparison.Ordinal)).IsTrue()
+            .Because("the generator default target is pinned");
     }
 }

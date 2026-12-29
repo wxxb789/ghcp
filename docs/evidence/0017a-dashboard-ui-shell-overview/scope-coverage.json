@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "scopes": [
+    {
+      "scope": "serving",
+      "tests": [
+        "Ghcp.CodecTests.DashboardAssetIndexTests",
+        "Ghcp.HostTests.DashboardShellRouteTests",
+        "Ghcp.HostTests.DashboardStartupBannerTests",
+        "Ghcp.CodecTests.StartupBannerTests",
+        "Ghcp.HostTests.BannerDrainTests"
+      ],
+      "vitest": [],
+      "mutations": [
+        "s01",
+        "s02",
+        "s03",
+        "s05"
+      ],
+      "smoke": [
+        "Goal 0017a dashboard UI shell and assets",
+        "Goal 0017a dashboard access guard on shell and assets"
+      ]
+    },
+    {
+      "scope": "tooling-contract-ts",
+      "tests": [
+        "Ghcp.CodecTests.DashboardContractExportTests",
+        "Ghcp.CodecTests.DashboardShellProvenanceTests"
+      ],
+      "vitest": [
+        "ui/scripts/build-policy.test.ts"
+      ],
+      "mutations": [
+        "s04"
+      ],
+      "smoke": []
+    },
+    {
+      "scope": "shell-overview",
+      "tests": [
+        "Ghcp.HostTests.DashboardShellRouteTests"
+      ],
+      "vitest": [
+        "ui/src/lib/router.test.ts",
+        "ui/src/lib/poller.test.ts",
+        "ui/src/lib/theme.test.ts",
+        "ui/src/theme-init.test.ts",
+        "ui/src/lib/shortcuts.test.ts",
+        "ui/src/lib/insights.test.ts",
+        "ui/src/shell/shell.test.ts",
+        "ui/src/views/overview/overview.test.ts",
+        "ui/src/components/components.test.ts",
+        "ui/src/lib/api.test.ts",
+        "ui/src/lib/format.test.ts",
+        "ui/src/lib/samples.test.ts",
+        "ui/src/lib/tone.test.ts",
+        "ui/src/shell/nav.test.ts"
+      ],
+      "mutations": [
+        "s02"
+      ],
+      "smoke": [
+        "Goal 0017a dashboard UI shell and assets"
+      ]
+    },
+    {
+      "scope": "ci-evidence",
+      "tests": [
+        "Ghcp.CodecTests.DashboardShellThresholdsTests",
+        "Ghcp.CodecTests.DashboardShellMutationPlanTests",
+        "Ghcp.CodecTests.DashboardShellProvenanceTests",
+        "Ghcp.CodecTests.DashboardShellMatrixCoverageTests"
+      ],
+      "vitest": [],
+      "mutations": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05"
+      ],
+      "smoke": [
+        "Goal 0017a dashboard UI shell and assets",
+        "Goal 0017a dashboard access guard on shell and assets"
+      ]
+    }
+  ],
+  "parityTags": [
+    "dashboard-ui-tooling",
+    "dashboard-ui-embedded-build",
+    "dashboard-ui-brand",
+    "dashboard-ui-e2e-harness"
+  ]
+}

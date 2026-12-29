@@ -1,0 +1,29 @@
+{
+  "commit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SelfcheckCommand/manifest-hash-mismatch.json",
+      "sha256": "9aee46acbef8af4bba17ea30576437d609110336688adca7b0d1340d765a59a1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SelfcheckCommand/manifest-malformed.json",
+      "sha256": "062acde7d8c695fab3434139e903ffe1e356d8f942b05bb91e58f9b101bf31d3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SelfcheckCommand/manifest-missing-file.json",
+      "sha256": "44042befb3e96e666fea654682d689f0c2e0ffe7927ae6204a6fba6cb61cacfe"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SelfcheckCommand/manifest-unlisted-file.json",
+      "sha256": "5d680ec87f1635310f7b87c13fe0c624981dd6718d28bd9cceaa0e3f8f2752a3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SelfcheckCommand/manifest-valid.json",
+      "sha256": "2cd20999295114566abd93bb5332ac020ad925e5520eb6c4afef5509071c5632"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/SelfcheckCommand/probe-results-oracle.json",
+      "sha256": "fa360e8c11227f454653c8a3b1520725ba2bde67f5cac12448fc11b1943706cd"
+    }
+  ]
+}

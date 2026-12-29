@@ -11,8 +11,10 @@ using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
 using Ghcp.Features.DashboardRefresh;
 using Ghcp.Features.DashboardRequests;
+using Ghcp.Features.DashboardShell;
 using Ghcp.Features.Decisions;
 using Ghcp.Features.Embeddings;
+using Ghcp.Features.FailedPayloadDump;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.Health;
@@ -47,6 +49,7 @@ using Ghcp.Kernel.Wire;
 using Ghcp.Platform;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Hosting;
+using Dump = Ghcp.Features.FailedPayloadDump.FailedPayloadDump;
 using ModelCatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
 
 namespace Ghcp.Hosting;
@@ -219,7 +222,14 @@ public static class GhcpApplication
             sp.GetRequiredService<OverloadFallbackMap>(),
             sp.GetRequiredService<ModelRoutingOptions>(),
             sp.GetRequiredService<RequestPolicyOptions>(),
-            sp.GetRequiredService<RequestActivityAccessor>()));
+            sp.GetRequiredService<RequestActivityAccessor>(),
+            sp.GetRequiredService<Dump>()));
+        builder.Services.AddSingleton(sp => new Dump(
+            sp.GetRequiredService<IAppDataLocation>(),
+            sp.GetRequiredService<IOwnerOnlyFileStore>(),
+            timeProvider,
+            options.DumpFailedPayloads,
+            sp.GetService<ILogger<Dump>>() ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<Dump>.Instance));
         builder.Services.AddSingleton<ChatCompletionsHandler>();
         builder.Services.AddSingleton<MessagesHandler>();
         builder.Services.AddSingleton(sp => new MessagesCountTokensHandler(
@@ -367,6 +377,11 @@ public static class GhcpApplication
             options => M365BrokerCredential.Create(sp, options),
             timeProvider,
             options));
+        // Built eagerly so a malformed embedded manifest is a controlled startup failure, not a
+        // per-request 500. A build without `artifacts/ui` yields the empty index (the 503 path).
+        DashboardAssetIndex dashboardAssets = DashboardAssetIndex.FromAssembly(typeof(GhcpApplication).Assembly);
+        builder.Services.AddSingleton(dashboardAssets);
+        builder.Services.AddSingleton(sp => new DashboardShellHandler(sp.GetRequiredService<DashboardAssetIndex>()));
 
         configureBuilder?.Invoke(builder);
         WebApplication app = builder.Build();

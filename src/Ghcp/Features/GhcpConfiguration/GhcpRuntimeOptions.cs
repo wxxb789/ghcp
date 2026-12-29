@@ -128,6 +128,9 @@ public sealed partial class GhcpRuntimeOptions
 
     public bool Manual { get; init; }
 
+    /// <summary>Write the shaped upstream /responses body to dumps/400-*.json on an upstream 400.</summary>
+    public bool DumpFailedPayloads { get; init; }
+
     /// <summary>Opt-in loopback-only benchmark snapshot endpoint (performance.md M4).</summary>
     public bool RuntimeStats { get; init; }
 

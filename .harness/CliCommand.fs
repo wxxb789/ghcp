@@ -10,7 +10,7 @@ module CliCommand =
         | TestCommand of filter: string option * aot: bool
         | TestEgressCommand of expectDenied: bool
         | PublishCommand of rid: string option
-        | SmokeCommand of rid: string option * reusePublished: bool * json: string option option
+        | SmokeCommand of rid: string option * reusePublished: bool * json: string option option * requireUi: bool
         | MockCommand of arguments: string list
         | GateCommand of group: string option * checks: string list * skip: string list * json: string option option * reusePublished: bool * skipRestorePreflight: bool
         | ListCommand of asJson: bool
@@ -22,7 +22,9 @@ module CliCommand =
         | HarnessCompileCommand
         | SecretsCommand
         | SelfTestCommand of filter: string option * filterPrefix: string option * json: string option option
-        | UiContractCommand of check: bool * directory: string option
+        | UiCommand of check: bool
+        | UiContractCommand of check: bool * directory: string option * typeScript: string option
+        | CliContractCommand of check: bool * directory: string option
         | ListExpectedSelfTestsCommand
         | WriteIrUnionsCommand
         | OracleRegenCommand

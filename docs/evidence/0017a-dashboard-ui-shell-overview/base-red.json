@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "baseCommit": "b40d8fee",
+  "commands": [
+    {
+      "command": "dotnet fsi build.fsx -- ui-contract --check",
+      "exitCode": 1,
+      "observed": "the extended TypeScript step reports the missing ui/src/lib/contract.generated.ts"
+    },
+    {
+      "command": "dotnet fsi build.fsx -- ui",
+      "exitCode": 2,
+      "observed": "unknown command: ui (the command is added by this goal)"
+    },
+    {
+      "command": "dotnet fsi build.fsx -- test --filter \"/*/*/DashboardAssetIndexTests/*\"",
+      "exitCode": 1,
+      "observed": "0 cases matched filter '/*/*/DashboardAssetIndexTests/*' (FilterOutcome.fs:15-17)"
+    },
+    {
+      "command": "dotnet fsi build.fsx -- smoke --require-ui",
+      "exitCode": 2,
+      "observed": "unknown option: --require-ui (the flag is added by this goal)"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "suite": "ui/src/lib/router.test.ts",
+    "cases": 7
+  },
+  {
+    "suite": "ui/src/lib/poller.test.ts",
+    "cases": 10
+  },
+  {
+    "suite": "ui/src/lib/theme.test.ts",
+    "cases": 4
+  },
+  {
+    "suite": "ui/src/theme-init.test.ts",
+    "cases": 3
+  },
+  {
+    "suite": "ui/src/lib/shortcuts.test.ts",
+    "cases": 6
+  },
+  {
+    "suite": "ui/src/lib/insights.test.ts",
+    "cases": 14
+  },
+  {
+    "suite": "ui/src/shell/shell.test.ts",
+    "cases": 10
+  },
+  {
+    "suite": "ui/src/views/overview/overview.test.ts",
+    "cases": 14
+  },
+  {
+    "suite": "ui/src/components/components.test.ts",
+    "cases": 5
+  },
+  {
+    "suite": "ui/src/lib/api.test.ts",
+    "cases": 4
+  },
+  {
+    "suite": "ui/scripts/build-policy.test.ts",
+    "cases": 6
+  },
+  {
+    "suite": "ui/src/lib/format.test.ts",
+    "cases": 6
+  },
+  {
+    "suite": "ui/src/lib/samples.test.ts",
+    "cases": 5
+  },
+  {
+    "suite": "ui/src/lib/tone.test.ts",
+    "cases": 3
+  },
+  {
+    "suite": "ui/src/shell/nav.test.ts",
+    "cases": 5
+  }
+]

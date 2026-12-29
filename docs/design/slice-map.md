@@ -167,7 +167,7 @@ src/Ghcp/
                                        ConfigFileStore (writer, 0013b; m365 merge 0019c)
     # --- observability & dashboard ---
     RequestCorrelation/  RequestActivity/  RequestConsoleLog/  LoopbackCors/  DashboardAccessGuard/
-    DashboardShell/                    DashboardAssetEndpoint DashboardAssetIndex (built from manifest resource names)
+    DashboardShell/                    DashboardShellEndpoint DashboardShellHandler DashboardAssetIndex DashboardShellAsset
     DashboardOverview/  DashboardRequests/  DashboardModels/  DashboardBehavior/  DashboardAccounts/  DashboardRefresh/  DashboardContract/  DashboardM365/
     # --- CLI commands ---
     StartCommand/  AuthCommand/  M365Command/  CheckUsageCommand/  DebugCommand/  SelfcheckCommand/
@@ -208,6 +208,7 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `RuntimeStats` (0022) | `LoopbackPeerGuard` (loopback-only peer filter), BCL counters only (`GC.GetTotalAllocatedBytes(true)`, `GC.CollectionCount(0..2)`, `GC.GetTotalPauseDuration()`, `Environment.WorkingSet`); mapped by `Hosting` only when `--runtime-stats` is on |
 | `AccountRegistry` (0013b) | `GhcpConfiguration` (`ConfigFileStore`), `GitHubTokenStore` (read current account names in the routing journal; 0016b adds create-only write and remove-account operations), `AccountRouting` through the `Any -> AccountRouting` row (0016b adds `AccountRoutingUpdate` and rebase); 0016b owns the add/remove/default mutations, mutation serialization queue, in-journal publish/republish and bootstrap route backing. The `m365` methods are 0019c's |
 | `Dashboard*` | read-only snapshot types published by the slice they project (`AccountRegistry.GetSnapshot()`, `RequestActivityStore`, `ModelCatalog`, `CopilotUsage`/`CopilotBearerSource` status, admission queue snapshot) and `DashboardAccessGuard` base headers/error helpers. `DashboardOverview`/`DashboardRequests`/`DashboardModels`/`DashboardBehavior` stay read-only; `DashboardRefresh` and `DashboardContract` (0016c) own metadata refresh and the schema snapshots; `DashboardM365` and the M365 accounts/models/overview/refresh branches are 0019c's |
+| `DashboardShell` (0017a) | `DashboardAccessGuard` only (endpoint filter and base headers); no dependency on API slices or `RequestActivity` |
 | `DashboardAccounts` (0016b) | `AccountRegistry` (list snapshot, mutations, bootstrap), `DashboardOverview` (`DashboardQuotaCache`, `DashboardGithubHealth`/`DashboardCopilotHealth`/`DashboardQuota`), `DashboardAccessGuard` (base headers, error responses, endpoint filter); `DashboardAccountHealthProjection` reuses the 0016a health projection and `GitHubDeviceFlow` through `Hosting`'s `IAccountAuthenticationFlow` adapter |
 | Any slice | `Platform` interfaces (never implementations) |
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog`; 0019b adds `M365Target` (`--upstream m365` settings), `M365TargetGate` (bind/warning policy), `M365BrokerCredential` (`--msc-auth-account`/config options) |
@@ -402,7 +403,7 @@ releases the flight and signals the broker call.
 | R5 Slice folders are PascalCase and unique; namespace == folder path (`Ghcp.Features.Messages`). | `naming-guard` |
 | R6 HTTP slices expose `<Slice>Endpoint` (static `Map(IEndpointRouteBuilder)`) and, when logic exists, `<Slice>Handler`. | `naming-guard` (endpoint presence for folders referenced in `GhcpEndpointMap`) |
 | R7 Test classes are `<Subject>Tests`; fixture folders mirror slice names in both test projects except the exact `Ghcp.CodecTests/Fixtures/AnthropicToChat`, `Ghcp.CodecTests/Fixtures/Corpus` and `Ghcp.CodecTests/Fixtures/ValidatorBoundaries` roots, which span adapters or several protocol validators. `Ghcp.CodecTests` may not reference `Microsoft.AspNetCore.TestHost`. | `naming-guard` + `lockfile-guard` |
-| R8 Svelte/TS: one component per file, PascalCase component names unique across `ui/src`. | `naming-guard` (ui pass) |
+| R8 Svelte/TS: one component per `.svelte` file, PascalCase component names unique across `ui/src`. TypeScript names use lowercase kebab-case segments under `ui/src/{lib,shell,views}` and `ui/scripts`; generated `contract.generated.ts` is excluded. | `naming-guard` (UI pass, 0017a) |
 | R9 `OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`, `RuntimeInformation.OSDescription` branching and `#if WINDOWS`-style symbols appear only under a `Platform/` folder (one per project). Interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `UnmanagedCallersOnly`, `delegate* unmanaged`) appears only under `Platform/` (D16, D17). No `Microsoft.Identity.Client*` namespace appears anywhere (`dependency-guard`). | `platform-guard` |
 
 Declaration extraction (`CSharpDeclarations.fs`) is a Roslyn-free scanner, not a single regex:

@@ -27,6 +27,12 @@ internal sealed class FakeMsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
     public M365BackendInstallState GetInstallState() => State;
 
+    public M365BackendInstallState VerifyInstalled(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return State;
+    }
+
     public ValueTask<M365BrokerResult<MsalRuntimeModule>> AcquireModuleAsync(CancellationToken cancellationToken)
     {
         AcquireCalls++;

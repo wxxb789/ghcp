@@ -1,0 +1,7 @@
+{
+  "source": "ctx.payload after ingest and transform",
+  "filename": "400-2026-12-28T12-34-56-789Z.json",
+  "valid": "{\"model\":\"gpt-4.1\",\"store\":false,\"input\":\"Hello\"}",
+  "invalid": ["", "{\"model\":", "<!doctype html><p>Bad request</p>"],
+  "excludedFields": ["authorization", "headers", "responseHeaders", "x-model"]
+}

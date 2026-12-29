@@ -51,6 +51,11 @@ public static class GhcpOptionsDump
         WriteInteger(writer, "rateLimitSeconds", options.RateLimitSeconds);
         WriteLine(writer, "wait", options.Wait.Value ? "true" : "false", options.Wait.Source);
         WriteLine(writer, "manual", options.Manual.Value ? "true" : "false", options.Manual.Source);
+        WriteLine(
+            writer,
+            "dumpFailedPayloads",
+            options.DumpFailedPayloads.Value ? "true" : "false",
+            options.DumpFailedPayloads.Source);
         WriteLine(writer, "githubToken", gitHubTokenPresent ? "<set>" : "<unset>", gitHubTokenSource);
     }
 

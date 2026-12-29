@@ -522,7 +522,7 @@ module Smoke =
         finally
             Directory.Delete(scratch.FullName, recursive = true)
 
-    let run (root: string) (rid: string) (reusePublished: bool) (captureDirectory: string) : SmokeCase list =
+    let run (root: string) (rid: string) (reusePublished: bool) (captureDirectory: string) (requireUi: bool) : SmokeCase list =
         let projects = [ "src/Ghcp/Ghcp.csproj"; "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj" ]
 
         let artifacts =
@@ -701,11 +701,13 @@ module Smoke =
             SmokeObservability.run root ghcp.Executable mock.Executable results
             SmokeDashboardAccounts.run root ghcp.Executable mock.Executable results
             SmokeDashboardRefresh.run root ghcp.Executable mock.Executable results
+            if requireUi then SmokeDashboardUi.run root ghcp.Executable mock.Executable results
             SmokeM365.run root rid ghcp.Executable results
             SmokeM365Dashboard.run root ghcp.Executable mock.Executable results
             SmokeEmbeddingsImages.run root ghcp.Executable mock.Executable results
             SmokeDecisions.run root ghcp.Executable mock.Executable results
             SmokeResponsesEmulator.run root ghcp.Executable mock.Executable results
+            SmokeCliOps.run root rid ghcp.Executable mock.Executable results
 
             List.ofSeq results
         finally
