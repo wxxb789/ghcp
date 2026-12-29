@@ -1,9 +1,9 @@
 # 0023 - Profiling pass first, then tuning against the owner's measured targets
 
-Status: In Progress (2026-12-29 owner directive, decision item 78: phase A profiling merged in
-PR #69; phase B started under the owner target pick below. The three end-to-end targets are **not
-yet met**; the activity-store contention item is fixed and measured, the remaining ranked
-bottlenecks are not)
+Status: Ready (2026-12-29 owner directive, decision item 78: phase A profiling merged in PR #69;
+phase B targets chosen by the owner below. **Not Done**: none of the three end-to-end targets is
+met yet; the activity-store lock is removed and microbenchmark-measured, while the JSON pipeline,
+S6, allocation/GC and SSE items are not started)
 Activation: phase A (profiling) closed in PR #69. Phase B (tuning) is the contract in "Phase B
 contract" below; its targets were chosen by the owner on 2026-12-29.
 Prerequisite: 0022 accepted
