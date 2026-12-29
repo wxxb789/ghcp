@@ -1,0 +1,98 @@
+import { tick } from 'svelte'
+import { announce, app } from './store.svelte.ts'
+
+export const VIEWS = ['overview'] as const
+export type View = typeof VIEWS[number]
+
+export const VIEW_LABEL: Record<View, string> = { overview: 'Overview' }
+export type Params = Record<string, string>
+
+type ParamPatch = Record<string, string | undefined>
+
+function cleanParams(params: ParamPatch): Params {
+  return params.section === 'quota' ? { section: 'quota' } : {}
+}
+
+export function buildHash(view: View, params: ParamPatch = {}): string {
+  const query = new URLSearchParams(cleanParams(params)).toString()
+  return `#/${view}${query ? `?${query}` : ''}`
+}
+
+/** An empty hash is Overview; an unknown view is represented by `null`. */
+export function parseHash(hash: string): { view: View | null, params: Params } {
+  const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?')
+  if (path && path !== 'overview')
+    return { view: null, params: {} }
+  return { view: 'overview', params: cleanParams(Object.fromEntries(new URLSearchParams(query))) }
+}
+
+export const router = $state<{ view: View, params: Params }>({ view: 'overview', params: {} })
+
+function readLocation(): void {
+  const { view, params } = parseHash(location.hash)
+  if (!view)
+    history.replaceState(null, '', '#/overview')
+  router.view = view ?? 'overview'
+  router.params = params
+}
+
+/** Pushes a history entry; the `hashchange` listener updates the router. */
+export function navigate(view: View, params?: ParamPatch): void {
+  location.hash = buildHash(view, params)
+}
+
+/** Merges params without a history entry. `undefined` removes a param. */
+export function replaceParams(patch: ParamPatch): void {
+  const params = cleanParams({ ...router.params, ...patch })
+  history.replaceState(null, '', buildHash(router.view, params))
+  router.params = params
+}
+
+export async function focusHeading(id: string): Promise<void> {
+  await tick()
+  document.getElementById(id)?.focus({ preventScroll: id === 'view-h1' })
+}
+
+/** Section links jump once, then drop the param so the same link can jump again. */
+async function focusSection(section: string): Promise<void> {
+  await focusHeading(`${section}-h`)
+  if (router.params.section === section)
+    replaceParams({ section: undefined })
+}
+
+/** A link to the current hash fires no hashchange, so focus its heading directly. */
+export function revisit(hash: string): boolean {
+  if (hash !== location.hash)
+    return false
+  const section = parseHash(hash).params.section
+  void (section ? focusSection(section) : focusHeading('view-h1'))
+  return true
+}
+
+function setTitle(view: View): void {
+  document.title = `${VIEW_LABEL[view]} · ghcp`
+}
+
+/** Initial parsing sets the title without moving focus or triggering a reload. */
+export function startRouter(onViewEnter: (view: View) => void): () => void {
+  readLocation()
+  setTitle(router.view)
+  const onHashChange = () => {
+    const previous = router.view
+    readLocation()
+    const section = router.params.section
+    if (router.view !== previous) {
+      app.ui.issuesOpen = false
+      setTitle(router.view)
+      document.documentElement.scrollTop = 0
+      announce(VIEW_LABEL[router.view])
+      void (section ? focusSection(section) : focusHeading('view-h1'))
+      onViewEnter(router.view)
+    }
+    else if (section) {
+      void focusSection(section)
+    }
+  }
+  addEventListener('hashchange', onHashChange)
+  return () => removeEventListener('hashchange', onHashChange)
+}

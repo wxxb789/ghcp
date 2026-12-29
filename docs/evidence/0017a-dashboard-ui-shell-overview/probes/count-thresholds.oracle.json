@@ -1,0 +1,47 @@
+[
+  {
+    "class": "DashboardAssetIndexTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 8
+  },
+  {
+    "class": "DashboardShellThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardShellMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardShellProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 2
+  },
+  {
+    "class": "DashboardShellMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "StartupBannerTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 11
+  },
+  {
+    "class": "DashboardShellRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 12
+  },
+  {
+    "class": "DashboardStartupBannerTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 1
+  },
+  {
+    "class": "BannerDrainTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 8
+  }
+]

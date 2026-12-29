@@ -47,7 +47,7 @@ module Cli =
         | TestCommand of filter: string option * aot: bool
         | TestEgressCommand of expectDenied: bool
         | PublishCommand of rid: string option
-        | SmokeCommand of rid: string option * reusePublished: bool * json: string option option
+        | SmokeCommand of rid: string option * reusePublished: bool * json: string option option * requireUi: bool
         | MockCommand of arguments: string list
         | GateCommand of group: string option * checks: string list * skip: string list * json: string option option * reusePublished: bool * skipRestorePreflight: bool
         | ListCommand of asJson: bool
@@ -59,7 +59,8 @@ module Cli =
         | HarnessCompileCommand
         | SecretsCommand
         | SelfTestCommand of filter: string option * filterPrefix: string option * json: string option option
-        | UiContractCommand of check: bool * directory: string option
+        | UiCommand of check: bool
+        | UiContractCommand of check: bool * directory: string option * typeScript: string option
         | ListExpectedSelfTestsCommand
         | WriteIrUnionsCommand
         | OracleRegenCommand
@@ -208,12 +209,20 @@ module Cli =
             | [] -> Ok(SelfTestCommand(filter, filterPrefix, json))
         options None None None arguments
 
+    let private parseUi arguments =
+        parseOptions [ ([ "--check" ], false) ] arguments
+        |> Result.map (fun values -> UiCommand(flag "--check" values))
+
     let private parseUiContract arguments =
-        parseOptions [ [ "--check" ], false; [ "--dir" ], true ] arguments
+        parseOptions [ [ "--check" ], false; [ "--dir" ], true; [ "--ts" ], true ] arguments
         |> Result.bind (fun values ->
-            match find "--dir" values with
-            | Some value when String.IsNullOrWhiteSpace value -> Error "--dir must be nonblank"
-            | _ -> Ok(UiContractCommand(flag "--check" values, find "--dir" values)))
+            let directory, typeScript = find "--dir" values, find "--ts" values
+            match directory, typeScript with
+            | Some value, _ when String.IsNullOrWhiteSpace value -> Error "--dir must be nonblank"
+            | _, Some value when String.IsNullOrWhiteSpace value -> Error "--ts must be nonblank"
+            | Some ("--check" | "--dir" | "--ts"), _ -> Error "missing value for --dir"
+            | _, Some ("--check" | "--dir" | "--ts") -> Error "missing value for --ts"
+            | _ -> Ok(UiContractCommand(flag "--check" values, directory, typeScript)))
 
     let private parseBuild (arguments: string list) : Result<Command, string> =
         match parseOptions [ ([ "--configuration"; "-c" ], true) ] arguments with
@@ -236,17 +245,18 @@ module Cli =
         | Ok values -> Ok(TestEgressCommand(flag "--expect-denied" values))
 
     let private parseSmoke (arguments: string list) : Result<Command, string> =
-        let rec options rid json reuse = function
-            | "--rid" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options (Some value) json reuse tail
+        let rec options rid json reuse requireUi = function
+            | "--rid" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options (Some value) json reuse requireUi tail
             | ["--rid"] -> Error "missing value for --rid"
-            | "--no-publish" :: tail -> options rid json true tail
+            | "--no-publish" :: tail -> options rid json true requireUi tail
+            | "--require-ui" :: tail -> options rid json reuse true tail
             | "--json" :: _ when Option.isSome json -> Error "--json may only appear once"
-            | "--json" :: ("--rid" | "--no-publish") :: _ as args -> options rid (Some None) reuse args.Tail
-            | "--json" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options rid (Some(Some value)) reuse tail
-            | ["--json"] -> options rid (Some None) reuse []
+            | "--json" :: ("--rid" | "--no-publish" | "--require-ui") :: _ as args -> options rid (Some None) reuse requireUi args.Tail
+            | "--json" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options rid (Some(Some value)) reuse requireUi tail
+            | ["--json"] -> options rid (Some None) reuse requireUi []
             | unknown :: _ -> Error("unknown option: " + unknown)
-            | [] -> Ok(SmokeCommand(rid, reuse, json))
-        options None None false arguments
+            | [] -> Ok(SmokeCommand(rid, reuse, json, requireUi))
+        options None None false false arguments
 
     let private parseTrxCounts arguments =
         parseOptions
@@ -474,12 +484,6 @@ module Cli =
             Console.Error.WriteLine("bench report failed: " + ex.Message)
             1
 
-    let private printBenchOutcome (label: string) (passed: bool) (lines: string list) : int =
-        for line in lines do
-            Console.Out.WriteLine line
-        Console.Out.WriteLine(if passed then label + ": PASS" else label + ": FAIL")
-        if passed then 0 else 1
-
     let private runCommand (root: string) (command: Command) : int =
         match command with
         | ListCommand asJson ->
@@ -509,7 +513,7 @@ module Cli =
         | TestCommand(testFilter, aot) -> CliRuns.runTests root testFilter aot
         | TestEgressCommand expectDenied -> CliRuns.runTestEgress root expectDenied
         | PublishCommand rid -> CliRuns.runPublish root rid
-        | SmokeCommand(rid, reusePublished, json) -> CliRuns.runSmoke root rid reusePublished json
+        | SmokeCommand(rid, reusePublished, json, requireUi) -> CliRuns.runSmoke root rid reusePublished json requireUi
         | MockCommand arguments -> runMock root arguments
         | GuardCommand(name, json) ->
             let findings, summary = GuardRegistry.evaluate root name
@@ -611,7 +615,8 @@ module Cli =
                 )
 
                 if failed = 0 then 0 else 1
-        | UiContractCommand(check, directory) -> UiContract.run root check directory
+        | UiCommand check -> Ui.run root check
+        | UiContractCommand(check, directory, typeScript) -> UiContract.run root check directory typeScript
         | ListExpectedSelfTestsCommand ->
             CaseResults.listExpectedSelfTests root
             0
@@ -644,34 +649,11 @@ module Cli =
         | ScrapeBaselineCommand -> AnalyzerHost.scrapeBaseline root
         | ScanParityCommand(oldPath, newPath, reconciliation, oldRoot, jsonPath) ->
             ScanParity.run Console.Out Console.Error root oldPath newPath reconciliation oldRoot jsonPath
-        | BenchMacroCommand options ->
-            try
-                let outcome = BenchMacroRun.run root options
-                printBenchOutcome "BENCH" outcome.Passed outcome.Lines
-            with ex ->
-                Console.Error.WriteLine("bench macro failed: " + ex.Message)
-                1
+        | BenchMacroCommand options -> CliBench.macro root options
         | BenchBaselineSetupCommand -> BenchBaseline.setup root
-        | BenchEquivalenceCommand(scenario, json, skipPublish) ->
-            try
-                BenchEquivalence.run root scenario json skipPublish
-            with ex ->
-                Console.Error.WriteLine("bench equivalence failed: " + ex.Message)
-                1
-        | BenchColdStartCommand options ->
-            try
-                let outcome = BenchColdStart.run root options
-                printBenchOutcome "BENCH-COLD-START" outcome.Passed outcome.Lines
-            with ex ->
-                Console.Error.WriteLine("bench cold-start failed: " + ex.Message)
-                1
-        | BenchSizeCommand options ->
-            try
-                let outcome = BenchSize.run root options
-                printBenchOutcome "BENCH-SIZE" outcome.Passed outcome.Lines
-            with ex ->
-                Console.Error.WriteLine("bench size failed: " + ex.Message)
-                1
+        | BenchEquivalenceCommand(scenario, json, skipPublish) -> CliBench.equivalence root scenario json skipPublish
+        | BenchColdStartCommand options -> CliBench.coldStart root options
+        | BenchSizeCommand options -> CliBench.size root options
         | BenchCompareCommand(before, after) -> CliRuns.runBenchCompare before after
         | BenchReportCommand input -> runBenchReport root input
         | BenchMicroCommand(filter, job, aot) -> BenchMicro.run root filter job aot
@@ -745,6 +727,7 @@ module Cli =
                 | "secrets" -> if rest.IsEmpty then Ok SecretsCommand else Error("unknown option: " + rest.Head)
                 | "self-test" when rest = [ "--list-expected" ] -> Ok ListExpectedSelfTestsCommand
                 | "self-test" -> parseSelfTest rest
+                | "ui" -> parseUi rest
                 | "ui-contract" -> parseUiContract rest
                 | "source-literal-guard" when rest = [ "--write-unions" ] -> Ok WriteIrUnionsCommand
                 | "oracle-regen" when rest = [ "--check" ] -> Ok OracleRegenCommand

@@ -13,6 +13,7 @@ public sealed class StartupBannerTests
         "1.2.3",
         "default",
         "https://api.githubcopilot.com",
+        "http://127.0.0.1:4141/dashboard",
         "http://127.0.0.1:4141",
         Fallbacks);
 
@@ -24,6 +25,7 @@ public sealed class StartupBannerTests
             + "\n"
             + "  \u001b[2mAccount     \u001b[22mdefault\n"
             + "  \u001b[2mEndpoint    \u001b[22mhttps://api.githubcopilot.com\n"
+            + "  \u001b[2mDashboard   \u001b[22mhttp://127.0.0.1:4141/dashboard\n"
             + "  \u001b[2mLocal Proxy \u001b[22m\u001b[36mhttp://127.0.0.1:4141\u001b[39m\n"
             + "\n"
             + "  \u001b[1mFallbacks\u001b[22m\n"
@@ -42,6 +44,7 @@ public sealed class StartupBannerTests
             + "\n"
             + "  Account     default\n"
             + "  Endpoint    https://api.githubcopilot.com\n"
+            + "  Dashboard   http://127.0.0.1:4141/dashboard\n"
             + "  Local Proxy http://127.0.0.1:4141\n"
             + "\n"
             + "  Fallbacks\n"

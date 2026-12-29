@@ -4,6 +4,7 @@ module NamingGuard =
 
     open System
     open System.IO
+    open System.Linq
     open System.Text.RegularExpressions
     open CSharpDeclarations
 
@@ -140,6 +141,47 @@ module NamingGuard =
 
         List.ofSeq findings
 
+    let private isPascalCase (name: string) =
+        name.Length > 0
+        && Char.IsAsciiLetterUpper(Enumerable.First<char> name)
+        && Enumerable.All<char>(name, fun character -> Char.IsAsciiLetterOrDigit character)
+
+    let private isKebabCase (name: string) =
+        let mutable needsWord = true
+        Enumerable.All<char>(name, fun character ->
+            if Char.IsAsciiLetterLower character || Char.IsAsciiDigit character then
+                needsWord <- false
+                true
+            elif not needsWord && (character = '-' || character = '.') then
+                needsWord <- true
+                true
+            else
+                false)
+        && not needsWord
+
+    let private uiFindings (root: string) : NamingFinding list =
+        let components =
+            Repo.enumerateSourceFiles root [ "ui/src" ] [ ".svelte" ]
+            |> List.map (fun path -> Path.GetFileNameWithoutExtension path, path)
+        let finding path message =
+            { Rule = "R8.ui-name"; Path = path; Line = 0; Message = message }
+
+        [ // Svelte compiles each .svelte file to one component; validate the name of that file.
+          for name, path in components do
+              if not (isPascalCase name) then
+                  yield finding path (sprintf "Svelte component name %s must be PascalCase" name)
+          for name, duplicates in List.groupBy fst components do
+              match duplicates with
+              | (_, first) :: _ :: _ ->
+                  let paths = duplicates |> List.map snd |> String.concat ", "
+                  yield finding first (sprintf "Svelte component name %s is used in %s" name paths)
+              | _ -> ()
+          for path in Repo.enumerateSourceFiles root [ "ui/src/lib"; "ui/src/shell"; "ui/src/views"; "ui/scripts" ] [ ".ts" ] do
+              if path <> "ui/src/lib/contract.generated.ts" then
+                  let name = Path.GetFileNameWithoutExtension path
+                  if not (isKebabCase name) then
+                      yield finding path (sprintf "TypeScript file name %s must use lowercase kebab-case segments" name) ]
+
     let scan (root: string) : NamingFinding list =
         let findings = ResizeArray<NamingFinding>()
 
@@ -256,6 +298,8 @@ module NamingGuard =
         for finding in testNamingFindings root do
             if finding.Rule <> "R7.fixture-mirror" || not (crossSliceFixtures.Contains finding.Path) then
                 findings.Add finding
+
+        findings.AddRange(uiFindings root)
 
         let codecProject = Path.Combine(root, "tests", "Ghcp.CodecTests", "Ghcp.CodecTests.csproj")
 

@@ -1,0 +1,122 @@
+import type { DashboardOverviewResponse, DashboardQuotaDetail } from '@contract'
+
+const numberFormat = new Intl.NumberFormat()
+const relativeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+
+const pad2 = (value: number) => String(value).padStart(2, '0')
+const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/
+const TSV_BREAK_RE = /[\t\r\n]+/g
+
+/** Durations: `812 ms`, `1.2 s`, `12 s`, `4m 07s`, `3h 12m`, `2d 4h`. */
+export function formatDuration(ms: number | undefined): string {
+  if (ms === undefined || !Number.isFinite(ms))
+    return '—'
+  if (ms < 1000)
+    return `${Math.max(0, Math.round(ms))} ms`
+  if (ms < 10_000)
+    return `${(ms / 1000).toFixed(1)} s`
+  const seconds = Math.floor(ms / 1000)
+  if (seconds < 60)
+    return `${seconds} s`
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60)
+    return `${minutes}m ${pad2(seconds % 60)}s`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24)
+    return `${hours}h ${pad2(minutes % 60)}m`
+  return `${Math.floor(hours / 24)}d ${hours % 24}h`
+}
+
+/** Countdown `mm:ss` (device code expiry). Negative values clamp to `00:00`. */
+export function formatCountdown(ms: number): string {
+  const seconds = Math.max(0, Math.ceil(ms / 1000))
+  return `${pad2(Math.floor(seconds / 60))}:${pad2(seconds % 60)}`
+}
+
+export function formatNumber(value: number | undefined): string {
+  return value !== undefined && Number.isFinite(value) ? numberFormat.format(value) : '—'
+}
+
+/** `81.2 %`; non-finite values render `—`, never `NaN%`. */
+export function formatPercent(value: number | undefined): string {
+  return value !== undefined && Number.isFinite(value) ? `${value.toFixed(1)} %` : '—'
+}
+
+function toDate(value: string | number | Date | undefined | null): Date | null {
+  if (value === undefined || value === null || value === '')
+    return null
+  const date = value instanceof Date ? value : new Date(value)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+/** Absolute local time. Date-only strings (quota reset dates) pass through unchanged. */
+export function formatDate(value: string | null | undefined): string {
+  if (value && DATE_ONLY_RE.test(value))
+    return value
+  return toDate(value)?.toLocaleString() ?? '—'
+}
+
+/** 24-hour `HH:MM:SS` (or `HH:MM` without seconds) in local time. */
+export function formatClock(value: string | number | Date | undefined | null, seconds = true): string {
+  const date = toDate(value)
+  if (!date)
+    return '—'
+  const clock = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`
+  return seconds ? `${clock}:${pad2(date.getSeconds())}` : clock
+}
+
+/** `HH:MM:SS` for today, else the full local date. */
+export function formatClockOrDate(value: string | number | Date | undefined | null, now = Date.now()): string {
+  const date = toDate(value)
+  if (!date)
+    return '—'
+  return date.toDateString() === new Date(now).toDateString() ? formatClock(date) : date.toLocaleString()
+}
+
+const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [['hour', 3_600_000], ['minute', 60_000], ['second', 1000]]
+
+/** `12 seconds ago` / `in 28 minutes` up to 24 h; empty beyond that (an absolute time is always shown alongside). */
+export function relTime(value: string | number | Date | undefined | null, now = Date.now()): string {
+  const date = toDate(value)
+  if (!date)
+    return ''
+  const delta = date.getTime() - now
+  if (Math.abs(delta) >= 86_400_000)
+    return ''
+  for (const [unit, size] of RELATIVE_UNITS) {
+    if (Math.abs(delta) >= size || unit === 'second')
+      return relativeFormat.format(Math.trunc(delta / size), unit)
+  }
+  return ''
+}
+
+export function compactJson(value: unknown): string {
+  if (value === null || value === undefined)
+    return '—'
+  return typeof value === 'string' ? value : JSON.stringify(value)
+}
+
+export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
+  return `${formatNumber(count)} ${count === 1 ? singular : pluralForm}`
+}
+
+/** Quota pool cell: missing `—`, unlimited `Unlimited`, else `remaining / entitlement`. */
+export function formatQuotaPool(detail: DashboardQuotaDetail | null | undefined): string {
+  if (!detail)
+    return '—'
+  return detail.unlimited ? 'Unlimited' : `${formatNumber(detail.remaining)} / ${formatNumber(detail.entitlement)}`
+}
+
+/** `none` / `account` / `2 models` / `account + 2 models`. */
+export function formatCooldowns(queue: Pick<DashboardOverviewResponse['activity']['upstreamQueue'], 'accountCooldown' | 'modelCooldowns'>): string {
+  const count = queue.modelCooldowns ?? 0
+  const models = count > 0 ? plural(count, 'model') : ''
+  if (queue.accountCooldown)
+    return models ? `account + ${models}` : 'account'
+  return models || 'none'
+}
+
+/** One TSV cell: tabs and line breaks collapse to a space so the row structure survives. */
+export function tsvCell(value: unknown): string {
+  return String(value ?? '').replace(TSV_BREAK_RE, ' ').trim()
+}

@@ -30,6 +30,7 @@ public static class StartupBanner
             string.Empty,
             Info("Account", input.Account, color),
             Info("Endpoint", input.Endpoint, color),
+            Info("Dashboard", input.DashboardUrl, color),
             Info("Local Proxy", Cyan(input.LocalProxy, color), color),
             string.Empty,
             "  " + Bold("Fallbacks", color),

@@ -1,0 +1,36 @@
+{
+  "files": [
+    {
+      "path": "docs/evidence/0017a-dashboard-ui-shell-overview/probes/check-generators.ts",
+      "sha256": "bc290c6fcee6c2c5589c5893eef9674b4b834e9de917549f22536c058203dc28"
+    },
+    {
+      "path": "docs/evidence/0017a-dashboard-ui-shell-overview/probes/count-thresholds.oracle.json",
+      "sha256": "41ebbbd557aa6afbb5fb3cea27c00df92626cc52ea76784099871526e115e33b"
+    },
+    {
+      "path": "docs/evidence/0017a-dashboard-ui-shell-overview/probes/generators.check.json",
+      "sha256": "d9085f43102f6e6305d3a1573e7838d2bd55c8c44ad4bcc0130ae296195f7bb1"
+    },
+    {
+      "path": "docs/evidence/0017a-dashboard-ui-shell-overview/probes/mutation-plan.json",
+      "sha256": "9b8bde5efea500ab3612adffe2f39f521bcbbf2c0a02283fb69dec9533fde1b8"
+    },
+    {
+      "path": "docs/evidence/0017a-dashboard-ui-shell-overview/probes/oracle-run.ts",
+      "sha256": "10a3407c845e1e7ac03c7ea1eaf47b64df2e04f78bae859ffd5b0b18f625d5ce"
+    },
+    {
+      "path": "docs/evidence/0017a-dashboard-ui-shell-overview/probes/parse-dashboard-tables.ts",
+      "sha256": "c7c9419de0563bbcac45d3f313601830c67c84157affb07b5279b5d7f09e2a58"
+    },
+    {
+      "path": "docs/evidence/0017a-dashboard-ui-shell-overview/probes/parse-mutation-plan.ts",
+      "sha256": "31d26efb9787a6d114344713dd3cd464e08df1fc9d68afd9b1290469f73d08b2"
+    },
+    {
+      "path": "docs/evidence/0017a-dashboard-ui-shell-overview/probes/ui-counts.oracle.json",
+      "sha256": "829d1cee3226a0a9e83734b197bda302ea77256162f3de9bd7b2b39252f2432b"
+    }
+  ]
+}

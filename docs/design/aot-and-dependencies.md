@@ -10,7 +10,7 @@
 | Options validation | An invalid ordinary top-level key warns and uses its default without discarding valid siblings. Invalid `accountRouting`, `m365` and file-sourced GitHub base URLs exit 1. `accountRouting` is served by 0013a; `gheDomain` is accepted and normalized at URL derivation by 0013b, with an invalid non-empty config value exiting 1 and an invalid `--ghe-domain` flag exiting 2. CLI parse and usage errors, including invalid `--port` and CLI/env GitHub base URLs, exit 2. The [GitHub base-URL rules](security.md#upstream-proxy-and-overrides) never fall back on invalid input. |
 | Logging | `[LoggerMessage]` source-gen only (in `Foo.Log.cs` partial files); templates never take token/prompt/payload parameters (security.md). |
 | CLI parsing | `System.CommandLine` 2.x (trim/AOT-annotated); no reflection model binding. |
-| Embedded UI | No generated source. `Ghcp.csproj` includes `artifacts/ui/**` as `EmbeddedResource` with `LogicalName="dashboard/%(RecursiveDir)%(Filename)%(Extension)"`, conditioned on the folder existing. At startup `DashboardAssetIndex` enumerates `Assembly.GetManifestResourceNames()` under `dashboard/` into a frozen dictionary (path -> identity/br/gz variants, content type, SHA-256 per file in a sibling `dashboard/manifest.json` resource written by the harness, used by `selfcheck` for integrity, not for HTTP caching: dashboard responses are `no-store`, security.md). With no assets embedded, `/dashboard*` answers 503 "Dashboard UI is not built." (ghc-proxy parity), so a clean `dotnet build` always works. |
+| Embedded UI | `Ghcp.csproj` embeds `artifacts/ui/**` when `manifest.json` exists, with `LogicalName="dashboard/%(RecursiveDir)%(Filename)%(Extension)"`. No compile-time generation or frontend tool invocation. The 13 files are four raw files, four `.br` files (BCL Brotli quality 11), four `.gz` files (BCL gzip level 9), and the schema-1 manifest. The manifest lists `/dashboard/index.html` (served at `/dashboard`), `/dashboard/assets/app.js`, `/dashboard/assets/app.css` and `/dashboard/theme-init.js`, with content types and each variant's length and SHA-256. `DashboardAssetIndex` validates it at startup, not for HTTP caching. A clean `dotnet build` works without the bundle; only the shell and three asset routes then return 503. |
 | Globalization | `InvariantGlobalization=true`; all comparisons ordinal; `UseSystemResourceKeys=true`. |
 | Warnings | `IsAotCompatible=true` on every product, tool and codec-test project (trim, AOT and single-file analyzers run during *build*); `TreatWarningsAsErrors=true`; publish runs with `-warnaserror`. `lockfile-guard` also rejects any `NoWarn`/`WarningsNotAsErrors` containing `IL2`/`IL3`. |
 | Trimming features | `EventSourceSupport=false`, `HttpActivityPropagationSupport=false`, `MetricsSupport=false`. Runtime GC statistics for benchmarks come from plain BCL calls (`GC.GetTotalAllocatedBytes(true)`, `GC.CollectionCount(0..2)`, `GC.GetTotalPauseDuration()`, `Environment.WorkingSet`) behind the opt-in `--runtime-stats` endpoint (performance.md M4). No EventPipe dependency. |
@@ -67,12 +67,18 @@ third-party analyzers initially: SDK `Microsoft.CodeAnalysis.NetAnalyzers` with
 `AnalysisLevel=latest-recommended`, `EnforceCodeStyleInBuild=true` and `.editorconfig` severities,
 plus `Microsoft.CodeAnalysis.BannedApiAnalyzers` from 0002d.
 
-Frontend (`ui/package.json`, pnpm, exact versions, `pnpm-lock.yaml` checked in, `packageManager`
-field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescript`,
-`svelte-check`, `vitest`, `@testing-library/svelte`, `jsdom`, `json-schema-to-typescript`
-(contract codegen), `@playwright/test` (e2e). The no-flash theme script is authored as
-`ui/src/theme-init.ts` and emitted by Vite as a separate entry at the fixed path
-`/dashboard/theme-init.js` (no hand-written `.js` is tracked). Svelte plugin options live inline in `ui/vite.config.ts` (`svelte({ compilerOptions })`); there is no `svelte.config.js`. Vitest uses `ui/vitest.config.ts` and Playwright `ui/playwright.config.ts`, so every config is `.ts` and `filetype-guard` needs no waiver.
+Frontend build and test dependencies (`ui/package.json`, checked-in `ui/pnpm-lock.yaml`):
+`svelte` 5.57.3, `vite` 8.3.5,
+`@sveltejs/vite-plugin-svelte` 7.3.1, `typescript` 5.9.3, `svelte-check` 4.7.7, `vitest` 5.0.5,
+`@testing-library/dom` 10.4.2, `@testing-library/jest-dom` 7.0.1, `@testing-library/svelte` 5.4.2,
+`@testing-library/user-event` 14.6.8, `jsdom` 30.1.3, `json-schema-to-typescript` 16.0.0 and
+`@playwright/test` 1.66.1 (e2e in 0017b). `@types/node` 24.9.2 is dev-only and supplies Node types
+for `ui/scripts/*.ts` and tool configuration. There is no new NuGet package. CI installs Node
+24.24.0 (`engines.node`) through `actions/setup-node` and pnpm 10.34.10 (`packageManager`) through
+`pnpm/action-setup` with `standalone: true`. The harness needs the native executable on PATH;
+`Proc` does not resolve the Windows `pnpm.cmd` shim. Vite and Vitest configs are TypeScript.
+The [dashboard build](dashboard-ui.md#build-and-policy) enforces gzip budgets (bytes): JavaScript
+58,200 soft / 60,500 hard for `app.js` and `theme-init.js` combined; CSS 12,000 soft / 20,000 hard.
 
 The Goal 0015 Responses emulator adds no package: its 60 s lazy sweep timer uses `TimeProvider`
 (`CreateTimer`) and its `input_tokens` estimator reuses the embedded `Microsoft.ML.Tokenizers`

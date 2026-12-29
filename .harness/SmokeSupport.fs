@@ -330,7 +330,7 @@ module SmokeSupport =
         let version = checkOperatorRoutes client proxyUrl mockUrl
         let banner =
             [| "ghcp v" + version; ""
-               "  Account     default"; "  Endpoint    " + mockUrl; "  Local Proxy " + proxyUrl; ""
+               "  Account     default"; "  Endpoint    " + mockUrl; "  Dashboard   " + localUrl port + "/dashboard"; "  Local Proxy " + proxyUrl; ""
                "  Fallbacks"; "    claude-opus-*    -> claude-opus-5.5"
                "    claude-sonnet-*  -> claude-sonnet-5"; "    claude-haiku-*   -> claude-haiku-4.5" |]
 

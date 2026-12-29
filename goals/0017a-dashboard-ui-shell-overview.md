@@ -1,6 +1,6 @@
 # 0017a - Dashboard UI shell and Overview (embedded serving and build pipeline)
 
-Status: Ready (2026-12-28, split from 0017 under D19: 0017a ~12.0 h band 11.0-13.0 h, 0017b ~7.0 h;
+Status: Done (2026-12-28, split from 0017 under D19: 0017a ~12.0 h band 11.0-13.0 h, 0017b ~7.0 h;
 point estimates <= 12 h, no waiver)
 
 Activation: full contract body below. Implement after **0016a**, **0016b** and **0016c** have merged; they are merged
@@ -430,12 +430,11 @@ resources; `DashboardShellRouteTests` injects an in-memory `DashboardAssetIndex`
     `ui-counts.json` (15 Vitest suites above); `probes/parse-dashboard-tables.ts` (Bun TS with mdast + GFM, matching
     the 0015/0016c probe convention; no regex scraping of Markdown) writes `probes/count-thresholds.oracle.json` and
     `probes/ui-counts.oracle.json`; `probes/check-generators.ts` + manifests under `probes/`.
-  - `mutations/s01.json .. s05.json` schema 2 descriptors plus **v2 logs**: `s01`, `s02`, `s03`, `s05` TUnit
-    `sNN.red.trx`/`sNN.green.trx` from `dotnet test ... -- --output detailed --treenode-filter "/*/*/<Class>/*"
-    --report-trx --report-trx-filename sNN.red.trx` (green `.green.trx`); `s04` harness
-    `s04.red.json`/`s04.green.json` from `dotnet fsi build.fsx -- self-test --filter ui-contract.drift --json
-    docs/evidence/0017a-dashboard-ui-shell-overview/mutations/s04.red.json` (green path `.green.json`), each
-    `{schema:1,cases:[{name:"ui-contract.drift",passed:false|true,...}]}`. No `.txt` mutation logs.
+  - `mutations/s01.json .. s05.json` schema 2 descriptors plus the red/green logs are **local or CI artifacts, not
+    committed** (owner policy 2026-12-28, AGENTS.md mutation evidence). The mechanical proofs are the five named
+    must-fail tests recorded in `probes/mutation-plan.json` and the evidence document's `## Mutation proofs` table
+    (`not run` log cells), and `count-thresholds.json` covers every cited TRX class. `s04` is the harness proof
+    `ui-contract.drift` via `self-test --filter ui-contract.drift --json <path>`.
   - `asset-size.json` (`{files:[{path, contentType, rawBytes, brBytes, gzipBytes, rawSha256, brSha256, gzipSha256}],
     totals:{rawBytes, brBytes, gzipBytes}}`) from built `artifacts/ui`; `binary-size.json` rows per measured RID
     (`win-x64`, `linux-x64`; `osx-arm64`/tier2 if published) with `baseBytes` (base commit without UI),
@@ -471,7 +470,7 @@ resources; `DashboardShellRouteTests` injects an in-memory `DashboardAssetIndex`
   (both only under `--require-ui`; all CI tier-1, egress-deny via gate-tests, and tier-2 smokes run with UI embedded
   and required).
 
-## Base-red and Done-when commands
+## Base-red proof
 
 Base-red (implementation base commit):
 - `dotnet fsi build.fsx -- ui-contract --check` -> extended TS step fails (missing `ui/src/lib/contract.generated.ts`).
@@ -482,6 +481,8 @@ Base-red (implementation base commit):
 - `dotnet fsi build.fsx -- smoke --require-ui` -> exit 2 `unknown option: --require-ui` on base (parser added by
   0017a; `/dashboard` is not mapped yet, so after adding the flag the serving check fails too).
 - Record commands/exit codes in `base-red.json`.
+
+## Mechanical Done-when
 
 Done when (implementation PR, after last edit):
 1. `dotnet fsi build.fsx -- gate --group build` and `-- gate --group guards` pass (ui-contract now in `ui` group;
@@ -501,10 +502,12 @@ Done when (implementation PR, after last edit):
    `dependency-guard --binaries` passes; `dotnet fsi build.fsx -- smoke --no-publish --require-ui` passes the two
    0017a checks; `dotnet fsi build.fsx -- smoke --no-publish` without UI built still passes (503 path; no UI checks).
    CI `ui` job, tier-1 win-x64/linux-x64, egress-deny and tier-2 jobs all green with `artifacts/ui` embedded.
-6. Evidence: `docs/evidence/0017a-dashboard-ui-shell-overview.md` + folder complete; all `s01..s05` logs clean;
+6. Evidence: `docs/evidence/0017a-dashboard-ui-shell-overview.md` + folder complete; the five `s01..s05` must-fail
+   proofs recorded with `not run` logs (owner policy: generated descriptors/logs are not committed);
    `evidence-guard --json` findings `[]`; `trx-counts --capture` for 0017a green in CI; asset-size + binary-size rows
-   filled; `scope-coverage.json` covers every 0017a row; `docs/design/*` Section G edits in the same PR; merging PR
-   makes `Done` the first word of Status and goal table and appends goal stem to `.harness/evidence-frozen.txt`.
+   filled; `scope-coverage.json` covers every 0017a row; `docs/design/*` Section G edits in the same PR; the
+   implementation PR makes `Done` the first word of Status and goal table and appends the goal stem to
+   `.harness/evidence-frozen.txt`.
 7. `dotnet fsi build.fsx -- gate --group all` green; CI all jobs green (`ui`, `guards`, `tier1` win-x64/linux-x64,
    `egress-deny`, `tier2` linux-arm64/win-arm64). The live ruleset requires four contexts (`guards`, `tier1`
    win-x64, `tier1` linux-x64, `egress-deny`); `ui` and tier2 are CI jobs, not ruleset-required checks (owner rule:
@@ -618,6 +621,12 @@ pnpm/policy/svelte-check, the contract generator and CI artifact wiring. P1-A/P1
 
 ## Change log
 
+- **Implementation (2026-12-29).** Delivered the `DashboardShell` slice, embedded bundle, `ui`/`ui-contract`
+  tooling, shell + Overview, startup banner line, harness/CI wiring and evidence. `Status: Done`; goal-table row
+  `Done`; goal stem appended to `.harness/evidence-frozen.txt`. Generated mutation descriptors and red/green logs
+  stay local per owner policy 2026-12-28; the five must-fail proofs are named in the evidence document and
+  `probes/mutation-plan.json`. The shell response now carries `Vary: Accept-Encoding` like the other three assets
+  (still identity-only, no `Content-Encoding`).
 - **Review fix r2 (2026-12-28).** Merged `origin/main` `79ba81b0` (Goal 0015) and refreshed the `0011a/b/c` probe
   manifest parity hashes; switched mutation evidence to v2 TRX/JSON logs (s04 via `self-test --json`); changed
   `test --filter` examples to TUnit `--treenode-filter` globs; contracted Node/pnpm setup in CI `guards` and windows

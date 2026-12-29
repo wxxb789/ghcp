@@ -16,6 +16,7 @@ module ScrapeBody =
     // launches headless inside the sandbox.
     // `npm` installs the pinned benchmark baseline; `node` and `bun` run ghc-proxy (Goal 0022).
     let private executables = set [ "dotnet"; "git"; "gitleaks"; "ast-grep"; "ghcp"; "ghcp.exe"; "Ghcp.CodecTests"; "Ghcp.CodecTests.exe"; "gh"; "claude"; "npm"; "node"; "bun" ]
+    let private pnpmFiles = set [ ".harness/Ui.fs"; ".harness/UiContract.fs"; ".harness/UiE2e.fs" ]
 
     let private gitForwarders =
         Map.ofList [ "Repo.gitLines", ".harness/Repo.fs"
@@ -154,6 +155,7 @@ module ScrapeBody =
                 | Some "git" -> checkGit (i + 1) true
                 | Some "bun" when m.IsNamed "runCapture" && context.FilePath = oracleFile && context.CurrentBinding = oracleBunForwarder
                                   && (List.tryItem (i + 1) args |> Option.exists forwardsArgument) -> ()
+                | Some ("pnpm" | "pnpm.exe") when pnpmFiles.Contains context.FilePath -> ()
                 | Some exe when executables.Contains exe -> ()
                 | _ -> reportUse context "SCRAPE.process" at
             | None -> reportUse context "SCRAPE.process" at

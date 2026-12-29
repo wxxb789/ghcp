@@ -219,7 +219,10 @@ public sealed class M365TargetGateRouteTests
             (int status, string body) = await GetAsync(app, path, ct: ct);
             await Assert.That(status).IsNotEqualTo(403).Because(path + ": " + body);
             await Assert.That(status).IsNotEqualTo(400).Because(path + ": " + body);
-            await Assert.That(status).IsNotEqualTo(503).Because(path + ": " + body);
+            // Dashboard routes serve the embedded shell (200) or the "not built" page (503); both
+            // pass the M365 target gate. Other routes must never answer 503 here.
+            bool dashboard = path.StartsWith("/dashboard", StringComparison.Ordinal);
+            await Assert.That(dashboard ? status is 200 or 503 : status != 503).IsTrue().Because(path + ": " + body);
         }
 
         await Assert.That(broker.SilentCalls).IsEqualTo(silent);
