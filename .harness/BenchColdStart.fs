@@ -167,6 +167,17 @@ module BenchColdStart =
                   "runtimes=" + String.Join(",", runtimes |> Map.toSeq |> Seq.map (fun (name, version) -> name + "=" + version)) ])
         SHA256.HashData(Encoding.UTF8.GetBytes text) |> Convert.ToHexStringLower
 
+    /// The JSON fields `--phases` adds for one target. Empty without the flag, so a normal run's
+    /// row stays byte-identical to the rows written before the flag existed.
+    let acceptFields (phases: bool) (acceptSamples: ResizeArray<float>) : (string * float) list =
+        if not phases || acceptSamples.Count = 0 then
+            []
+        else
+            let sorted = acceptSamples |> Seq.sort |> Array.ofSeq
+            [ "accept_p50_ms", BenchStatistics.quantileSorted 0.5 sorted
+              "accept_p95_ms", BenchStatistics.quantileSorted 0.95 sorted
+              "accept_min_ms", sorted[0] ]
+
     let run (root: string) (options: ColdStartOptions) : ColdStartOutcome =
         if options.Runs < 1 then
             failwith "bench cold-start needs --runs >= 1"
@@ -271,7 +282,7 @@ module BenchColdStart =
                     let acceptSorted = acceptSamples |> Seq.sort |> Array.ofSeq
                     lines.Add(
                         sprintf
-                            "%s: spawn->accept p50 %.2f ms, p95 %.2f ms (startup work after listen: p50 %.2f ms)"
+                            "%s: spawn->accept p50 %.2f ms, p95 %.2f ms (includes token/catalog/editor startup before the listener binds); accept->first 200 p50 %.2f ms"
                             name
                             (BenchStatistics.quantileSorted 0.5 acceptSorted)
                             (BenchStatistics.quantileSorted 0.95 acceptSorted)
@@ -307,7 +318,9 @@ module BenchColdStart =
                 writer.WriteStartObject "settings"
                 writer.WriteNumber("queue_concurrency", 1)
                 writer.WriteNumber("timeout_seconds", options.TimeoutSeconds)
-                writer.WriteBoolean("phases", options.Phases)
+                // The flag adds only optional fields: a run without --phases must not change the row.
+                if options.Phases then
+                    writer.WriteBoolean("phases", true)
                 writer.WriteStartObject "mock"
                 writer.WriteNumber("ttfb_ms", 0)
                 writer.WriteNumber("inter_event_ms", 0)
@@ -355,11 +368,8 @@ module BenchColdStart =
                         writer.WriteNumber("p95_ms", round3 (BenchStatistics.quantileSorted 0.95 samples))
                         writer.WriteNumber("min_ms", round3 samples[0])
                         writer.WriteNumber("max_ms", round3 samples[samples.Length - 1])
-                    if options.Phases && acceptByTarget[name].Count > 0 then
-                        let accepted = acceptByTarget[name] |> Seq.sort |> Array.ofSeq
-                        writer.WriteNumber("accept_p50_ms", round3 (BenchStatistics.quantileSorted 0.5 accepted))
-                        writer.WriteNumber("accept_p95_ms", round3 (BenchStatistics.quantileSorted 0.95 accepted))
-                        writer.WriteNumber("accept_min_ms", round3 accepted[0])
+                    for (field, value) in acceptFields options.Phases acceptByTarget[name] do
+                        writer.WriteNumber(field, round3 value)
                     writer.WriteEndObject()
                 for (name, reason) in unavailable do
                     writer.WriteStartObject name

@@ -36,9 +36,9 @@ module BenchProfile =
 
     let private invariant = CultureInfo.InvariantCulture
 
-    let private round3 (value: float) : float = Math.Round(value, 3)
+    let round3 (value: float) : float = Math.Round(value, 3)
 
-    let private finite (value: float) : bool =
+    let finite (value: float) : bool =
         not (Double.IsNaN value) && not (Double.IsInfinity value)
 
     let private formatInterval (interval: BenchStatistics.Interval) : string =
@@ -80,7 +80,7 @@ module BenchProfile =
           mutable RssFinal: int64 option }
 
     /// Attribution numbers derived from one cell, ready for JSON and printing.
-    type private TargetMeasure =
+    type TargetMeasure =
         { Name: string
           Requests: int
           Errors: int
@@ -103,8 +103,9 @@ module BenchProfile =
           RssIdleBytes: int64 option
           RssFinalBytes: int64 option }
 
-    type private CellReport =
+    type CellReport =
         { Scenario: string
+          Mode: string
           Concurrency: int
           RequestBytes: int
           Measures: TargetMeasure list
@@ -112,7 +113,18 @@ module BenchProfile =
           Ratios: (string * BenchStatistics.Interval * BenchStatistics.Interval) list
           Unavailable: (string * string) list }
 
-    type private FitReport =
+    /// Fixed + per-byte split for CPU or allocations, measured over the cells of one scenario mode.
+    type Decomposition =
+        { Mode: string
+          Concurrency: int
+          CpuFixedUs: float
+          CpuNsPerByte: float
+          AllocFixedBytes: float
+          AllocPerByte: float
+          R2: float
+          Points: int }
+
+    type FitReport =
         { FixedUs: float
           UsPerKb: float
           R2: float
@@ -134,7 +146,11 @@ module BenchProfile =
     let private requestBytes (scenario: BenchEquivalence.Scenario) : int =
         int (FileInfo(scenario.RequestPath).Length)
 
-    let private measureRow (directEvents: ResizeArray<float[]> option) (row: TargetRow) : TargetMeasure =
+    let private measureRow
+        (concurrency: int)
+        (directEvents: ResizeArray<float[]> option)
+        (row: TargetRow)
+        : TargetMeasure =
         let samples = pooled row.Samples
         let cpuUs =
             if row.CpuMeasured && row.Requests > 0 then row.CpuMs * 1000.0 / float row.Requests else nan
@@ -167,7 +183,13 @@ module BenchProfile =
           EventP99Us = quantileOf 0.99 row.Events
           EventOverheadP99Us = eventOverheadP99
           CpuUsPerRequest = cpuUs
-          CpuShareP50 = if finite cpuUs && finite p50 && p50 > 0.0 then 100.0 * cpuUs / p50 else nan
+          // At c>1 this ratio mixes per-request CPU with queueing wait, so it is only reported for
+          // a single in-flight request; elsewhere it is n/a.
+          CpuShareP50 =
+            if concurrency = 1 && finite cpuUs && finite p50 && p50 > 0.0 then
+                100.0 * cpuUs / p50
+            else
+                nan
           AllocBytesPerRequest =
             match row.Gc with
             | Some accumulator when accumulator.Measured && accumulator.Requests > 0 ->
@@ -181,14 +203,14 @@ module BenchProfile =
           RssIdleBytes = row.RssIdle
           RssFinalBytes = row.RssFinal }
 
-    /// Least squares over (request bytes, overhead p50). The intercept is the per-request fixed
-    /// cost, the slope the payload-scaled cost; a poor fit is reported with its r2, never smoothed.
-    let private fitFixedAndPerByte (points: (int * float) list) : FitReport option =
-        let usable = points |> List.filter (fun (_, y) -> finite y)
-        if usable.Length < 3 then
+    /// Ordinary least squares over (x, y): slope, intercept and r2. Two distinct x values give an
+    /// exact line (r2 = 1); fewer than two usable points give None.
+    let linearFit (points: (float * float) list) : (float * float * float * int) option =
+        let usable = points |> List.filter (fun (x, y) -> finite x && finite y)
+        if usable.Length < 2 then
             None
         else
-            let xs = usable |> List.map (fun (bytes, _) -> float bytes) |> Array.ofList
+            let xs = usable |> List.map fst |> Array.ofList
             let ys = usable |> List.map snd |> Array.ofList
             let meanX = Array.average xs
             let meanY = Array.average ys
@@ -208,12 +230,90 @@ module BenchProfile =
                     let predicted = intercept + slope * xs[index]
                     residual <- residual + (ys[index] - predicted) * (ys[index] - predicted)
                     total <- total + (ys[index] - meanY) * (ys[index] - meanY)
-                let r2 = if total > 0.0 then 1.0 - residual / total else nan
+                let r2 = if total > 0.0 then 1.0 - residual / total else 1.0
+                Some(slope, intercept, r2, usable.Length)
+
+    /// Least squares over (request bytes, overhead p50). The intercept is the per-request fixed
+    /// cost, the slope the payload-scaled cost; a poor fit is reported with its r2, never smoothed.
+    let fitFixedAndPerByte (points: (int * float) list) : FitReport option =
+        let usable = points |> List.filter (fun (_, y) -> finite y)
+        let bytes = usable |> List.map fst
+        let spread = if bytes.IsEmpty then 0 else (List.max bytes) / max 1 (List.min bytes)
+        // Cells of the same payload size carry no slope information; a fit needs a real spread.
+        if usable.Length < 3 || spread < 2 then
+            None
+        else
+            match linearFit [ for (bytes, overhead) in usable -> float bytes, overhead ] with
+            | None -> None
+            | Some(slope, intercept, r2, count) ->
                 Some
                     { FixedUs = intercept
                       UsPerKb = slope * 1024.0
                       R2 = r2
-                      Points = usable.Length }
+                      Points = count }
+
+    /// One scenario mode's CPU and allocation split at one concurrency, computed from the measured
+    /// cells (never hand arithmetic): cpu = fixed + per-byte, alloc = fixed + per-byte.
+    let decompose (cells: CellReport list) (mode: string) (concurrency: int) : Decomposition option =
+        let group =
+            cells
+            |> List.filter (fun cell -> cell.Mode = mode && cell.Concurrency = concurrency)
+            |> List.choose (fun cell ->
+                cell.Measures
+                |> List.tryFind (fun measure -> measure.Name = "ghcp")
+                |> Option.map (fun measure -> cell.RequestBytes, measure))
+            |> List.filter (fun (_, measure) ->
+                finite measure.CpuUsPerRequest
+                && measure.CpuUsPerRequest > 0.0
+                && measure.Requests > 0)
+        let cpuPoints = group |> List.map (fun (bytes, measure) -> float bytes, measure.CpuUsPerRequest)
+        let allocPoints =
+            group
+            |> List.filter (fun (_, measure) -> finite measure.AllocBytesPerRequest)
+            |> List.map (fun (bytes, measure) -> float bytes, measure.AllocBytesPerRequest)
+        let bytes = group |> List.map fst
+        let spread = if bytes.IsEmpty then 0 else (List.max bytes) / max 1 (List.min bytes)
+        match linearFit cpuPoints, linearFit allocPoints with
+        | Some(slope, intercept, r2, count), Some(allocSlope, allocIntercept, _, _) when
+            spread >= 2
+            && slope > 0.0
+            && intercept >= 0.0
+            && allocSlope > 0.0
+            && allocIntercept >= 0.0
+            ->
+            Some
+                { Mode = mode
+                  Concurrency = concurrency
+                  CpuFixedUs = intercept
+                  CpuNsPerByte = slope * 1000.0
+                  AllocFixedBytes = allocIntercept
+                  AllocPerByte = allocSlope
+                  R2 = r2
+                  Points = count }
+        | _ -> None
+
+    /// Profile-option validation, separated from execution so the rejections are testable.
+    let validateOptions (options: ProfileOptions) : Result<unit, string> =
+        let known name = List.contains name [ "all"; "direct"; "ghcp"; "node"; "bun" ]
+        let unknownTarget = options.Targets |> List.tryFind (known >> not)
+        match unknownTarget with
+        | Some name -> Error(sprintf "unknown bench target: %s" name)
+        | None when options.Targets.IsEmpty -> Error "bench profile needs at least one target (direct, ghcp, node, bun)"
+        | None when options.Concurrency.IsEmpty || options.Concurrency |> List.exists (fun value -> value < 1) ->
+            Error "bench profile needs --concurrency >= 1"
+        | None when options.DurationSeconds <= 0.0 -> Error "bench profile needs --duration > 0"
+        | None when options.WarmupSeconds < 0.0 -> Error "bench profile needs --warmup-seconds >= 0"
+        | None when options.Repetitions < 1 -> Error "bench profile needs --repetitions >= 1"
+        | None when options.InterEventMs < 0 -> Error "bench profile needs --inter-event >= 0"
+        | None ->
+            let maxConcurrency = options.Concurrency |> List.max
+            match options.QueueConcurrency with
+            | Some value when value < maxConcurrency ->
+                Error(sprintf "bench profile --queue-concurrency must be >= max concurrency (%d)" maxConcurrency)
+            | _ -> Ok()
+
+    /// A cell passes only when every measured target saw requests and none failed.
+    let cellPassed (requests: int) (errors: int) : bool = requests > 0 && errors = 0
 
     let private parseTarget (name: string) : BenchProcesses.Target =
         match name with
@@ -223,7 +323,7 @@ module BenchProfile =
         | "bun" -> BenchProcesses.Bun
         | other -> failwithf "unknown bench target: %s" other
 
-    let private runCell
+    let runCell
         (root: string)
         (artifacts: BenchProcesses.BenchArtifacts)
         (options: ProfileOptions)
@@ -379,26 +479,42 @@ module BenchProfile =
                     row.RssFinal <- BenchProcesses.processWorkingSet proxies[row.Name].Child
             let directRow = rows |> List.tryFind (fun row -> row.Name = "direct")
             let directEvents = directRow |> Option.map (fun row -> row.Events)
-            let measures = rows |> List.map (measureRow directEvents)
+            let measures = rows |> List.map (measureRow concurrency directEvents)
             let findMeasure (name: string) = measures |> List.tryFind (fun measure -> measure.Name = name)
+            // A repetition with no sample would make the bootstrap throw; it is dropped here and the
+            // cell is then either labeled insufficient or left without an interval.
+            let nonEmpty (values: ResizeArray<float[]>) : ResizeArray<float[]> =
+                ResizeArray(values |> Seq.filter (fun samples -> samples.Length > 0))
+            let sameRequestCount (left: int) (right: int) : bool =
+                min left right >= BenchStatistics.MinimumRequests
             let overheads =
                 match directRow with
-                | Some direct when direct.Requests > 0 ->
+                | Some direct when direct.Requests > 0 && (nonEmpty direct.Samples).Count > 0 ->
                     measures
-                    |> List.filter (fun measure -> measure.Name <> "direct" && measure.Requests > 0)
-                    |> List.map (fun measure ->
+                    |> List.filter (fun measure ->
+                        measure.Name <> "direct"
+                        && measure.Requests > 0
+                        && (nonEmpty rowsByName[measure.Name].Samples).Count > 0)
+                    |> List.choose (fun measure ->
                         let row = rowsByName[measure.Name]
-                        let intervals = BenchMacro.overheadPair direct.Samples row.Samples
-                        measure.Name, intervals[0], intervals[1])
+                        if not (sameRequestCount measure.Requests direct.Requests) then
+                            None
+                        else
+                            let intervals = BenchMacro.overheadPair (nonEmpty direct.Samples) (nonEmpty row.Samples)
+                            Some(measure.Name, intervals[0], intervals[1]))
                 | _ -> []
             let ratios =
                 match findMeasure "ghcp" with
                 | Some ghcp when ghcp.Requests > 0 ->
                     match directRow with
-                    | Some direct ->
+                    | Some direct when (nonEmpty direct.Samples).Count > 0 && (nonEmpty rowsByName["ghcp"].Samples).Count > 0 ->
                         measures
                         |> List.filter (fun measure ->
-                            measure.Name <> "ghcp" && measure.Name <> "direct" && measure.Requests > 0)
+                            measure.Name <> "ghcp"
+                            && measure.Name <> "direct"
+                            && measure.Requests > 0
+                            && sameRequestCount measure.Requests ghcp.Requests
+                            && (nonEmpty rowsByName[measure.Name].Samples).Count > 0)
                         |> List.map (fun measure ->
                             let row = rowsByName[measure.Name]
                             let intervals =
@@ -406,10 +522,11 @@ module BenchProfile =
                                     [| 0.5; 0.99 |]
                                     BenchMacro.Resamples
                                     BenchMacro.Seed
-                                    (Array.ofSeq direct.Samples)
-                                    (Array.ofSeq rowsByName["ghcp"].Samples)
-                                    (Array.ofSeq row.Samples)
+                                    (Array.ofSeq (nonEmpty direct.Samples))
+                                    (Array.ofSeq (nonEmpty rowsByName["ghcp"].Samples))
+                                    (Array.ofSeq (nonEmpty row.Samples))
                             measure.Name, intervals[0], intervals[1])
+                    | Some _
                     | None -> []
                 | _ -> []
             for measure in measures do
@@ -426,8 +543,10 @@ module BenchProfile =
                     else
                         ""
                 let cpu =
-                    if finite measure.CpuUsPerRequest then
+                    if finite measure.CpuUsPerRequest && finite measure.CpuShareP50 then
                         sprintf "cpu %.1f us/req (%.1f%% of p50)" measure.CpuUsPerRequest measure.CpuShareP50
+                    elif finite measure.CpuUsPerRequest then
+                        sprintf "cpu %.1f us/req" measure.CpuUsPerRequest
                     else
                         "cpu n/a"
                 lines.Add(
@@ -451,19 +570,23 @@ module BenchProfile =
                             measure.Name
                             measure.EventP99Us
                             measure.EventOverheadP99Us)
-            for (name, p50, p99) in overheads do
-                match findMeasure name with
-                | Some measure ->
+            for measure in measures do
+                if measure.Name <> "direct" then
                     let directRequests =
                         match directRow with
                         | Some direct -> direct.Requests
                         | None -> 0
                     let minimum = min measure.Requests directRequests
-                    let insufficient =
-                        if minimum < BenchStatistics.MinimumRequests then
-                            sprintf " (insufficient samples: %d requests < %d)" minimum BenchStatistics.MinimumRequests
-                        else
-                            ""
+                    if minimum < BenchStatistics.MinimumRequests then
+                        lines.Add(
+                            sprintf
+                                "  overhead %s vs direct: n/a (insufficient samples: %d requests < %d)"
+                                measure.Name
+                                minimum
+                                BenchStatistics.MinimumRequests)
+            for (name, p50, p99) in overheads do
+                match findMeasure name with
+                | Some measure ->
                     let wait =
                         if finite measure.CpuUsPerRequest && finite p50.Estimate then
                             max 0.0 (p50.Estimate - measure.CpuUsPerRequest)
@@ -471,14 +594,26 @@ module BenchProfile =
                             nan
                     lines.Add(
                         sprintf
-                            "  overhead %s vs direct: p50 %s us, p99 %s us; split cpu %.1f us/req, wait %.1f us/req%s"
+                            "  overhead %s vs direct: p50 %s us, p99 %s us; split cpu %.1f us/req, wait %.1f us/req"
                             name
                             (formatInterval p50)
                             (formatInterval p99)
                             measure.CpuUsPerRequest
-                            wait
-                            insufficient)
+                            wait)
                 | None -> ()
+            match findMeasure "ghcp" with
+            | Some ghcp ->
+                for measure in measures do
+                    if measure.Name <> "ghcp" && measure.Name <> "direct" then
+                        let minimum = min measure.Requests ghcp.Requests
+                        if minimum < BenchStatistics.MinimumRequests then
+                            lines.Add(
+                                sprintf
+                                    "  ratio ghcp/%s: n/a (insufficient samples: %d requests < %d)"
+                                    measure.Name
+                                    minimum
+                                    BenchStatistics.MinimumRequests)
+            | None -> ()
             for (name, p50, p99) in ratios do
                 let p50Text =
                     if finite p50.Estimate && finite p50.Lower && finite p50.Upper then
@@ -490,6 +625,7 @@ module BenchProfile =
             for (name, reason) in unavailable do
                 lines.Add(sprintf "  %s: n/a (%s)" name reason)
             { Scenario = scenario.Id
+              Mode = scenario.Mode
               Concurrency = concurrency
               RequestBytes = requestBytes scenario
               Measures = measures
@@ -505,291 +641,7 @@ module BenchProfile =
             with _ ->
                 ()
 
-    let private overheadOf (cell: CellReport) (name: string) : BenchStatistics.Interval option =
+    let overheadOf (cell: CellReport) (name: string) : BenchStatistics.Interval option =
         cell.Overheads
         |> List.tryFind (fun (target, _, _) -> target = name)
         |> Option.map (fun (_, p50, _) -> p50)
-
-    let private writeNumberOrNull (writer: Utf8JsonWriter) (name: string) (value: float) : unit =
-        if finite value then writer.WriteNumber(name, round3 value) else writer.WriteNull name
-
-    let private writeMeasure (writer: Utf8JsonWriter) (measure: TargetMeasure) : unit =
-        writer.WriteStartObject measure.Name
-        writer.WriteNumber("requests", measure.Requests)
-        writer.WriteNumber("errors", measure.Errors)
-        writeNumberOrNull writer "mean_us" measure.MeanUs
-        writeNumberOrNull writer "p50_us" measure.P50Us
-        writeNumberOrNull writer "p90_us" measure.P90Us
-        writeNumberOrNull writer "p99_us" measure.P99Us
-        writeNumberOrNull writer "p999_us" measure.P999Us
-        writeNumberOrNull writer "ttfb_p50_us" measure.TtfbP50Us
-        writeNumberOrNull writer "event_p99_us" measure.EventP99Us
-        writeNumberOrNull writer "event_overhead_p99_us" measure.EventOverheadP99Us
-        writeNumberOrNull writer "cpu_us_per_request" measure.CpuUsPerRequest
-        writeNumberOrNull writer "cpu_share_of_p50_percent" measure.CpuShareP50
-        writeNumberOrNull writer "allocated_bytes_per_request" measure.AllocBytesPerRequest
-        writeNumberOrNull writer "gc_per_thousand_requests" measure.GcPerThousandRequests
-        writeNumberOrNull writer "gc_pause_ms_per_100k_requests" measure.GcPauseMsPer100k
-        writer.WriteNumber("gc_gen0", measure.Gen0)
-        writer.WriteNumber("gc_gen1", measure.Gen1)
-        writer.WriteNumber("gc_gen2", measure.Gen2)
-        match measure.RssIdleBytes with
-        | Some value -> writer.WriteNumber("rss_idle_bytes", value)
-        | None -> writer.WriteNull "rss_idle_bytes"
-        match measure.RssFinalBytes with
-        | Some value -> writer.WriteNumber("rss_final_bytes", value)
-        | None -> writer.WriteNull "rss_final_bytes"
-        writer.WriteEndObject()
-
-    let private writeJson
-        (root: string)
-        (options: ProfileOptions)
-        (runtimes: Map<string, string>)
-        (cells: CellReport list)
-        (fits: (int * FitReport) list)
-        (path: string)
-        : unit =
-        let directory = Path.GetDirectoryName path
-        if not (String.IsNullOrEmpty directory) then
-            Directory.CreateDirectory directory |> ignore
-        use stream = new MemoryStream()
-        do
-            let mutable writerOptions = JsonWriterOptions()
-            writerOptions.Indented <- true
-            use writer = new Utf8JsonWriter(stream, writerOptions)
-            writer.WriteStartObject()
-            writer.WriteNumber("schema_version", 1)
-            writer.WriteString("kind", "profile")
-            writer.WriteStartObject "source"
-            writer.WriteString("commit", Repo.headSha root)
-            writer.WriteBoolean("dirty", Repo.isDirty root)
-            writer.WriteEndObject()
-            writer.WriteString("runtime_identifier", Host.hostRuntimeIdentifier ())
-            writer.WriteString("machine", Host.machineLabel())
-            writer.WriteString("os", Host.osLabel())
-            writer.WriteNumber("logical_cores", Host.logicalCores())
-            writer.WriteString("dotnet_version", Environment.Version.ToString())
-            match options.Label with
-            | Some value -> writer.WriteString("label", value)
-            | None -> ()
-            writer.WriteStartObject "runtimes"
-            for (name, version) in runtimes |> Map.toSeq |> Seq.sortBy fst do
-                writer.WriteString(name, version)
-            writer.WriteEndObject()
-            writer.WriteStartObject "settings"
-            writer.WriteNumber("duration_seconds", round3 options.DurationSeconds)
-            writer.WriteNumber("warmup_seconds", round3 options.WarmupSeconds)
-            writer.WriteNumber("repetitions", options.Repetitions)
-            writer.WriteNumber("inter_event_ms", options.InterEventMs)
-            writer.WriteBoolean("stamp_events", options.StampEvents || options.InterEventMs > 0)
-            writer.WriteNumber("proxy_cores", options.ProxyCores)
-            writer.WriteStartArray "targets"
-            for target in options.Targets do
-                writer.WriteStringValue target
-            writer.WriteEndArray()
-            writer.WriteEndObject()
-            writer.WriteStartArray "cells"
-            for cell in cells do
-                writer.WriteStartObject()
-                writer.WriteString("scenario", cell.Scenario)
-                writer.WriteNumber("concurrency", cell.Concurrency)
-                writer.WriteNumber("request_bytes", cell.RequestBytes)
-                writer.WriteStartObject "targets"
-                for measure in cell.Measures do
-                    writeMeasure writer measure
-                for (name, reason) in cell.Unavailable do
-                    writer.WriteStartObject name
-                    writer.WriteString("status", "n/a")
-                    writer.WriteString("reason", reason)
-                    writer.WriteEndObject()
-                writer.WriteEndObject()
-                writer.WriteStartObject "overhead_us"
-                let requestCount (name: string) : int =
-                    cell.Measures
-                    |> List.tryFind (fun measure -> measure.Name = name)
-                    |> Option.map (fun measure -> measure.Requests)
-                    |> Option.defaultValue 0
-                for (name, p50, p99) in cell.Overheads do
-                    writer.WriteStartObject name
-                    writer.WriteStartObject "p50"
-                    writeNumberOrNull writer "estimate" p50.Estimate
-                    writeNumberOrNull writer "lower" p50.Lower
-                    writeNumberOrNull writer "upper" p50.Upper
-                    writer.WriteEndObject()
-                    writer.WriteStartObject "p99"
-                    writeNumberOrNull writer "estimate" p99.Estimate
-                    writeNumberOrNull writer "lower" p99.Lower
-                    writeNumberOrNull writer "upper" p99.Upper
-                    writer.WriteEndObject()
-                    let minimum = min (requestCount name) (requestCount "direct")
-                    if minimum < BenchStatistics.MinimumRequests then
-                        writer.WriteBoolean("samples_insufficient", true)
-                        writer.WriteString(
-                            "samples_reason",
-                            sprintf "insufficient samples (%d requests < %d)" minimum BenchStatistics.MinimumRequests)
-                    writer.WriteEndObject()
-                writer.WriteEndObject()
-                writer.WriteStartObject "ratio_p50"
-                for (name, p50, p99) in cell.Ratios do
-                    writer.WriteStartObject name
-                    writeNumberOrNull writer "p50_estimate" p50.Estimate
-                    writeNumberOrNull writer "p50_lower" p50.Lower
-                    writeNumberOrNull writer "p50_upper" p50.Upper
-                    writeNumberOrNull writer "p99_estimate" p99.Estimate
-                    let minimum = min (requestCount name) (requestCount "ghcp")
-                    if minimum < BenchStatistics.MinimumRequests then
-                        writer.WriteBoolean("samples_insufficient", true)
-                        writer.WriteString(
-                            "samples_reason",
-                            sprintf "insufficient samples (%d requests < %d)" minimum BenchStatistics.MinimumRequests)
-                    writer.WriteEndObject()
-                writer.WriteEndObject()
-                writer.WriteEndObject()
-            writer.WriteEndArray()
-            writer.WriteStartArray "fixed_and_per_byte"
-            for (concurrency, fit) in fits do
-                writer.WriteStartObject()
-                writer.WriteNumber("concurrency", concurrency)
-                writeNumberOrNull writer "fixed_us" fit.FixedUs
-                writeNumberOrNull writer "us_per_kb" fit.UsPerKb
-                writeNumberOrNull writer "r2" fit.R2
-                writer.WriteNumber("points", fit.Points)
-                writer.WriteEndObject()
-            writer.WriteEndArray()
-            writer.WriteEndObject()
-        File.WriteAllText(path, Encoding.UTF8.GetString(stream.ToArray()) + "\n")
-
-    let private summarize
-        (cells: CellReport list)
-        (fits: (int * FitReport) list)
-        (lines: ResizeArray<string>)
-        : bool =
-        for (concurrency, fit) in fits do
-            lines.Add(
-                sprintf
-                    "FIT c=%d (all cells; stream paths add per-event cost, so r2 < 1 is expected): overhead_p50 = %.1f us fixed + %.2f us/KB, r2 %.3f, n=%d"
-                    concurrency
-                    fit.FixedUs
-                    fit.UsPerKb
-                    fit.R2
-                    fit.Points)
-        let ranked =
-            cells
-            |> List.choose (fun cell ->
-                overheadOf cell "ghcp"
-                |> Option.map (fun interval -> cell, interval.Estimate))
-            |> List.sortByDescending snd
-        if not ranked.IsEmpty then
-            lines.Add("RANKED proxy-owned latency (ghcp overhead p50, us):")
-            for (cell, overhead) in ranked do
-                lines.Add(
-                    sprintf
-                        "  %s c=%d %d B: %.1f us (%.2f us/KB)"
-                        cell.Scenario
-                        cell.Concurrency
-                        cell.RequestBytes
-                        overhead
-                        (if cell.RequestBytes > 0 then overhead / (float cell.RequestBytes / 1024.0) else nan))
-        let rankedCpu =
-            cells
-            |> List.choose (fun cell ->
-                cell.Measures
-                |> List.tryFind (fun measure -> measure.Name = "ghcp" && finite measure.CpuUsPerRequest && measure.Requests > 0)
-                |> Option.map (fun measure -> cell, measure))
-            |> List.sortByDescending (fun (_, measure) -> measure.CpuUsPerRequest)
-        if not rankedCpu.IsEmpty then
-            lines.Add("RANKED ghcp CPU per request (us):")
-            for (cell, measure) in rankedCpu do
-                lines.Add(
-                    sprintf
-                        "  %s c=%d: %.1f us/req, %.0f B/req, %.1f%% of p50"
-                        cell.Scenario
-                        cell.Concurrency
-                        measure.CpuUsPerRequest
-                        measure.AllocBytesPerRequest
-                        measure.CpuShareP50)
-        cells
-        |> List.forall (fun cell ->
-            cell.Measures |> List.forall (fun measure -> measure.Requests > 0 && measure.Errors = 0))
-
-    let private defaultJsonPath (root: string) (dirty: bool) : string =
-        let fileName =
-            sprintf
-                "%s-%s%s-%s-profile.json"
-                (DateTime.UtcNow.ToString("yyyy-MM-dd", invariant))
-                (Repo.shortSha root)
-                (if dirty then "-dirty" else "")
-                (Host.machineLabel())
-        Path.Combine(root, "artifacts", "bench-profile", fileName)
-
-    let run (root: string) (options: ProfileOptions) : ProfileOutcome =
-        if options.Targets.IsEmpty then
-            failwith "bench profile needs at least one target (direct, ghcp, node, bun)"
-        for target in options.Targets do
-            if List.contains target [ "all" ] then
-                ()
-            elif not (List.contains target [ "direct"; "ghcp"; "node"; "bun" ]) then
-                failwithf "unknown bench target: %s" target
-        if options.Concurrency.IsEmpty || options.Concurrency |> List.exists (fun value -> value < 1) then
-            failwith "bench profile needs --concurrency >= 1"
-        if options.DurationSeconds <= 0.0 then
-            failwith "bench profile needs --duration > 0"
-        if options.WarmupSeconds < 0.0 then
-            failwith "bench profile needs --warmup-seconds >= 0"
-        if options.Repetitions < 1 then
-            failwith "bench profile needs --repetitions >= 1"
-        if options.InterEventMs < 0 then
-            failwith "bench profile needs --inter-event >= 0"
-        let scenarios = BenchEquivalence.loadScenarios root
-        let scenarioIds = scenarios |> List.map (fun scenario -> scenario.Id)
-        let requestedScenarios =
-            if options.Scenarios = [ "all" ] then scenarioIds else options.Scenarios
-        for id in requestedScenarios do
-            if not (List.contains id scenarioIds) then
-                failwithf "unknown scenario: %s" id
-        let selectedScenarios =
-            scenarios |> List.filter (fun scenario -> List.contains scenario.Id requestedScenarios)
-        let requestedTargets =
-            if List.contains "all" options.Targets then
-                [ "direct"; "ghcp"; "node"; "bun" ]
-            else
-                options.Targets |> List.distinct
-        if requestedTargets |> List.exists (fun name -> name = "node" || name = "bun") then
-            if not (BenchBaseline.isInstalled root) then
-                failwith "ghc-proxy baseline is not installed; run `build.fsx bench baseline-setup`"
-        let maxConcurrency = options.Concurrency |> List.max
-        let queueConcurrency =
-            match options.QueueConcurrency with
-            | Some value when value < maxConcurrency ->
-                failwithf "bench profile --queue-concurrency must be >= max concurrency (%d)" maxConcurrency
-            | Some value -> value
-            | None -> maxConcurrency
-        let artifacts = BenchProcesses.loadArtifacts root options.SkipPublish
-        let runtimes = BenchProcesses.runtimeVersions root
-        let effectiveOptions = { options with Targets = requestedTargets }
-        let lines = ResizeArray<string>()
-        let cells = ResizeArray<CellReport>()
-        for scenario in selectedScenarios do
-            for concurrency in options.Concurrency do
-                cells.Add(runCell root artifacts effectiveOptions scenario concurrency queueConcurrency runtimes lines)
-        let fits =
-            options.Concurrency
-            |> List.map (fun concurrency ->
-                let points =
-                    cells
-                    |> Seq.filter (fun cell -> cell.Concurrency = concurrency)
-                    |> Seq.choose (fun cell ->
-                        overheadOf cell "ghcp" |> Option.map (fun interval -> cell.RequestBytes, interval.Estimate))
-                    |> List.ofSeq
-                concurrency, fitFixedAndPerByte points)
-            |> List.choose (fun (concurrency, fit) -> fit |> Option.map (fun value -> concurrency, value))
-        let passed = summarize (List.ofSeq cells) fits lines
-        let path =
-            match options.Json with
-            | Some value -> Path.GetFullPath(value, root)
-            | None -> defaultJsonPath root (Repo.isDirty root)
-        writeJson root effectiveOptions runtimes (List.ofSeq cells) fits path
-        lines.Add("profile json: " + Path.GetRelativePath(root, path))
-        { Passed = passed
-          Lines = List.ofSeq lines
-          JsonPath = Some path }

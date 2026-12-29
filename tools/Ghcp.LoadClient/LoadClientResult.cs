@@ -9,6 +9,7 @@ public sealed record LoadClientResult(
     int WarmupRequests,
     int MeasuredRequests,
     int Errors,
+    int Timeouts,
     string? ErrorSample,
     double ElapsedMs,
     double RequestsPerSecond,
@@ -32,6 +33,7 @@ public sealed record LoadClientResult(
         writer.WriteNumber("warmup_requests", WarmupRequests);
         writer.WriteNumber("measured_requests", MeasuredRequests);
         writer.WriteNumber("errors", Errors);
+        writer.WriteNumber("timeouts", Timeouts);
         writer.WriteString("error_sample", ErrorSample);
         writer.WriteNumber("elapsed_ms", Math.Round(ElapsedMs, 3));
         writer.WriteNumber("requests_per_second", Math.Round(RequestsPerSecond, 3));

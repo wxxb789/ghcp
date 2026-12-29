@@ -6,145 +6,13 @@ module Cli =
     open System.Globalization
     open System.IO
     open System.Text
+    open CliCommand
+    open CliOptions
 
     /// A comma-separated option list, trimmed with empty entries dropped.
     let splitList (text: string) : string list =
         text.Split([| ',' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
         |> Array.toList
-
-    /// Comma-separated option list for the benchmark commands, trimmed with empty entries dropped.
-    let private splitCommaItems (text: string) : string list =
-        let items = ResizeArray<string>()
-        let builder = StringBuilder()
-        let mutable pendingSpaces = 0
-        let push () =
-            let value = builder.ToString()
-            if value.Length > 0 then
-                items.Add value
-            builder.Clear() |> ignore
-            pendingSpaces <- 0
-        use reader = new StringReader(text)
-        let mutable code = reader.Read()
-        while code >= 0 do
-            let character = char code
-            if character = ',' then
-                push ()
-            elif character = ' ' || character = '\t' || character = '\r' then
-                if builder.Length > 0 then
-                    pendingSpaces <- pendingSpaces + 1
-            else
-                while pendingSpaces > 0 do
-                    builder.Append(' ') |> ignore
-                    pendingSpaces <- pendingSpaces - 1
-                builder.Append(character) |> ignore
-            code <- reader.Read()
-        push ()
-        [ for item in items -> item ]
-
-    type Command =
-        | BuildCommand of configuration: string
-        | RestoreCommand
-        | TestCommand of filter: string option * aot: bool
-        | TestEgressCommand of expectDenied: bool
-        | PublishCommand of rid: string option
-        | SmokeCommand of rid: string option * reusePublished: bool * json: string option option
-        | MockCommand of arguments: string list
-        | GateCommand of group: string option * checks: string list * skip: string list * json: string option option * reusePublished: bool * skipRestorePreflight: bool
-        | ListCommand of asJson: bool
-        | GuardCommand of name: string * json: string option option
-        | DeprecatedFieldGuardCommand of captures: string option * json: string option
-        | DependencyBinariesCommand of directory: string option
-        | MsalRuntimeFetchCommand of feed: string option
-        | FormatCommand
-        | HarnessCompileCommand
-        | SecretsCommand
-        | SelfTestCommand of filter: string option * filterPrefix: string option * json: string option option
-        | UiContractCommand of check: bool * directory: string option
-        | ListExpectedSelfTestsCommand
-        | WriteIrUnionsCommand
-        | OracleRegenCommand
-        | CorpusCaptureCommand of arguments: string list
-        | CorpusGuardCommand of json: string option
-        | CorpusManifestCommand of arguments: string list
-        | CorpusRedactCommand of arguments: string list
-        | EvidenceClausesCommand of trxDirectory: string
-        | VerifyEvidenceClausesCommand
-        | TrxCountsCommand of trxDirectory: string * thresholdsPath: string * outputPath: string
-        | CaptureTrxCountsCommand of trxDirectory: string * thresholdsPath: string * sourceDirectory: string option
-        | ScanHostCommand of json: string option
-        | ScrapeBaselineCommand
-        | ScanParityCommand of oldPath: string * newPath: string * reconciliation: string option * oldRoot: string option * json: string option
-        | BenchMacroCommand of options: BenchMacro.BenchMacroOptions
-        | BenchProfileCommand of options: BenchProfile.ProfileOptions
-        | BenchBaselineSetupCommand
-        | BenchEquivalenceCommand of scenario: string option * json: string option * skipPublish: bool
-        | BenchColdStartCommand of options: BenchColdStart.ColdStartOptions
-        | BenchSizeCommand of options: BenchSize.SizeOptions
-        | BenchCompareCommand of before: string * after: string
-        | BenchReportCommand of input: string option
-        | BenchMicroCommand of filter: string option * job: string option * aot: bool
-
-    /// Folds `--flag [value]` arguments into a map keyed by each option's canonical (first) name.
-    let private parseOptions
-        (specs: (string list * bool) list)
-        (arguments: string list)
-        : Result<Map<string, string>, string> =
-        let lookup =
-            specs
-            |> List.collect (fun (names, takesValue) -> names |> List.map (fun name -> name, (List.head names, takesValue)))
-            |> Map.ofList
-
-        let rec collect (values: Map<string, string>) (rest: string list) =
-            match rest with
-            | [] -> Ok values
-            | name :: tail ->
-                match Map.tryFind name lookup with
-                | None -> Error("unknown option: " + name)
-                | Some(canonical, false) -> collect (Map.add canonical "" values) tail
-                | Some(canonical, true) ->
-                    match tail with
-                    | value :: _ when name = "--filter" && String.IsNullOrWhiteSpace value ->
-                        Error "--filter must be nonblank"
-                    | value :: tail' -> collect (Map.add canonical value values) tail'
-                    | [] -> Error("missing value for " + name)
-
-        collect Map.empty arguments
-
-    let private find (name: string) (values: Map<string, string>) : string option = Map.tryFind name values
-
-    let private flag (name: string) (values: Map<string, string>) : bool = Map.containsKey name values
-
-    let private parsePositive (name: string) (text: string) : Result<int, string> =
-        match Int32.TryParse text with
-        | true, parsed when parsed > 0 -> Ok parsed
-        | _ -> Error(sprintf "invalid %s: %s" name text)
-
-    let private parseNonNegative (name: string) (text: string) : Result<int, string> =
-        match Int32.TryParse text with
-        | true, parsed when parsed >= 0 -> Ok parsed
-        | _ -> Error(sprintf "invalid %s: %s" name text)
-
-    let private parseFloat (name: string) (allowed: float -> bool) (text: string) : Result<float, string> =
-        let mutable parsed = 0.0
-        let provider: IFormatProvider = CultureInfo.InvariantCulture
-        if Double.TryParse(text, NumberStyles.Float, provider, &parsed) && allowed parsed then
-            Ok parsed
-        else
-            Error(sprintf "invalid %s: %s" name text)
-
-    let private parsePositiveList (name: string) (text: string) : Result<int list, string> =
-        let rec loop (accepted: int list) (items: string list) =
-            match items with
-            | [] -> Ok(List.rev accepted)
-            | head :: tail ->
-                let mutable value = 0
-                if Int32.TryParse(head, &value) && value > 0 then
-                    loop (value :: accepted) tail
-                else
-                    Error(sprintf "invalid %s: %s" name text)
-        let items = splitCommaItems text
-        if items.IsEmpty then Error(sprintf "invalid %s: %s" name text) else loop [] items
-
     let private number
         (parse: string -> string -> Result<int, string>)
         (name: string)
@@ -425,102 +293,7 @@ module Cli =
     let private parseBench (arguments: string list) : Result<Command, string> =
         match arguments with
         | "baseline-setup" :: [] -> Ok BenchBaselineSetupCommand
-        | "profile" :: tail ->
-            let specs =
-                [ [ "--scenario" ], true
-                  [ "--target" ], true
-                  [ "--concurrency" ], true
-                  [ "--duration" ], true
-                  [ "--warmup-seconds" ], true
-                  [ "--repetitions" ], true
-                  [ "--inter-event" ], true
-                  [ "--stamp-events" ], false
-                  [ "--proxy-cores" ], true
-                  [ "--queue-concurrency" ], true
-                  [ "--label" ], true
-                  [ "--json" ], true
-                  [ "--no-publish" ], false ]
-
-            match parseOptions specs tail with
-            | Error message -> Error message
-            | Ok values ->
-                let scenarios =
-                    match find "--scenario" values with
-                    | None -> Ok [ "all" ]
-                    | Some text ->
-                        if text = "all" then Ok [ "all" ]
-                        else
-                            let items = splitCommaItems text
-                            if items.IsEmpty then Error "invalid --scenario: empty list" else Ok items
-                let targets =
-                    match find "--target" values with
-                    | None -> Ok [ "direct"; "ghcp" ]
-                    | Some text ->
-                        if text = "all" then Ok [ "all" ]
-                        else
-                            let items = splitCommaItems text
-                            if items.IsEmpty then Error "invalid --target: empty list" else Ok items
-                let concurrency =
-                    match find "--concurrency" values with
-                    | None -> Ok [ 1 ]
-                    | Some text -> parsePositiveList "--concurrency" text
-                let duration =
-                    match find "--duration" values with
-                    | None -> Ok 10.0
-                    | Some text -> parseFloat "--duration" (fun value -> value > 0.0) text
-                let warmup =
-                    match find "--warmup-seconds" values with
-                    | None -> Ok 5.0
-                    | Some text -> parseFloat "--warmup-seconds" (fun value -> value >= 0.0) text
-                let repetitions =
-                    match find "--repetitions" values with
-                    | None -> Ok 2
-                    | Some text -> parsePositive "--repetitions" text
-                let interEvent =
-                    match find "--inter-event" values with
-                    | None -> Ok 0
-                    | Some text -> parseNonNegative "--inter-event" text
-                let proxyCores =
-                    match find "--proxy-cores" values with
-                    | None -> Ok 2
-                    | Some text -> parseNonNegative "--proxy-cores" text
-                let queue =
-                    match find "--queue-concurrency" values with
-                    | None -> Ok None
-                    | Some text -> parsePositive "--queue-concurrency" text |> Result.map Some
-                let label =
-                    match find "--label" values with
-                    | None -> Ok None
-                    | Some text when String.IsNullOrWhiteSpace text -> Error "--label must be nonblank"
-                    | Some text -> Ok(Some text)
-                match scenarios, targets, concurrency, duration, warmup, repetitions, interEvent, proxyCores, queue, label with
-                | Ok scenarioValues, Ok targetValues, Ok concurrencyValues, Ok durationValue, Ok warmupValue, Ok repetitionsValue, Ok interEventValue, Ok proxyCoresValue, Ok queueValue, Ok labelValue ->
-                    Ok(
-                        BenchProfileCommand
-                            { Scenarios = scenarioValues
-                              Targets = targetValues
-                              Concurrency = concurrencyValues
-                              DurationSeconds = durationValue
-                              WarmupSeconds = warmupValue
-                              Repetitions = repetitionsValue
-                              InterEventMs = interEventValue
-                              StampEvents = flag "--stamp-events" values
-                              ProxyCores = proxyCoresValue
-                              QueueConcurrency = queueValue
-                              SkipPublish = flag "--no-publish" values
-                              Label = labelValue
-                              Json = find "--json" values }
-                    )
-                | Error message, _, _, _, _, _, _, _, _, _
-                | _, Error message, _, _, _, _, _, _, _, _
-                | _, _, Error message, _, _, _, _, _, _, _
-                | _, _, _, Error message, _, _, _, _, _, _
-                | _, _, _, _, Error message, _, _, _, _, _
-                | _, _, _, _, _, Error message, _, _, _, _
-                | _, _, _, _, _, _, Error message, _, _, _
-                | _, _, _, _, _, _, _, Error message, _, _
-                | _, _, _, _, _, _, _, _, Error message, _
-                | _, _, _, _, _, _, _, _, _, Error message -> Error message
+        | "profile" :: tail -> BenchProfileCli.parseBenchProfile tail
         | "equivalence" :: tail ->
             match parseOptions [ [ "--scenario" ], true; [ "--json" ], true; [ "--no-publish" ], false ] tail with
             | Error message -> Error message
@@ -753,7 +526,7 @@ module Cli =
         | BenchBaselineSetupCommand -> BenchBaseline.setup root
         | BenchProfileCommand options ->
             try
-                let outcome = BenchProfile.run root options
+                let outcome = BenchProfileRun.run root options
                 printBenchOutcome "BENCH-PROFILE" outcome.Passed outcome.Lines
             with ex ->
                 Console.Error.WriteLine("bench profile failed: " + ex.Message)

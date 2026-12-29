@@ -34,14 +34,25 @@ attribution would optimize the wrong layer.
      reuses the 0022 process, isolation, affinity and bootstrap primitives, runs the same
      closed-loop load as `bench macro`, and derives per-target attribution: latency mean/p50/p90/p99/
      p999, TTFB p50, per-event p99 and event-overhead p99, process CPU µs per request, CPU share of
-     p50, allocated bytes per request, GC count per 1k requests with gen0/1/2 and pause per 100k,
-     idle/final RSS, overhead p50/p99 against `direct` with bootstrap CIs, ghcp/Node and ghcp/Bun
-     ratio CIs, and a least-squares fixed-cost + µs-per-KB fit across scenarios.
+     p50 (only at c=1; at c>1 it is reported n/a because it would mix CPU with queueing), allocated
+     bytes per request, GC count per 1k requests with gen0/1/2 and pause per 100k, idle/final RSS,
+     overhead p50/p99 against `direct` with bootstrap CIs, ghcp/Node and ghcp/Bun ratio CIs, a
+     least-squares fixed-cost + µs-per-KB fit across scenarios, and a `DECOMP` fixed + per-byte split
+     of CPU and allocations per scenario mode computed from the measured cells (never hand
+     arithmetic).
    - It writes one JSON under `artifacts/bench-profile/` (git-ignored) plus a ranked printed summary.
      It never writes `bench/results`, so no headline row and no `bench report` change comes from it.
-   - `bench cold-start --phases` additionally records spawn -> first accepted TCP connection per run,
-     so the first-served-request number can be split into process/listen time and startup work
-     (token exchange, model catalog, editor version) that the isolated TLS front forces.
+   - `bench cold-start --phases` additionally records spawn -> first accepted TCP connection per run.
+     ghcp resolves the editor version and finishes token/catalog startup *before* Kestrel binds, so
+     spawn->accept includes that startup work; accept->first 200 is the first request alone. The flag
+     adds `settings.phases` and `targets.<t>.accept_*_ms` only when requested, so a run without it
+     leaves the row unchanged.
+   - `Ghcp.LoadClient --request-timeout-seconds` (default 60, 0 disables) bounds one request including
+     its stream. A firing bound is counted in `errors` and `timeouts`, so a stuck response fails the
+     cell instead of holding the measured window open (the c=32 S6 hang observed in this pass).
+   - A comparison with fewer than `BenchStatistics.MinimumRequests` requests on either side gets no
+     ratio and no overhead number: the console and JSON both say `n/a (insufficient samples)`, and
+     repetitions with no samples are dropped before the bootstrap so one dead repetition cannot throw.
 2. **Attribution rules.** A shipped number names its source: measured boundary value, measured
    ablation delta, measured component cost, or code fact. Unattributed residual is reported as
    residual, never redistributed by guess. Every cell reports its measured request count; a target
@@ -54,6 +65,8 @@ attribution would optimize the wrong layer.
    - What fixing each could gain, quantified against the measured budget, with the code location.
    - The gap to Bun on S3, S4 and S6 and the worse S5/S7 event p99 against Node, with the measured
      numbers and sample counts.
+   - Method-level CPU attribution: top on-CPU methods and library buckets per scenario, each copy
+     and lock sample attributed to the first ghcp frame in the stack, plus the fixed-path split.
    - The cold-start total split and the explanation of the 249 ms vs 844 ms difference.
    - An achievable target per metric M1-M7 with reasoning grounded in the measurements, and the
      physical floors (loopback hop, TLS front, Kestrel/HttpClient) that bound them.
@@ -61,8 +74,12 @@ attribution would optimize the wrong layer.
      numbers, unavailable profiler).
 4. **External profilers are documented, not bundled.** Where a host has `dotnet-trace` (needs a tool
    install) or an elevated Windows Performance Recorder, the report records the exact command used
-   and the method-level table; the harness itself never depends on them. A host without them reports
-   the boundary/ablation attribution and says so.
+   and the method-level table; the harness itself never depends on them. Where `dotnet-trace` cannot
+   be installed (nuget.org unreachable) the same EventPipe sample session is collected with a local
+   client over the cached `Microsoft.Diagnostics.NETCore.Client` / `TraceEvent` packages; where the
+   published NativeAOT binary rejects an EventPipe session (observed: session start times out), the
+   method shares come from the framework-dependent JIT build of the same sources and the AOT boundary
+   totals from `bench profile`, with the difference stated.
 5. **No product change, no new package, no threshold change.** `bench equivalence --scenario all`
    still passes, the full local gate is green, AOT warnings stay at 0, and `docs/perf/report.md` is
    byte-identical (no new `bench/results` row).
@@ -93,11 +110,16 @@ share; no metric target is called met; no product file is modified.
 
 ## Base-red proof (must-fail)
 
-- `bench profile` with an unreachable target (unknown `--target`) and with `--queue-concurrency`
-  below max concurrency exits non-zero with the named reason.
-- A cell whose target measured zero requests or any error prints `BENCH-PROFILE: FAIL` and exits 1;
-  a target with fewer than 20 requests is labeled insufficient rather than given a ratio.
-- `bench cold-start --phases` without `--phases` output is unchanged (no new JSON field, no new line).
+Each row is a self-test case, so it fails mechanically rather than by inspection:
+
+- `self-test --filter-prefix bench.profile` covers the option rejections (unknown `--target`,
+  `--queue-concurrency` below max concurrency), the exact-line/too-few/noisy fit behaviour, and the
+  cell pass predicate that turns a zero-request or error cell into `BENCH-PROFILE: FAIL`.
+- `self-test --filter bench.cold-start-phases` covers "no phase field and no extra line without
+  `--phases`": `acceptFields false ...` is empty and `settings.phases` is only written when requested.
+- The insufficient-sample rule is structural: `overheads` and `ratios` are only built for cells with
+  at least `BenchStatistics.MinimumRequests` requests on both sides, and every omitted comparison is
+  printed and serialized as `n/a (insufficient samples: N < 20)`.
 
 ## Phase B (blocked; contract sketch only)
 

@@ -254,7 +254,10 @@ excluded from the equivalence comparison.
   receive stamps matched against the mock's `[[ghcp-send=<20 digits>]]` marker), log-linear
   histogram (1 us resolution, in-repo), raw per-request samples for bootstrap (`samples_us`,
   `ttfb_samples_us`, `event_latency_samples_us`), JSON output to `--result-file`. In-repo because
-  no common tool measures per-event SSE latency.
+  no common tool measures per-event SSE latency. `--request-timeout-seconds` (default 60, 0
+  disables) bounds one request including its stream and reports a firing bound as `errors` +
+  `timeouts`: the closed loop only re-checks the window deadline between requests, so without the
+  bound one hung SSE response would keep a duration window open indefinitely.
 - `bench/Ghcp.Benchmarks` (BenchmarkDotNet): codecs, `JsonStreamRewriter`, patch lists,
   `SseFrameReader`, wire selection, token counting; `[MemoryDiagnoser]`; JIT and NativeAOT toolchains.
 - `.harness/Bench*.fs`: `BenchBaseline.fs` (pin/install), `BenchJson.fs` (canonical JSON/SSE/bytes,
@@ -344,30 +347,43 @@ process, isolation, affinity and bootstrap primitives of `bench macro` (same clo
 mock), but derives a diagnostic view instead of a metric verdict:
 
 - per target: request count, mean, p50, p90, p99, p999, TTFB p50, event p99 and event-overhead p99
-  (when stamped), process CPU microseconds per request, CPU share of p50, allocated bytes per
-  request, GCs per 1k requests with gen0/1/2 counts, GC pause per 100k requests, idle and final RSS;
+  (when stamped), process CPU microseconds per request, CPU share of p50 (c=1 only; at c>1 the ratio
+  would mix CPU with queueing, so it is written as null), allocated bytes per request, GCs per 1k
+  requests with gen0/1/2 counts, GC pause per 100k requests, idle and final RSS;
 - per non-direct target: overhead p50/p99 against `direct` with the Goal 0022 bootstrap CIs, and
   ghcp/Node and ghcp/Bun ratio CIs (lower bound only; no target verdict);
 - per concurrency: a least-squares fit `overhead_p50 = fixed + slope x request bytes`, printed as
-  fixed microseconds and microseconds per KB with its r2 and point count.
+  fixed microseconds and microseconds per KB with its r2 and point count, plus a `DECOMP` line per
+  scenario mode: the fixed + per-byte split of CPU (`us` + `ns/B`) and of allocations (`B` + `B/B`)
+  fitted from that mode's measured cells, so the report never hand-computes those numbers.
 
 Rules that keep it honest: CPU per request is `process CPU delta / measured requests` over the
 measured window only, so it counts every proxy thread (a request-thread upper bound, not a per-thread
-number); the fixed/per-byte fit needs at least three scenarios and refuses to extrapolate; a target
-with fewer than `BenchStatistics.MinimumRequests` requests is reported with its count and never
-given a ratio; reduced windows carry `--label`. The JSON goes to
+number); the overhead fit needs at least three scenarios and refuses to extrapolate; a target with
+fewer than `BenchStatistics.MinimumRequests` requests on either side gets no overhead number and no
+ratio — both the console and the JSON say `n/a (insufficient samples: N < 20)` — and repetitions
+with no samples are dropped before the bootstrap so a dead repetition cannot throw; reduced windows
+carry `--label`. The JSON goes to
 `artifacts/bench-profile/<date>-<sha>[-dirty]-<host>-profile.json` (git-ignored) or `--json <path>`;
 no file under `bench/results` is written and `bench report` output never changes.
 
 `bench cold-start --phases` records, per run, spawn -> first accepted TCP connection in addition to
-spawn -> first `200`. The split is the only harness-side way to separate process start plus listen
-from the startup work the isolated TLS front forces (token exchange, model catalog, editor version);
-the extra `settings.phases` and `targets.<t>.accept_{p50,p95,min}_ms` fields appear only with the flag.
+spawn -> first `200`. ghcp resolves the editor version and finishes token exchange and model-catalog
+startup before Kestrel binds, so spawn -> accept already contains that work and accept -> first `200`
+is the first request alone. The extra `settings.phases` and `targets.<t>.accept_{p50,p95,min}_ms`
+fields appear only with the flag; a run without it writes an unchanged row.
 
 Method-level CPU attribution is host-provided, not bundled: `dotnet-trace collect --profile
-cpu-sampling` (needs `dotnet tool install -g dotnet-trace`) or Windows Performance Recorder
-`wpr -start CPU -filemode ... -stop <etl>` plus `wpaexporter` (needs elevation). A host without either
-reports the boundary, ablation and per-component attribution and states the gap.
+cpu-sampling --process-id <pid> --duration <ts> --output <file>` (needs `dotnet tool install
+dotnet-trace`) or Windows Performance Recorder `wpr -start CPU -filemode ... -stop <etl>` plus
+`wpaexporter` (needs elevation). Two host facts bound it. The published NativeAOT binary rejects an
+EventPipe session (`StartEventPipeSession` times out; NativeAOT has no diagnostics IPC endpoint), so
+method shares are taken from the framework-dependent JIT build of the same sources and scaled against
+the AOT boundary totals. Where nuget.org is unreachable the same EventPipe session is collected by a
+local client over the cached `Microsoft.Diagnostics.NETCore.Client` / `TraceEvent` packages, and the
+analysis reports, per scenario: sample counts, on-CPU samples (idle waits excluded), library buckets,
+exclusive and inclusive method tables, and for copy/lock leaves the first ghcp frame in the stack, so
+each library bucket is charged to product code.
 
 ### First numbers (Goal 0022)
 

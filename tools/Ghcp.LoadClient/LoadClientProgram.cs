@@ -54,6 +54,11 @@ public static class LoadClientProgram
         {
             Description = "Copilot bearer token to send (the mock enforces it for a direct target).",
         };
+        var requestTimeout = new Option<double>("--request-timeout-seconds")
+        {
+            Description = "Upper bound for one request including its stream; 0 disables the bound. A timeout is counted as an error.",
+            DefaultValueFactory = _ => 60.0,
+        };
         var resultFile = new Option<string>("--result-file")
         {
             Description = "Path the result JSON is written to; the sample array outgrows a captured pipe.",
@@ -70,6 +75,7 @@ public static class LoadClientProgram
         root.Options.Add(duration);
         root.Options.Add(warmupSeconds);
         root.Options.Add(bearer);
+        root.Options.Add(requestTimeout);
         root.Options.Add(resultFile);
 
         root.SetAction(parseResult => RunAsync(
@@ -82,7 +88,8 @@ public static class LoadClientProgram
             parseResult.GetValue(duration),
             parseResult.GetValue(warmupSeconds),
             parseResult.GetValue(bearer),
-            parseResult.GetValue(resultFile)!));
+            parseResult.GetValue(resultFile)!,
+            parseResult.GetValue(requestTimeout)));
 
         return await root.Parse(args).InvokeAsync();
     }
@@ -97,12 +104,18 @@ public static class LoadClientProgram
         double durationSeconds,
         double warmupSeconds,
         string? bearer,
-        string resultPath)
+        string resultPath,
+        double requestTimeoutSeconds)
     {
-        if (concurrency < 1 || requests < 1 || warmup < 0 || durationSeconds < 0 || warmupSeconds < 0)
+        if (concurrency < 1
+            || requests < 1
+            || warmup < 0
+            || durationSeconds < 0
+            || warmupSeconds < 0
+            || requestTimeoutSeconds < 0)
         {
             Console.Error.WriteLine(
-                "ghcp-load: --concurrency and --requests must be positive, --warmup/--duration/--warmup-seconds non-negative");
+                "ghcp-load: --concurrency and --requests must be positive, --warmup/--duration/--warmup-seconds/--request-timeout-seconds non-negative");
             return 2;
         }
 
@@ -135,7 +148,8 @@ public static class LoadClientProgram
             warmup,
             bearer,
             durationSeconds,
-            warmupSeconds);
+            warmupSeconds,
+            requestTimeoutSeconds);
         LoadClientResult result = await LoadClientRun.ExecuteAsync(options, CancellationToken.None);
 
         // The result, including every raw sample, only travels through the file: `bench macro` reads a
