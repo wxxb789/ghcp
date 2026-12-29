@@ -235,7 +235,7 @@ module UiE2e =
 
         for account in [ "work"; "personal" ] do
             let result =
-                Proc.runCapture root environment (Some(TimeSpan.FromMinutes 3.0)) ghcp
+                Proc.runCapture root environment (Some(TimeSpan.FromMinutes 3.0)) (Proc.publishedExecutable root ghcp)
                     ([ "auth"; "--account"; account ] @ routingArguments mockUrl)
 
             if result.ExitCode <> 0 then
