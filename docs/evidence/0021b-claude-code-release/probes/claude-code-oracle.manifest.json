@@ -1,0 +1,23 @@
+{
+  "commit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "clean": true,
+  "files": {
+    "tests/Ghcp.CodecTests/Fixtures/ClaudeCodeLaunchLine/launch-oracle.json": {
+      "sha256": "a72177c537e11bafb08ece54b038315c294cd40a6c9db7dbb0fb297e457c6740"
+    },
+    "tests/Ghcp.CodecTests/Fixtures/ClaudeCodeLaunchLine/shell-detect-cases.json": {
+      "sha256": "eea728fe280ae866d2f4ea2b497e4d85af8a53bfcdbada00dd87046a0f0ad693"
+    },
+    "tests/Ghcp.CodecTests/Fixtures/ClaudeCodeLaunchLine/model-choice-cases.json": {
+      "sha256": "4a854456edcd744ef35d957bd0407de5bce075dd6b28aebd386ed7e2e5848384"
+    }
+  },
+  "sources": {
+    "src/start.ts": {
+      "sha256": "df283efd40d518a6e99e9115b8962cf6763ce7e48a0679040d2f9550d1cb0c06"
+    },
+    "src/cli/shell.ts": {
+      "sha256": "c00e14c2c878cf307993710612a5d930b377a5effe0897a8cc5909fab8a2a9ee"
+    }
+  }
+}

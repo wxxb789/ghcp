@@ -1,0 +1,7 @@
+{
+  "rids": ["win-x64", "linux-x64", "linux-arm64", "win-arm64"],
+  "checks": [
+    "Goal 0021b claude code launch line",
+    "Goal 0021b release archive"
+  ]
+}

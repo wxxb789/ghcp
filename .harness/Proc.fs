@@ -193,13 +193,14 @@ module Proc =
 
         if valid then path else invalidArg (nameof executable) "expected a published ghcp product or tool under artifacts"
 
-    let startBackgroundObserved
+    let private startBackground
         (root: string)
         (name: string)
         (environment: (string * string option) list)
         (executable: string)
         (arguments: string list)
         (newProcessGroup: bool)
+        (redirectStdin: bool)
         (observe: bool -> string -> unit)
         : ChildProcess =
         let logDirectory = Path.Combine(root, "artifacts", "logs")
@@ -212,6 +213,9 @@ module Proc =
         writer.AutoFlush <- true
 
         let info = startInfo executable arguments root true environment
+        if redirectStdin then
+            info.RedirectStandardInput <- true
+            info.StandardInputEncoding <- utf8
         if newProcessGroup then
             info.CreateNewProcessGroup <- true
 
@@ -241,6 +245,9 @@ module Proc =
           LogPath = logPath
           DrainTasks = [ drain true proc.StandardOutput; drain false proc.StandardError ]
           Writer = writer }
+
+    let startBackgroundObserved root name environment executable arguments newProcessGroup observe =
+        startBackground root name environment executable arguments newProcessGroup false observe
 
     let startBackgroundLogged root name environment executable arguments =
         startBackgroundObserved root name environment executable arguments false (fun _ _ -> ())
@@ -277,6 +284,16 @@ module Proc =
             ()
 
         child.Process.Dispose()
+
+    let startBackgroundWithStdin root name environment executable arguments (payload: string) observe =
+        let child = startBackground root name environment executable arguments false true observe
+        try
+            use stdin = child.Process.StandardInput
+            stdin.Write payload
+            child
+        with _ ->
+            stopChild child
+            reraise ()
 
     let private waitForExitResponsive (proc: Process) (timeout: TimeSpan option) : bool =
         match timeout with

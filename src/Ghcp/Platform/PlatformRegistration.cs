@@ -35,6 +35,7 @@ public static class PlatformRegistration
         IExternalProcessLauncher externalProcessLauncher;
         IEditorInstallProbe editorInstallProbe;
         IProcessLiveness processLiveness;
+        ICommandShellDetector commandShellDetector;
 
         if (OperatingSystem.IsWindows())
         {
@@ -44,6 +45,7 @@ public static class PlatformRegistration
             externalProcessLauncher = new WindowsExternalProcessLauncher(resolvedTime);
             editorInstallProbe = new WindowsEditorInstallProbe(resolvedEnvironment);
             processLiveness = new WindowsProcessLiveness();
+            commandShellDetector = new WindowsCommandShellDetector(resolvedEnvironment);
             AddWindowsM365(services, resolvedTime);
         }
         else if (OperatingSystem.IsMacOS())
@@ -54,6 +56,7 @@ public static class PlatformRegistration
             externalProcessLauncher = new MacOsExternalProcessLauncher(resolvedEnvironment, resolvedTime);
             editorInstallProbe = new UnixEditorInstallProbe(resolvedEnvironment);
             processLiveness = new UnixProcessLiveness();
+            commandShellDetector = new UnixCommandShellDetector(resolvedEnvironment);
             AddUnsupportedM365(services);
         }
         else if (OperatingSystem.IsLinux())
@@ -64,6 +67,7 @@ public static class PlatformRegistration
             externalProcessLauncher = new LinuxExternalProcessLauncher(resolvedEnvironment, resolvedTime);
             editorInstallProbe = new UnixEditorInstallProbe(resolvedEnvironment);
             processLiveness = new UnixProcessLiveness();
+            commandShellDetector = new UnixCommandShellDetector(resolvedEnvironment);
             AddUnsupportedM365(services);
         }
         else
@@ -77,6 +81,7 @@ public static class PlatformRegistration
         services.AddSingleton(externalProcessLauncher);
         services.AddSingleton(editorInstallProbe);
         services.AddSingleton(processLiveness);
+        services.AddSingleton(commandShellDetector);
 
         return services;
     }

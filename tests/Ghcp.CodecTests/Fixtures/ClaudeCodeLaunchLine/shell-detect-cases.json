@@ -1,0 +1,93 @@
+{
+  "NormalizesBasenameCaseAndExtension": [
+    { "raw": "/usr/bin/BASH.EXE", "expected": "Bash" },
+    { "raw": "C:\\cygwin64\\bin\\ZSH.ExE", "expected": "Zsh" },
+    { "raw": "C:\\tools/bin\\FISH", "expected": "Fish" },
+    { "raw": "/usr/bin/SH", "expected": "Sh" },
+    { "raw": "cmd.exe", "expected": "Cmd" }
+  ],
+  "NormalizesPowerShellAliases": [
+    { "raw": "PwSh", "expected": "PowerShell" },
+    { "raw": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\PoWeRsHeLl.EXE", "expected": "PowerShell" }
+  ],
+  "UnknownAndEmptyNamesAreNotNormalized": [
+    { "raw": "csh", "expected": null },
+    { "raw": "", "expected": null },
+    { "raw": null, "expected": null },
+    { "raw": ".exe", "expected": null },
+    { "raw": " bash", "expected": null },
+    { "raw": "bash.exe ", "expected": null },
+    { "raw": "/usr/bin/bash/", "expected": null }
+  ],
+  "PowerShellModuleEnvWinsOverHints": [
+    {
+      "windows": true,
+      "environment": { "PSModulePath": " ", "CODEX_SHELL": "bash", "ComSpec": "cmd.exe" },
+      "expected": "PowerShell"
+    }
+  ],
+  "OtherPowerShellEnvWinsOverHints": [
+    {
+      "windows": true,
+      "environment": { "PSModulePath": "", "PSExecutionPolicyPreference": "Bypass", "CODEX_SHELL": "zsh" },
+      "expected": "PowerShell"
+    },
+    {
+      "windows": true,
+      "environment": { "POWERSHELL_DISTRIBUTION_CHANNEL": "0", "npm_config_script_shell": "fish" },
+      "expected": "PowerShell"
+    }
+  ],
+  "WindowsShellHintsHaveStablePrecedence": [
+    {
+      "windows": true,
+      "environment": { "CODEX_SHELL": "bash", "npm_config_script_shell": "fish", "SHELL": "zsh", "ComSpec": "cmd" },
+      "expected": "Bash"
+    },
+    {
+      "windows": true,
+      "environment": { "CODEX_SHELL": "unsupported", "npm_config_script_shell": "fish", "SHELL": "zsh", "ComSpec": "cmd" },
+      "expected": "Fish"
+    },
+    {
+      "windows": true,
+      "environment": { "CODEX_SHELL": "", "npm_config_script_shell": "", "SHELL": "zsh", "ComSpec": "cmd" },
+      "expected": "Zsh"
+    }
+  ],
+  "WindowsFallsBackToComSpec": [
+    {
+      "windows": true,
+      "environment": { "SHELL": "unknown", "ComSpec": "C:\\Windows\\System32\\cmd.exe" },
+      "expected": "Cmd"
+    }
+  ],
+  "WindowsConsultsParentBeforeDefaultingToCmd": [
+    {
+      "windows": true,
+      "environment": { "CODEX_SHELL": "", "SHELL": "unsupported", "ComSpec": "other.exe" },
+      "parent": "powershell.exe",
+      "expected": "PowerShell"
+    },
+    {
+      "windows": true,
+      "environment": { "npm_config_script_shell": "unknown" },
+      "parent": "explorer.exe",
+      "expected": "Cmd"
+    },
+    { "windows": true, "environment": {}, "parent": null, "expected": "Cmd" }
+  ],
+  "UnixUsesSupportedShellHintWithoutConsultingParent": [
+    { "windows": false, "environment": { "SHELL": "/usr/bin/bash", "PSModulePath": "ignored" }, "expected": "Bash" },
+    { "windows": false, "environment": { "SHELL": "/usr/bin/ZSH.EXE" }, "expected": "Zsh" },
+    { "windows": false, "environment": { "SHELL": "/usr/bin/fish" }, "expected": "Fish" },
+    { "windows": false, "environment": { "SHELL": "/bin/sh" }, "expected": "Sh" }
+  ],
+  "UnixRejectsUnsupportedShellsWithoutConsultingParent": [
+    { "windows": false, "environment": { "SHELL": "cmd" }, "expected": "Sh" },
+    { "windows": false, "environment": { "SHELL": "pwsh" }, "expected": "Sh" },
+    { "windows": false, "environment": { "SHELL": "unknown", "CODEX_SHELL": "bash" }, "expected": "Sh" },
+    { "windows": false, "environment": { "SHELL": "" }, "expected": "Sh" },
+    { "windows": false, "environment": {}, "expected": "Sh" }
+  ]
+}

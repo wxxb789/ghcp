@@ -1,0 +1,35 @@
+{
+  "PickerEnabledModelsPreferred": {
+    "models": [
+      { "id": "not-enabled", "model_picker_enabled": false },
+      { "id": "picker-z", "model_picker_enabled": true },
+      { "id": "string-bool", "model_picker_enabled": "true" },
+      { "id": "numeric-bool", "model_picker_enabled": 1 },
+      { "id": "picker-a", "model_picker_enabled": true },
+      { "id": "no-picker-flag" }
+    ],
+    "expected": ["picker-z", "picker-a"]
+  },
+  "NoPickerEnabledModelsFallsBackToAllValidIds": {
+    "models": [
+      { "id": "first", "model_picker_enabled": false },
+      { "id": "second" },
+      { "id": null },
+      { "id": "third", "model_picker_enabled": "true" },
+      { "id": "" }
+    ],
+    "expected": ["first", "second", "third"]
+  },
+  "InvalidIdsAreSkippedEvenWhenPickerEnabled": {
+    "models": [
+      { "id": "retained", "model_picker_enabled": false },
+      { "id": 123, "model_picker_enabled": true },
+      { "id": "", "model_picker_enabled": true },
+      { "model_picker_enabled": true }
+    ],
+    "expected": ["retained"]
+  },
+  "MissingCatalog": { "models": null, "expected": [] },
+  "EmptyCatalog": { "models": [], "expected": [] },
+  "IdlessCatalog": { "models": [{ "id": "" }, { "id": true }, {}], "expected": [] }
+}

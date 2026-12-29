@@ -1,6 +1,6 @@
 # 0021b - Claude Code launch line and release distribution
 
-Status: Ready (2026-12-28, split from 0021 under the 12 h ceiling: ~10.0 h, band 9-11 h, no waiver)
+Status: Done (2026-12-29; implemented at ~10.0 h, band 9-11 h, no waiver)
 
 Prerequisite: **0013a, 0013b, 0019, 0019a and 0019b merged** (verified on initial activation base
 `3489c1e8`, merged main `79ba81b0`, 2026-12-28). 0016c is merged. May run in parallel

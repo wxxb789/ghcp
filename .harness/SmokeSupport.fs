@@ -228,6 +228,18 @@ module SmokeSupport =
 
         withChild child (fun child -> action port child stdout stderr)
 
+    let withObservedGhcpStdin root executable env arguments payload action =
+        let port = Proc.findFreePort ()
+        let stdout, stderr = ConcurrentQueue<string>(), ConcurrentQueue<string>()
+        let observe isStdout line = (if isStdout then stdout else stderr).Enqueue line
+        let child =
+            Proc.startBackgroundWithStdin root "ghcp" (editorOffEnv @ env)
+                (Proc.publishedExecutable root executable) (ghcpArguments port arguments) payload observe
+        withChild child (fun child ->
+            require (Proc.waitForTcpUntilStopped "127.0.0.1" port timeout (fun () -> child.Process.HasExited))
+                (sprintf "ghcp did not listen on port %d (log %s)" port child.LogPath)
+            action port child stdout stderr)
+
     let writeConfig home (json: string) bom =
         let config = Path.Combine(home, "config.json")
         Directory.CreateDirectory home |> ignore

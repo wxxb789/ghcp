@@ -311,7 +311,14 @@ module AnalyzerHost =
     let private runServerRequest root (server: Server) (planJson: string) (plants: bool option) (label: string) =
         try
             File.WriteAllText(Path.Combine(server.Directory, "msbuild.json"), planJson)
-            let outPath, status = request server label (fun writer ->
+            // The scrape scan type-checks both harness projects and every fixture-backed script; give it
+            // the same headroom as a batch of that size instead of the single-guard five minutes.
+            let timeout =
+                if label = "scrape-guard" || label = "scrape-guard-baseline" || label = "scrape-inputs" then
+                    TimeSpan.FromMinutes 20.0
+                else
+                    TimeSpan.FromMinutes 5.0
+            let outPath, status = requestWith timeout server label (fun writer ->
                 match plants with
                 | None -> writer.Write 1
                 | Some enabled ->

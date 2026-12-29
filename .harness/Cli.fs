@@ -47,6 +47,8 @@ module Cli =
         | TestCommand of filter: string option * aot: bool
         | TestEgressCommand of expectDenied: bool
         | PublishCommand of rid: string option
+        | ReleaseAssetsCommand of rid: string * tag: string * input: string * notices: string * output: string
+        | ReleaseChecksumsCommand of directory: string * output: string
         | SmokeCommand of rid: string option * reusePublished: bool * json: string option option * requireUi: bool
         | MockCommand of arguments: string list
         | GateCommand of group: string option * checks: string list * skip: string list * json: string option option * reusePublished: bool * skipRestorePreflight: bool
@@ -86,14 +88,9 @@ module Cli =
         | BenchMicroCommand of filter: string option * job: string option * aot: bool
 
     /// Folds `--flag [value]` arguments into a map keyed by each option's canonical (first) name.
-    let private parseOptions
-        (specs: (string list * bool) list)
-        (arguments: string list)
-        : Result<Map<string, string>, string> =
-        let lookup =
-            specs
-            |> List.collect (fun (names, takesValue) -> names |> List.map (fun name -> name, (List.head names, takesValue)))
-            |> Map.ofList
+    let private parseOptions (specs: (string list * bool) list) (arguments: string list) : Result<Map<string, string>, string> =
+        let aliases (names, takesValue) = names |> List.map (fun name -> name, (List.head names, takesValue))
+        let lookup = specs |> List.collect aliases |> Map.ofList
 
         let rec collect (values: Map<string, string>) (rest: string list) =
             match rest with
@@ -114,6 +111,12 @@ module Cli =
     let private find (name: string) (values: Map<string, string>) : string option = Map.tryFind name values
 
     let private flag (name: string) (values: Map<string, string>) : bool = Map.containsKey name values
+
+    let private parseRequired names arguments makeCommand =
+        parseOptions [ for name in names -> [ name ], true ] arguments |> Result.bind (fun values ->
+            match names |> List.tryFind (fun name -> find name values |> Option.forall String.IsNullOrWhiteSpace) with
+            | Some name -> Error(name + " requires a nonblank value")
+            | None -> Ok(makeCommand (fun name -> Map.find name values)))
 
     let private parsePositive (name: string) (text: string) : Result<int, string> =
         match Int32.TryParse text with
@@ -521,6 +524,8 @@ module Cli =
         | TestCommand(testFilter, aot) -> CliRuns.runTests root testFilter aot
         | TestEgressCommand expectDenied -> CliRuns.runTestEgress root expectDenied
         | PublishCommand rid -> CliRuns.runPublish root rid
+        | ReleaseAssetsCommand(rid, tag, input, notices, output) -> ReleaseAssets.runArchive Console.Out Console.Error root rid tag input notices output
+        | ReleaseChecksumsCommand(directory, output) -> ReleaseAssets.runChecksums Console.Error root directory output
         | SmokeCommand(rid, reusePublished, json, requireUi) -> CliRuns.runSmoke root rid reusePublished json requireUi
         | MockCommand arguments -> runMock root arguments
         | GuardCommand(name, json) ->
@@ -725,6 +730,11 @@ module Cli =
                 | "test" -> parseTest rest
                 | "test-egress" -> parseTestEgress rest
                 | "publish" -> parsePublish rest
+                | "release-assets" ->
+                    parseRequired [ "--rid"; "--tag"; "--input"; "--notices"; "--out" ] rest (fun get ->
+                        ReleaseAssetsCommand(get "--rid", get "--tag", get "--input", get "--notices", get "--out"))
+                | "release-checksums" ->
+                    parseRequired [ "--dir"; "--out" ] rest (fun get -> ReleaseChecksumsCommand(get "--dir", get "--out"))
                 | "smoke" -> parseSmoke rest
                 | "mock" -> Ok(MockCommand rest)
                 | "format" -> if rest.IsEmpty then Ok FormatCommand else Error("unknown option: " + rest.Head)

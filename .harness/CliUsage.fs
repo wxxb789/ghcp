@@ -13,6 +13,8 @@ module CliUsage =
         writer.WriteLine "  dotnet fsi build.fsx -- test [--aot] [--filter <expr>]"
         writer.WriteLine "  dotnet fsi build.fsx -- test-egress [--expect-denied]"
         writer.WriteLine "  dotnet fsi build.fsx -- publish [--rid <rid>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- release-assets --rid <rid> --tag <tag> --input <dir> --notices <path> --out <dir>"
+        writer.WriteLine "  dotnet fsi build.fsx -- release-checksums --dir <dir> --out <file>"
         writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish] [--require-ui] [--json [<path>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
