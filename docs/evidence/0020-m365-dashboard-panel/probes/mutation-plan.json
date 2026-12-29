@@ -1,0 +1,60 @@
+{
+  "schema": 2,
+  "entries": [
+    {
+      "id": "u01",
+      "file": "ui/src/lib/m365-load.svelte.ts",
+      "line": 99,
+      "mutation": "the probe latch is ignored, so every load probes again",
+      "label": "m365 auto-probe once",
+      "test": "Ghcp.CodecTests.DashboardM365PanelMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "u02",
+      "file": "ui/src/lib/m365-actions.svelte.ts",
+      "line": 108,
+      "mutation": "the register POST is skipped, so no target appears",
+      "label": "m365 target registered",
+      "test": "Ghcp.CodecTests.DashboardM365PanelMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "u03",
+      "file": "ui/src/views/accounts/M365Panel.svelte",
+      "line": 111,
+      "mutation": "the backend line is dropped, so the serving backend is invisible",
+      "label": "m365 backend shown without reload",
+      "test": "Ghcp.CodecTests.DashboardM365PanelMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "u04",
+      "file": "ui/src/lib/m365-actions.svelte.ts",
+      "line": 91,
+      "mutation": "the endpoint error text is swallowed, so the rejection is silent",
+      "label": "m365 custom endpoint rejected",
+      "test": "Ghcp.CodecTests.DashboardM365PanelMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    },
+    {
+      "id": "u05",
+      "file": "ui/src/views/accounts/M365Panel.svelte",
+      "line": 73,
+      "mutation": "removal returns without the DELETE, so the target stays",
+      "label": "m365 target removed",
+      "test": "Ghcp.CodecTests.DashboardM365PanelMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+      "red": "not run",
+      "green": "not run",
+      "result": "not run"
+    }
+  ]
+}

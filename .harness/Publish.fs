@@ -39,7 +39,12 @@ module Publish =
             || line.Contains(": error IL", StringComparison.Ordinal))
         |> Array.length
 
-    let publishProjects (root: string) (rid: string) (projects: string list) : PublishArtifact list =
+    let publishProjectsWith
+        (properties: string list)
+        (root: string)
+        (rid: string)
+        (projects: string list)
+        : PublishArtifact list =
         let restore = DotNet.restore root
         Proc.requireSuccess "restore" restore
 
@@ -49,7 +54,7 @@ module Publish =
             let staging = output + ".staging-" + Guid.NewGuid().ToString("N")
             Directory.CreateDirectory staging |> ignore
             try
-                let result = DotNet.publish root project rid staging
+                let result = DotNet.publishWith properties root project rid staging
                 Proc.requireSuccess (sprintf "publish %s" project) result
 
                 let ilWarnings = countIlWarnings result
@@ -98,6 +103,9 @@ module Publish =
                   IlWarnings = ilWarnings }
             finally
                 Directory.Delete(staging, recursive = true))
+
+    let publishProjects (root: string) (rid: string) (projects: string list) : PublishArtifact list =
+        publishProjectsWith [] root rid projects
 
     /// Reuses a previous `publish` output for the same RID instead of linking the AOT binaries again.
     let reusableArtifacts (root: string) (rid: string) (projects: string list) : PublishArtifact list =

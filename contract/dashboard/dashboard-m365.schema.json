@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dashboard-m365.schema",
+  "type": "object",
+  "properties": {
+    "registered": {
+      "type": "boolean"
+    },
+    "endpoint": {
+      "type": "string"
+    },
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hostname": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "account": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "username": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tenant": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tokenExpiresAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "modelCount": {
+      "type": "integer"
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "availability": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "cause": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "routing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "target",
+          "hostname"
+        ]
+      }
+    },
+    "client": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "baseUrl": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "baseUrl",
+        "model"
+      ]
+    },
+    "onboarding": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "servingBackend": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "installState": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verified": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "cause": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "endpoint",
+    "endpoints",
+    "models",
+    "routing",
+    "onboarding",
+    "schemaVersion",
+    "generatedAt"
+  ],
+  "$defs": {
+    "DashboardM365ProbeResponse": {
+      "type": "object",
+      "properties": {
+        "platformSupported": {
+          "type": "boolean"
+        },
+        "helperAvailable": {
+          "type": "boolean"
+        },
+        "accountCount": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "accounts": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "upn": {
+                "type": "string"
+              },
+              "homeAccountId": {
+                "type": "string"
+              },
+              "environment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "upn",
+              "homeAccountId",
+              "environment"
+            ]
+          }
+        },
+        "failedStep": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "generatedAt": {
+          "type": "string"
+        }
+      }
+    },
+    "DashboardM365SignInResponse": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "type": "object",
+          "properties": {
+            "upn": {
+              "type": "string"
+            },
+            "homeAccountId": {
+              "type": "string"
+            },
+            "environment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "upn",
+            "homeAccountId",
+            "environment"
+          ]
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "generatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "account"
+      ]
+    }
+  }
+}

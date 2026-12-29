@@ -79,6 +79,29 @@ overagePermitted?: (boolean | null)
 schemaVersion: 1
 generatedAt: string
 }
+/**
+ * This interface was referenced by `DashboardAccountsResponse`'s JSON-Schema
+ * via the `definition` "AddAccountBody".
+ */
+export interface AddAccountBody {
+accountName: string
+hostname: string
+gheDomain?: (string | null)
+}
+/**
+ * This interface was referenced by `DashboardAccountsResponse`'s JSON-Schema
+ * via the `definition` "BootstrapRoutingBody".
+ */
+export interface BootstrapRoutingBody {
+hostname: string
+}
+/**
+ * This interface was referenced by `DashboardAccountsResponse`'s JSON-Schema
+ * via the `definition` "SetDefaultAccountBody".
+ */
+export interface SetDefaultAccountBody {
+accountName: string
+}
 export interface BehaviorResponse {
 modelRouting: {
 rewrites: {
@@ -162,6 +185,77 @@ status: ("ok" | "stale" | "unavailable" | "not_applicable")
 }[]
 schemaVersion: 1
 generatedAt: string
+}
+export interface DashboardM365Response {
+registered?: boolean
+endpoint: string
+endpoints: string[]
+hostname?: (string | null)
+account?: (string | null)
+username?: (string | null)
+tenant?: (string | null)
+tokenExpiresAt?: (string | null)
+modelCount?: number
+models: string[]
+availability?: ({
+status: string
+cause?: (string | null)
+} | null)
+routing: {
+target: string
+hostname: string
+kind?: string
+isDefault?: boolean
+}[]
+client?: ({
+baseUrl: string
+model: string
+} | null)
+onboarding: {
+status: string
+reason?: (string | null)
+}
+servingBackend?: (string | null)
+installState?: ({
+kind: string
+path?: (string | null)
+version?: (string | null)
+verified?: (boolean | null)
+cause?: (string | null)
+} | null)
+schemaVersion: 1
+generatedAt: string
+}
+/**
+ * This interface was referenced by `DashboardM365Response`'s JSON-Schema
+ * via the `definition` "DashboardM365ProbeResponse".
+ */
+export interface DashboardM365ProbeResponse {
+platformSupported?: boolean
+helperAvailable?: boolean
+accountCount?: (number | null)
+accounts?: ({
+upn: string
+homeAccountId: string
+environment: string
+}[] | null)
+failedStep?: (string | null)
+error?: (string | null)
+schemaVersion?: 1
+generatedAt?: string
+}
+/**
+ * This interface was referenced by `DashboardM365Response`'s JSON-Schema
+ * via the `definition` "DashboardM365SignInResponse".
+ */
+export interface DashboardM365SignInResponse {
+account: {
+upn: string
+homeAccountId: string
+environment: string
+}
+schemaVersion?: 1
+generatedAt?: string
 }
 export interface DashboardModelsResponse {
 target: {

@@ -15,6 +15,21 @@ internal static class DashboardContractEvidence
     internal const string FixturesRoot = "tests/Ghcp.CodecTests/Fixtures";
     internal const string SchemaRoot = "contract/dashboard";
 
+    /// <summary>The ten snapshots 0016c froze; 0020 adds dashboard-m365 outside this record.</summary>
+    internal static readonly string[] Schemas =
+    [
+        SchemaRoot + "/dashboard-account-authentication.schema.json",
+        SchemaRoot + "/dashboard-account-routing.schema.json",
+        SchemaRoot + "/dashboard-accounts.schema.json",
+        SchemaRoot + "/dashboard-behavior.schema.json",
+        SchemaRoot + "/dashboard-envelope.schema.json",
+        SchemaRoot + "/dashboard-error.schema.json",
+        SchemaRoot + "/dashboard-metadata-refresh.schema.json",
+        SchemaRoot + "/dashboard-models.schema.json",
+        SchemaRoot + "/dashboard-overview.schema.json",
+        SchemaRoot + "/dashboard-requests.schema.json",
+    ];
+
     internal static readonly string[] FixtureRoots =
     [
         FixturesRoot + "/DashboardRefresh",

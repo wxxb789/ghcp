@@ -67,7 +67,7 @@ public sealed class DashboardContractExportTests
     }
 
     [Test]
-    public async Task CheckedInSetIsExactTenFiles(CancellationToken ct)
+    public async Task CheckedInSetIsExactElevenFiles(CancellationToken ct)
     {
         string root = DashboardContractEvidence.Root();
         string directory = Path.Combine(root, DashboardContractEvidence.SchemaRoot);
@@ -77,10 +77,10 @@ public sealed class DashboardContractExportTests
         string[] expected = [.. DashboardContractCatalog.Entries
             .Select(static entry => entry.FileName)
             .OrderBy(static name => name, StringComparer.Ordinal)];
-        await Assert.That(files.Length).IsEqualTo(10);
+        await Assert.That(files.Length).IsEqualTo(11);
         await Assert.That(files.SequenceEqual(expected)).IsTrue().Because(string.Join(", ", files));
-        await Assert.That(DashboardContractCatalog.Entries.Count).IsEqualTo(10);
-        await Assert.That(files).DoesNotContain("dashboard-m365.schema.json");
+        await Assert.That(DashboardContractCatalog.Entries.Count).IsEqualTo(11);
+        await Assert.That(files).Contains("dashboard-m365.schema.json");
         await Task.CompletedTask;
     }
 
@@ -89,7 +89,7 @@ public sealed class DashboardContractExportTests
     {
         IReadOnlyList<(string FileName, byte[] Bytes)> first = DashboardContractSchemaExporter.ExportAll();
         IReadOnlyList<(string FileName, byte[] Bytes)> second = DashboardContractSchemaExporter.ExportAll();
-        await Assert.That(first.Count).IsEqualTo(10);
+        await Assert.That(first.Count).IsEqualTo(11);
         for (int index = 0; index < first.Count; index++)
         {
             await Assert.That(first[index].FileName).IsEqualTo(second[index].FileName);
@@ -109,7 +109,7 @@ public sealed class DashboardContractExportTests
         try
         {
             IReadOnlyList<string> written = DashboardContractSchemaWriter.WriteAll(DashboardContractEvidence.Root(), temp);
-            await Assert.That(written.Count).IsEqualTo(10);
+            await Assert.That(written.Count).IsEqualTo(11);
             await Assert.That(DashboardContractSchemaWriter.Check(temp)).IsEmpty();
             foreach (string file in written)
             {
@@ -348,13 +348,13 @@ public sealed class DashboardContractExportTests
             ["dashboard-account-authentication.schema.json"] = "DashboardAccountAuthenticationResponse",
             ["dashboard-account-routing.schema.json"] = "DashboardRoutingSummaryResponse",
             ["dashboard-metadata-refresh.schema.json"] = "MetadataRefreshResponse",
+            ["dashboard-m365.schema.json"] = "DashboardM365Response",
         };
         await Assert.That(DashboardContractCatalog.Entries.Count).IsEqualTo(expected.Count);
         foreach (DashboardContractEntry entry in DashboardContractCatalog.Entries)
         {
             await Assert.That(entry.RootType.Name).IsEqualTo(expected[entry.FileName]).Because(entry.FileName);
             await Assert.That(entry.RootType.Namespace).StartsWith("Ghcp.");
-            await Assert.That(entry.RootType.Name).DoesNotContain("M365");
         }
 
         foreach (JsonElement row in fixture.RootElement.GetProperty("schemas").EnumerateArray())

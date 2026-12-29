@@ -1,5 +1,6 @@
 using Ghcp.Features.DashboardAccounts;
 using Ghcp.Features.DashboardBehavior;
+using Ghcp.Features.DashboardM365;
 using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
 using Ghcp.Features.DashboardRefresh;
@@ -8,7 +9,10 @@ using Ghcp.Kernel.DashboardWire;
 
 namespace Ghcp.Features.DashboardContract;
 
-/// <summary>Pins the exact ten dashboard JSON Schema snapshots (0016a/0016b response types + 0016c refresh).</summary>
+/// <summary>
+/// Pins the exact eleven dashboard JSON Schema snapshots: the 0016a/0016b response types, the 0016c
+/// refresh and the 0020 M365 panel state (probe and sign-in responses travel in its <c>$defs</c>).
+/// </summary>
 public static class DashboardContractCatalog
 {
     public static IReadOnlyList<DashboardContractEntry> Entries { get; } =
@@ -77,6 +81,17 @@ public static class DashboardContractCatalog
             FileName = "dashboard-metadata-refresh.schema.json",
             RootType = typeof(MetadataRefreshResponse),
             RequiresEnvelope = true,
+        },
+        new DashboardContractEntry
+        {
+            FileName = "dashboard-m365.schema.json",
+            RootType = typeof(DashboardM365Response),
+            RequiresEnvelope = true,
+            RequestBodyTypes =
+            [
+                typeof(DashboardM365ProbeResponse),
+                typeof(DashboardM365SignInResponse),
+            ],
         },
     ];
 }

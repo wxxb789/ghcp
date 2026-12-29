@@ -1,0 +1,36 @@
+{
+  "files": [
+    {
+      "path": "docs/evidence/0020-m365-dashboard-panel/probes/check-generators.ts",
+      "sha256": "5d9d6f4f58799440edfd3849752dd18bb8d84196cdb573be28506f842d367f00"
+    },
+    {
+      "path": "docs/evidence/0020-m365-dashboard-panel/probes/count-thresholds.oracle.json",
+      "sha256": "5029c02a4b78a12951695fe5727fa200bfcc4f3c391420ea2fe964dab4dfedf5"
+    },
+    {
+      "path": "docs/evidence/0020-m365-dashboard-panel/probes/generators.check.json",
+      "sha256": "7c1a0c8b7532b229a5915f7370c8dee44ef90412f1b00d7cad072be3a1214af5"
+    },
+    {
+      "path": "docs/evidence/0020-m365-dashboard-panel/probes/mutation-plan.json",
+      "sha256": "e61b0ae2abb534391642b2754f12a9facc08f498227a3d2158a88300e6a4944d"
+    },
+    {
+      "path": "docs/evidence/0020-m365-dashboard-panel/probes/oracle-run.ts",
+      "sha256": "e4f57d83626bd456956513d220d2d723384809e4d18d406d50de41a0ff58dbfd"
+    },
+    {
+      "path": "docs/evidence/0020-m365-dashboard-panel/probes/parse-m365-panel-tables.ts",
+      "sha256": "201349e166f680662efc3e03b17fa8d08a39af33d9917db66ad72478ceb11e3f"
+    },
+    {
+      "path": "docs/evidence/0020-m365-dashboard-panel/probes/parse-mutation-plan.ts",
+      "sha256": "99ae5b3db715a93c2f7b37b5cf45f3f8d705d3008b73ac0fdf3d1ba1f61b5a88"
+    },
+    {
+      "path": "docs/evidence/0020-m365-dashboard-panel/probes/ui-counts.oracle.json",
+      "sha256": "9a907081cececb7357b3f4b3249fb0d6e4144c918f395d080be712c93205c312"
+    }
+  ]
+}

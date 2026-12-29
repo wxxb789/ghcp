@@ -1,0 +1,23 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0020-m365-dashboard-panel.md",
+    "docs/evidence/0020-m365-dashboard-panel.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0020-m365-dashboard-panel/probes/count-thresholds.oracle.json",
+      "sha256": "5029c02a4b78a12951695fe5727fa200bfcc4f3c391420ea2fe964dab4dfedf5"
+    },
+    {
+      "path": "docs/evidence/0020-m365-dashboard-panel/probes/ui-counts.oracle.json",
+      "sha256": "9a907081cececb7357b3f4b3249fb0d6e4144c918f395d080be712c93205c312"
+    },
+    {
+      "path": "docs/evidence/0020-m365-dashboard-panel/base-red.json",
+      "sha256": "c527a32fd7b52611e758117b6d060260c99073bc936e7561dd809b79637501b7"
+    }
+  ]
+}

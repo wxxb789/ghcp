@@ -66,7 +66,8 @@ public sealed class DashboardContractProvenanceTests
             await Assert.That(entry.GetProperty("ghcProxyCommit").GetString())
                 .IsEqualTo(DashboardContractEvidence.PinnedCommit);
             await Assert.That(entry.GetProperty("ghcProxyClean").GetBoolean()).IsTrue();
-            string[] expectedFiles = [.. DashboardContractCatalog.Entries.Select(static e => DashboardContractEvidence.SchemaRoot + "/" + e.FileName)];
+            // 0016c froze its own ten-schema manifest; 0020 adds dashboard-m365 outside this record.
+            string[] expectedFiles = DashboardContractEvidence.Schemas;
             string[] claimedFiles = [.. entry.GetProperty("files").EnumerateArray().Select(static item => item.GetProperty("path").GetString()!)];
             await Assert.That(claimedFiles.Length).IsEqualTo(10);
             await Assert.That(claimedFiles.OrderBy(static path => path, StringComparer.Ordinal)

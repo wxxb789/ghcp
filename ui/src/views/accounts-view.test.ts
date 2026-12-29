@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.svelte'
 import { addForm } from '../lib/device-auth.svelte.ts'
+import { resetM365Load } from '../lib/m365-load.svelte.ts'
 import * as poller from '../lib/poller.svelte.ts'
 import { startRouter } from '../lib/router.svelte.ts'
 import { app } from '../lib/store.svelte.ts'
@@ -71,6 +72,7 @@ beforeEach(async () => {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
   history.replaceState(null, '', '/dashboard#/accounts')
   localStorage.clear()
+  resetM365Load()
   stopRouter = startRouter(() => {})
 })
 
@@ -120,7 +122,7 @@ describe('Accounts view', () => {
     await fireEvent.input(input, { target: { value: 'base.localhost' } })
     await fireEvent.click(screen.getByRole('button', { name: 'Enable named accounts' }))
     await waitFor(() => expect(fake.calls()).toContain('POST /dashboard/api/accounts/bootstrap'))
-    expect(fake.log[0]!.body).toEqual({ hostname: 'base.localhost' })
+    expect(fake.log.find(request => request.path === '/dashboard/api/accounts/bootstrap')?.body).toEqual({ hostname: 'base.localhost' })
   })
 
   it('runs a device authorization from the Add form and shows the new account', async () => {
@@ -128,12 +130,14 @@ describe('Accounts view', () => {
     await loadAccounts()
     state.added = false
     render(App)
-    const name = screen.getByLabelText('Name')
+    // The M365 panel also renders a Hostname field, so scope these to the Add account form.
+    const addFormElement = document.getElementById('account-add-form')!
+    const name = within(addFormElement).getByLabelText('Name')
     await fireEvent.input(name, { target: { value: 'extra' } })
-    expect(screen.getByLabelText('Hostname')).toHaveValue('extra.localhost')
+    expect(within(addFormElement).getByLabelText('Hostname')).toHaveValue('extra.localhost')
     await fireEvent.submit(document.getElementById('account-add-form')!)
     await waitFor(() => expect(app.deviceAuth.session?.state).toBe('pending'))
-    expect(fake.log.find(request => request.method === 'POST')?.body).toEqual({ accountName: 'extra', hostname: 'extra.localhost', gheDomain: '' })
+    expect(fake.log.find(request => request.method === 'POST' && request.path === '/dashboard/api/accounts')?.body).toEqual({ accountName: 'extra', hostname: 'extra.localhost', gheDomain: '' })
     expect(await screen.findByText('ABCD-1234')).toBeVisible()
     state.added = true
     await waitFor(() => expect(document.getElementById('account-add-status')).toHaveTextContent('Account added'), { timeout: 4000 })

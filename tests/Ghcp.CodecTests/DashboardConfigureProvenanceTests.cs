@@ -69,8 +69,10 @@ public sealed class DashboardConfigureProvenanceTests
         await Assert.That(report.GetProperty("schema").GetInt32()).IsEqualTo(1).Because(path);
         await Assert.That(report.GetProperty("ok").GetBoolean()).IsTrue().Because(path);
         JsonElement[] rows = [.. report.GetProperty("cases").EnumerateArray()];
-        await Assert.That(rows.Select(row => row.GetProperty("name").GetString())
-            .SequenceEqual(DashboardConfigureEvidence.Cases, StringComparer.Ordinal)).IsTrue().Because(path);
+        string[] produced = [.. rows.Select(row => row.GetProperty("name").GetString()!)];
+        // A later goal may grow the shared report; this goal requires its own cases in it.
+        await Assert.That(DashboardConfigureEvidence.Cases.All(name => produced.Contains(name, StringComparer.Ordinal)))
+            .IsTrue().Because(path + ": " + string.Join(", ", produced));
         foreach (JsonElement row in rows)
         {
             string name = row.GetProperty("name").GetString() ?? "";

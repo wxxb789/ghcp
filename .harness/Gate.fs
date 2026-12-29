@@ -297,7 +297,7 @@ module Gate =
                         [ if not (String.IsNullOrWhiteSpace result.Stdout) then yield result.Stdout
                           if not (String.IsNullOrWhiteSpace result.Stderr) then yield result.Stderr ]
                     if result.ExitCode = 0 then
-                        Pass, "10 dashboard schema files and generated TypeScript match", []
+                        Pass, "dashboard schema files and generated TypeScript match", []
                     else
                         Fail, sprintf "ui-contract --check exited %d" result.ExitCode, lines
                 | "cli-contract" ->

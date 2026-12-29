@@ -78,9 +78,9 @@ internal static class DashboardConfigureEvidence
     internal static async Task AssertScreenshotsAsync(JsonElement screenshots, string directory, CancellationToken ct)
     {
         JsonElement[] rows = [.. screenshots.EnumerateArray()];
-        await Assert.That(rows.Length).IsEqualTo(Screenshots.Length);
-        await Assert.That(rows.Select(row => Path.GetFileName(row.GetProperty("path").GetString()!))
-            .SequenceEqual(Screenshots, StringComparer.Ordinal)).IsTrue();
+        string[] produced = [.. rows.Select(row => Path.GetFileName(row.GetProperty("path").GetString()!))];
+        // A later goal may grow the shared report; this goal requires its own screenshots in it.
+        await Assert.That(Screenshots.All(name => produced.Contains(name, StringComparer.Ordinal))).IsTrue().Because(string.Join(", ", produced));
         foreach (JsonElement row in rows)
         {
             ct.ThrowIfCancellationRequested();

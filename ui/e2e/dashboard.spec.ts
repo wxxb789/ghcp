@@ -279,3 +279,61 @@ test('behavior-effect-counters', async ({ page, request }) => {
   await page.reload()
   await expect.poll(count, { message: 'behavior counters increase' }).toBeGreaterThan(before)
 })
+
+/**
+ * The ui-e2e binary is published with the test-only M365 seam (`-p:GhcpE2eSeams=true`): the fake
+ * broker lists two accounts, its `winrt` backend always fails silent acquisition so the chain serves
+ * `msal`, and a fake catalog answers the gateway so registration never leaves loopback.
+ */
+test('accounts-m365-panel', async ({ page }) => {
+  const mode = theme()
+  let probes = 0
+  let states = 0
+  page.on('request', (request) => {
+    const url = new URL(request.url())
+    if (request.method() === 'POST' && url.pathname === '/dashboard/api/m365/probe')
+      probes += 1
+    if (request.method() === 'GET' && url.pathname === '/dashboard/api/m365')
+      states += 1
+  })
+
+  await page.goto('/dashboard#/accounts')
+  await expect(page.getByRole('heading', { level: 2, name: 'M365 Copilot target' })).toBeVisible()
+  await expect(page.locator('#m365-status')).toHaveText('Not added.')
+  await expect(page.locator('#m365-register'), 'm365 register offered').toBeVisible({ timeout: 20_000 })
+  expect(probes, 'm365 auto-probe once').toBe(1)
+
+  // Live polls the accounts scope; neither the panel state nor the broker probe is a poller scope.
+  await page.waitForTimeout(2500)
+  expect(probes, 'm365 no probe on Live poll').toBe(1)
+  expect(states, 'm365 state loaded once').toBe(1)
+
+  await page.locator('#m365-custom-endpoint').fill('https://example.test/api/v1/llmapi')
+  await page.locator('#m365-custom-endpoint-save').click()
+  await expect(page.locator('#m365-endpoint-status'), 'm365 custom endpoint rejected').toContainText('Invalid M365 endpoint payload')
+
+  await page.locator('#m365-sign-in-upn').fill('signed-in@contoso.com')
+  await page.locator('#m365-sign-in').click()
+  await expect(page.locator('#m365-readiness'), 'm365 sign-in completes').toContainText('Signed in as signed-in@contoso.com', { timeout: 20_000 })
+  expect(probes, 'm365 sign-in re-probes the broker').toBe(2)
+  await page.waitForTimeout(2500)
+  expect(probes, 'm365 no probe after sign-in tick').toBe(2)
+
+  await page.locator('#m365-register').click()
+  await expect(page.locator('#m365-active'), 'm365 target registered').toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('#m365-backend'), 'm365 backend shown without reload').toContainText('msal')
+  await expect(page.locator('#m365-install')).toContainText('installed')
+  await expect(page.locator('#target-m365')).toHaveText('m365')
+
+  await page.locator('#m365-endpoint').selectOption('https://df.loki.delve.office.com/api/v1/llmapi')
+  await page.locator('#m365-endpoint-save').click()
+  await expect(page.locator('#m365-endpoint-status')).toContainText('Saved upstream endpoint: https://df.loki.delve.office.com/api/v1/llmapi')
+  await shot(page, `accounts-m365-${mode}.png`)
+
+  await page.getByRole('button', { name: 'Remove M365 target' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Remove m365')
+  await dialog.getByRole('button', { name: 'Remove' }).click()
+  await expect(page.locator('#target-m365'), 'm365 target removed').toHaveCount(0, { timeout: 15_000 })
+  await expect(page.locator('#m365-status')).toHaveText('Not added.')
+})

@@ -16,6 +16,9 @@
     <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64;linux-arm64;win-arm64</RuntimeIdentifiers>
     <Version>0.1.0</Version>
     <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
+    <!-- ui-e2e publishes with -p:GhcpE2eSeams=true; a release build never sets it, so the fake
+         M365 broker and catalog are compiled out. -->
+    <DefineConstants Condition="'$(GhcpE2eSeams)' == 'true'">$(DefineConstants);GHCP_E2E_SEAMS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,0 +1,11 @@
+{
+  "schema": 2,
+  "test": "Ghcp.CodecTests.DashboardM365PanelMutationPlanTests.MutationsNameUiCoordinatesDistinctLabelsAndUncommittedProofs",
+  "mutations": [
+    { "id": "u01", "proof": "harness:accounts-m365-panel", "detailSubstring": "m365 auto-probe once" },
+    { "id": "u02", "proof": "harness:accounts-m365-panel", "detailSubstring": "m365 target registered" },
+    { "id": "u03", "proof": "harness:accounts-m365-panel", "detailSubstring": "m365 backend shown without reload" },
+    { "id": "u04", "proof": "harness:accounts-m365-panel", "detailSubstring": "m365 custom endpoint rejected" },
+    { "id": "u05", "proof": "harness:accounts-m365-panel", "detailSubstring": "m365 target removed" }
+  ]
+}

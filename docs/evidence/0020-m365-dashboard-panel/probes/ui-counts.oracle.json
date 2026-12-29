@@ -1,0 +1,18 @@
+[
+  {
+    "suite": "ui/src/views/accounts-m365.test.ts",
+    "cases": 9
+  },
+  {
+    "suite": "ui/src/lib/m365-load.test.ts",
+    "cases": 5
+  },
+  {
+    "suite": "ui/src/lib/m365-actions.test.ts",
+    "cases": 5
+  },
+  {
+    "suite": "ui/e2e/dashboard.spec.ts",
+    "cases": 7
+  }
+]

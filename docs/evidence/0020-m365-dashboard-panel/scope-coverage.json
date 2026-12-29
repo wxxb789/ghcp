@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "scopes": [
+    {
+      "scope": "m365-panel",
+      "tests": [
+        "Ghcp.CodecTests.DashboardM365PanelProvenanceTests"
+      ],
+      "vitest": [
+        "ui/src/views/accounts-m365.test.ts"
+      ],
+      "mutations": [
+        "u02",
+        "u03",
+        "u04",
+        "u05"
+      ],
+      "screenshots": [
+        "accounts-m365-dark.png",
+        "accounts-m365-light.png"
+      ],
+      "smoke": []
+    },
+    {
+      "scope": "panel-data-loading",
+      "tests": [
+        "Ghcp.CodecTests.DashboardM365PanelProvenanceTests"
+      ],
+      "vitest": [
+        "ui/src/lib/m365-load.test.ts",
+        "ui/src/lib/m365-actions.test.ts"
+      ],
+      "mutations": [
+        "u01"
+      ],
+      "screenshots": [],
+      "smoke": []
+    },
+    {
+      "scope": "broker-contract-seam",
+      "tests": [
+        "Ghcp.CodecTests.DashboardM365PanelMatrixCoverageTests"
+      ],
+      "vitest": [],
+      "mutations": [],
+      "screenshots": [],
+      "smoke": []
+    },
+    {
+      "scope": "e2e-evidence",
+      "tests": [
+        "Ghcp.CodecTests.DashboardM365PanelThresholdsTests",
+        "Ghcp.CodecTests.DashboardM365PanelMutationPlanTests",
+        "Ghcp.CodecTests.DashboardM365PanelProvenanceTests",
+        "Ghcp.CodecTests.DashboardM365PanelMatrixCoverageTests"
+      ],
+      "vitest": [
+        "ui/e2e/dashboard.spec.ts"
+      ],
+      "mutations": [
+        "u01",
+        "u02",
+        "u03",
+        "u04",
+        "u05"
+      ],
+      "screenshots": [],
+      "smoke": []
+    }
+  ],
+  "parityTags": [
+    "m365-in-process",
+    "m365-dashboard-fields",
+    "dashboard-ui-e2e-harness"
+  ]
+}

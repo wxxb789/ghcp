@@ -83,6 +83,17 @@ public static class PlatformRegistration
         services.AddSingleton(processLiveness);
         services.AddSingleton(commandShellDetector);
 
+#if GHCP_E2E_SEAMS
+        // ui-e2e only, compiled out of release builds (see E2eM365TokenBroker): replace the platform
+        // broker chain with deterministic fakes when the browser harness opts in.
+        if (string.Equals(resolvedEnvironment.GetVariable(E2eM365CatalogHandler.SwitchVariable), "1", StringComparison.Ordinal))
+        {
+            services.RemoveAll<IM365TokenBroker>();
+            services.AddSingleton<IM365TokenBroker>(_ => new E2eM365TokenBroker("winrt", serving: false, resolvedTime));
+            services.AddSingleton<IM365TokenBroker>(_ => new E2eM365TokenBroker("msal", serving: true, resolvedTime));
+        }
+#endif
+
         return services;
     }
 

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "baseCommit": "b8adc37e",
+  "commands": [
+    {
+      "command": "dotnet fsi build.fsx -- test --filter \"/*/*/DashboardM365Panel*/*\"",
+      "exitCode": 1,
+      "observed": "0 cases matched filter '/*/*/DashboardM365Panel*/*' on b8adc37e"
+    },
+    {
+      "command": "cd ui && node node_modules/vitest/vitest.mjs run src/views/accounts-m365.test.ts src/lib/m365-load.test.ts src/lib/m365-actions.test.ts",
+      "exitCode": 1,
+      "observed": "No test files found, exiting with code 1"
+    },
+    {
+      "command": "grep -c \"accounts-m365-panel\" ui/e2e/dashboard.spec.ts",
+      "exitCode": 1,
+      "observed": "0"
+    }
+  ]
+}

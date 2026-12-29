@@ -289,6 +289,7 @@ module NamingGuard =
             set
                 [ "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat"
                   "tests/Ghcp.CodecTests/Fixtures/DashboardConfigure"
+                  "tests/Ghcp.CodecTests/Fixtures/DashboardM365Panel"
                   "tests/Ghcp.CodecTests/Fixtures/Corpus"
                   "tests/Ghcp.CodecTests/Fixtures/ValidatorBoundaries"
                   "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses"
