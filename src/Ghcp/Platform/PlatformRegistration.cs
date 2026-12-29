@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Ghcp.Platform;
 
-public static class PlatformRegistration
+public static partial class PlatformRegistration
 {
     public static IServiceCollection AddGhcpApprovalConsole(IServiceCollection services, TextWriter? consoleError = null)
     {
@@ -83,6 +83,9 @@ public static class PlatformRegistration
         services.AddSingleton(processLiveness);
         services.AddSingleton(commandShellDetector);
 
+        // ui-e2e only: the implementation file compiles only for -p:GhcpE2eSeams=true.
+        AddE2eSeams(services, resolvedEnvironment, resolvedTime);
+
         return services;
     }
 
@@ -97,6 +100,12 @@ public static class PlatformRegistration
                 () => provider.GetRequiredService<MsalRuntimeHttpClient>()(),
                 time));
     }
+
+    /// <summary>
+    /// ui-e2e only: implemented by `PlatformRegistration.E2eSeams.cs`, which the project compiles only
+    /// for `-p:GhcpE2eSeams=true`; a release build removes the call and its arguments.
+    /// </summary>
+    static partial void AddE2eSeams(IServiceCollection services, IPlatformEnvironment environment, TimeProvider time);
 
     private static void AddUnsupportedM365(IServiceCollection services)
     {

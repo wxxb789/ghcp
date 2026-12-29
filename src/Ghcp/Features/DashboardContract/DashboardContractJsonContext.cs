@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Ghcp.Features.DashboardAccounts;
 using Ghcp.Features.DashboardBehavior;
+using Ghcp.Features.DashboardM365;
 using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
 using Ghcp.Features.DashboardRefresh;
@@ -19,6 +20,9 @@ namespace Ghcp.Features.DashboardContract;
 [JsonSerializable(typeof(DashboardAccountAuthenticationResponse))]
 [JsonSerializable(typeof(DashboardRoutingSummaryResponse))]
 [JsonSerializable(typeof(MetadataRefreshResponse))]
+[JsonSerializable(typeof(DashboardM365Response))]
+[JsonSerializable(typeof(DashboardM365ProbeResponse))]
+[JsonSerializable(typeof(DashboardM365SignInResponse))]
 [JsonSerializable(typeof(DashboardAccountsRequestSchemas.AddAccountBody))]
 [JsonSerializable(typeof(DashboardAccountsRequestSchemas.BootstrapRoutingBody))]
 [JsonSerializable(typeof(DashboardAccountsRequestSchemas.SetDefaultAccountBody))]

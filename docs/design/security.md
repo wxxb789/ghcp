@@ -231,6 +231,15 @@ and replaces the file.
   `servingBackend`/`installState` are read without token acquisition. `config.json` `m365.*`
   updates preserve unknown sub-keys and other top-level lexemes, validate merged known fields
   before writing, and leave the file unchanged on any validation or read failure.
+- Goal 0020 adds the M365 dashboard panel; its only product change is a test-only seam. `Ghcp.csproj` removes the
+  seam sources from compilation unless `-p:GhcpE2eSeams=true` (passed by `build.fsx ui-e2e` alone) or the
+  configuration is `Debug` (so the host scan still owns and audits them); no preprocessor directive exists, and the
+  seam types (`E2eM365TokenBroker`, `E2eM365CatalogHandler`) and their registration hooks are absent from release,
+  tier-1, tier-2 and release.yml publishes. When the seam is compiled and `GHCP_E2E_M365_FAKE=1` is set, the
+  platform broker chain is replaced with deterministic fakes and the three built-in M365 gateway GETs are answered
+  locally; every other request passes through, and the switch is read through `IPlatformEnvironment`. The panel
+  renders identity, model ids and token expiry only, never a token, and a rejected endpoint keeps the server
+  message locally.
 - Hostname routing rejects unknown or invalid `Host` values with 421 before any route, guard, body read
   or upstream work, which also defeats DNS rebinding. Only the request `Host` authority participates:
   `X-Forwarded-Host`, `Forwarded`, `X-Original-Host` and `X-Host` are ignored. The selection input is

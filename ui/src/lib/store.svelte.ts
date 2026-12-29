@@ -2,6 +2,8 @@ import type {
   BehaviorResponse,
   DashboardAccountAuthenticationResponse,
   DashboardAccountsResponse,
+  DashboardM365ProbeResponse,
+  DashboardM365Response,
   DashboardModelsResponse,
   DashboardOverviewResponse,
   RequestsResponse,
@@ -42,6 +44,39 @@ export interface EffectsBaseline {
   counts: Record<string, number>
 }
 
+/** One line of the M365 panel's prerequisite/sign-in readiness block. */
+export interface M365ReadinessLine {
+  text: string
+  tone?: 'ok' | 'warn' | 'bad'
+}
+
+/** M365 panel form drafts. Dirty flags survive a Live poll; a successful save clears them. */
+export interface M365Drafts {
+  endpoint: string
+  custom: string
+  hostname: string
+  registerHostname: string
+  registerAccount: string
+  account: string
+  signInUpn: string
+}
+
+/**
+ * The M365 panel's own state. It is loaded once per page on the first Accounts visit and is never a
+ * poller scope, so Live polls cannot re-probe the broker.
+ */
+export interface M365Panel {
+  view: DashboardM365Response | null
+  /** JSON of the rendered snapshot; an unchanged poll result never reseeds the drafts. */
+  snapshotKey: string
+  status: { text: string, tone: '' | 'ok' | 'error' | 'busy' }
+  probeStarted: boolean
+  probe: DashboardM365ProbeResponse | null
+  readiness: M365ReadinessLine[]
+  drafts: M365Drafts
+  dirty: { endpoint: boolean, hostname: boolean }
+}
+
 /** Last-known payloads. `$state.raw`: replaced on every load, never mutated in place. */
 class LastKnown {
   overview = $state.raw<DashboardOverviewResponse | null>(null)
@@ -73,7 +108,7 @@ export const app = $state({
   live: true,
   /** When the last proxy restart was detected. */
   restartedAt: null as Date | null,
-  busy: { metadata: false, bootstrap: false },
+  busy: { metadata: false, bootstrap: false, m365Probe: false, m365Target: false, m365Account: false, m365Hostname: false, m365SignIn: false },
   /** One in-flight mutation per account row. */
   accountBusy: {} as Record<string, AccountBusy | undefined>,
   /** Selected request id (the Requests view mirrors it into `?id=`). */
@@ -104,6 +139,16 @@ export const app = $state({
   },
   /** Effect counts captured at the first Behavior load since process start (the "Since open" column). */
   effectsBaseline: { captured: false, restartedAt: null, counts: {} } as EffectsBaseline,
+  m365: {
+    view: null,
+    snapshotKey: '',
+    status: { text: '', tone: '' as '' | 'ok' | 'error' | 'busy' },
+    probeStarted: false,
+    probe: null,
+    readiness: [] as M365ReadinessLine[],
+    drafts: { endpoint: '', custom: '', hostname: '', registerHostname: 'm365.localhost', registerAccount: '', account: '', signInUpn: '' },
+    dirty: { endpoint: false, hostname: false },
+  } as M365Panel,
   prefs: { theme: 'system' as ThemePref, shortcuts: true },
 })
 

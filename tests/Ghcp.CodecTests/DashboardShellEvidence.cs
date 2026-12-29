@@ -27,6 +27,7 @@ internal static class DashboardShellEvidence
         ("dashboard-envelope", "DashboardEnvelope"),
         ("dashboard-error", "DashboardErrorBody"),
         ("dashboard-metadata-refresh", "MetadataRefreshResponse"),
+        ("dashboard-m365", "DashboardM365Response"),
         ("dashboard-models", "DashboardModelsResponse"),
         ("dashboard-overview", "DashboardOverviewResponse"),
         ("dashboard-requests", "RequestsResponse"),

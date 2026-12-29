@@ -1,0 +1,22 @@
+[
+  {
+    "class": "DashboardM365PanelThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardM365PanelMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardM365PanelProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 2
+  },
+  {
+    "class": "DashboardM365PanelMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  }
+]

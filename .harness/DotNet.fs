@@ -173,21 +173,21 @@ module DotNet =
             arguments
         |> EvidenceClauses.recordReportOrigin root reportDirectory
 
+    let publishWith
+        (properties: string list)
+        (root: string)
+        (project: string)
+        (rid: string)
+        (outputDirectory: string)
+        : Proc.ProcessResult =
+        let arguments =
+            [ "publish"; project; "-c"; "Release"; "-r"; rid; "--self-contained"; "-warnaserror"; "--no-restore"; "-o"; outputDirectory ]
+            @ properties
+
+        run root (TimeSpan.FromMinutes 40.0) arguments
+
     let publish (root: string) (project: string) (rid: string) (outputDirectory: string) : Proc.ProcessResult =
-        run
-            root
-            (TimeSpan.FromMinutes 40.0)
-            [ "publish"
-              project
-              "-c"
-              "Release"
-              "-r"
-              rid
-              "--self-contained"
-              "-warnaserror"
-              "--no-restore"
-              "-o"
-              outputDirectory ]
+        publishWith [] root project rid outputDirectory
 
     let format (root: string) : Proc.ProcessResult =
         runWithRestore root environment (TimeSpan.FromMinutes 20.0) Repo.SolutionFileName "Debug"

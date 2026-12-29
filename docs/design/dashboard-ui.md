@@ -43,7 +43,7 @@ See [aot-and-dependencies.md](aot-and-dependencies.md) for toolchain pins and bu
 ## API types
 
 `ui-contract` exports the C# contract schemas and invokes `ui/scripts/generate-contract.ts`.
-The generator compiles the ten snapshots in fixed order with programmatic
+The generator compiles the eleven snapshots in fixed order with programmatic
 `json-schema-to-typescript`. The file stem selects the root interface; changing a root name does
 not require changing the snapshot's title.
 
@@ -56,6 +56,7 @@ not require changing the snapshot's title.
 | `envelope` | `DashboardEnvelope` |
 | `error` | `DashboardErrorBody` |
 | `metadata-refresh` | `MetadataRefreshResponse` |
+| `m365` | `DashboardM365Response` |
 | `models` | `DashboardModelsResponse` |
 | `overview` | `DashboardOverviewResponse` |
 | `requests` | `RequestsResponse` |
@@ -168,12 +169,29 @@ count with relative meters, `Hide zero`, `N of M active` and the `Since open` de
 load after page open or a detected restart (`app.effectsBaseline` in the poller). A stale tag appears when a fault
 exists and a snapshot was loaded; the fault strip retries the `behavior` scope.
 
+## M365 panel
+
+`Accounts.svelte` renders `M365Panel.svelte` under `Targets`. The panel loads `GET /dashboard/api/m365` once per page on
+its first mount and then keeps that state; it is deliberately not a poller scope, so a Live tick never re-probes the
+broker. When onboarding is available the first load also fires the one allowed automatic probe (`POST .../probe`) and
+displays its readiness lines (platform, token broker, broker accounts); every later probe is an explicit user action.
+
+Registered state: summary (identity or account id, model count, token expiry), the serving backend and backend As
+install state (kind, version, cause) from the ghcp-only `servingBackend`/`installState` fields, the availability cause
+callout, broker-account selection, hostname save, model tags linking to Models, the client-environment block and the
+confirmed removal (offered only when routing allows it; it reloads every scope or leaves for the base hostname). Absent
+state: the prerequisite step, the broker accounts from the probe, `Add M365 target` and the Microsoft sign-in section,
+which is the only path that opens the Windows account picker (`POST .../sign-in` -> `IM365TokenBroker.SignInAsync`).
+The endpoint section always renders the server picker, the token warning and the custom HTTPS endpoint form; a rejected
+endpoint keeps the server message in `#m365-endpoint-status` and never enters the fault store. `m365-load`/
+`m365-actions` own the snapshot de-duplication, dirty drafts, the shared status lines and the seven mutations.
+
 ## Browser end-to-end (`ui-e2e`)
 
 `ui/playwright.config.ts` runs Chromium only, workers 1, 0 retries, `testDir: 'e2e'` and one project
 per theme (`dark`, `light`) setting `use.colorScheme`; the base URL and screenshot/report paths come
 from `GHCP_E2E_BASE_URL`, `GHCP_E2E_MOCK_URL`, `GHCP_E2E_SCREENSHOT_DIR` and `GHCP_E2E_REPORT_FILE`.
-`ui/e2e/dashboard.spec.ts` holds exactly six logical cases, each executed by both projects:
+`ui/e2e/dashboard.spec.ts` holds exactly seven logical cases, each executed by both projects:
 
 - `theme-persisted-no-flash` seeds `ghcp-dashboard-theme` before load, holds `app.js` so the first
   paint happens without it, asserts `data-theme`, the token background and an empty `#app`, then
@@ -194,12 +212,17 @@ from `GHCP_E2E_BASE_URL`, `GHCP_E2E_MOCK_URL`, `GHCP_E2E_SCREENSHOT_DIR` and `GH
   and selects a row so `Copy selected` enables.
 - `behavior-effect-counters` seeds a chat completion, reads `strategy.chat_completions`, sends another request,
   reloads and asserts the count grew (`behavior counters increase`).
+- `accounts-m365-panel` runs against a binary published with the M365 seam (`-p:GhcpE2eSeams=true`), absent from release builds
+  and started with `GHCP_E2E_M365_FAKE=1`: it asserts the broker probe fires once on the first Accounts visit and
+  never on a Live tick (`m365 auto-probe once`), the custom-endpoint rejection (`m365 custom endpoint rejected`),
+  the broker sign-in, the registration with backend `msal` and install `installed` shown without a reload
+  (`m365 target registered`, `m365 backend shown without reload`), the endpoint save and the confirmed removal
+  (`m365 target removed`).
 
-Screenshots (`overview-*`, `requests-*`, `accounts-*`, `models-*`, `behavior-*`, ten files at 1280x900) are
-informational; no pixel assertions. `build.fsx ui-e2e` rebuilds `ui`, republishes ghcp and the mock with the fresh
+Screenshots (`overview-*`, `requests-*`, `accounts-*`, `models-*`, `behavior-*`, `accounts-m365-*`, twelve files at
+1280x900) are informational; no pixel assertions. `build.fsx ui-e2e` rebuilds `ui`, republishes ghcp and the mock with the fresh
 manifest, seeds the routed home (`ghcp auth --account work|personal` against the mock with `--device-interval 1`,
-then `config.json` `accountRouting`), starts both on loopback ephemeral ports with a temp `GHCP_HOME`, runs the
-suite, verifies the 6 cases x 2 themes with 10 screenshots, and writes
+then `config.json` `accountRouting`), starts both on loopback ephemeral ports with a temp `GHCP_HOME`, runs the suite, verifies the 7 cases x 2 themes with 12 screenshots, and writes
 `artifacts/ui-e2e/results.json`. CI runs the same command in the `ui-e2e` job (needs `ui`, uploads
 `ui-e2e-main`) without downloading artifacts.
 
@@ -228,7 +251,7 @@ does not run.
 | 0017a | Serving, build, API types, shell and Overview: cluster and sampled metrics, three quota pools, authentication and account summary. Request tiles do not link to a view that is not yet installed. |
 | 0017b | Requests view (list, detail, insights, filters, selection and URL mirroring) and the `ui-e2e` Playwright harness proving shell, Overview and Requests in both themes against the published AOT binary. |
 | 0018 | Accounts, Models and Behavior configure views. |
-| 0020 | M365 panel. |
+| 0020 | M365 panel: auto-probe once per page, broker sign-in, registration, endpoint picker and validation, backend/install state, removal, and the compiled-out ui-e2e seam. |
 
 ## Checks
 

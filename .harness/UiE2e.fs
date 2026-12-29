@@ -2,9 +2,10 @@ namespace Ghcp.Harness
 
 /// `ui-e2e`: browser proof of the published Dashboard. Every invocation rebuilds `ui` (frozen
 /// install, policy, Vite, Vitest, svelte-check, budgets, `artifacts/ui`), publishes ghcp and the
-/// mock upstream for the host RID with those freshly embedded assets, seeds a routed home through
-/// the published `ghcp auth` device flow against the mock, starts both on loopback ephemeral
-/// ports, and runs the Playwright suite in both themes.
+/// mock upstream for the host RID with those freshly embedded assets, publishes ghcp with the
+/// test-only M365 seam (`-p:GhcpE2eSeams=true`, compiled out of release builds), seeds a routed home
+/// through the published `ghcp auth` device flow against the mock, starts both on loopback
+/// ephemeral ports with the fake M365 broker switch, and runs the Playwright suite in both themes.
 module UiE2e =
 
     open System
@@ -19,6 +20,7 @@ module UiE2e =
           "overview-live-counts"
           "requests-filters-detail"
           "accounts-add-default-remove"
+          "accounts-m365-panel"
           "models-target-picker"
           "behavior-effect-counters" ]
 
@@ -27,7 +29,8 @@ module UiE2e =
     let screenshots =
         [ "overview-dark.png"; "overview-light.png"; "requests-dark.png"; "requests-light.png"
           "accounts-dark.png"; "accounts-light.png"; "models-dark.png"; "models-light.png"
-          "behavior-dark.png"; "behavior-light.png" ]
+          "behavior-dark.png"; "behavior-light.png"
+          "accounts-m365-dark.png"; "accounts-m365-light.png" ]
 
     let private requirement =
         "ui-e2e needs Node 24 LTS, the standalone pnpm executable on PATH and the Playwright Chromium build (pnpm exec playwright install chromium); it seeds two routed accounts through ghcp auth against the loopback mock"
@@ -212,7 +215,7 @@ module UiE2e =
 
     let private publishProducts (root: string) : string * string =
         let artifacts =
-            Publish.publishProjects root (Host.hostRuntimeIdentifier ())
+            Publish.publishProjectsFor (Path.Combine(root, "artifacts", "ui-e2e", "publish")) [ "-p:GhcpE2eSeams=true" ] root (Host.hostRuntimeIdentifier ())
                 [ "src/Ghcp/Ghcp.csproj"; "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj" ]
 
         let find (project: string) =
@@ -285,7 +288,9 @@ module UiE2e =
             let mockUrl = SmokeSupport.localUrl mockPort
             seedRoutedHome root ghcp home mockUrl
             let proxyPort, startedGhcp =
-                SmokeSupport.startGhcpWithEnv root ghcp [ ("GHCP_HOME", Some home) ] (routingArguments mockUrl)
+                SmokeSupport.startGhcpWithEnv root ghcp
+                    [ ("GHCP_HOME", Some home); ("GHCP_E2E_M365_FAKE", Some "1") ]
+                    (routingArguments mockUrl)
             ghcpChild <- Some startedGhcp
 
             let total = TimeSpan.FromMinutes 20.0

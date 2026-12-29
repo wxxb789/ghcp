@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "cases": [
+    "accounts-m365-panel"
+  ],
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "screenshots": [
+    "accounts-m365-dark.png",
+    "accounts-m365-light.png"
+  ]
+}

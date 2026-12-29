@@ -9,7 +9,7 @@ export type ToneKind = Tone | 'hollow' | 'none'
  * Copilot, quota and metadata-refresh statuses: their vocabularies do not conflict.
  */
 const TONES = {
-  health: { ok: 'ok', degraded: 'warn', stale: 'warn', partial: 'warn', missing: 'bad', unavailable: 'bad', unknown: 'hollow', not_applicable: 'none' },
+  health: { ok: 'ok', ready: 'ok', degraded: 'warn', stale: 'warn', partial: 'warn', missing: 'bad', unavailable: 'bad', unknown: 'hollow', not_applicable: 'none' },
   request: { completed: 'ok', in_flight: 'info', streaming: 'info', aborted: 'warn', failed: 'bad' },
   deviceAuth: { succeeded: 'ok', pending: 'info', failed: 'bad' },
 } satisfies Record<string, Record<string, ToneKind>>

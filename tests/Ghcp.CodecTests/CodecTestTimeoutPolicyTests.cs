@@ -91,6 +91,10 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(DashboardConfigureMutationPlanTests), violations);
         Inspect(typeof(DashboardConfigureProvenanceTests), violations);
         Inspect(typeof(DashboardConfigureMatrixCoverageTests), violations);
+        Inspect(typeof(DashboardM365PanelThresholdsTests), violations);
+        Inspect(typeof(DashboardM365PanelMutationPlanTests), violations);
+        Inspect(typeof(DashboardM365PanelProvenanceTests), violations);
+        Inspect(typeof(DashboardM365PanelMatrixCoverageTests), violations);
         Inspect(typeof(ModelRewritePolicyTests), violations);
         Inspect(typeof(ModelFamilyFallbackScopeTests), violations);
         Inspect(typeof(CompactModelRoutingTests), violations);

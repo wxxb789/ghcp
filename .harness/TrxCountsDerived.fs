@@ -134,6 +134,7 @@ module TrxCountsDerived =
         | "0018-dashboard-ui-configure-views" -> Path.Combine(rootOutput, "0018")
         | "0019b-m365-target" -> Path.Combine(rootOutput, "0019b")
         | "0019c-m365-dashboard-persistence" -> Path.Combine(rootOutput, "0019c")
+        | "0020-m365-dashboard-panel" -> Path.Combine(rootOutput, "0020")
         | "0021a-cli-ops-diagnostics" -> Path.Combine(rootOutput, "0021a")
         | "0021b-claude-code-release" -> Path.Combine(rootOutput, "0021b")
         | other -> invalid "no filtered-count output directory mapping for goal %s" other

@@ -5,6 +5,9 @@ import type {
   DashboardAccountAuthenticationResponse,
   DashboardAccountsResponse,
   DashboardEnvelope,
+  DashboardM365ProbeResponse,
+  DashboardM365Response,
+  DashboardM365SignInResponse,
   DashboardModelsResponse,
   DashboardOverviewResponse,
   DashboardQuota,
@@ -127,6 +130,73 @@ export function authenticationSession(overrides: Partial<DashboardAccountAuthent
 
 export function refreshResult(overrides: Partial<MetadataRefreshResponse> = {}): MetadataRefreshResponse {
   return { ...envelope, status: 'ok', accounts: [], ...overrides }
+}
+
+/** A broker account as the M365 probe and state carry it. */
+export function m365Account(upn = 'ada@contoso.com', homeAccountId = 'ada.contoso') {
+  return { upn, homeAccountId, environment: 'contoso.com' }
+}
+
+/** The M365 panel state: not added (`registered: false`) unless overridden. */
+export function m365State(overrides: Partial<DashboardM365Response> = {}): DashboardM365Response {
+  return {
+    ...envelope,
+    registered: false,
+    endpoint: 'https://loki.delve.office.com/api/v1/llmapi',
+    endpoints: [
+      'https://loki.delve.office.com/api/v1/llmapi',
+      'https://df.loki.delve.office.com/api/v1/llmapi',
+      'https://msit.loki.delve.office.com/api/v1/llmapi',
+    ],
+    modelCount: 0,
+    models: [],
+    routing: [
+      { target: 'personal', hostname: 'personal.localhost', kind: 'github', isDefault: true },
+      { target: 'work', hostname: 'work.localhost', kind: 'github', isDefault: false },
+    ],
+    onboarding: { status: 'available' },
+    ...overrides,
+  }
+}
+
+/** A registered M365 target whose chain served the `msal` fallback backend. */
+export function m365Registered(overrides: Partial<DashboardM365Response> = {}): DashboardM365Response {
+  return m365State({
+    registered: true,
+    hostname: 'm365.localhost',
+    account: 'ada.contoso',
+    username: 'ada@contoso.com',
+    tenant: 'contoso.onmicrosoft.com',
+    tokenExpiresAt: '2026-11-05T15:02:11.000Z',
+    modelCount: 2,
+    models: ['claude-opus-5.5', 'gpt-5.2'],
+    availability: { status: 'ready' },
+    routing: [
+      { target: 'personal', hostname: 'personal.localhost', kind: 'github', isDefault: true },
+      { target: 'm365', hostname: 'm365.localhost', kind: 'm365', isDefault: false },
+    ],
+    client: { baseUrl: 'http://m365.localhost:8787', model: 'claude-opus-5.5' },
+    servingBackend: 'msal',
+    installState: { kind: 'installed', version: '1.2.3', path: '/e2e/msalruntime', verified: true },
+    ...overrides,
+  })
+}
+
+/** The probe result: two broker accounts on a supported platform. */
+export function m365Probe(overrides: Partial<DashboardM365ProbeResponse> = {}): DashboardM365ProbeResponse {
+  return {
+    ...envelope,
+    platformSupported: true,
+    helperAvailable: true,
+    accountCount: 2,
+    accounts: [m365Account(), m365Account('grace@contoso.com', 'grace.contoso')],
+    ...overrides,
+  }
+}
+
+/** The sign-in response for the fake broker. */
+export function m365SignIn(overrides: Partial<DashboardM365SignInResponse> = {}): DashboardM365SignInResponse {
+  return { ...envelope, account: m365Account('new@contoso.com', 'new.contoso'), ...overrides }
 }
 
 /** One observed request; every generated field is present, overrides replace whole values. */
@@ -264,6 +334,8 @@ export function dashboardRoutes(overrides: Record<string, RouteHandler> = {}): R
     '/dashboard/api/requests': () => requests(),
     '/dashboard/api/models': () => models(),
     '/dashboard/api/behavior': () => behavior(),
+    '/dashboard/api/m365': () => m365State(),
+    'POST /dashboard/api/m365/probe': () => m365Probe(),
     'POST /dashboard/api/refresh': () => refreshResult(),
     ...overrides,
   }

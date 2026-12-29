@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0020-m365-dashboard-panel.md",
+    "docs/evidence/0020-m365-dashboard-panel.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0020-m365-dashboard-panel/probes/generators.check.json",
+      "sha256": "7c1a0c8b7532b229a5915f7370c8dee44ef90412f1b00d7cad072be3a1214af5"
+    }
+  ]
+}

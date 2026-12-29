@@ -2,6 +2,9 @@ import type {
   BehaviorResponse,
   DashboardAccountAuthenticationResponse,
   DashboardAccountsResponse,
+  DashboardM365ProbeResponse,
+  DashboardM365Response,
+  DashboardM365SignInResponse,
   DashboardModelsResponse,
   DashboardOverviewResponse,
   DashboardRoutingSummaryResponse,
@@ -33,6 +36,31 @@ export interface SetDefaultBody {
 
 export interface BootstrapBody {
   hostname: string
+}
+
+/** `POST /dashboard/api/m365/sign-in` body; an empty object opens the account picker. */
+export interface M365SignInBody {
+  upn?: string
+}
+
+/** `POST /dashboard/api/m365/register` body. */
+export interface M365RegisterBody {
+  account: string | null
+  hostname: string
+  endpoint: string
+}
+
+export interface M365AccountBody {
+  account: string | null
+}
+
+export interface M365HostnameBody {
+  hostname: string
+}
+
+export interface M365EndpointBody {
+  endpoint: string
+  endpoints?: string[]
 }
 
 type Fetch = typeof fetch
@@ -83,6 +111,13 @@ export function createApi(fetchImpl: Fetch = (input, init) => fetch(input, init)
     setDefault: (body: SetDefaultBody) => request<DashboardRoutingSummaryResponse>(fetchImpl, '/dashboard/api/accounts/default', { method: 'POST', body }),
     removeAccount: (name: string) => request<DashboardRoutingSummaryResponse>(fetchImpl, `/dashboard/api/accounts/${encodeURIComponent(name)}`, { method: 'DELETE' }),
     bootstrap: (body: BootstrapBody) => request<DashboardRoutingSummaryResponse>(fetchImpl, '/dashboard/api/accounts/bootstrap', { method: 'POST', body }),
+    m365: () => request<DashboardM365Response>(fetchImpl, '/dashboard/api/m365'),
+    m365Probe: () => request<DashboardM365ProbeResponse>(fetchImpl, '/dashboard/api/m365/probe', { method: 'POST' }),
+    m365SignIn: (body: M365SignInBody) => request<DashboardM365SignInResponse>(fetchImpl, '/dashboard/api/m365/sign-in', { method: 'POST', body }),
+    m365Register: (body: M365RegisterBody) => request<DashboardM365Response>(fetchImpl, '/dashboard/api/m365/register', { method: 'POST', body }),
+    m365Account: (body: M365AccountBody) => request<DashboardM365Response>(fetchImpl, '/dashboard/api/m365/account', { method: 'POST', body }),
+    m365Hostname: (body: M365HostnameBody) => request<DashboardM365Response>(fetchImpl, '/dashboard/api/m365/hostname', { method: 'POST', body }),
+    m365Endpoint: (body: M365EndpointBody) => request<DashboardM365Response>(fetchImpl, '/dashboard/api/m365/endpoint', { method: 'POST', body }),
   }
 }
 
