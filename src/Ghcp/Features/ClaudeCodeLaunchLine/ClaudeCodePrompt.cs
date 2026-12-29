@@ -23,7 +23,7 @@ internal sealed class ClaudeCodePrompt(TextReader input, TextWriter output)
 
             string line = input.ReadLine() ?? throw new ClaudeCodeCancelledException();
             ReadOnlySpan<char> selection = line.AsSpan().Trim();
-            if (int.TryParse(selection, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int choice) &&
+            if (int.TryParse(selection, NumberStyles.None, CultureInfo.InvariantCulture, out int choice) &&
                 choice >= 1 && choice <= ids.Count)
             {
                 return ids[choice - 1];

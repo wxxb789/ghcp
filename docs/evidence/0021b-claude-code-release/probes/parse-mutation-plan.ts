@@ -34,10 +34,11 @@ const plan = planned.map(([idCell, targetCell, testCell]) => {
   const coordinate = mutationCell.children?.[0]
   const match = coordinate?.type === 'inlineCode' && coordinate.value?.match(/^([\w./-]+\.(?:cs|fs)):([1-9]\d*)$/)
   if (!match) throw new Error(`Expected a source coordinate for ${id}`)
-  const [key, path, lineText] = match
-  const line = Number(lineText)
+  const [key, path, lineNumber] = match
+  const line = Number(lineNumber)
   const lines = readFileSync(join(root, path), 'utf8').split(/\r?\n/)
-  if (path !== expectedPath || coordinates.has(key) || !lines[line - 1]?.trim())
+  const lineText = lines[line - 1]?.trim() ?? ''
+  if (path !== expectedPath || coordinates.has(key) || !lineText)
     throw new Error(`Invalid, moved, or duplicated coordinate for ${id}: ${key}`)
   coordinates.add(key)
 
@@ -49,7 +50,7 @@ const plan = planned.map(([idCell, targetCell, testCell]) => {
   if (text(red) !== result || text(green) !== result)
     throw new Error(`Unexpected proof logs for ${id}`)
 
-  return { id, path, line, mutation, test, result }
+  return { id, path, line, lineText, mutation, test, result }
 })
 
 const expectedIds = ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'r01', 'r02', 'r03']

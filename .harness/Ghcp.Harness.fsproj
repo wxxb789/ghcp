@@ -83,7 +83,6 @@
     <Compile Include="GuardRegistry.fs" />
     <Compile Include="HarnessCompile.fs" />
     <Compile Include="Publish.fs" />
-    <Compile Include="ReleaseText.fs" />
     <Compile Include="ReleaseAssets.fs" />
     <Compile Include="ReleaseAssetChecks.fs" />
     <Compile Include="Ui.fs" />

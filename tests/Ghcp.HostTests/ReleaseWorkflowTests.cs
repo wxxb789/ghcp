@@ -82,7 +82,7 @@ public sealed class ReleaseWorkflowTests
     {
         YamlMappingNode job = Job(ReadWorkflow("release.yml", ct), "guards");
         await Assert.That(Value(job, "runs-on")).IsEqualTo("ubuntu-latest");
-        await Assert.That(Value(job, "timeout-minutes")).IsEqualTo("30");
+        await Assert.That(Value(job, "timeout-minutes")).IsEqualTo("60");
         YamlMappingNode[] steps = Steps(job);
         YamlMappingNode checkout = ActionStep(steps, "actions/checkout");
         await Assert.That(Value(Mapping(checkout, "with"), "fetch-depth")).IsEqualTo("0");

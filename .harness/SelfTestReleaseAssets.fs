@@ -27,6 +27,7 @@ module SelfTestReleaseAssets =
         let second = Path.Combine(root, "second")
         Directory.CreateDirectory input |> ignore
         File.WriteAllText(notices, noticeText)
+        File.WriteAllText(Path.Combine(root, "THIRD_PARTY_NOTICES.md"), noticeText)
 
         let run rid tag output =
             use stdout = new StringWriter()
@@ -44,7 +45,7 @@ module SelfTestReleaseAssets =
 
         let reject rid tag detail expected =
             let status, stdout, stderr = run rid tag first
-            require (status = 1 && stdout = "" && ReleaseText.startsWith stderr ("release-assets: " + expected)) detail
+            require (status = 1 && stdout = "" && String.Equals(stderr, expected + Environment.NewLine, StringComparison.Ordinal)) detail
 
         File.WriteAllBytes(Path.Combine(input, "unused.dbg"), binary)
         File.WriteAllBytes(Path.Combine(input, "unused.pdb"), binary)
@@ -60,29 +61,29 @@ module SelfTestReleaseAssets =
             require (secondStdout = stdout && sameBytes path again) "second archive build is not byte-identical"
             File.Delete binaryPath
 
-        reject "win-x64" "v1" "release-assets did not diagnose a missing binary" "missing binary"
+        reject "win-x64" "v1" "release-assets did not diagnose a missing binary" ("release-assets: missing binary ghcp.exe in " + input)
         let binaryPath = Path.Combine(input, "ghcp.exe")
         File.WriteAllBytes(binaryPath, [||])
-        reject "win-x64" "v1" "release-assets did not diagnose an empty binary" "empty binary"
+        reject "win-x64" "v1" "release-assets did not diagnose an empty binary" ("release-assets: empty binary " + binaryPath)
         File.WriteAllBytes(binaryPath, binary)
         File.Delete notices
-        reject "win-x64" "v1" "release-assets did not diagnose a missing notices file" "missing notices file"
+        reject "win-x64" "v1" "release-assets did not diagnose a missing notices file" ("release-assets: missing notices file " + notices)
         File.WriteAllText(notices, "")
-        reject "win-x64" "v1" "release-assets did not diagnose an empty notices file" "empty notices file"
+        reject "win-x64" "v1" "release-assets did not diagnose an empty notices file" ("release-assets: empty notices file " + notices)
         File.WriteAllText(notices, "Copyright (c) Microsoft Corporation")
-        reject "win-x64" "v1" "release-assets did not diagnose unmarked notices" "notices file lacks Microsoft MIT notice markers"
+        reject "win-x64" "v1" "release-assets did not diagnose unmarked notices" ("release-assets: notices file lacks Microsoft MIT notice markers: " + notices)
         File.WriteAllText(notices, noticeText)
         use invalid = new FileStream(notices, FileMode.Append, FileAccess.Write, FileShare.None)
         invalid.WriteByte(0xffuy)
         invalid.Dispose()
-        reject "win-x64" "v1" "release-assets accepted invalid UTF-8 notices" "notices file is not valid UTF-8"
+        reject "win-x64" "v1" "release-assets accepted invalid UTF-8 notices" ("release-assets: notices file is not valid UTF-8: " + notices)
         File.WriteAllText(notices, noticeText)
         let unexpected = Path.Combine(input, "msalruntime.dll")
         File.WriteAllBytes(unexpected, binary)
-        reject "win-x64" "v1" "release-assets did not reject unexpected msalruntime.dll" ("unexpected input file " + unexpected)
+        reject "win-x64" "v1" "release-assets did not reject unexpected msalruntime.dll" ("release-assets: unexpected input file " + unexpected)
         File.Delete unexpected
-        reject "win/.." "v1" "release-assets accepted an unsafe rid" "invalid rid"
-        reject "win-x64" "v1.." "release-assets accepted an unsafe tag" "invalid tag"
+        reject "win/.." "v1" "release-assets accepted an unsafe rid" "release-assets: invalid rid: expected a nonempty ASCII token using only letters, digits, '.', '_' or '-'"
+        reject "win-x64" "v1 tag" "release-assets accepted an unsafe tag" "release-assets: invalid tag: expected a nonempty ASCII token using only letters, digits, '.', '_' or '-'"
         "ZIP and tar.gz entries, fixed metadata, repeatability, SHA-256 and invalid-input diagnostics"
 
     let private checksums root =

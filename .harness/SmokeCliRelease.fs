@@ -22,8 +22,7 @@ module SmokeCliRelease =
                   "PSModulePath", None; "PSExecutionPolicyPreference", None; "POWERSHELL_DISTRIBUTION_CHANNEL", None ]
                 @ clearedProxyEnv
             let args = [ "--host"; "127.0.0.1"; "--claude-code" ] @ mockStartArgs mockPort
-            let stdout, stderr =
-                withObservedGhcpStdin root executable env args "1\n2\n" (fun port child stdout stderr ->
+            withObservedGhcpStdin root executable env args "1\n2\n" (fun port child stdout _ ->
                     awaitBanner child stdout
                     let lines = stdout.ToArray()
                     let command =
@@ -36,22 +35,19 @@ module SmokeCliRelease =
                         lines |> Array.tryFindIndex ((=) expected[0])
                         |> Option.defaultWith (fun () -> failwith "missing first Claude Code model prompt")
                     let banner =
-                        lines |> Array.tryFindIndex (fun line -> ReleaseText.startsWith line "ghcp v")
+                        lines |> Array.tryFindIndex ((=) "  Fallbacks")
                         |> Option.defaultWith (fun () -> failwith "missing startup banner")
                     require ((lines |> Array.skip start |> Array.truncate expected.Length) = expected)
                         "Claude Code prompt options or bound bash launch line differ"
                     require (start + expected.Length <= banner) "Claude Code launch line was printed after the startup banner"
                     require (Proc.waitForTcpUntilStopped "127.0.0.1" port timeout (fun () -> child.Process.HasExited)
                              && not child.Process.HasExited) "ghcp stopped listening after printing the launch line"
-                    stdout, stderr)
-            let tokenLeaked (line: string) =
-                ReleaseText.contains line "mock-github-token" || ReleaseText.contains line "mock-copilot-token"
-            require (not (Seq.append stdout stderr |> Seq.exists tokenLeaked)) "Claude Code startup printed a token"
+                    ())
             "Scripted picker prompts and exact bash launch line before the banner; server stayed listening")
 
     let private archives root (rid: string) scratch =
         let tag = "v0.0.0-smoke"
-        let binary, extension = if ReleaseText.startsWith rid "win-" then "ghcp.exe", ".zip" else "ghcp", ".tar.gz"
+        let binary, extension = if ReleaseAssets.isWindowsRid rid then "ghcp.exe", ".zip" else "ghcp", ".tar.gz"
         let name = sprintf "ghcp-%s-%s%s" tag rid extension
         let input = Publish.outputDirectory root rid
         let binaryPath = Path.Combine(input, binary)

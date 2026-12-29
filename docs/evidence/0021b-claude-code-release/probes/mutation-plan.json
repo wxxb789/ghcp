@@ -3,6 +3,7 @@
     "id": "c01",
     "path": "src/Ghcp/Features/ClaudeCodeLaunchLine/ClaudeCodeLaunchLine.cs",
     "line": 46,
+    "lineText": "line.Append(\"set -gx \").Append(key).Append(' ').Append(value);",
     "mutation": "fish arm formats export instead of set -gx",
     "test": "Ghcp.CodecTests.ClaudeCodeLaunchLineTests.FishLineUsesSetGxAndAmpersand",
     "result": "not run"
@@ -11,6 +12,7 @@
     "id": "c02",
     "path": "src/Ghcp/Features/ClaudeCodeLaunchLine/ClaudeCodeLaunchLine.cs",
     "line": 17,
+    "lineText": "CommandShell.Cmd => \" & \",",
     "mutation": "cmd separator uses && instead of &",
     "test": "Ghcp.CodecTests.ClaudeCodeLaunchLineTests.CmdLineUsesSetAndSingleAmpersand",
     "result": "not run"
@@ -19,6 +21,7 @@
     "id": "c03",
     "path": "src/Ghcp/Features/ClaudeCodeLaunchLine/ClaudeCodeLaunchLine.cs",
     "line": 31,
+    "lineText": "AppendSetting(line.Append(separator), shell, \"ANTHROPIC_DEFAULT_HAIKU_MODEL\", selectedSmallModel);",
     "mutation": "ANTHROPIC_DEFAULT_HAIKU_MODEL uses the selected model instead of the small model",
     "test": "Ghcp.CodecTests.ClaudeCodeLaunchLineTests.EnvOrderAndModelPlacementMatchReference",
     "result": "not run"
@@ -27,6 +30,7 @@
     "id": "c04",
     "path": "src/Ghcp/Platform/CommandShellResolver.cs",
     "line": 41,
+    "lineText": "if (!string.IsNullOrEmpty(getEnvironmentVariable(\"PSModulePath\")) ||",
     "mutation": "check shell hints before the PowerShell environment hints",
     "test": "Ghcp.CodecTests.ClaudeCodeShellDetectionTests.PowerShellModuleEnvWinsOverHints",
     "result": "not run"
@@ -35,6 +39,7 @@
     "id": "c05",
     "path": "src/Ghcp/Features/ClaudeCodeLaunchLine/ClaudeCodeEscaping.cs",
     "line": 5,
+    "lineText": "internal static string PowerShell(string value) => value.Replace(\"'\", \"''\", StringComparison.Ordinal);",
     "mutation": "PowerShell escape returns the value unchanged (no ' doubling)",
     "test": "Ghcp.CodecTests.ClaudeCodeLaunchLineTests.PowerShellSingleQuotesAreDoubled",
     "result": "not run"
@@ -43,6 +48,7 @@
     "id": "c06",
     "path": "src/Ghcp/Features/ClaudeCodeLaunchLine/ClaudeCodeModelChoice.cs",
     "line": 19,
+    "lineText": "bool pickerEnabled = model.PickerEnabled.ValueKind == JsonValueKind.True;",
     "mutation": "ignore PickerEnabled and always use every model",
     "test": "Ghcp.CodecTests.ClaudeCodeModelChoiceTests.PickerEnabledModelsPreferred",
     "result": "not run"
@@ -51,6 +57,7 @@
     "id": "c07",
     "path": "src/Ghcp/Features/ClaudeCodeLaunchLine/ClaudeCodePrompt.cs",
     "line": 40,
+    "lineText": "output.WriteLine(\"Invalid selection.\");",
     "mutation": "invalid selection returns the first option instead of reprompting",
     "test": "Ghcp.CodecTests.ClaudeCodeModelChoiceTests.PromptRepromptsInvalidAndCancelsOnEof",
     "result": "not run"
@@ -58,7 +65,8 @@
   {
     "id": "r01",
     "path": ".harness/ReleaseAssets.fs",
-    "line": 107,
+    "line": 119,
+    "lineText": "let entries = [ binaryName, 0o755, binary :> Stream; \"THIRD_PARTY_NOTICES.md\", 0o644, notice :> Stream ]",
     "mutation": "omit THIRD_PARTY_NOTICES.md from the archive",
     "test": "harness:release-assets.archive",
     "result": "not run"
@@ -66,7 +74,8 @@
   {
     "id": "r02",
     "path": ".harness/ReleaseAssets.fs",
-    "line": 85,
+    "line": 95,
+    "lineText": "hash + \"  \" + name + \"\\n\"",
     "mutation": "checksum line uses one space instead of two",
     "test": "harness:release-assets.checksums",
     "result": "not run"
@@ -75,6 +84,7 @@
     "id": "r03",
     "path": ".harness/ReleaseAssets.fs",
     "line": 12,
+    "lineText": "let private timestamp = DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero)",
     "mutation": "archive mtime uses DateTimeOffset.UtcNow instead of the fixed epoch 2020-01-01T00:00:00Z",
     "test": "harness:release-assets.archive",
     "result": "not run"

@@ -71,7 +71,6 @@
 #load "GuardRegistry.fs"
 #load "HarnessCompile.fs"
 #load "Publish.fs"
-#load "ReleaseText.fs"
 #load "ReleaseAssets.fs"
 #load "ReleaseAssetChecks.fs"
 #load "Ui.fs"

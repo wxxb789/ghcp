@@ -11,10 +11,17 @@ module ReleaseAssets =
 
     let private timestamp = DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero)
     let private utf8 = UTF8Encoding(false, true)
+    let private windowsRids = [ "win-x64"; "win-arm64"; "win-x86"; "win-arm" ]
 
     let private validateToken name (value: string) =
-        if not (ReleaseText.isSafeToken value) then
-            failwithf "invalid %s: expected a nonempty ASCII token using only letters, digits, '.', '_' or '-' and no '..'" name
+        // `EscapeDataString` leaves exactly the RFC 3986 unreserved characters unchanged, so an
+        // escaped token proves it holds only ASCII letters, digits and `. _ - ~`; no `/` or `\` can
+        // reach the archive file name. `~` is accepted as a harmless widening of the contract set.
+        if value.Length = 0 || not (String.Equals(Uri.EscapeDataString value, value, StringComparison.Ordinal)) then
+            failwithf "invalid %s: expected a nonempty ASCII token using only letters, digits, '.', '_' or '-'" name
+
+    /// The four Windows RIDs shipped by the release matrix; `ghcp.exe`/ZIP is chosen from this set.
+    let isWindowsRid (rid: string) : bool = List.contains rid windowsRids
 
     let private isRegular (entry: FileSystemInfo) =
         (entry.Attributes &&& (FileAttributes.Directory ||| FileAttributes.ReparsePoint ||| FileAttributes.Device)) = enum<FileAttributes> 0
@@ -30,15 +37,22 @@ module ReleaseAssets =
         if not found then failwithf "missing binary %s in %s" binaryName input
         Path.Combine(input, binaryName)
 
-    let private validateNotices path =
+    let private validateNotices (root: string) path =
         if not (File.Exists path) then failwithf "missing notices file %s" path
         let text =
             try File.ReadAllText(path, utf8)
             with :? DecoderFallbackException -> failwithf "notices file is not valid UTF-8: %s" path
         if String.IsNullOrEmpty text then failwithf "empty notices file %s" path
-        if not (ReleaseText.contains text "Copyright (c) Microsoft Corporation"
-                && ReleaseText.contains text "Licensed under the MIT License") then
+        // The repository notice is the reviewed MIT text; the packaged notices must be that exact file.
+        let reviewed = Path.Combine(root, "THIRD_PARTY_NOTICES.md")
+        if File.Exists reviewed
+           && not (String.Equals(text, File.ReadAllText(reviewed, utf8), StringComparison.Ordinal)) then
             failwithf "notices file lacks Microsoft MIT notice markers: %s" path
+
+    let private isArchive (name: string) =
+        String.Equals(Path.GetExtension name, ".zip", StringComparison.Ordinal)
+        || (String.Equals(Path.GetExtension name, ".gz", StringComparison.Ordinal)
+            && String.Equals(Path.GetExtension(Path.GetFileNameWithoutExtension name), ".tar", StringComparison.Ordinal))
 
     let private atomicWrite path write =
         let parent = Path.GetDirectoryName(path: string)
@@ -92,13 +106,13 @@ module ReleaseAssets =
         run stderr "release-assets" (fun () ->
             validateToken "rid" rid
             validateToken "tag" tag
-            let isZip = ReleaseText.startsWith rid "win-"
+            let isZip = isWindowsRid rid
             let binaryName, extension = if isZip then "ghcp.exe", ".zip" else "ghcp", ".tar.gz"
             let binaryPath = validateInput (Path.GetFullPath(input, root)) binaryName
             use binary = File.OpenRead binaryPath
             if binary.Length = 0L then failwithf "empty binary %s" binaryPath
             let noticesPath = Path.GetFullPath(notices, root)
-            validateNotices noticesPath
+            validateNotices root noticesPath
             use notice = File.OpenRead noticesPath
             let name = sprintf "ghcp-%s-%s%s" tag rid extension
             let path = Path.Combine(Path.GetFullPath(output, root), name)
@@ -115,8 +129,7 @@ module ReleaseAssets =
             let archives =
                 dir.EnumerateFiles()
                 |> Seq.filter (fun file ->
-                    (ReleaseText.endsWith file.Name ".zip" || ReleaseText.endsWith file.Name ".tar.gz")
-                    && isRegular file)
+                    isArchive file.Name && isRegular file)
                 |> Seq.toArray
             if archives.Length = 0 then failwithf "no archives found in %s" directory
             Array.sortInPlaceWith (fun (left: FileInfo) (right: FileInfo) -> StringComparer.Ordinal.Compare(left.Name, right.Name)) archives

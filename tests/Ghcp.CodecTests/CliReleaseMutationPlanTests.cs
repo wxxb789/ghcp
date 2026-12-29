@@ -31,6 +31,9 @@ public sealed class CliReleaseMutationPlanTests
             await Assert.That(line).IsGreaterThan(0).Because(id);
             await Assert.That(locations.Add((path, line))).IsTrue().Because($"duplicate location for {id}: {path}:{line}");
             await Assert.That(string.IsNullOrWhiteSpace(row.GetProperty("mutation").GetString())).IsFalse().Because(id);
+            string recorded = row.GetProperty("lineText").GetString()!;
+            string actual = File.ReadAllLines(Path.Combine(CliReleaseProvenanceTests.RepositoryRoot(), path))[line - 1].Trim();
+            await Assert.That(actual).IsEqualTo(recorded).Because($"{id} coordinate moved: {path}:{line}");
             string proof = row.GetProperty("test").GetString()!;
             if (proof.StartsWith("harness:", StringComparison.Ordinal))
             {
