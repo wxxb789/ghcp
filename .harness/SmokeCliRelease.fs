@@ -22,8 +22,8 @@ module SmokeCliRelease =
                   "PSModulePath", None; "PSExecutionPolicyPreference", None; "POWERSHELL_DISTRIBUTION_CHANNEL", None ]
                 @ clearedProxyEnv
             let args = [ "--host"; "127.0.0.1"; "--claude-code" ] @ mockStartArgs mockPort
-            withObservedGhcpStdin root executable env args "1\n2\n" (fun port child stdout _ ->
-                    awaitBanner child stdout
+            withObservedGhcpStdin root executable env args "1\n2\n" (fun port child stdout stderr ->
+                    awaitBanner child stdout stderr
                     let lines = stdout.ToArray()
                     let command =
                         sprintf "export ANTHROPIC_BASE_URL=%s ANTHROPIC_AUTH_TOKEN=dummy ANTHROPIC_MODEL=model-a-picker ANTHROPIC_DEFAULT_SONNET_MODEL=model-a-picker ANTHROPIC_DEFAULT_HAIKU_MODEL=model-b-picker CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 && claude" (localUrl port)

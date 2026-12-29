@@ -870,6 +870,13 @@ jobs:
           path: artifacts/mock-captures/
           if-no-files-found: warn
           retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: smoke-logs-${{ matrix.rid }}
+          path: artifacts/logs/
+          if-no-files-found: warn
+          retention-days: 7
 
   tier1-captures:
     timeout-minutes: 15

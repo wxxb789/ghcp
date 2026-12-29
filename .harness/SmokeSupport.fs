@@ -323,16 +323,22 @@ module SmokeSupport =
                  && (Encoding.UTF8.GetString usage).Contains("\"overage_count\":1.0", StringComparison.Ordinal)) "usage did not preserve the mock bytes and content type"
         version
 
-    let awaitBanner (child: Proc.ChildProcess) (stdout: ConcurrentQueue<string>) =
+    let awaitBanner (child: Proc.ChildProcess) (stdout: ConcurrentQueue<string>) (stderr: ConcurrentQueue<string>) =
         let complete () =
             stdout.ToArray() |> Array.exists (fun line -> line.StartsWith("    claude-haiku-*", StringComparison.Ordinal))
 
         let printed = waitUntil (Stopwatch.StartNew()) (fun () -> complete () || child.Process.HasExited)
-        require (printed && complete () && not child.Process.HasExited) (sprintf "no startup banner (log %s)" child.LogPath)
+
+        let tail (queue: ConcurrentQueue<string>) =
+            String.Join(" | ", queue.ToArray() |> Array.rev |> Array.truncate 6 |> Array.rev)
+
+        require (printed && complete () && not child.Process.HasExited)
+            (sprintf "no startup banner (log %s; exited %b; stdout %d: %s; stderr %d: %s)"
+                child.LogPath child.Process.HasExited stdout.Count (tail stdout) stderr.Count (tail stderr))
 
     let checkBanner (client: HttpClient) mockUrl port (child: Proc.ChildProcess)
                     (stdout: ConcurrentQueue<string>) (stderr: ConcurrentQueue<string>) =
-        awaitBanner child stdout
+        awaitBanner child stdout stderr
 
         use tcp = new TcpClient()
         use connectTimeout = new CancellationTokenSource(TimeSpan.FromMilliseconds 250.0)
@@ -360,8 +366,8 @@ module SmokeSupport =
     let checkDrain root executable args env (client: HttpClient) mockUrl capture signal =
         Proc.withSignalConsole (fun () ->
             let newGroup = signal = Proc.CtrlBreak
-            withObservedGhcp root executable env args newGroup (fun port child stdout _ ->
-                awaitBanner child stdout
+            withObservedGhcp root executable env args newGroup (fun port child stdout stderr ->
+                awaitBanner child stdout stderr
                 let before = countCapturedPaths capture "/chat/completions"
                 use request = jsonPost (localUrl port + "/chat/completions") (File.ReadAllBytes(scenePath root "s2" "request.json"))
                 use startTimeout = new CancellationTokenSource(timeout)
