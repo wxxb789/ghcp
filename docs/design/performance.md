@@ -271,6 +271,34 @@ measured evidence is the `RequestActivityStoreBenchmarks` row (single and 32-req
 `[MemoryDiagnoser]`) plus the S1 c=32 profile cell; neither a channel nor a shard design has a
 measured reason to exist until a slot design stops winning.
 
+The fresh c=32 profile backs the store change: S1 ran 2,457 requests/s at 32 connections with
+445 us CPU per request, below the c=1 cell's 658 us CPU per request, so concurrent requests no longer
+pay a shared-monitor convoy (Node: 989 us CPU per request in the same cell).
+
+**Cold-start editor-version overlap (M6, owner-directed).** Temporary env-gated timing marks on the
+published win-x64 binary under the bench isolation measured, per run: options+trust 25-35 ms; the
+editor-version probe 200-320 ms (the remote PKGBUILD GET; the local `code --version` probe finished
+in 8 ms with no value on this host); host construction plus DI `Build` 30-40 ms; token exchange
+48-58 ms; model catalog 6-20 ms; Kestrel bind 17-21 ms. The probe dominates the pre-listen block and
+is serial with the token exchange because `CopilotHeaders.ApplyGitHubApi` sends
+`editor-version: vscode/<version>` on the token request, and ghc-proxy parity resolves it before the
+first GitHub API call.
+
+The change starts the probe right after the bootstrap provider exists and lets
+`GhcpApplication.CreateAsync` await it after `builder.Build()`, publishing the result through
+`GhcpRuntimeOptions.SetResolvedEditorVersion` before any service resolves, so host construction
+overlaps the probe. A/B on the same host, 7 runs per command in two interleaved rounds
+(`bench cold-start --target ghcp --phases`, `--no-publish`): round 1 542 -> 403 ms p50, round 2
+(reversed order) 389 -> 326 ms; spawn -> accept moved with the total and accept -> first 200 stayed
+14-16 ms. The gain is bounded by the overlapped host build (~30-40 ms) and sits inside the probe's
+run-to-run spread.
+
+Target 3 (<= 200 ms) remains unmet: the remote probe alone costs 200-320 ms here (a curl to the same
+URL measured 2.1 s TTFB during the run), and the token exchange is serialized behind it. Reaching
+200 ms would require serving before the probe resolves — using the default version in upstream
+headers, a parity delta — or a probe faster than the network allows. Measured after the change:
+326-403 ms p50, against Node 847 ms and Bun 506 ms in the same window.
+
 **Translated Responses request encode (S6, owner-directed).** `CopilotResponsesRequestEncoder` builds
 its body into a pooled `JsonRewriteBuffer` and copies the final bytes once, instead of an
 `ArrayBufferWriter` that allocated every doubling (about 2x the body per request). A function tool's
@@ -287,8 +315,33 @@ because `Utf8JsonWriter` is better optimized than a per-token `GetSpan` loop; th
 noise) and was reverted. The rows stay as the phase-B measurement harness. The S3 breakdown they
 produced also bounds the pipeline: request rewrite ≈ 1.0 ms / 518 KB and request validation ≈ 0.7 ms
 / 952 KB of S3's measured CPU and allocations; the remaining S3 cost is outside the JSON rewriter.
-The S4 SSE forwarding wait, allocation amplification outside these rows and the three end-to-end
-targets remain open.
+
+**S3 tree-reuse trade, measured and not shipped.** The current short-job rows are
+`S3RequestValidate` 759 us / 954 KB, `S3RequestThroughFullPlan` (streaming rewrite) 1,255 us /
+518 KB, and `S3RewriteDocumentTotal` (its own parse + tree apply + serialize) 999 us / 1,790 KB.
+Subtracting the parse from the last row implies the tree rewrite itself is several hundred
+microseconds, so reusing the tree validation already built would save roughly 0.9 ms of S3 CPU but
+raise allocations by about 315 KB (the measured `+315 KB / -0.86 ms`), and it re-serializes untouched
+subtrees instead of copying their original bytes. Allocation is a listed bottleneck and the
+streaming path keeps byte fidelity, so the trade stays unshipped; removing the full validation tree
+from passthrough requests (a streaming validator) is the path that would cut both.
+
+**S1 target evidence and floor.** The c=1 profile cell on a loaded window measured ghcp overhead
+1,310 us p50 (ratio to Node 1.19x, i.e. less overhead than Node) with 658 us CPU per request and
+25.9 KB allocated per request; the c=32 cell measured 445 us CPU per request. Product-owned request
+work is small (`S1RequestThroughFullPlan` ≈ 27 us; the store ≈ 2 us), so the 250 us target is bound
+by the second loopback leg (Kestrel + `HttpClient`), the activity middleware's fixed cost and GC, not
+by the JSON or store paths. It remains unmet and is reported with this decomposition.
+
+**S4 SSE forwarding.** The phase-B c=1 profile measured S4 at 8.9 ms p50 and 6.9 ms CPU per request
+against Node's 11.0 ms CPU, ratio 1.58x in ghcp's favor; the forwarding loop already writes through
+`response.BodyWriter` with a `PipeWriter` flush per event and no extra buffer copy. No change was
+made because none of the candidate adjustments (batching flushes, skipping per-event flushes)
+preserves streaming latency; the phase-A 27.8 ms non-CPU cell is an event-latency measurement below
+this host's timer-tick resolution.
+
+The S4 SSE forwarding wait above, allocation amplification outside these rows and the three
+end-to-end targets remain open; targets 2 and 3 carry the measured floors above.
 
 ## Harness components
 

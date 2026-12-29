@@ -2,8 +2,9 @@
 
 Status: Ready (2026-12-29 owner directive, decision item 78: phase A profiling merged in PR #69;
 phase B targets chosen by the owner below. **Not Done**: none of the three end-to-end targets is
-met yet; the activity-store lock is removed and microbenchmark-measured, while the JSON pipeline,
-S6, allocation/GC and SSE items are not started)
+met yet; the activity-store lock is removed and measured, the S6 encoder allocation cut and the
+cold-start editor probe overlapped with host construction, while the S1 overhead, cold-start time,
+JSON validation tree and S4 items remain open with their measured floors in performance.md)
 Activation: phase A (profiling) closed in PR #69. Phase B (tuning) is the contract in "Phase B
 contract" below; its targets were chosen by the owner on 2026-12-29.
 Prerequisite: 0022 accepted
@@ -150,15 +151,21 @@ No benchmark-specific product path; no weakening of fidelity, security or observ
 committed result dumps.
 
 **Progress (2026-12-29, phase-B PR).** Landed and measured: the activity store's per-request slots
-(`RequestActivityStoreBenchmarks`: 0.376 -> 0.064 ms per 32-request cycle; S1 c=32 end-to-end
-neutral) and the S6 request encoder's pooled body buffer plus tool-schema annotation fast path
-(`S6RequestEncodeOnly`: 912 -> 787 us, 1.42 -> 0.98 MB, gen2 0.33 -> 0.25 per request; S6 c=1 CPU
-10.2 -> 9.1 ms and 2.53 -> 2.05 MB per request). Measured and reverted: a custom append-only JSON
-emitter, a retained materialize buffer, and an ops-by-depth index in `AnyBodyOpApplies` (all neutral
-or worse on `S1/S3RequestThroughFullPlan`). Still open: S1 added overhead (527 us vs 250 us), cold
-start (729 ms p50 on a loaded host, phase-A quiet floor 321 ms), S3 Node parity (0.95x overhead
-ratio, CI [0.91, 1.01]), the second request parse (validation 0.7 ms / 952 KB + rewrite 1.0 ms /
-518 KB), and the S4 event-overhead measurement.
+(`RequestActivityStoreBenchmarks`: 0.376 -> 0.064 ms per 32-request cycle; a fresh S1 c=32 cell at
+445 us CPU per request, below c=1's 658 us, so no shared-monitor convoy is left) and the S6 request
+encoder's pooled body buffer plus tool-schema annotation fast path (`S6RequestEncodeOnly`:
+912 -> 787 us, 1.42 -> 0.98 MB, gen2 0.33 -> 0.25 per request; S6 c=1 CPU 10.2 -> 9.1 ms and
+2.53 -> 2.05 MB per request). Measured and reverted: a custom append-only JSON emitter, a retained
+materialize buffer, and an ops-by-depth index in `AnyBodyOpApplies` (all neutral or worse on
+`S1/S3RequestThroughFullPlan`). The editor-version probe now starts with the bootstrap provider and
+is awaited after `builder.Build()`, overlapping host construction: cold-start A/B 542 -> 403 ms and
+389 -> 326 ms p50 over two interleaved 7-run rounds, with the remote PKGBUILD probe alone measured
+at 200-320 ms here. Still open: S1 added overhead (250 us target vs 514-658 us measured CPU per
+request, framework-bound), cold start (326-403 ms p50 vs 200 ms; the probe plus the serial token
+exchange is the floor), S3 Node parity (ratio 0.79-0.95 across loaded windows), the second request
+parse (validation 759 us / 954 KB + streaming rewrite 1,255 us / 518 KB; tree reuse measured at
+-0.86 ms for +315 KB and unshipped), and the S4 event-overhead measurement (S4 CPU 6.9 ms vs
+Node 11.0 ms).
 
 ## Phase B Done when
 
