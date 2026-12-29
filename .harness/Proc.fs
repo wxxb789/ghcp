@@ -180,7 +180,11 @@ module Proc =
         let valid =
             not (isNull parent)
             && (if shippedRids.Contains parent.Name && not (isNull parent.Parent) && parent.Parent.Name = "publish" then
-                    isExpected (Path.Combine(root, "artifacts", "publish", parent.Name, "ghcp" + suffix))
+                    // The ui-e2e harness publishes its seam-flavored product to its own base so it
+                    // never replaces `artifacts/publish/<rid>`; both bases are product outputs.
+                    [ Path.Combine(root, "artifacts", "publish")
+                      Path.Combine(root, "artifacts", "ui-e2e", "publish") ]
+                    |> List.exists (fun outputBase -> isExpected (Path.Combine(outputBase, parent.Name, "ghcp" + suffix)))
                 elif not (isNull parent.Parent) && parent.Parent.Name = "aot-tests" && shippedRids.Contains parent.Name then
                     isExpected (Path.Combine(root, "artifacts", "aot-tests", parent.Name, "Ghcp.CodecTests" + suffix))
                 elif not (isNull parent.Parent) && parent.Parent.Name = "test-egress-canary" && shippedRids.Contains parent.Name then

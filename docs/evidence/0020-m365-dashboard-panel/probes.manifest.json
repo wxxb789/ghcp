@@ -2,7 +2,7 @@
   "files": [
     {
       "path": "docs/evidence/0020-m365-dashboard-panel/probes/check-generators.ts",
-      "sha256": "5d9d6f4f58799440edfd3849752dd18bb8d84196cdb573be28506f842d367f00"
+      "sha256": "fb14f7aaca37e5e9ec7f223a5b0d09329daf4ac43778cabbc9b5effc66a2de04"
     },
     {
       "path": "docs/evidence/0020-m365-dashboard-panel/probes/count-thresholds.oracle.json",
@@ -18,7 +18,7 @@
     },
     {
       "path": "docs/evidence/0020-m365-dashboard-panel/probes/oracle-run.ts",
-      "sha256": "e4f57d83626bd456956513d220d2d723384809e4d18d406d50de41a0ff58dbfd"
+      "sha256": "8018ac8cc5bb07e855993637c4d57b737dc10f99566bbc6040f03c9906343a9a"
     },
     {
       "path": "docs/evidence/0020-m365-dashboard-panel/probes/parse-m365-panel-tables.ts",
@@ -26,7 +26,7 @@
     },
     {
       "path": "docs/evidence/0020-m365-dashboard-panel/probes/parse-mutation-plan.ts",
-      "sha256": "99ae5b3db715a93c2f7b37b5cf45f3f8d705d3008b73ac0fdf3d1ba1f61b5a88"
+      "sha256": "380e14b209780ae008dc61d97f33c39a746900ed7b07e9f45b5408c6de884928"
     },
     {
       "path": "docs/evidence/0020-m365-dashboard-panel/probes/ui-counts.oracle.json",

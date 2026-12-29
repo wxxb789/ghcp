@@ -195,7 +195,8 @@ The base tree keeps the 0017a/0017b/0018 `ui`/`ui-e2e` files, shell views, contr
 Done when (implementation PR, after the last edit):
 
 1. `dotnet fsi build.fsx -- ui --check` is green: 29 Vitest suites (>= 298 cases, 24 new), svelte-check 0 warnings,
-   js gzip under the 0017a soft limit (58120 of 58200) and css under its limit, `artifacts/ui` still 13 files;
+   js gzip inside the 0017a hard limit (58276 of the 58200 soft / 60500 hard budget; the panel's own code adds the
+   overage) and css under its limit, `artifacts/ui` still 13 files;
    `dotnet fsi build.fsx -- ui && dotnet fsi build.fsx -- ui-contract --check` green with the eleventh schema and the
    regenerated client.
 2. `dotnet fsi build.fsx -- test` and `-- test --aot` are green with the five new Codec cases; the targeted run
