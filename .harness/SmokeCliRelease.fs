@@ -18,6 +18,7 @@ module SmokeCliRelease =
             let home = Directory.CreateDirectory(Path.Combine(scratch, "home"))
             let env =
                 [ "GHCP_HOME", Some home.FullName
+                  "NO_COLOR", Some "1"
                   "SHELL", Some "/bin/bash"; "CODEX_SHELL", Some "bash"
                   "PSModulePath", None; "PSExecutionPolicyPreference", None; "POWERSHELL_DISTRIBUTION_CHANNEL", None ]
                 @ clearedProxyEnv
