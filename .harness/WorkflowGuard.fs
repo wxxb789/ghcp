@@ -36,6 +36,23 @@ module WorkflowGuard =
     [<Literal>]
     let private CiWorkflow = "ci.yml"
 
+    /// The artifact names and capture run directories `ci.yml` may use: closed sets, because a failed-only rerun
+    /// re-executes failed and skipped jobs only and GitHub deletes the previous attempt's artifacts, so a name
+    /// that varies with `github.run_attempt` describes an artifact no rerun job can read. Adding an artifact or a
+    /// capture suite means adding its value here in the same change.
+    let private ciArtifactNames =
+        set [ "self-test"; "build-${{ matrix.rid }}"; "build-linux-x64"
+              "scan-host-${{ matrix.rid }}"; "ghcp-${{ matrix.rid }}"; "publish-${{ matrix.rid }}"
+              "filtered-counts-${{ matrix.rid }}"; "test-captures-${{ matrix.rid }}"
+              "test-egress-${{ matrix.rid }}-test"; "test-trx-${{ matrix.rid }}-test"
+              "test-egress-${{ matrix.rid }}-aot"; "test-trx-${{ matrix.rid }}-aot"
+              "smoke-${{ matrix.rid }}"; "smoke-captures-${{ matrix.rid }}"
+              "test-egress-${{ github.job }}"; "test-trx-${{ github.job }}" ]
+    let private ciCaptureRunNames =
+        set [ "${{ github.run_id }}-${{ matrix.rid }}"; "${{ github.run_id }}-${{ matrix.rid }}-live"
+              "${{ github.run_id }}-${{ matrix.rid }}-aot-live"
+              "${{ github.run_id }}-egress-live" ]
+
     let private splitComment (line: string) : string * string option =
         let mutable inSingle = false
         let mutable inDouble = false
@@ -575,6 +592,82 @@ module WorkflowGuard =
                                 path
                                 guardsHeader.Number
                                 "guards job needs a run step resolving HEAD or origin/main into GITHUB_ENV"
+
+                // Artifacts and caches are the only cross-job handoff in CI, and a failed-only rerun
+                // re-runs failed and skipped jobs only. GitHub deletes the previous attempt's
+                // artifacts, so a consumer re-derives a missing download; a cache survives an attempt
+                // and carries the provenance-bound reports that only their designated job may write.
+                match jobs with
+                | None -> ()
+                | Some(_, jobsSection, jobHeaders) ->
+                    let stepItems (body: LineInfo list) : LineInfo list =
+                        match body |> List.tryFind (fun line -> tryKeyValue line.Trimmed = Some("steps", "")) with
+                        | None -> []
+                        | Some header ->
+                            let steps = blockAfter body header
+                            let isItem (line: LineInfo) =
+                                listItemContent line.Trimmed <> line.Trimmed
+
+                            match steps |> List.tryFind isItem with
+                            | None -> []
+                            | Some first ->
+                                steps |> List.filter (fun line -> line.Indent = first.Indent && isItem line)
+
+                    let entriesOf (body: LineInfo list) (item: LineInfo) : (string * string) list =
+                        let first = { item with Indent = item.Indent + 2; Trimmed = listItemContent item.Trimmed }
+                        (first :: stepWindow body item) |> windowEntries
+
+                    let withEntriesOf (body: LineInfo list) (item: LineInfo) : (string * string) list =
+                        let window = stepWindow body item
+                        match window |> List.tryFind (fun line -> line.Trimmed = "with:") with
+                        | None -> []
+                        | Some header -> blockAfter window header |> windowEntries
+
+                    let entry key (entries: (string * string) list) : string option =
+                        entries |> List.tryPick (fun (name, value) -> if name = key then Some(unquote value) else None)
+
+                    let reportArtifactName (item: LineInfo) (name: string) =
+                        if not (Set.contains name ciArtifactNames) then
+                            add
+                                "WF.artifact-rerun"
+                                path
+                                item.Number
+                                (sprintf
+                                    "artifact name %s is not registered as attempt-stable; a failed-only rerun reads the name the skipped producer uploaded"
+                                    name)
+
+                    for jobHeader in jobHeaders do
+                        let body = blockAfter jobsSection jobHeader
+
+                        for item in stepItems body do
+                            let entries = entriesOf body item
+
+                            match entry "uses" entries with
+                            | Some stepUse ->
+                                match splitAction stepUse with
+                                | ("actions/upload-artifact", _)
+                                | ("actions/download-artifact", _) ->
+                                    match entry "name" (withEntriesOf body item) with
+                                    | Some name -> reportArtifactName item name
+                                    | None -> ()
+                                | _ -> ()
+                            | None -> ()
+
+                // The capture run directory name merges the producing jobs' captures with the guard
+                // job, so it must name the same directory on a failed-only rerun.
+                for line in lines do
+                    match tryKeyValue (listItemContent line.Trimmed) with
+                    | Some("GHCP_MOCK_CAPTURE_RUN", value) ->
+                        let name = unquote value
+                        if not (Set.contains name ciCaptureRunNames) then
+                            add
+                                "WF.capture-run"
+                                path
+                                line.Number
+                                (sprintf
+                                    "capture run directory %s is not registered as attempt-stable; the capture guard job reads the same directory on a failed-only rerun"
+                                    name)
+                    | _ -> ()
 
             match pin with
             | None -> ()
