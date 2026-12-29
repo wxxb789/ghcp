@@ -220,8 +220,7 @@ module Cli =
         | [] -> Ok(UiE2eCommand None)
         | [ "--json" ] -> Ok(UiE2eCommand(Some None))
         | [ "--json"; value ] when not (String.IsNullOrWhiteSpace value) -> Ok(UiE2eCommand(Some(Some value)))
-        | [ "--json"; _ ] -> Error "missing value for --json"
-        | unknown :: _ -> Error("unknown option: " + unknown)
+        | _ -> Error "ui-e2e accepts only [--json [<path>]]"
 
     let private parseUiContract arguments =
         parseOptions [ [ "--check" ], false; [ "--dir" ], true; [ "--ts" ], true ] arguments
