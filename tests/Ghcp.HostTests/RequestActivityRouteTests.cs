@@ -23,21 +23,32 @@ public sealed class RequestActivityRouteTests
 
     private static RequestActivityStore Store(TestApp app) => app.Services.GetRequiredService<RequestActivityStore>();
 
-    private static async Task<ObservedRequest> WaitForRecentAsync(TestApp app, int count = 1, CancellationToken ct = default)
+    private static async Task<ObservedRequest> WaitForRecentAsync(
+        TestApp app,
+        int count = 1,
+        ObservedRequestState? state = null,
+        CancellationToken ct = default)
     {
-        for (int index = 0; index < 10_000; index++)
+        // Wall-clock bound, not an iteration bound: a fixed yield count exhausts early on a loaded
+        // runner before the pipeline publishes the record. The class timeout still caps the wait.
+        long deadline = Environment.TickCount64 + 5_000;
+        while (true)
         {
             ct.ThrowIfCancellationRequested();
             RequestActivitySnapshot snapshot = Store(app).Snapshot();
-            if (snapshot.Recent.Count >= count)
+            if (snapshot.Recent.Count >= count && (state is null || snapshot.Recent[0].State == state))
             {
                 return snapshot.Recent[0];
             }
 
+            if (Environment.TickCount64 >= deadline)
+            {
+                throw new InvalidOperationException(
+                    $"expected {count} recent request records with state {state?.ToString() ?? "any"}");
+            }
+
             await Task.Yield();
         }
-
-        throw new InvalidOperationException($"expected {count} recent request records");
     }
 
     private static async Task<HttpResponseMessage> SendS1Async(
@@ -244,7 +255,9 @@ public sealed class RequestActivityRouteTests
         }
 
         await gate.Cancelled.WaitAsync(ct);
-        ObservedRequest recent = await WaitForRecentAsync(app, ct: ct);
+        // The completed record can surface before the abort registration corrects it to Aborted, so the
+        // assertion waits for the settled state instead of racing that correction.
+        ObservedRequest recent = await WaitForRecentAsync(app, ct: ct, state: ObservedRequestState.Aborted);
         await Assert.That(recent.State).IsEqualTo(ObservedRequestState.Aborted);
         await Assert.That(Store(app).Snapshot().Totals.Aborted).IsEqualTo(1);
     }
@@ -275,7 +288,9 @@ public sealed class RequestActivityRouteTests
         }
 
         await gate.Cancelled.WaitAsync(ct);
-        ObservedRequest recent = await WaitForRecentAsync(app, ct: ct);
+        // The completed record can surface before the abort registration corrects it to Aborted, so the
+        // assertion waits for the settled state instead of racing that correction.
+        ObservedRequest recent = await WaitForRecentAsync(app, ct: ct, state: ObservedRequestState.Aborted);
         await Assert.That(recent.State).IsEqualTo(ObservedRequestState.Aborted);
     }
 

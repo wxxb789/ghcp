@@ -254,6 +254,36 @@ public sealed class DashboardMetadataRefreshTests
     }
 
     [Test]
+    public async Task MetadataTimeoutReportsTheCachedQuotaInsteadOfUnavailable(CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider(T0);
+        int loads = 0;
+        var quota = new DashboardQuotaCache(
+            (_, _) => Interlocked.Increment(ref loads) == 1
+                ? Task.FromResult(Usage())
+                : new TaskCompletionSource<CopilotUsage>(TaskCreationOptions.RunContinuationsAsynchronously).Task,
+            clock);
+        AccountRuntime runtime = Runtime("default");
+        var refresher = Refresher(Accessor(runtime), clock, timeout: TimeSpan.FromSeconds(1));
+        DashboardMetadataRefreshResult warm = await refresher.Refresh([Entry(runtime)], quota);
+        await Assert.That(warm.Accounts[0].Quota.Status).IsEqualTo("ok");
+
+        // The second refresh hangs on the quota load; the metadata deadline cancels only the wait, so
+        // the last known quota stands instead of collapsing to a cold "unavailable".
+        Task<DashboardMetadataRefreshResult> pending = refresher.Refresh([Entry(runtime)], quota);
+        while (Volatile.Read(ref loads) < 2)
+        {
+            ct.ThrowIfCancellationRequested();
+            await Task.Yield();
+        }
+
+        clock.Advance(TimeSpan.FromSeconds(1));
+        DashboardMetadataRefreshResult timedOut = await pending.WaitAsync(ct);
+        await Assert.That(timedOut.Accounts[0].Quota.Status).IsEqualTo("ok");
+        await Assert.That(timedOut.Accounts[0].Models.Status).IsEqualTo("ok");
+    }
+
+    [Test]
     public async Task MixedStatusesAggregatePartial(CancellationToken ct)
     {
         var clock = new FakeTimeProvider(T0);

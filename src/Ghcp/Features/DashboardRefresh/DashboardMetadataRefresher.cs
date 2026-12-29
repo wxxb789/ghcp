@@ -247,7 +247,9 @@ public sealed class DashboardMetadataRefresher
             }
             catch (Exception)
             {
-                quotaStatus = "unavailable";
+                // The metadata deadline (or a caller abort) cancelled the wait, not the cached value:
+                // report the last known quota instead of a cold "unavailable".
+                quotaStatus = quotaCache.Cached(account.Runtime)?.Status ?? "unavailable";
             }
         }
 
