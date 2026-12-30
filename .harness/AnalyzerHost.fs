@@ -155,9 +155,7 @@ module AnalyzerHost =
                     | None when exitCode <> 0 -> hostFinding (sprintf "analyzer host exited %d: %s" exitCode output) :: findings
                     | None -> findings
                 let payload =
-                    HostJson.tryProperty "sourceLiteral" root
-                    |> Option.orElseWith (fun () -> HostJson.tryProperty "results" root)
-                    |> Option.map (fun element -> element.Clone())
+                    HostJson.tryProperty "sourceLiteral" root |> Option.orElseWith (fun () -> HostJson.tryProperty "results" root) |> Option.map (fun element -> element.Clone())
                 Ok(findings, identity, payload)
             with ex -> Error [ hostFinding (sprintf "analyzer host output parse failed: %s" ex.Message) ]
 
@@ -560,10 +558,9 @@ module AnalyzerHost =
             match selectedSdk repoRoot with
             | Error failures -> failures, None
             | Ok(roslynPath, sdkVersion, sdk, assets, framework) ->
-                let response =
-                    withServer repoRoot (serverKind guard) sdk assets framework (fun server ->
-                        let plan = HostJson.encode (fun writer -> prepared.WritePlan writer server)
-                        runServerRequest repoRoot server plan None guard)
+                let response = withServer repoRoot (serverKind guard) sdk assets framework (fun server ->
+                    let plan = HostJson.encode (fun writer -> prepared.WritePlan writer server)
+                    runServerRequest repoRoot server plan None guard)
                 match response with
                 | Error failures -> failures @ prepared.Suppressions, None
                 | Ok(rules, identity, _) ->
@@ -571,9 +568,7 @@ module AnalyzerHost =
 
     let batchGuards = [ "platform-guard"; "dependency-guard"; "secret-log-guard"; "trust-guard"; "banned-api" ]
 
-    /// Retain each capture's exact evaluated input plan and output, while the child shares each cell.
-    /// A capture is an id, a guard and a scan root: a fixture family names one guard once per tree, so
-    /// findings come back by id instead of by guard name.
+    /// Retain each capture's exact evaluated input plan and output, keyed by capture id, across one cell.
     let scanPlans root label captures =
         let plans, errors =
             captures |> List.fold (fun (plans, errors) (id, guard, scanRoot) ->
@@ -582,8 +577,7 @@ module AnalyzerHost =
                 | Error findings -> plans, Map.add id findings errors) ([], Map.empty)
         let plans = List.rev plans
         let fail remaining failures errors =
-            remaining |> List.fold (fun state (id, _, plan) ->
-                Map.add id (failures @ plan.Suppressions) state) errors
+            remaining |> List.fold (fun state (id, _, plan) -> Map.add id (failures @ plan.Suppressions) state) errors
         if plans.IsEmpty then errors
         else
             try
@@ -591,41 +585,37 @@ module AnalyzerHost =
                 | Error failures -> fail plans failures errors
                 | Ok(roslynPath, sdkVersion, sdk, assets, framework) ->
                     withServer root csharp sdk assets framework (fun server ->
-                        let json =
-                            HostJson.encode (fun writer ->
-                                writer.WriteStartArray()
-                                for _, _, plan in plans do plan.WritePlan writer server
-                                writer.WriteEndArray())
+                        let json = HostJson.encode (fun writer ->
+                            writer.WriteStartArray(); for _, _, plan in plans do plan.WritePlan writer server
+                            writer.WriteEndArray())
                         File.WriteAllText(Path.Combine(server.Directory, "msbuild.json"), json)
-                        let timeout = TimeSpan.FromMinutes(5.0 * float plans.Length)
+                        // A family must fail inside the guard job's 30-minute budget, so the wait is capped per tree.
+                        let timeout = TimeSpan.FromMinutes(min 15.0 (5.0 * float plans.Length))
                         let outPath, status = requestWith timeout server label (fun writer -> writer.Write 6)
-                        let failKnown identity failures errors =
-                            plans |> List.fold (fun state (id, _, plan) ->
-                                Map.add id (finishScan root roslynPath sdkVersion plan identity failures) state) errors
                         match readResponse outPath status (if status = 0 then "" else serverOutput server.Child) with
                         | Error failures -> fail plans failures errors
-                        | Ok((_ :: _ as failures), identity, _) -> failKnown identity failures errors
+                        | Ok((_ :: _ as failures), identity, _) ->
+                            plans |> List.fold (fun state (id, _, plan) -> Map.add id (finishScan root roslynPath sdkVersion plan identity failures) state) errors
                         | Ok([], _, None) -> fail plans [ hostFinding "C# batch response has no results" ] errors
                         | Ok([], identity, Some payload) ->
                             let items = List.ofSeq (payload.EnumerateArray())
+                            let results index =
+                                try
+                                    let response = items.[index]
+                                    match HostJson.stringProperty "failure" response with
+                                    | Some message -> [ hostFinding message ]
+                                    | None -> responseFindings response
+                                with ex -> [ hostFinding ex.Message ]
                             if items.Length <> plans.Length then
                                 fail plans [ hostFinding (sprintf "C# batch returned %d results for %d plans" items.Length plans.Length) ] errors
                             else
-                                List.indexed plans
+                                plans |> List.indexed
                                 |> List.fold (fun state (index, (id, _, plan)) ->
-                                    let findings =
-                                        try
-                                            let response = items.[index]
-                                            match HostJson.stringProperty "failure" response with
-                                            | Some message -> finishScan root roslynPath sdkVersion plan identity [ hostFinding message ]
-                                            | None -> finishScan root roslynPath sdkVersion plan identity (responseFindings response)
-                                        with ex -> finishScan root roslynPath sdkVersion plan identity [ hostFinding ex.Message ]
-                                    Map.add id findings state) errors)
+                                    Map.add id (finishScan root roslynPath sdkVersion plan identity (results index)) state) errors)
             with ex -> fail plans [ hostFinding ex.Message ] errors
 
-    /// Retain each guard's exact evaluated input plan and output, while the child shares each cell.
-    let scanBatch root guards =
-        scanPlans root "csharp-guards" [ for guard in guards -> guard, guard, root ]
+    /// The guards batch keeps its own label; self-test fixture families pass `fixture-batch:<guard>`.
+    let scanBatch root guards = scanPlans root "csharp-guards" [ for guard in guards -> guard, guard, root ]
 
     /// Analyze the current or pinned historical checkout using this invocation's existing SDK host.
     let inspectSourceLiteral root scanRoot plants =

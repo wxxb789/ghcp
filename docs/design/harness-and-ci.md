@@ -1373,8 +1373,13 @@ response is an array of findings-or-failure in plan order, because a family name
 plan). A fixture tree outside `<repo>/.harness/fixtures/<guard>/` keeps the single-tree request the
 fixture cases used before batching. The family's per-tree compilation garbage is collected when the
 child's working set passes half the analyzer budget, so a 45-tree family peaks at 1,046 MiB working
-set / 965 MiB private bytes instead of paying one compaction per tree, and a guards self-test run
-peaks at 1,542 MiB against the 4 GiB budget.
+set / 965 MiB private bytes locally instead of paying one compaction per tree. On CI the `guards /
+self-test` run peaks at 2,761 MiB working set / 2,056 MiB private bytes (C# server 1,657 / 2,056)
+against the 4 GiB budget. A family request waits `min (5 * trees) 15` minutes, so a hung tree fails
+that family's cases with `SCAN.host` inside the 30-minute job instead of letting the job be
+cancelled. A request-level failure applies to every tree of the family, which is coarser than the
+per-tree diagnostics of the single-tree request; verdicts are never masked because each tree's
+expected rule still has to appear.
 
 Scan responses carry the child's own high-water working set and private bytes.
 `gate --group guards --json` reports both counters by server role under `analyzerMemory.processes`,

@@ -11,14 +11,6 @@ open System.IO
 /// one a per-tree request produced.
 module FixtureFamilies =
 
-    let private pathComparer =
-        if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparer.OrdinalIgnoreCase
-        else StringComparer.Ordinal
-
-    let private pathComparison =
-        if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparison.OrdinalIgnoreCase
-        else StringComparison.Ordinal
-
     /// Guards whose fixture trees compile through the C# analyzer host, one plan per tree.
     let private hostGuards =
         set [ "platform-guard"; "dependency-guard"; "secret-log-guard"; "trust-guard"; "banned"; "banned-api" ]
@@ -47,7 +39,7 @@ module FixtureFamilies =
 
     let private scanFamily (repositoryRoot: string) (guard: string) (captures: (string * string * string) list) =
         let findings = AnalyzerHost.scanPlans repositoryRoot ("fixture-batch:" + guard) captures
-        let trees = Dictionary<string, HostFinding list>(pathComparer)
+        let trees = Dictionary<string, HostFinding list>(AnalyzerHostSupport.pathComparer)
 
         for KeyValue(id, value) in findings do
             trees.[id] <- value
@@ -67,7 +59,7 @@ module FixtureFamilies =
             | Some repositoryRoot ->
                 match family repositoryRoot guard with
                 | Some(familyDirectory, captures) when
-                    String.Equals(Path.GetDirectoryName directory, familyDirectory, pathComparison)
+                    AnalyzerHostSupport.samePath (Path.GetDirectoryName directory) familyDirectory
                     ->
                     let trees =
                         cache.GetOrAdd(

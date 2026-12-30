@@ -151,6 +151,7 @@ module AnalyzerHostSupport =
         securityInputs.Clear()
         fsharpQueries.Clear()
         sdkInputs.Clear()
+        projectNodes.Clear()
 
     let finding rule path message : HostFinding = { Rule = rule; Path = path; Line = 0; Message = message }
 
