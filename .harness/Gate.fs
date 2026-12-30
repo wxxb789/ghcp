@@ -319,12 +319,16 @@ module Gate =
                         |> List.map (fun (name, project) ->
                             let directory = Path.Combine(root, "artifacts", "test-egress", "test", name)
                             let captureDirectory = MockCaptures.suiteDirectory captureRun.Value project
-                            let result = DotNet.test root project None directory captureDirectory
-                            name, result, TestEgress.checkSuiteReport directory, TestTrx.read (EvidenceClauses.reportFile root directory))
+                            let run = DotNet.test root project None directory captureDirectory
+                            name,
+                            run.Result,
+                            TestEgress.checkSuiteReport directory,
+                            TestTrx.read (EvidenceClauses.reportFile root directory),
+                            run.ReusedBuild)
 
                     let failureLines =
                         results
-                        |> List.collect (fun (name, result, egress, trx) ->
+                        |> List.collect (fun (name, result, egress, trx, _) ->
                             let failingTests =
                                 match trx with
                                 | Ok summary -> TestTrx.failedNames summary
@@ -343,7 +347,7 @@ module Gate =
 
                     let clean =
                         results
-                        |> List.forall (fun (_, result, egress, trx) ->
+                        |> List.forall (fun (_, result, egress, trx, _) ->
                             result.ExitCode = 0
                             && (match trx with
                                 | Ok summary -> summary.Failed = 0
@@ -355,20 +359,22 @@ module Gate =
                     if clean then
                         let detail =
                             results
-                            |> List.map (fun (name, _, egress, trx) ->
+                            |> List.map (fun (name, _, egress, trx, reused) ->
                                 let counts =
                                     match trx with
                                     | Ok summary -> sprintf "%d tests, %d failed" summary.Total summary.Failed
                                     | Error message -> message
 
-                                sprintf "%s: %s (%s)" name counts (Result.defaultValue "" egress))
+                                let build = if reused then "; build reused" else ""
+
+                                sprintf "%s: %s (%s%s)" name counts (Result.defaultValue "" egress) build)
                             |> String.concat "; "
 
                         Pass, detail, []
                     else
                         let detail =
                             results
-                            |> List.map (fun (name, result, egress, trx) ->
+                            |> List.map (fun (name, result, egress, trx, reused) ->
                                 let failingTests =
                                     match trx with
                                     | Ok summary -> TestTrx.failedNames summary
@@ -386,14 +392,15 @@ module Gate =
                                     | Error message -> "TRX: " + message
 
                                 sprintf
-                                    "%s exit %d (%s; %s)%s"
+                                    "%s exit %d (%s; %s)%s%s"
                                     name
                                     result.ExitCode
                                     (match egress with
                                      | Ok value -> value
                                      | Error message -> message)
                                     trxDetail
-                                    failedSuffix)
+                                    failedSuffix
+                                    (if reused then "; build reused" else ""))
                             |> String.concat "; "
 
                         Fail, detail, failureLines

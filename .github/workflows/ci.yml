@@ -538,6 +538,7 @@ jobs:
         with:
           name: build-${{ matrix.rid }}
           path: |
+            artifacts/build-stamp.json
             .harness/**/bin/Release/**
             .harness/**/obj/**
             src/**/bin/Release/**

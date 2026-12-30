@@ -34,7 +34,7 @@ module AotTests =
         else
             let jitEgress = egressDirectory root "jit"
             let jitCapture = MockCaptures.suiteDirectory captureRun CodecProject
-            let jit = DotNet.test root CodecProject None jitEgress jitCapture
+            let jit = (DotNet.test root CodecProject None jitEgress jitCapture).Result
             let publish = DotNet.publishAotTests root CodecProject rid output
 
             if publish.ExitCode <> 0 then
