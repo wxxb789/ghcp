@@ -548,7 +548,23 @@ module Cli =
         | BenchReportCommand input -> runBenchReport root input
         | BenchMicroCommand(filter, job, aot) -> BenchMicro.run root filter job aot
 
-    let main (argv: string array) : int =
+    let private usageExit () : int =
+        CliUsage.usage Console.Error
+        2
+
+    let private reportArgumentError (message: string) : int =
+        Console.Error.WriteLine("error: " + message)
+        CliUsage.usage Console.Error
+        2
+
+    /// A command line before any invocation state is reset, so the self-test can dispatch one
+    /// command inside the run it is already part of.
+    type private ParsedInvocation =
+        | NoCommand
+        | Rejected of message: string
+        | Invocation of configFile: string option * command: Command
+
+    let private parseInvocation (argv: string array) : ParsedInvocation =
         let withoutScript =
             if argv.Length > 0 && String.Equals(Path.GetExtension argv.[0], ".fsx", StringComparison.OrdinalIgnoreCase) then
                 argv.[1..]
@@ -561,13 +577,6 @@ module Cli =
             else
                 withoutScript
 
-        let root = Repo.repoRoot ()
-
-        let fail message =
-            Console.Error.WriteLine("error: " + message)
-            CliUsage.usage Console.Error
-            2
-
         let rec extractConfigFile (current: string option) remaining reversed =
             match remaining with
             | "--configfile" :: path :: tail when current.IsNone && not (String.IsNullOrWhiteSpace path) ->
@@ -577,10 +586,8 @@ module Cli =
             | [] -> Ok(current, List.rev reversed)
 
         match extractConfigFile None (Array.toList arguments) [] with
-        | Error message -> fail message
-        | Ok(_, []) ->
-            CliUsage.usage Console.Error
-            2
+        | Error message -> Rejected message
+        | Ok(_, []) -> NoCommand
         | Ok(configFile, commandName :: rest) ->
             let name = commandName.ToLowerInvariant()
 
@@ -670,8 +677,28 @@ module Cli =
                 | _ -> Error("unknown command: " + name)
 
             match parsed with
-            | Error message -> fail message
-            | Ok command ->
-                AnalyzerHost.beginInvocation configFile
-                SelfTest.configureCatalog ()
-                runCommand root command
+            | Error message -> Rejected message
+            | Ok command -> Invocation(configFile, command)
+
+    /// Runs one command in this process against the tree it is told to read. The self-test uses it for
+    /// cases that would otherwise re-enter the harness as a child `dotnet fsi` run, so they keep the
+    /// invocation state the surrounding run already built and pay no second script compilation.
+    let runInProcess (root: string) (arguments: string list) : int =
+        match parseInvocation (Array.ofList arguments) with
+        | NoCommand -> usageExit ()
+        | Rejected message -> reportArgumentError message
+        | Invocation(_, command) ->
+            SelfTest.configureCatalog ()
+            runCommand root command
+
+    let main (argv: string array) : int =
+        CliDispatch.install runInProcess
+
+        match parseInvocation argv with
+        | NoCommand -> usageExit ()
+        | Rejected message -> reportArgumentError message
+        | Invocation(configFile, command) ->
+            let root = Repo.repoRoot ()
+            AnalyzerHost.beginInvocation configFile
+            SelfTest.configureCatalog ()
+            runCommand root command

@@ -915,7 +915,8 @@ lands; the 0002c merging PR also flips 0002c itself to `Done` and appends its st
 | `RoslynSupport.fs` | shared `latest < supported` language-version comparison |
 | `FilterOutcome.fs` | zero-match filter message/exit policy |
 | `SelfTestMore.fs`, `SelfTestScrape.fs`, `SelfTestHost.fs`, `SelfTestTrust.fs`, `SelfTestEvidence.fs` | self-test case modules |
-| `Cli.fs` | argument parsing and dispatch |
+| `Cli.fs` | argument parsing and dispatch; `runInProcess` dispatches one command inside the running process so a self-test case needs no second harness script compilation |
+| `ConsoleCapture.fs` | serialized `Console.Out`/`Console.Error` capture around an in-process CLI command |
 
 Later goals add `UiContract.fs` (0016c), `Ui.fs`/`UiE2e.fs` (0017a/0017b), `DeprecatedFieldGuard.fs` (0005) and the
 0022 benchmark modules `BenchBaseline.fs`, `BenchJson.fs`, `BenchProcesses.fs`, `BenchEquivalence.fs`,
@@ -1006,6 +1007,14 @@ sub-job cannot make a required check green. `scope` also treats `*.csproj`, `pac
 and `bench/results/**` as self-test inputs. `guards-selftest-win` runs the Windows-specific cases
 (`dependency-guard.CL-7.*`, `corpus-capture.stdout-to-file`, `scrape.process-published-ghcp`) and
 both CLI process checks, while Ubuntu keeps the full self-test and its CLI checks.
+
+Self-test cases that exercise the CLI itself (`cli.blank-filter`, `cli.zero-match-filter`) call
+`Cli.runInProcess` with the tree they must read instead of spawning `dotnet fsi build.fsx` again:
+the outer `self-test` invocation has already compiled the harness and holds the analyzer servers,
+so a nested run would only repeat that work inside the same check. They run in the isolated serial
+group because they capture the process console, and `cli.zero-match-filter` keeps one child
+`dotnet fsi build.fsx` run as the end-to-end proof that a script invocation reaches the CLI, the
+zero-match policy and the caller's exit code.
 
 ### Failed-only reruns (2026-12-29)
 

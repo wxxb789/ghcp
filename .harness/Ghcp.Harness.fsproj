@@ -17,6 +17,8 @@
 
   <ItemGroup>
     <Compile Include="Output.fs" />
+    <Compile Include="ConsoleCapture.fs" />
+    <Compile Include="CliUsage.fs" />
     <Compile Include="ParsedText.fs" />
     <Compile Include="RoslynSupport.fs" />
     <Compile Include="PathText.fs" />
@@ -122,6 +124,7 @@
     <Compile Include="BenchColdStart.fs" />
     <Compile Include="BenchSize.fs" />
     <Compile Include="CliCommand.fs" />
+    <Compile Include="CliDispatch.fs" />
     <Compile Include="CliOptions.fs" />
     <Compile Include="BenchProfileCli.fs" />
     <Compile Include="BenchCompare.fs" />
@@ -148,7 +151,6 @@
     <Compile Include="SelfTestReleaseAssets.fs" />
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
-    <Compile Include="CliUsage.fs" />
     <Compile Include="CliRuns.fs" />
     <Compile Include="CliBench.fs" />
     <Compile Include="Cli.fs" />
