@@ -6,6 +6,7 @@ open System.Collections.Generic
 open System.Collections.Immutable
 open System.IO
 open System.Reflection
+open System.Security.Cryptography
 open System.Runtime.Loader
 open System.Text
 open System.Text.Json
@@ -610,69 +611,63 @@ module ProjectCompilation =
           "GhcpCompilerGeneratedDirectory"; "GhcpCompilerOutputDirectory"; "AssemblySearchPaths"
           "GhcpResolvedReferencePaths" ]
 
-    let private fnv1a (hash: uint64) (text: string) =
-        let mutable value = hash
-        for character in text do
-            value <- (value ^^^ uint64 (int character)) * 1099511628211UL
-        value
-
-    let private digestText hash (text: string) = fnv1a (fnv1a hash (string text.Length)) text
-
-    let private digestProperty project name hash =
-        let value =
-            match project.Properties.TryFind name with
-            | Some property -> property.GetRawText()
-            | None -> ""
-        digestText (digestText hash name) value
+    let private appendText (hash: IncrementalHash) (text: string) =
+        hash.AppendData(Encoding.UTF8.GetBytes(string text.Length))
+        hash.AppendData(Encoding.UTF8.GetBytes text)
 
     /// A digest of everything that decides one project's compilation: the properties the parse and
     /// compile options read, the source paths with the snapshot text that replaces them, the reference
     /// inputs with their metadata identities, the transitive project digests, analyzers and additional
     /// files. Cells with equal digests are the same compilation and the same rule work.
-    let private cellDigest (reads: ScanReads) (overrides: FixtureOverride list) (projects: ProjectPlan list) : uint64 =
-        let digests = Dictionary<string, uint64>(pathComparer)
+    let private cellDigest (reads: ScanReads) (overrides: FixtureOverride list) (projects: ProjectPlan list) : string =
+        let digests = Dictionary<string, string>(pathComparer)
         let read path = readScanFile reads path |> Option.defaultValue ""
-        let mutable cell = 14695981039346656037UL
-        for name, path, text in [ for item in overrides -> item.ProjectRelativePath, item.FullPath, item.Text ] do
-            cell <- digestText cell name
-            cell <- digestText cell path
-            cell <- digestText cell text
+        use cell = IncrementalHash.CreateHash(HashAlgorithmName.SHA256)
+        for item in overrides do
+            appendText cell item.ProjectRelativePath
+            appendText cell item.FullPath
+            appendText cell item.Text
         for project in projects do
-            let mutable digest = 14695981039346656037UL
-            digest <- digestText digest project.FullPath
-            digest <- digestText digest project.RelativePath
+            use digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256)
+            let add = appendText digest
+            add project.FullPath
+            add project.RelativePath
             for name in consumedProperties do
-                digest <- digestProperty project name digest
+                add name
+                add (match project.Properties.TryFind name with Some property -> property.GetRawText() | None -> "")
             for path, relative, generated in project.CompileFiles do
-                digest <- digestText digest path
-                digest <- digestText digest relative
-                digest <- digestText digest (if generated then "generated" else "source")
-                match project.Snapshots.TryFind path with
-                | Some snapshot -> digest <- digestText digest snapshot
-                | None -> digest <- digestText digest (read path)
+                add path
+                add relative
+                add (if generated then "generated" else "source")
+                add (match project.Snapshots.TryFind path with Some snapshot -> snapshot | None -> read path)
             for path, fromProject, kind, aliases, identity in project.References do
-                digest <- digestText digest path
-                digest <- digestText digest (defaultArg fromProject "")
-                digest <- digestText digest kind
-                digest <- digestText digest (String.Join(",", aliases))
-                digest <- digestText digest (defaultArg identity "")
+                add path
+                add (defaultArg fromProject "")
+                add kind
+                add (String.Join(",", aliases))
+                add (defaultArg identity "")
                 match fromProject with
                 | Some source ->
                     match digests.TryGetValue source with
-                    | true, dependency -> digest <- (digest ^^^ dependency) * 1099511628211UL
-                    | _ -> digest <- digestText digest source
+                    | true, dependency -> add dependency
+                    | _ -> add source
                 | None -> ()
-            for path in project.Analyzers do digest <- digestText digest path
-            for path in project.AdditionalFiles do digest <- digestText (digestText digest path) (read path)
-            for path in project.EditorConfigFiles do digest <- digestText (digestText digest path) (read path)
-            digests.[project.FullPath] <- digest
-            cell <- (cell ^^^ digest) * 1099511628211UL
-        cell
+            for path in project.Analyzers do add path
+            for path in project.AdditionalFiles do
+                add path
+                add (read path)
+            for path in project.EditorConfigFiles do
+                add path
+                add (read path)
+            let projectDigest = digest.GetHashAndReset() |> Convert.ToHexStringLower
+            digests.[project.FullPath] <- projectDigest
+            appendText cell projectDigest
+        cell.GetHashAndReset() |> Convert.ToHexStringLower
 
-    /// Visit every guard's view of a cell before opening the next cell. A cell whose consumed inputs
-    /// repeat another cell of the batch (the Debug/Release matrix against the tier-1 RID cells) builds
-    /// and analyzes once, and every visitor still sees it; the compilation cache spans the batch so a
-    /// project that differs only in a sibling still reuses its identical dependencies.
+    /// Visit every guard's view of a cell before opening the next cell. Within one plan, a cell whose
+    /// consumed inputs repeat an earlier cell (the Debug/Release matrix against the tier-1 RID cells)
+    /// builds and analyzes once, and every visitor of that plan still sees it. Plans are never merged:
+    /// each guards its own scanned-source set, and coverage is measured per plan.
     let visitCells (scans: (ScanPlan * FixtureOverride list * (CompilationSet -> unit)) list) =
         let reads =
             { FileTexts = ConcurrentDictionary<string, Lazy<string option>>(pathComparer)
@@ -694,7 +689,7 @@ module ProjectCompilation =
                   match plan.Projects |> List.groupBy (fun project -> project.Configuration, project.Rid) with
                   | [] ->
                       // XML-only fixtures still run the same rules over an empty compilation.
-                      yield (planIndex, 0UL), (fun _ -> buildCell (CellCache(pathComparer)) plan reads fixtureByProject files diagnosticPaths []), visit
+                      yield (planIndex, ""), (fun _ -> buildCell (CellCache(pathComparer)) plan reads fixtureByProject files diagnosticPaths []), visit
                   | groups ->
                       for _, projects in groups do
                           let digest = cellDigest reads overrides projects
