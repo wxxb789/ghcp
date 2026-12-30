@@ -1379,7 +1379,9 @@ against the 4 GiB budget. A family request waits `min (5 * trees) 15` minutes, s
 that family's cases with `SCAN.host` inside the 30-minute job instead of letting the job be
 cancelled. A request-level failure applies to every tree of the family, which is coarser than the
 per-tree diagnostics of the single-tree request; verdicts are never masked because each tree's
-expected rule still has to appear.
+expected rule still has to appear. A restore-policy breach reaches a family tree as that tree's
+`SCAN.restore` from `prepareScan`'s restore step rather than the individual policy findings the
+single-tree path returns first; nothing is scanned and no case turns green either way.
 
 Scan responses carry the child's own high-water working set and private bytes.
 `gate --group guards --json` reports both counters by server role under `analyzerMemory.processes`,
