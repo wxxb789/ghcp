@@ -185,7 +185,7 @@ public sealed class JsonRewriteNode
             JsonRewriteNodeKind.False => false,
             JsonRewriteNodeKind.True => true,
             JsonRewriteNodeKind.Number => !TryGetNumber(out double number) || (number != 0 && !double.IsNaN(number)),
-            JsonRewriteNodeKind.StringValue => TryGetString(out string? text) && !string.IsNullOrEmpty(text),
+            JsonRewriteNodeKind.StringValue => !IsEmptyString(),
             _ => true,
         };
     }
@@ -197,7 +197,8 @@ public sealed class JsonRewriteNode
             JsonRewriteNodeKind.Null => true,
             JsonRewriteNodeKind.False => true,
             JsonRewriteNodeKind.Number => TryGetNumber(out double number) && number == 0,
-            JsonRewriteNodeKind.StringValue => TryGetString(out string? text) && (string.IsNullOrEmpty(text) || string.Equals(text, "developer", StringComparison.Ordinal)),
+            JsonRewriteNodeKind.StringValue => IsEmptyString()
+                || (TryGetString(out string? text) && string.Equals(text, "developer", StringComparison.Ordinal)),
             _ => false,
         };
     }
@@ -210,9 +211,34 @@ public sealed class JsonRewriteNode
             JsonRewriteNodeKind.Null => true,
             JsonRewriteNodeKind.False => true,
             JsonRewriteNodeKind.Number => TryGetNumber(out double number) && number == 0,
-            JsonRewriteNodeKind.StringValue => TryGetString(out string? text) && string.IsNullOrEmpty(text),
+            JsonRewriteNodeKind.StringValue => IsEmptyString(),
             _ => false,
         };
+    }
+
+    /// <summary>
+    /// True when this string node's decoded text is empty. A string parsed from source is empty exactly
+    /// when only its quotes remain, so the usual case avoids materializing the UTF-16 text.
+    /// </summary>
+    public bool IsEmptyString()
+    {
+        if (Kind != JsonRewriteNodeKind.StringValue)
+        {
+            return false;
+        }
+
+        if (OwnedText is not null)
+        {
+            return OwnedText.Length == 0;
+        }
+
+        ReadOnlySpan<byte> raw = RawSpan().Span;
+        if (raw.Length >= 2 && raw[0] == (byte)'"' && raw[^1] == (byte)'"')
+        {
+            return raw.Length == 2;
+        }
+
+        return TryGetString(out string? text) && string.IsNullOrEmpty(text);
     }
 
     internal ReadOnlyMemory<byte> RawSpan()

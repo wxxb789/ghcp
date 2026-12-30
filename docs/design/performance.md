@@ -284,20 +284,38 @@ is serial with the token exchange because `CopilotHeaders.ApplyGitHubApi` sends
 `editor-version: vscode/<version>` on the token request, and ghc-proxy parity resolves it before the
 first GitHub API call.
 
-The change starts the probe right after the bootstrap provider exists and lets
-`GhcpApplication.CreateAsync` await it after `builder.Build()`, publishing the result through
-`GhcpRuntimeOptions.SetResolvedEditorVersion` before any service resolves, so host construction
-overlaps the probe. A/B on the same host, 7 runs per command in two interleaved rounds
-(`bench cold-start --target ghcp --phases`, `--no-publish`): round 1 542 -> 403 ms p50, round 2
-(reversed order) 389 -> 326 ms; spawn -> accept moved with the total and accept -> first 200 stayed
-14-16 ms. The gain is bounded by the overlapped host build (~30-40 ms) and sits inside the probe's
-run-to-run spread.
+The first change (PR #73) starts the probe right after the bootstrap provider exists and awaits it
+after `builder.Build()`, so host construction overlaps the probe. A/B on the same host, 7 runs per
+command in two interleaved rounds (`bench cold-start --target ghcp --phases`, `--no-publish`):
+round 1 542 -> 403 ms p50, round 2 (reversed order) 389 -> 326 ms; spawn -> accept moved with the
+total and accept -> first 200 stayed 14-16 ms. That still serialized the token exchange behind the
+probe because `CopilotHeaders.ApplyGitHubApi` sends `editor-version: vscode/<version>` on the token
+request.
 
-Target 3 (<= 200 ms) remains unmet: the remote probe alone costs 200-320 ms here (a curl to the same
-URL measured 2.1 s TTFB during the run), and the token exchange is serialized behind it. Reaching
-200 ms would require serving before the probe resolves — using the default version in upstream
-headers, a parity delta — or a probe faster than the network allows. Measured after the change:
-326-403 ms p50, against Node 847 ms and Bun 506 ms in the same window.
+**Editor-version overlap beyond host construction, measured and reverted (M6).** A candidate removed
+the probe from startup's critical path as well: an `EditorVersionSource` delegate read when each
+upstream header was built, with `CreateAsync` publishing the probe result the moment it resolved and
+awaiting it only after account startup, before the bind. Cold start would then be
+`max(credential + build + account startup, probe)`, and requests issued before the probe resolved
+(the Copilot token exchange, early GitHub API calls) would carry
+`CopilotHeaders.FallbackEditorVersion`. It was reverted rather than shipped:
+
+- It contradicts the frozen Goal 0004b contract that the token exchange, usage and chat calls carry
+  the probed editor version, and its must-fail case ("value captured before resolution") — the
+  reviewer's P1 on PR #76. Making the mock-probe smoke case pass would only make that check racy.
+- It needed a new `drop-header` known-delta entry for `editor-version`, which removes the header
+  from the parity comparison instead of normalizing its value.
+- The gain is not demonstrable on this host: the cold-start windows measured around it varied with
+  unrelated CPU load (204.74 ms p50 against Node 359.71 on a ~90 % loaded window, 271.60 vs 491.58 in
+  another), the pre-change binary measured 207.05 ms p50 (12 runs, spawn -> accept 196.83) on a
+  quieter window, and the reverted build measures 207.93 ms p50 (20 runs, spawn -> accept 199.01) in
+  the next window: the 3.2 ms difference is inside the run-to-run spread and no same-window A/B
+  separates the change.
+
+Target 3 (<= 200 ms) therefore remains unmet and **probe-bound**: the remote PKGBUILD GET is awaited
+before the listener binds because the first Copilot request must carry the resolved version. The
+measured pre-change figures are 326-403 ms p50 on the loaded phase-B window and 207.05 ms p50 on the
+quieter baseline window, against Node 847/344 ms and Bun 506/296 ms in those windows.
 
 **Translated Responses request encode (S6, owner-directed).** `CopilotResponsesRequestEncoder` builds
 its body into a pooled `JsonRewriteBuffer` and copies the final bytes once, instead of an
@@ -326,12 +344,50 @@ subtrees instead of copying their original bytes. Allocation is a listed bottlen
 streaming path keeps byte fidelity, so the trade stays unshipped; removing the full validation tree
 from passthrough requests (a streaming validator) is the path that would cut both.
 
-**S1 target evidence and floor.** The c=1 profile cell on a loaded window measured ghcp overhead
-1,310 us p50 (ratio to Node 1.19x, i.e. less overhead than Node) with 658 us CPU per request and
-25.9 KB allocated per request; the c=32 cell measured 445 us CPU per request. Product-owned request
-work is small (`S1RequestThroughFullPlan` ≈ 27 us; the store ≈ 2 us), so the 250 us target is bound
-by the second loopback leg (Kestrel + `HttpClient`), the activity middleware's fixed cost and GC, not
-by the JSON or store paths. It remains unmet and is reported with this decomposition.
+**Validation facts and rewrite predicates on raw bytes (S3/S6, shipped).** The phase-B profile
+attributed S3's 1.54 MB per request to three layers, and the largest one was not the JSON tree: the
+tree parse is 200 KB, the zod-parity validation walk 200 KB, and the *facts scan plus the rewrite's
+emptiness predicates* the rest. Two of those layers decoded request text into UTF-16 only to answer
+byte questions, so both now answer them on the raw JSON token when the token has no escape:
+
+- `AnthropicMessagesRequestFacts.ApplyMarker` skips materializing a text block when its raw content
+  does not contain `__SUBAGENT_MARKER__`; without escapes the decoded text is a byte-for-byte mapping,
+  so the strip result is the text itself and "survives" is "content is non-empty". Escaped tokens
+  keep the decoded path, and `StartsWithCompactPrefix` compares the 61-byte compact-system prefix
+  against the raw content the same way.
+- `JsonRewriteNode.IsEmptyString()` answers the "emptied by the marker strip" predicates
+  (`IsEmptyTextPart`, `IsMarkerEmptiedMessage`, `IsMarkerEmptiedSystemProperty`,
+  `IsEmptyResponsesTextPart`, `IsResponsesMarkerEmptiedItem`, JS falsiness/truthiness) from the raw
+  token: a source string is empty exactly when only its two quotes remain.
+
+Measured with `bench micro --filter "*S3*" --job short`, before -> after (HEAD `cd230242` vs this
+branch, same host, same session; `[MemoryDiagnoser]`, Gen2 per 1000 operations):
+
+| Row | Mean | Allocated | Gen2 |
+|---|---|---|---|
+| `S3RequestValidate` | 773.3 -> 361.0 us | 952.33 -> 384.56 KB | 153.3 -> 0 |
+| `S3RequestThroughFullPlan` | 1,357.8 -> 1,256.7 us | 517.71 -> 196.30 KB | 76.2 -> 0 |
+| `S3RewriteDocumentTotal` | 944.7 -> 415.5 us | 1,789.95 -> 1,152.47 KB | 416.0 -> 250.0 |
+
+The end-to-end effect is larger than the time columns suggest because gen2 collections disappear
+from the request path: in the same-run S3 c=1 profile cell, ghcp allocated 1,536,160 -> 620,085 B
+per request, gen2 collections fell from 47 to 0 per 1k requests, GC pause from 124,569 to 9,738 ms
+per 100k requests, and process CPU per request from 7,325 to 5,164 us. The S6 cell (same validation
+input) moved 2,049,727 -> 1,496,771 B per request and 8,540 -> 7,813 us CPU per request.
+
+**S1 target evidence and floor.** On the quietest same-run window this host produced (the phase B
+baseline: direct p50 213.9 us, ghcp 660.5 us, Node 899.1 us, Bun 632.7 us, c=1), the added overhead
+was ghcp 446.6 us, Node 685.2 us and **Bun 418.8 us**, with process CPU per request at 495.1 us,
+965.5 us and 487.2 us respectively; ghcp allocated 25.8 KB per request and the c=32 cell measured
+445 us CPU per request. Product-owned request work is small (`S1RequestThroughFullPlan` ≈ 27 us; the
+store ≈ 2 us), so the residual is the second loopback leg (Kestrel ingress/egress + `HttpClient`),
+the activity middleware's fixed work and GC. The 250 us target is **below the floor of this host**:
+the fastest server runtime measured here (Bun, a single event loop with no allocation-visible proxy
+layer) pays 418.8 us of added overhead for the same extra hop and 964 B body, i.e. 1.68x the target,
+and ghcp is 6.6 % slower than Bun on the same cell. No .NET-side change can remove a loopback HTTP
+transaction; starting a request on the same thread that already owns the client connection is the
+only path below it and would delete Kestrel from the architecture. The target stays unmet and is
+reported with this floor.
 
 **S4 SSE forwarding.** The phase-B c=1 profile measured S4 at 8.9 ms p50 and 6.9 ms CPU per request
 against Node's 11.0 ms CPU, ratio 1.58x in ghcp's favor; the forwarding loop already writes through
