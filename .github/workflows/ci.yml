@@ -187,12 +187,13 @@ jobs:
       - name: Gate cell guards
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-          CELL: ${{ matrix.configuration }}:${{ matrix.rid }}
+          CONFIG: ${{ matrix.configuration }}
+          RID: ${{ matrix.rid || 'no-rid' }}
         run: >-
           dotnet fsi build.fsx gate --group guards
           --check platform-guard --check dependency-guard --check secret-log-guard
           --check trust-guard --check banned-api --check analyzer-memory
-          --cells "$CELL" --json
+          --cells "$CONFIG" --cell-rids "$RID" --json
 
   # The banned-api guard evaluates the wider security matrix (it adds both arm64 RIDs), so its two
   # extra cells get their own jobs. Nothing is checked twice and no cell is dropped.
@@ -230,11 +231,12 @@ jobs:
       - name: Gate banned cell
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-          CELL: ${{ matrix.configuration }}:${{ matrix.rid }}
+          CONFIG: ${{ matrix.configuration }}
+          RID: ${{ matrix.rid || 'no-rid' }}
         run: >-
           dotnet fsi build.fsx gate --group guards
           --check banned-api --check analyzer-memory
-          --cells "$CELL" --json
+          --cells "$CONFIG" --cell-rids "$RID" --json
 
   guards-scrape:
     name: guards / scrape

@@ -29,52 +29,69 @@ module Cli =
         | Ok values -> Ok(ListCommand(flag "--json" values))
 
     let private parseGate (arguments: string list) : Result<Command, string> =
-        let parseCells (value: string) : Result<(string * string) list option, string> =
-            let entries =
-                value.Split(',', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
-                |> Array.toList
-            if entries.IsEmpty then Error "--cells needs at least one Configuration[:Rid] entry"
-            elif entries |> List.exists (fun entry -> (entry.Split(':') |> Array.head).Trim() = "") then
-                Error "--cells entry must name a Configuration"
-            elif entries |> List.exists (fun entry -> entry = "all") then Ok None
+        let parseCells (configurations: string option) (rids: string option) : Result<(string * string) list option, string> =
+            let configurations =
+                match configurations with
+                | None -> []
+                | Some value -> splitList value
+            let rids =
+                match rids with
+                | None -> [ "no-rid" ]
+                | Some value -> splitList value
+            if configurations.IsEmpty && rids.IsEmpty then
+                Error "--cells needs at least one Configuration"
+            elif configurations = [ "all" ] then Ok None
             else
-                entries
-                |> List.map (fun entry ->
-                    let parts = entry.Split(':')
-                    parts.[0].Trim(), (if parts.Length > 1 then parts.[1].Trim() else ""))
-                |> fun cells -> Ok(Some cells)
+                let cells =
+                    [ for configuration in configurations do
+                          for rid in rids -> configuration, (if rid = "no-rid" then "" else rid) ]
+                Ok(Some cells)
 
-        let rec options group checks skip json reuse skipRestorePreflight cells = function
-            | ("--group" | "-g") :: value :: tail -> options (Some value) checks skip json reuse skipRestorePreflight cells tail
-            | ["--group"] | ["-g"] -> Error "missing value for --group"
-            | "--no-publish" :: tail -> options group checks skip json true skipRestorePreflight cells tail
-            | "--skip-restore-preflight" :: tail -> options group checks skip json reuse true cells tail
-            | "--cells" :: ("--group" | "-g" | "--no-publish" | "--skip-restore-preflight" | "--check" | "--skip" | "--json" | "--cells") :: _
+        let known =
+            [ "--group"; "-g"; "--no-publish"; "--skip-restore-preflight"; "--check"; "--skip"; "--json"; "--cells"; "--cell-rids" ]
+
+        let rec options group checks skip json reuse skipRestorePreflight cells rids = function
+            | ("--group" | "-g") :: value :: tail ->
+                options (Some value) checks skip json reuse skipRestorePreflight cells rids tail
+            | [ "--group" ] | [ "-g" ] -> Error "missing value for --group"
+            | "--no-publish" :: tail -> options group checks skip json true skipRestorePreflight cells rids tail
+            | "--skip-restore-preflight" :: tail -> options group checks skip json reuse true cells rids tail
+            | "--cells" :: next :: _
+                when List.contains next known -> Error "missing value for --cells"
             | [ "--cells" ] -> Error "missing value for --cells"
             | "--cells" :: value :: tail ->
-                match cells, parseCells value with
-                | Some _, _ -> Error "--cells may only appear once"
-                | None, Error message -> Error message
-                | None, Ok parsed -> options group checks skip json reuse skipRestorePreflight (Some parsed) tail
-            | "--check" :: ("--group" | "-g" | "--no-publish" | "--skip-restore-preflight" | "--check" | "--skip" | "--json") :: _
+                match cells with
+                | Some _ -> Error "--cells may only appear once"
+                | None -> options group checks skip json reuse skipRestorePreflight (Some value) rids tail
+            | "--cell-rids" :: next :: _
+                when List.contains next known -> Error "missing value for --cell-rids"
+            | [ "--cell-rids" ] -> Error "missing value for --cell-rids"
+            | "--cell-rids" :: value :: tail ->
+                match rids with
+                | Some _ -> Error "--cell-rids may only appear once"
+                | None -> options group checks skip json reuse skipRestorePreflight cells (Some value) tail
+            | "--check" :: next :: _ when List.contains next known -> Error "missing value for --check"
             | [ "--check" ] -> Error "missing value for --check"
             | "--check" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
-                options group (checks @ [ value ]) skip json reuse skipRestorePreflight cells tail
+                options group (checks @ [ value ]) skip json reuse skipRestorePreflight cells rids tail
             | "--check" :: _ -> Error "missing value for --check"
-            | "--skip" :: ("--group" | "-g" | "--no-publish" | "--skip-restore-preflight" | "--check" | "--skip" | "--json") :: _
+            | "--skip" :: next :: _ when List.contains next known -> Error "missing value for --skip"
             | [ "--skip" ] -> Error "missing value for --skip"
             | "--skip" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
-                options group checks (skip @ [ value ]) json reuse skipRestorePreflight cells tail
+                options group checks (skip @ [ value ]) json reuse skipRestorePreflight cells rids tail
             | "--skip" :: _ -> Error "missing value for --skip"
             | "--json" :: _ when Option.isSome json -> Error "--json may only appear once"
-            | "--json" :: ("--group" | "-g" | "--no-publish" | "--skip-restore-preflight" | "--check" | "--skip" | "--cells") :: _ as args ->
-                options group checks skip (Some None) reuse skipRestorePreflight cells args.Tail
+            | "--json" :: next :: rest when List.contains next known ->
+                options group checks skip (Some None) reuse skipRestorePreflight cells rids (next :: rest)
+            | [ "--json" ] -> options group checks skip (Some None) reuse skipRestorePreflight cells rids []
             | "--json" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
-                options group checks skip (Some(Some value)) reuse skipRestorePreflight cells tail
-            | ["--json"] -> options group checks skip (Some None) reuse skipRestorePreflight cells []
+                options group checks skip (Some(Some value)) reuse skipRestorePreflight cells rids tail
             | unknown :: _ -> Error("unknown option: " + unknown)
-            | [] -> Ok(GateCommand(group, checks, skip, json, reuse, skipRestorePreflight, Option.flatten cells))
-        options None [] [] None false false None arguments
+            | [] ->
+                match parseCells cells rids with
+                | Error message -> Error message
+                | Ok selected -> Ok(GateCommand(group, checks, skip, json, reuse, skipRestorePreflight, selected))
+        options None [] [] None false false None None arguments
 
     let private parseSelfTest arguments =
         let rec options filter filterPrefix json = function
