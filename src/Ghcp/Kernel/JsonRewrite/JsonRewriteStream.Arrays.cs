@@ -347,6 +347,121 @@ internal sealed partial class JsonRewriteStream
         }
     }
 
+    /// <summary>
+    /// True when an op in <c>[entry.StartOp, opIndex)</c> reaching this element can write one of the
+    /// tokens <see cref="ElementMayBeRemoved"/> scans for.
+    /// </summary>
+    private bool EarlierOpMayIntroducePredicateToken(
+        ArrayEntry entry,
+        int elementDepth,
+        JsonPatchPredicate predicate,
+        int opIndex)
+    {
+        if (entry.StartOp >= opIndex)
+        {
+            return false;
+        }
+
+        for (int index = entry.StartOp; index < opIndex; index++)
+        {
+            JsonRewriteOp op = _ops[index];
+            if (!IsBodyOp(op))
+            {
+                continue;
+            }
+
+            int length = op.Path.Segments.Length;
+            if (length < elementDepth || !PrefixMatches(op, elementDepth))
+            {
+                continue;
+            }
+
+            switch (op.Kind)
+            {
+                case JsonRewriteOpKind.SetAtPath:
+                    // The written value is known, so it only introduces a token when its own bytes can
+                    // contain one; a set writes a whole value, so no token can straddle into it.
+                    if (ElementMayBeRemoved(predicate, op.Value!.Encoded))
+                    {
+                        return true;
+                    }
+
+                    continue;
+                case JsonRewriteOpKind.ReplaceSubtree:
+                    // A producer's output is only known at run time.
+                    return true;
+                case JsonRewriteOpKind.RemoveArrayElementsWhere:
+                    // A nested removal can empty an array inside the element, but only where the
+                    // element's own token already decides the match: the placeholder filter needs a
+                    // written `type` value, and a marker-emptied removal only removes elements that
+                    // already carry the marker or an emptiness token inside this one.
+                    if (predicate == JsonPatchPredicate.MessagesPlaceholderThinking
+                        || op.Predicate == predicate)
+                    {
+                        continue;
+                    }
+
+                    return true;
+                case JsonRewriteOpKind.RewriteString when op.Transform != JsonStringTransform.SubagentMarkerStrip
+                    || (op.When != JsonPatchPredicate.None && !JsonRewritePredicates.IsFactsMarked(op.When)):
+                case JsonRewriteOpKind.ProjectObject when op.When is not (JsonPatchPredicate.None or JsonPatchPredicate.MessagesCacheControlExtraKeys):
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Answers the predicate on the element with <c>[entry.StartOp, opIndex)</c> applied. The applied
+    /// bytes are written into a pooled buffer and copied out only when the element is going to be
+    /// removed, because a surviving element is emitted again by the array frame: the walk needs those
+    /// bytes only to decide.
+    /// </summary>
+    private bool ElementMayBeRemovedAfterEarlierOps(
+        ArrayEntry entry,
+        int elementDepth,
+        JsonPatchPredicate predicate,
+        int opIndex,
+        out ReadOnlyMemory<byte> current,
+        ref bool changed)
+    {
+        current = entry.Value;
+        if (SubtreeCannotChange(entry.Value, entry.Kind, elementDepth, entry.StartOp, opIndex))
+        {
+            return ElementMayBeRemoved(predicate, entry.Value.Span);
+        }
+
+        using var buffer = new JsonRewriteBuffer(Math.Max(64, entry.Value.Length + 32));
+        bool localChanged = false;
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            WriteValue(
+                writer,
+                entry.Value,
+                ref localChanged,
+                elementDepth,
+                entry.StartOp,
+                opIndex,
+                parentAssistantWithToolCalls: false);
+            writer.Flush();
+        }
+
+        if (!localChanged)
+        {
+            return ElementMayBeRemoved(predicate, entry.Value.Span);
+        }
+
+        if (!ElementMayBeRemoved(predicate, buffer.WrittenMemory.Span))
+        {
+            return false;
+        }
+
+        changed = true;
+        current = buffer.WrittenMemory.ToArray();
+        return true;
+    }
+
     private bool ShouldRemoveArrayElement(
         ArrayEntry entry,
         string arrayPath,
@@ -357,18 +472,27 @@ internal sealed partial class JsonRewriteStream
         ref bool changed,
         HashSet<string>? callIds = null)
     {
-        // Neither an empty text, an empty array, a null content nor a marker: the element survives
-        // whatever the shape of its object is, and nothing has to be materialized to know it.
-        if (!ElementMayBeRemoved(predicate, entry.Value.Span))
+        // The raw bytes are only the predicate's input when no earlier op can introduce the token it
+        // looks for: a set, a replace or a nested array removal can write an empty string, null, an
+        // empty array, a marker or a type value, so element bytes without the token prove nothing
+        // until those ops are applied. The removal families that only delete or rewrite what they
+        // name keep the raw proof.
+        bool tokenMayArrive = EarlierOpMayIntroducePredicateToken(entry, elementDepth, predicate, opIndex);
+        if (!tokenMayArrive && !ElementMayBeRemoved(predicate, entry.Value.Span))
         {
             return false;
         }
 
         ReadOnlyMemory<byte> current = entry.Value;
-        if (entry.StartOp < opIndex && HasRelevantOpBetween(entry.Kind, elementDepth, entry.StartOp, opIndex))
+        if (HasRelevantOpBetween(entry.Kind, elementDepth, entry.StartOp, opIndex))
         {
-            current = Materialize(entry.Value, entry.Kind, elementDepth, entry.StartOp, opIndex, parentAssistantWithToolCalls: false, ref changed);
-            if (!ElementMayBeRemoved(predicate, current.Span))
+            if (!ElementMayBeRemovedAfterEarlierOps(
+                    entry,
+                    elementDepth,
+                    predicate,
+                    opIndex,
+                    out current,
+                    ref changed))
             {
                 return false;
             }

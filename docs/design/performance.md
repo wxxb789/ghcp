@@ -464,18 +464,19 @@ comparable; the base row ran before and after the branch run):
 | `S3RewriteDocumentTotal` (unchanged code) | 444.6 -> 355.0 us | 1,152.47 -> 1,152.47 KB |
 
 The two unchanged rows bound the window drift at 21-25 % on time and one pool bucket (3.75 KB) on
-allocation; the rewrite's own row drops 137.65 KB of allocation and 2.9-3.3x of time, outside that
-drift. End-to-end S3 c=1 keeps the same allocation movement: 619,993 -> 479,122 B per request. The
+allocation; discounting that floor the rewrite's own row is about 2.6x faster (3.3x against the
+re-run base window) and drops exactly 137.65 KB of allocation (70.1 %), which the drift does not
+touch. End-to-end S3 c=1 keeps the same allocation movement: 619,993 -> 479,122 B per request. The
 validation walk and the tree path are untouched by this change, so they keep their rows for the next
 pass.
 
-End-to-end S3 c=1 in three loaded windows on this host (`bench profile --scenario S3 --target
+End-to-end S3 c=1 in six windows on this host (`bench profile --scenario S3 --target
 direct,ghcp,node,bun --concurrency 1 --duration 10 --warmup-seconds 5 --repetitions 2`, label recorded;
 no quiet window was available, so each window carries its own same-run Node):
 
-| Window (direct p50) | ghcp p50 | Node p50 | ghcp/Node p50 | ghcp CPU/req | Node CPU/req | ghcp alloc/req |
+| Window (direct p50) | ghcp p50 | Node p50 | Node/ghcp overhead p50 (> 1 = ghcp faster) | ghcp CPU/req | Node CPU/req | ghcp alloc/req |
 |---|---|---|---|---|---|---|
-| part 3, quiet (240.2 us) | 4,106.0 us | 3,239.3 us | 0.73x [0.72, 0.73] | 3,889.0 us | 3,444.4 us | 619,993 B |
+| part 3, quiet (240.2 us) | 4,106.0 us | 3,239.3 us | 0.78x (raw p50 ratio 0.73x [0.72, 0.73], the interval quoted for the raw ratio) | 3,889.0 us | 3,444.4 us | 619,993 B |
 | part 4 window 1 (1,882.2 us) | 6,709.0 us | 6,662.9 us | 0.99x [0.93, 1.05] | 4,693.3 us | 5,518.1 us | 479,122 B |
 | part 4 window 2 (3,279.8 us) | 5,543.1 us | 7,939.4 us | 2.06x [1.90, 2.19] | 4,384.7 us | 5,572.2 us | 479,042 B |
 | part 4 window 3 (1,081.1 us) | 3,724.7 us | 3,714.1 us | 1.00x [0.98, 1.02] | 3,332.1 us | 3,897.8 us | 479,060 B |
@@ -488,6 +489,36 @@ holds in three of the five part-4 windows (1.14x, 1.18x and 2.06x, each with a C
 and Bun is 1.10x behind ghcp in the last one), while the other two sit on parity (0.99x and 1.00x, ghcp
 10-46 us slower). Contention moves the ratio in both directions, so a quiet window on this host is
 needed to close it.
+
+**Review fix: the raw removal pre-check (PR #79 Opus review).** The probe itself was sound, but the
+emptied-element fast path answered a removal predicate on the element's *source* bytes before the
+earlier ops in `[StartOp, opIndex)` were applied, so a `SetAtPath` or a producer that wrote an empty
+string, `null`, an empty array, a marker or a `type: thinking` value could empty an element the stream
+then kept while the DOM removed it — a stream != DOM divergence in the kernel contract, unreachable
+from today's plans but one plan away. The pre-check now answers only when no earlier op reaching the
+element can introduce the token: a set is judged by the bytes it writes, a nested array removal only
+counts where the element's own token already decides the match (a marker-emptied removal can only
+remove parts that carry the marker or an emptiness token inside the element, and the placeholder
+filter needs a written `type` value), and a marker strip, named-property removal, projection and
+clamp never introduce one. When an earlier op can introduce it, the predicate is answered on the
+applied bytes written into a pooled `JsonRewriteBuffer`, copied out only if the element is removed:
+a surviving element is emitted again by the array frame, so the decision itself needs no copy.
+`MayContainProperty` also restricts literal tokens to `[A-Za-z0-9_-]`: a name outside that set (`/`,
+`"`, `\`, controls) is escaped in the source, so a literal scan is no necessity condition and the
+op walks — a configured Responses parameter such as `b/c`, which a PHP-style client spells `b\/c`,
+used to be silently kept. Three must-fail tests pin the shapes and fail on the review head:
+`MarkerEmptiedRemovalSeesAnEarlierSetInsideTheElement`,
+`PlaceholderThinkingRemovalSeesAnEarlierSetInsideTheElement` and
+`RemoveAtPathFindsAPropertyNameTheSourceSpellsWithASlashEscape`.
+
+Cost of the fix, `bench micro --filter "*S3*" --job default`, review head `ea77f1e5` -> fixed, two
+adjacent runs on the quieter host: `S3RequestThroughFullPlan` 288.7 -> 297.5 us and 58.65 -> 55.83 KB
+(the copied predicate input of the first attempt is gone, so one pool bucket less), against untouched
+`S3RequestValidate` 215.7 -> 228.5 us and `S3RewriteDocumentTotal` 263.3 -> 272.0 us, i.e. the time
+difference sits inside the same 3-6 % window drift. On the S1 request path a local probe over the
+same fixture measures 2,888 -> 3,560 B per request (the pooled buffer and writer objects of the four
+predicate evaluations); `S1RequestPathAllocatesUnderFourKilobytes` stays green, where the first
+attempt, which copied the applied element out to reuse it, measured 4,136 B and failed that budget.
 
 **JSON rewriter experiments that did not survive measurement.** A custom append-only emitter
 replacing `Utf8JsonWriter`, a per-materialize retained pooled buffer, and an ops-by-depth index in

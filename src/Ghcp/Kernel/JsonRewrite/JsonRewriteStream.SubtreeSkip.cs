@@ -100,7 +100,10 @@ internal sealed partial class JsonRewriteStream
     /// <summary>
     /// True when the op's final property name may be present in <paramref name="span"/>. Only the last
     /// segment matters: every other segment is a further prefix of the same path, so the last name is
-    /// the necessary condition for the target to exist.
+    /// the necessary condition for the target to exist. A name with any character outside
+    /// <c>[A-Za-z0-9_-]</c> always takes the walk: <c>\/ \" \\</c> and control characters are escaped
+    /// in the source, so a literal scan cannot see them and the token would not be a necessity
+    /// condition.
     /// </summary>
     private static bool MayContainProperty(ReadOnlySpan<byte> span, JsonPathSegment[] segments)
     {
@@ -116,7 +119,7 @@ internal sealed partial class JsonRewriteStream
         for (int index = 0; index < name.Length; index++)
         {
             char character = name[index];
-            if (character > 0x7F)
+            if (!IsProbeSafeNameCharacter(character))
             {
                 return true;
             }
@@ -126,6 +129,12 @@ internal sealed partial class JsonRewriteStream
 
         return MayContainToken(span, token);
     }
+
+    private static bool IsProbeSafeNameCharacter(char character) =>
+        character is >= 'a' and <= 'z'
+            or >= 'A' and <= 'Z'
+            or >= '0' and <= '9'
+            or '-' or '_';
 
     /// <summary>
     /// True when <paramref name="token"/> may be present in <paramref name="span"/>. A token spelled
