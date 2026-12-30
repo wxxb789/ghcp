@@ -1,6 +1,7 @@
 # 0002f - Remaining guards and harness checks on parsers; waivers reach zero
 
-Status: Blocked on 0002d (contract r7 approved 2026-12-19; Q7 answered; becomes Ready when 0002d is Done)
+Status: Ready (prerequisite 0002d Done; contract r7 approved 2026-12-19, Q7 answered; not scheduled,
+dormant by coordinator decision 2026-12-30)
 Prerequisites: 0002d Done. Independent of 0002e; whichever merges second rebases (shared: SelfTest.fs, Gate.fs, Cli.fs).
 
 This file is self-contained. "Shared part" below is identical in goals 0002d, 0002e and 0002f; the goal's own

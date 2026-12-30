@@ -317,6 +317,10 @@ before the listener binds because the first Copilot request must carry the resol
 measured pre-change figures are 326-403 ms p50 on the loaded phase-B window and 207.05 ms p50 on the
 quieter baseline window, against Node 847/344 ms and Bun 506/296 ms in those windows.
 
+**Owner decision (2026-12-30, item 78): target 2 and target 3 are accepted as unreachable at these
+floors and are no longer tuned.** Only target 1 stays open, and the S1 and cold-start numbers above
+stay recorded as measured.
+
 **Translated Responses request encode (S6, owner-directed).** `CopilotResponsesRequestEncoder` builds
 its body into a pooled `JsonRewriteBuffer` and copies the final bytes once, instead of an
 `ArrayBufferWriter` that allocated every doubling (about 2x the body per request). A function tool's
@@ -419,6 +423,67 @@ the projection rebuilds every object), so closing S3 needs an element-preserving
 pass rather than another named fast path; that work is not in this PR. The validation walk
 (`S3RequestValidate` 361.0 us / 384.6 KB after phase B part 2) and the tree-reuse trade below are
 unchanged.
+
+**S3 element-preserving rewrite (phase B part 4, shipped).** The streaming rewriter walked every
+container an op's path passed through and re-emitted it frame by frame, so an unchanged 200 KB Messages
+request paid a full tokenize-and-write pass over the whole document: 1,256-1,358 us and 196.3 KB on
+`S3RequestThroughFullPlan`, for a plan whose only changes are three `cache_control` projections, one
+marker text and two placeholder-thinking blocks. `JsonRewriteStream.SubtreeCannotChange` now proves, on
+a container's own raw span, that no remaining op can change a byte inside it, and the value is copied
+from the source instead. Every op family states a necessity condition for its own change, so a missing
+token is a proof and a present one falls back to the walk:
+
+| Op family | Necessary condition inside the container |
+|---|---|
+| `RewriteString` (marker strip) | the literal `__SUBAGENT_MARKER__`, or a `\u` escape |
+| `ProjectObject`, `RemoveAtPath`, `RenameKey`, `ClampNumber` | the final segment's property name |
+| `RemoveArrayElementsWhere` (marker emptied) | that property name, and `""`, `null`, an empty array or a marker |
+| `RemoveArrayElementsWhere` (placeholder thinking) | that property name, and `"thinking"` |
+| `ReplaceSubtree` (search-result flatten) | the `"search_result"` type value |
+| `SetAtPath` | none: a set can insert the property, so the walk stays |
+
+No other JSON escape spells an ASCII letter, digit or underscore, so "literal token or `\u`" is exact:
+a `\uXXXX` spelling of the token is the only one a literal scan cannot see. `Materialize` (the copy an
+array-removal predicate makes so that it sees earlier ops) uses the same probe, so an element that
+cannot change is never copied, and the emptied-element fast path decides on the same test instead of
+decoding every element. Containers under 256 bytes are walked rather than probed, because scanning six
+candidate tokens costs about what their frame walk does. Skipping a frame copies its original bytes, so
+an op-matched container that does not change keeps the source's whitespace instead of being re-spaced;
+every shipped fixture is compact, `bench equivalence` still passes for S1-S7, and the bytes of a changed
+document are otherwise unchanged.
+
+Measured with `bench micro --filter "*S3*" --job short`, base `1d7a94dd` and the branch in the same
+session on this host (~100 % total CPU from other lanes, so only allocation and within-row ratios are
+comparable; the base row ran before and after the branch run):
+
+| Row | Mean | Allocated |
+|---|---|---|
+| `S3RequestThroughFullPlan` | 1,358.3 -> 411.8 us | 196.30 -> 58.65 KB |
+| `S3RequestThroughFullPlan` (second base window) | 1,188.8 us | 196.30 KB |
+| `S3RequestValidate` (unchanged code) | 400.3 -> 318.5 us | 384.56 -> 380.81 KB |
+| `S3RewriteDocumentTotal` (unchanged code) | 444.6 -> 355.0 us | 1,152.47 -> 1,152.47 KB |
+
+The two unchanged rows bound the window drift at 21-25 % on time and one pool bucket (3.75 KB) on
+allocation; the rewrite's own row drops 137.65 KB of allocation and 2.9-3.3x of time, outside that
+drift. End-to-end S3 c=1 keeps the same allocation movement: 619,993 -> 479,122 B per request. The
+validation walk and the tree path are untouched by this change, so they keep their rows for the next
+pass.
+
+End-to-end S3 c=1 in three loaded windows on this host (`bench profile --scenario S3 --target
+direct,ghcp,node,bun --concurrency 1 --duration 10 --warmup-seconds 5 --repetitions 2`, label recorded;
+no quiet window was available, so each window carries its own same-run Node):
+
+| Window (direct p50) | ghcp p50 | Node p50 | ghcp/Node p50 | ghcp CPU/req | Node CPU/req | ghcp alloc/req |
+|---|---|---|---|---|---|---|
+| part 3, quiet (240.2 us) | 4,106.0 us | 3,239.3 us | 0.73x [0.72, 0.73] | 3,889.0 us | 3,444.4 us | 619,993 B |
+| part 4 window 1 (1,882.2 us) | 6,709.0 us | 6,662.9 us | 0.99x [0.93, 1.05] | 4,693.3 us | 5,518.1 us | 479,122 B |
+| part 4 window 2 (3,279.8 us) | 5,543.1 us | 7,939.4 us | 2.06x [1.90, 2.19] | 4,384.7 us | 5,572.2 us | 479,042 B |
+| part 4 window 3 (1,081.1 us) | 3,724.7 us | 3,714.1 us | 1.00x [0.98, 1.02] | 3,332.1 us | 3,897.8 us | 479,060 B |
+
+Target 1 for S3 is **at parity, not proven**: ghcp's process CPU per request is now below Node's in
+every window (it was 13 % above in the quiet part-3 window), and the two windows whose p50 tracks CPU
+(direct p50 near 1 ms) land on 0.99x and 1.00x, but the literal "ghcp p50 at most Node's" holds only in
+the second window, which the contention skewed. A quiet window on this host is needed to close it.
 
 **JSON rewriter experiments that did not survive measurement.** A custom append-only emitter
 replacing `Utf8JsonWriter`, a per-materialize retained pooled buffer, and an ops-by-depth index in

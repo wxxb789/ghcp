@@ -357,16 +357,27 @@ internal sealed partial class JsonRewriteStream
         ref bool changed,
         HashSet<string>? callIds = null)
     {
-        if (predicate == JsonPatchPredicate.SubagentMarkerEmptied
-            && TryFastMarkerEmptied(target, entry.Value, out bool definitive))
+        // Neither an empty text, an empty array, a null content nor a marker: the element survives
+        // whatever the shape of its object is, and nothing has to be materialized to know it.
+        if (!ElementMayBeRemoved(predicate, entry.Value.Span))
         {
-            return definitive;
+            return false;
         }
 
         ReadOnlyMemory<byte> current = entry.Value;
         if (entry.StartOp < opIndex && HasRelevantOpBetween(entry.Kind, elementDepth, entry.StartOp, opIndex))
         {
-            current = Materialize(entry.Value, elementDepth, entry.StartOp, opIndex, parentAssistantWithToolCalls: false, ref changed);
+            current = Materialize(entry.Value, entry.Kind, elementDepth, entry.StartOp, opIndex, parentAssistantWithToolCalls: false, ref changed);
+            if (!ElementMayBeRemoved(predicate, current.Span))
+            {
+                return false;
+            }
+        }
+
+        if (predicate == JsonPatchPredicate.SubagentMarkerEmptied
+            && TryFastMarkerEmptied(target, current, out bool definitive))
+        {
+            return definitive;
         }
 
         return predicate switch
@@ -411,7 +422,7 @@ internal sealed partial class JsonRewriteStream
                     }
 
                     ReadOnlySpan<byte> raw = reader.ValueSpan;
-                    if (!raw.IsEmpty && raw.IndexOf((byte)'\\') < 0 && raw.IndexOf(SubagentMarkerText.PrefixUtf8) < 0)
+                    if (!raw.IsEmpty && !MayContainMarker(raw))
                     {
                         result = false;
                         return true;
@@ -465,7 +476,7 @@ internal sealed partial class JsonRewriteStream
                     if (reader.TokenType == JsonTokenType.String)
                     {
                         ReadOnlySpan<byte> raw = reader.ValueSpan;
-                        textPlainNonEmpty = !raw.IsEmpty && raw.IndexOf((byte)'\\') < 0 && raw.IndexOf(SubagentMarkerText.PrefixUtf8) < 0;
+                        textPlainNonEmpty = !raw.IsEmpty && !MayContainMarker(raw);
                         if (!textPlainNonEmpty)
                         {
                             return false;

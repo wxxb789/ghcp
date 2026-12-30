@@ -1,12 +1,12 @@
 # 0023 - Profiling pass first, then tuning against the owner's measured targets
 
 Status: Ready (in progress; 2026-12-29 owner directive, decision item 78: phase A profiling merged in
-PR #69; phase B targets chosen by the owner below. None of the three end-to-end targets is
-met yet; the activity-store lock, the S6 encoder allocation, the cold-start editor probe overlap and
-the S3/S6 raw-byte validation/predicate fast paths are landed and measured, while the S1 overhead
-(measured below the fastest runtime's own floor on this host), the cold-start total (probe-bound),
-the remaining allocation amplification and S4 remain open with their measured floors in
-performance.md)
+PR #69; phase B targets chosen by the owner below. Target 1 has S3 at same-run Node parity after the
+phase-B part-4 element-preserving rewrite, measured in loaded windows only (the literal "ghcp p50 at
+most Node's" is 1.00x [0.98, 1.02] on the least loaded one, so it is not yet proven); targets 2 (S1
+added overhead, measured below the fastest runtime's own floor on this host) and 3 (cold start, bound
+by the remote editor-version probe) were accepted by the owner as unreachable on 2026-12-30. The goal
+stays open until the goal-delivering PR marks it Done)
 Activation: phase A (profiling) closed in PR #69. Phase B (tuning) is the contract in "Phase B
 contract" below; its targets were chosen by the owner on 2026-12-29.
 Prerequisite: 0022 accepted
@@ -260,6 +260,38 @@ fastest runtime's own floor for the same hop. Target 3: unmet and probe-bound, 3
 207.05 ms on the quietest one; the remote PKGBUILD GET is still awaited before the listener binds
 because the first Copilot request must carry the resolved editor version (0004b), and the measured
 overlap candidate was reverted in part 2. S4 keeps its no-change decision (1.22x in this window).
+
+**Progress (2026-12-30, phase-B part 4 PR).** Landed and measured: the streaming rewriter now proves, on
+a container's own raw bytes, that no remaining op can change a byte inside it, and copies that container
+from the source instead of re-emitting every frame the op paths pass through.
+`JsonRewriteStream.SubtreeCannotChange` states one necessity condition per op family (a marker text or a
+`\u` escape, the final segment's property name, `""`/`null`/an empty array for a marker-emptied element,
+`"thinking"` for the placeholder filter, `"search_result"` for the flatten); `SetAtPath` keeps the walk
+because it can insert. The same probe gates `Materialize`, so a removal predicate no longer copies an
+element that cannot change, and the emptied-element fast path answers on the same test instead of
+decoding. Measured with `bench micro --filter "*S3*" --job short`, base `1d7a94dd` and this branch in
+one session on a ~100 % loaded host: `S3RequestThroughFullPlan` 1,358.3 -> 411.8 us and 196.30 ->
+58.65 KB. The base row re-measured 1,188.8 us / 196.30 KB after the branch run, and the two untouched
+rows (`S3RequestValidate`, `S3RewriteDocumentTotal`) moved 21-25 % in time between windows while their
+allocation columns moved one pool bucket, so the rewrite is 2.9-3.3x faster and allocates 70 % less; the
+tree path and the validation walk are not affected by the change and keep their rows.
+
+End-to-end S3 c=1 had no quiet window on this host during this lane, so the verdict rests on three
+loaded windows, each with its own same-run Node: allocated bytes per request 619,993 -> 479,122 (stable
+in all three), and process CPU per request 3,332.1 / 4,384.7 / 4,693.3 against Node's 3,897.8 / 5,572.2
+/ 5,518.1, i.e. ghcp is now *below* Node's CPU where part 3 measured it 13 % above (3,889.0 against
+3,444.4). The ghcp/Node p50 ratio is 1.00x [0.98, 1.02] (direct p50 1,081.1 us), 2.06x [1.90, 2.19]
+(direct 3,279.8) and 0.99x [0.93, 1.05] (direct 1,882.2): the literal "ghcp p50 at most Node's" is met
+only in the second window, so target 1 for S3 is **at parity, not proven**, and the goal stays open.
+`bench equivalence --scenario all` stays PASS for S1-S7 against Node and Bun; S1
+(`S1RequestThroughFullPlan` 23.12 -> 22.60 us, 472 B in both) and S6 (rewrite 106.6 -> 92.5 us, every
+allocation column within 40 B) show no regression.
+
+**Owner acceptance (2026-12-30, item 78).** Targets 2 and 3 are accepted as unreachable at their
+measured floors: target 2 is 446.6 us of added overhead on the quietest window (Bun pays 418.8 us for
+the same hop) against the 250 us target, i.e. below the fastest runtime's own floor on this host, and
+target 3 is 207.05 ms p50 (spawn -> accept 196.83 ms) bound by the remote PKGBUILD probe that frozen
+Goal 0004b requires before the token exchange. Neither is tuned further; only target 1 stays open.
 
 ## Phase B Done when
 

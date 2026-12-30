@@ -7,8 +7,10 @@ namespace Ghcp.Kernel.JsonRewrite;
 
 /// <summary>
 /// One forward <see cref="Utf8JsonReader"/> driven patch pass. Containers that ops target are walked
-/// with span frames; untouched values are copied verbatim. Only ReplaceSubtree targets and array
-/// elements whose predicate must see prior ops are buffered.
+/// with span frames; untouched values are copied verbatim. A container whose remaining ops cannot
+/// change a byte inside it (proved on its own raw span, see <see cref="SubtreeCannotChange"/>) is
+/// copied verbatim as well. Only ReplaceSubtree targets and array elements whose predicate must see
+/// prior ops are buffered.
 /// </summary>
 internal sealed partial class JsonRewriteStream : IDisposable
 {
@@ -98,7 +100,7 @@ internal sealed partial class JsonRewriteStream : IDisposable
 
             if (HasRelevantOpBetween(kind, depth, position, transform))
             {
-                current = Materialize(current, depth, position, transform, parentAssistantWithToolCalls, ref changed);
+                current = Materialize(current, kind, depth, position, transform, parentAssistantWithToolCalls, ref changed);
             }
 
             if (TryApplyValueTransform(_ops[transform], ref current, depth, parentAssistantWithToolCalls))
@@ -114,12 +116,18 @@ internal sealed partial class JsonRewriteStream : IDisposable
 
     private ReadOnlyMemory<byte> Materialize(
         ReadOnlyMemory<byte> value,
+        JsonTokenType kind,
         int depth,
         int start,
         int end,
         bool parentAssistantWithToolCalls,
         ref bool changed)
     {
+        if (SubtreeCannotChange(value, kind, depth, start, end))
+        {
+            return value;
+        }
+
         using var buffer = new JsonRewriteBuffer(Math.Max(64, value.Length + 32));
         bool localChanged = false;
         using (var writer = new Utf8JsonWriter(buffer))
@@ -266,10 +274,7 @@ internal sealed partial class JsonRewriteStream : IDisposable
     }
 
     private static bool MayContainSubagentMarker(ReadOnlyMemory<byte> current)
-    {
-        ReadOnlySpan<byte> span = current.Span;
-        return span.IndexOf((byte)'\\') >= 0 || span.IndexOf(SubagentMarkerText.PrefixUtf8) >= 0;
-    }
+        => MayContainMarker(current.Span);
 
     private static bool TryClampNumber(
         JsonRewriteOp op,
@@ -399,12 +404,13 @@ internal sealed partial class JsonRewriteStream : IDisposable
         JsonTokenType kind = ReadFirstTokenKind(value.Span);
         if (!AnyBodyOpApplies(kind, depth, start, end))
         {
-            if (depth == 0 && kind is JsonTokenType.StartObject or JsonTokenType.StartArray)
-            {
-                ValidateRootTrailing(value.Span);
-            }
+            WriteRawValue(writer, value, depth, kind);
+            return;
+        }
 
-            writer.WriteRawValue(value.Span, skipInputValidation: true);
+        if (SubtreeCannotChange(value, kind, depth, start, end))
+        {
+            WriteRawValue(writer, value, depth, kind);
             return;
         }
 
@@ -420,6 +426,16 @@ internal sealed partial class JsonRewriteStream : IDisposable
                 writer.WriteRawValue(value.Span, skipInputValidation: true);
                 return;
         }
+    }
+
+    private static void WriteRawValue(Utf8JsonWriter writer, ReadOnlyMemory<byte> value, int depth, JsonTokenType kind)
+    {
+        if (depth == 0 && kind is JsonTokenType.StartObject or JsonTokenType.StartArray)
+        {
+            ValidateRootTrailing(value.Span);
+        }
+
+        writer.WriteRawValue(value.Span, skipInputValidation: true);
     }
 
     private static void ValidateRootTrailing(ReadOnlySpan<byte> span)
