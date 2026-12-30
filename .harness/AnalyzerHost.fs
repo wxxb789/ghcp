@@ -389,7 +389,16 @@ module AnalyzerHost =
     /// which stays the default; a selection that matches nothing fails instead of scanning nothing.
     let setCells (cells: (string * string) list option) = cellSelection.Value <- cells
 
-    let private selectedMatrix (guard: string) (matrix: (string * string) list) =
+    let private guardMatrix (guard: string) (fixtureMode: bool) : (string * string) list =
+        if fixtureMode then [ ("Debug", "") ]
+        elif guard = "source-literal-guard" then [ ("Release", "") ]
+        elif isBanned guard then MsBuild.securityMatrix
+        else [ "Debug", ""; "Release", "" ] @ tier1Matrix
+
+    /// The cells this invocation compiles and analyzes. Every evaluated cell is still audited by the
+    /// coverage check, which reads the whole matrix from the plan.
+    let private selectedMatrix (guard: string) (fixtureMode: bool) : (string * string) list =
+        let matrix = guardMatrix guard fixtureMode
         match cellSelection.Value with
         | None -> matrix
         | Some cells ->
@@ -401,12 +410,9 @@ module AnalyzerHost =
         let findings = ResizeArray<HostFinding>()
         let suppressions = ResizeArray<HostFinding>()
         let projects = ResizeArray<ProjectQuery>()
-        let matrix =
-            (if fixtureMode then [ ("Debug", "") ]
-             elif guard = "source-literal-guard" then [ ("Release", "") ]
-             elif isBanned guard then MsBuild.securityMatrix
-             else [ "Debug", ""; "Release", "" ] @ tier1Matrix)
-            |> selectedMatrix guard
+        // Evaluate every cell of the guard's matrix: the coverage check needs the union of compiled
+        // sources across the whole matrix even when only some cells are built here.
+        let matrix = guardMatrix guard fixtureMode
         // Parallelize independent projects. Cells of one project may write the same SDK-generated
         // paths, so snapshot them in order; only the subsequent DFS orders compilation references.
         initial
@@ -474,7 +480,17 @@ module AnalyzerHost =
                         | Error message -> yield finding "SCAN.restore" node.RelativePath message ]
             if not restoreFindings.IsEmpty then Error restoreFindings
             else
-                let projects, queryFindings, suppressions = collectProjects repoRoot fixtureMode guard (roots |> List.map (fun node -> node.FullPath))
+                let evaluated, queryFindings, suppressions = collectProjects repoRoot fixtureMode guard (roots |> List.map (fun node -> node.FullPath))
+                let selected = selectedMatrix guard fixtureMode
+                let projects = evaluated |> List.filter (fun project -> List.contains (project.Configuration, project.Rid) selected)
+                // Coverage is matrix-wide: a file only the other cells compile is not a host problem.
+                let matrixSources =
+                    if fixtureMode then
+                        []
+                    else
+                        [ for project in evaluated do
+                              for fullPath, _, _ in project.CompileFiles -> fullPath ]
+                        |> List.distinct
                 let findings = ResizeArray<HostFinding>(queryFindings)
                 if guard = "scan-host" && roots.IsEmpty then
                     findings.Add(finding "SCAN.host" "src/Ghcp" "no project is available for the host scan")
@@ -521,7 +537,7 @@ module AnalyzerHost =
                          Suppressions = suppressions
                          WritePlan = fun writer server ->
                              writePlan writer repoRoot scanRoot guard fixtureMode projects files
-                                 bannedBase scrapeBase fsProjects selfTestCases server.LoaderPath server.LoaderReferences }
+                                 bannedBase scrapeBase fsProjects selfTestCases matrixSources server.LoaderPath server.LoaderReferences }
         with ex -> Error [ hostFinding ex.Message ]
 
     let private finishScan root roslynPath sdkVersion prepared identity rules =
@@ -633,7 +649,7 @@ module AnalyzerHost =
                                                           Kind = "cs"; Owner = Some project.RelativePath; IsPlatformFile = isPlatformFile relative } ]
                             let response =
                                 withServer root csharp sdk assets framework (fun server ->
-                                    let plan = writePlanJson root scanRoot guard false projects files Map.empty Map.empty [] [] server.LoaderPath server.LoaderReferences
+                                    let plan = writePlanJson root scanRoot guard false projects files Map.empty Map.empty [] [] [] server.LoaderPath server.LoaderReferences
                                     runServerRequest root server plan (Some plants) guard)
                             match response with
                             | Error failures -> Error failures
@@ -665,7 +681,7 @@ module AnalyzerHost =
             | Ok sdk ->
                 let response =
                     withServer root (serverKind guard) sdk assets framework (fun server ->
-                        let plan = writePlanJson scanRoot scanRoot guard false csharp files Map.empty Map.empty fsharp [] server.LoaderPath server.LoaderReferences
+                        let plan = writePlanJson scanRoot scanRoot guard false csharp files Map.empty Map.empty fsharp [] [] server.LoaderPath server.LoaderReferences
                         runServerRequest root server plan None guard)
                 match response with
                 | Ok(findings, identity, _) -> checkSdk AnalyzersProject roslyn version identity @ findings

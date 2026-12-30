@@ -55,7 +55,9 @@ type ScanPlan =
       FSharpProjects: FSharpProjectPlan list
       LoaderPath: string
       LoaderReferences: string list
-      SelfTestCases: string list }
+      SelfTestCases: string list
+      /// Every source the whole build matrix compiles, compiled here or in another cell of another job.
+      MatrixSources: string list }
 
     /// Goal 0007b's primitive plan is valid only against a registry it was reviewed against: the registry the plan
     /// landed on main with, and the one this precursor applies its first four bindings in. Any other registry
@@ -255,7 +257,8 @@ module ProjectCompilation =
                   OtherOptions = JsonRead.stringArray "otherOptions" item })
           LoaderPath = JsonRead.stringOr "loaderPath" "" element
           LoaderReferences = JsonRead.stringArray "loaderReferences" element
-          SelfTestCases = JsonRead.stringArray "selfTestCases" element }
+          SelfTestCases = JsonRead.stringArray "selfTestCases" element
+          MatrixSources = JsonRead.stringArray "matrixSources" element }
 
     type private ConfigOptions(options: ImmutableDictionary<string, string>) =
         inherit AnalyzerConfigOptions()
