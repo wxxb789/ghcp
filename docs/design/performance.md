@@ -480,12 +480,14 @@ no quiet window was available, so each window carries its own same-run Node):
 | part 4 window 2 (3,279.8 us) | 5,543.1 us | 7,939.4 us | 2.06x [1.90, 2.19] | 4,384.7 us | 5,572.2 us | 479,042 B |
 | part 4 window 3 (1,081.1 us) | 3,724.7 us | 3,714.1 us | 1.00x [0.98, 1.02] | 3,332.1 us | 3,897.8 us | 479,060 B |
 | part 4 window 4 (1,382.0 us) | 4,804.0 us | 5,408.1 us | 1.18x [1.13, 1.22] | 3,683.9 us | 4,502.1 us | 479,047 B |
+| part 4 window 5 (1,354.6 us) | 4,467.6 us | 4,892.2 us | 1.14x [1.10, 1.17] | 3,700.7 us | 4,387.1 us | 479,041 B |
 
 Target 1 for S3 is **at parity, not proven**: ghcp's process CPU per request is now below Node's in
 every window (it was 13 % above in the quiet part-3 window), and the literal "ghcp p50 at most Node's"
-holds in two of the four part-4 windows (2.06x and 1.18x, both with a CI lower bound above 1.0) while
-the other two sit on parity (0.99x and 1.00x, ghcp 10-46 us slower). Contention moves the ratio in both
-directions, so a quiet window on this host is needed to close it.
+holds in three of the five part-4 windows (1.14x, 1.18x and 2.06x, each with a CI lower bound above 1.0 —
+and Bun is 1.10x behind ghcp in the last one), while the other two sit on parity (0.99x and 1.00x, ghcp
+10-46 us slower). Contention moves the ratio in both directions, so a quiet window on this host is
+needed to close it.
 
 **JSON rewriter experiments that did not survive measurement.** A custom append-only emitter
 replacing `Utf8JsonWriter`, a per-materialize retained pooled buffer, and an ops-by-depth index in

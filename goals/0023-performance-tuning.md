@@ -3,11 +3,11 @@
 Status: Ready (in progress; 2026-12-29 owner directive, decision item 78: phase A profiling merged in
 PR #69; phase B targets chosen by the owner below. Target 1 has S3 at same-run Node parity after the
 phase-B part-4 element-preserving rewrite, but no quiet window was available: the literal "ghcp p50 at
-most Node's" held in two of four loaded windows (1.18x [1.13, 1.22], 2.06x [1.90, 2.19]) and the other
-two sat on parity (0.99x, 1.00x), so it is not proven; targets 2 (S1 added overhead, measured below the
-fastest runtime's own floor on this host) and 3 (cold start, bound by the remote editor-version probe)
-were accepted by the owner as unreachable on 2026-12-30. The goal stays open until the
-goal-delivering PR marks it Done)
+most Node's" held in three of five loaded windows (1.14x [1.10, 1.17], 1.18x [1.13, 1.22], 2.06x
+[1.90, 2.19]) and the other two sat on parity (0.99x, 1.00x), so it is not proven; targets 2 (S1
+added overhead, measured below the fastest runtime's own floor on this host) and 3 (cold start, bound
+by the remote editor-version probe) were accepted by the owner as unreachable on 2026-12-30. The goal
+stays open until the goal-delivering PR marks it Done)
 Activation: phase A (profiling) closed in PR #69. Phase B (tuning) is the contract in "Phase B
 contract" below; its targets were chosen by the owner on 2026-12-29.
 Prerequisite: 0022 accepted
@@ -277,15 +277,15 @@ rows (`S3RequestValidate`, `S3RewriteDocumentTotal`) moved 21-25 % in time betwe
 allocation columns moved one pool bucket, so the rewrite is 2.9-3.3x faster and allocates 70 % less; the
 tree path and the validation walk are not affected by the change and keep their rows.
 
-End-to-end S3 c=1 had no quiet window on this host during this lane, so the verdict rests on four
-loaded windows, each with its own same-run Node: allocated bytes per request 619,993 -> 479,047-479,122
-(stable in all four), and process CPU per request 3,332.1 / 3,683.9 / 4,384.7 / 4,693.3 against Node's
-3,897.8 / 4,502.1 / 5,572.2 / 5,518.1, i.e. ghcp is now *below* Node's CPU where part 3 measured it
-13 % above (3,889.0 against 3,444.4). The ghcp/Node p50 ratio is 1.00x [0.98, 1.02] (direct p50
-1,081.1 us), 1.18x [1.13, 1.22] (direct 1,382.0), 2.06x [1.90, 2.19] (direct 3,279.8) and 0.99x
-[0.93, 1.05] (direct 1,882.2): the literal "ghcp p50 at most Node's" holds in two of the four windows
-and the other two sit on parity, so target 1 for S3 is **at parity, not proven**, and the goal stays
-open.
+End-to-end S3 c=1 had no quiet window on this host during this lane, so the verdict rests on five
+loaded windows, each with its own same-run Node: allocated bytes per request 619,993 ->
+479,041-479,122 (stable in all five), and process CPU per request 3,332.1 / 3,683.9 / 3,700.7 /
+4,384.7 / 4,693.3 against Node's 3,897.8 / 4,502.1 / 4,387.1 / 5,572.2 / 5,518.1, i.e. ghcp is now
+*below* Node's CPU where part 3 measured it 13 % above (3,889.0 against 3,444.4). The ghcp/Node p50
+ratio is 1.00x [0.98, 1.02] (direct p50 1,081.1 us), 1.14x [1.10, 1.17] (direct 1,354.6), 1.18x
+[1.13, 1.22] (direct 1,382.0), 2.06x [1.90, 2.19] (direct 3,279.8) and 0.99x [0.93, 1.05] (direct
+1,882.2): the literal "ghcp p50 at most Node's" holds in three of the five windows and the other two
+sit on parity, so target 1 for S3 is **at parity, not proven**, and the goal stays open.
 `bench equivalence --scenario all` stays PASS for S1-S7 against Node and Bun; S1
 (`S1RequestThroughFullPlan` 23.12 -> 22.60 us, 472 B in both) and S6 (rewrite 106.6 -> 92.5 us, every
 allocation column within 40 B) show no regression.
