@@ -30,12 +30,13 @@ public static partial class CopilotResponsesRequestEncoder
     }
 
     /// <summary>
-    /// Writes the joined instructions straight from the source tokens when every block is an
-    /// escape-free UTF-8 string. The join is then a byte-for-byte copy of the parts plus one space
-    /// between them, where <see cref="JoinInstructions"/> would transcode the whole system prompt to
-    /// UTF-16, build it twice in a <see cref="System.Text.StringBuilder"/> and escape it back (the
-    /// largest allocation the S6 encode had). A part with escapes or invalid UTF-8 keeps the
-    /// transcoding path, and so does synthesized (owned) text.
+    /// Writes the joined instructions straight from the source tokens when every block's token is
+    /// already the ECMAScript spelling of its text (raw bytes plus the escapes the JS escaper
+    /// produces, i.e. what a real multi-line prompt carries). The join is then a byte-for-byte copy
+    /// of the parts plus one space between them, where <see cref="JoinInstructions"/> would transcode
+    /// the whole system prompt to UTF-16, build it twice in a <see cref="System.Text.StringBuilder"/>
+    /// and escape it back (the largest allocation the S6 encode had). A part with an alternate escape
+    /// spelling, invalid UTF-8 or synthesized (owned) text keeps the transcoding path.
     /// </summary>
     private static bool TryWriteRawInstructions(Utf8JsonWriter writer, ReadOnlySpan<ConversationPart> instructions)
     {
@@ -44,8 +45,19 @@ public static partial class CopilotResponsesRequestEncoder
             return false;
         }
 
-        int content = 0;
-        int separators = 0;
+        // The joined token is at most the quoted tokens' content plus one separator per block.
+        int capacity = 2;
+        foreach (ConversationPart part in instructions)
+        {
+            if (part is ConversationPart.TextPart block)
+            {
+                capacity += Math.Max(0, block.Text.TokenLength - 2) + 1;
+            }
+        }
+
+        using var joined = new JsonRewriteBuffer(capacity);
+        AppendByte(joined, (byte)'"');
+        int written = 0;
         foreach (ConversationPart part in instructions)
         {
             if (part is not ConversationPart.TextPart block)
@@ -53,37 +65,16 @@ public static partial class CopilotResponsesRequestEncoder
                 continue;
             }
 
-            if (!block.Text.TryGetRawContent(out ReadOnlySpan<byte> raw))
+            if (!block.Text.TryGetJsEscapedContent(out ReadOnlySpan<byte> content))
             {
+                // Nothing has reached the writer: the buffer is discarded and the caller transcodes.
                 return false;
             }
 
             // The joined form puts a space before every block except the leading empty ones.
-            if (content > 0)
+            if (content.IsEmpty)
             {
-                separators++;
-            }
-
-            content += raw.Length;
-        }
-
-        if (content == 0)
-        {
-            // Every block decoded to empty text, which the joined form writes as null.
-            writer.WriteNullValue();
-            return true;
-        }
-
-        using var joined = new JsonRewriteBuffer(content + separators + 2);
-        AppendByte(joined, (byte)'"');
-        int written = 0;
-        foreach (ConversationPart part in instructions)
-        {
-            if (part is not ConversationPart.TextPart block
-                || !block.Text.TryGetRawContent(out ReadOnlySpan<byte> raw))
-            {
-                // The counting pass above already rejected this part; nothing has reached the writer.
-                return false;
+                continue;
             }
 
             if (written > 0)
@@ -91,10 +82,16 @@ public static partial class CopilotResponsesRequestEncoder
                 AppendByte(joined, (byte)' ');
             }
 
-            Span<byte> destination = joined.GetSpan(raw.Length);
-            raw.CopyTo(destination);
-            joined.Advance(raw.Length);
-            written += raw.Length;
+            content.CopyTo(joined.GetSpan(content.Length));
+            joined.Advance(content.Length);
+            written += content.Length;
+        }
+
+        if (written == 0)
+        {
+            // Every block decoded to empty text, which the joined form writes as null.
+            writer.WriteNullValue();
+            return true;
         }
 
         AppendByte(joined, (byte)'"');

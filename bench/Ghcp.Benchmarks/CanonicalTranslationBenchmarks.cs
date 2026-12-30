@@ -7,6 +7,7 @@ using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Kernel.Conversation;
+using Ghcp.Kernel.JsJson;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Sse;
 using static Ghcp.Kernel.Conversation.ConversationStreamEvent;
@@ -25,6 +26,7 @@ public class CanonicalTranslationBenchmarks : IDisposable
     private RequestBufferLease _s5Lease = null!;
     private AnthropicMessagesRequestFacts _s3Facts = null!;
     private ConversationRequest _s3Request = null!;
+    private ConversationRequest _s3MultilineRequest = null!;
     private ConversationRequest _s5Request = null!;
     private CopilotResponsesTranslatedFacts _s6Facts = null!;
     private CopilotResponsesPatchPlan _s6Plan = null!;
@@ -41,6 +43,7 @@ public class CanonicalTranslationBenchmarks : IDisposable
         _s5Lease = await ReadRequestAsync("s5").ConfigureAwait(false);
         _s3Facts = Validate(_s3Lease);
         _s3Request = AnthropicMessagesRequestDecoder.Decode(_s3Lease, _s3Facts, _s3Facts.Model, _context);
+        _s3MultilineRequest = WithMultiLineSystemPrompt(_s3Request);
         _s5Request = AnthropicMessagesRequestDecoder.Decode(_s5Lease, Validate(_s5Lease), ChatModel, _context);
         CopilotResponsesEncodedRequest s6Encoded = CopilotResponsesRequestEncoder.Encode(_s3Request, BenchModels.Claude());
         _s6Encoded = s6Encoded.Body;
@@ -90,6 +93,12 @@ public class CanonicalTranslationBenchmarks : IDisposable
     [Benchmark]
     public int S6RequestEncodeOnly() =>
         CopilotResponsesRequestEncoder.Encode(_s3Request, BenchModels.Claude()).Body.Length;
+
+    // The same request with a realistic multi-line system prompt: every 80th pair of characters is a
+    // line break, so its token carries \n escapes (which the JS escaper spells the same way).
+    [Benchmark]
+    public int S6RequestEncodeOnlyMultiline() =>
+        CopilotResponsesRequestEncoder.Encode(_s3MultilineRequest, BenchModels.Claude()).Body.Length;
 
     [Benchmark]
     public int S6RequestPlan() =>
@@ -189,6 +198,51 @@ public class CanonicalTranslationBenchmarks : IDisposable
         var reader = new Utf8JsonReader(json.Span);
         reader.Read();
         return ConversationText.FromToken(json, ref reader);
+    }
+
+    private static ConversationText OwnString(string value)
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            JsJsonWriter.WriteString(writer, value);
+            writer.Flush();
+        }
+
+        ConversationJson json = ConversationJson.FromOwned(buffer.WrittenMemory);
+        var reader = new Utf8JsonReader(json.Span);
+        reader.Read();
+        return ConversationText.FromToken(json, ref reader);
+    }
+
+    private static ConversationRequest WithMultiLineSystemPrompt(ConversationRequest request)
+    {
+        var instructions = new ConversationPart[request.Instructions.Length];
+        for (int index = 0; index < instructions.Length; index++)
+        {
+            if (request.Instructions[index] is not ConversationPart.TextPart block)
+            {
+                instructions[index] = request.Instructions[index];
+                continue;
+            }
+
+            string text = block.Text.Decode();
+            var lines = new System.Text.StringBuilder(text.Length + (text.Length / 40));
+            for (int start = 0; start < text.Length; start += 80)
+            {
+                int end = Math.Min(start + 80, text.Length);
+                int keep = Math.Max(start, end - 2);
+                lines.Append(text, start, keep - start);
+                if (keep < end)
+                {
+                    lines.Append('\n');
+                }
+            }
+
+            instructions[index] = block with { Text = OwnString(lines.ToString()) };
+        }
+
+        return request with { Instructions = instructions };
     }
 
     private void DecodeStream(Action<ConversationStreamEvent> emit)

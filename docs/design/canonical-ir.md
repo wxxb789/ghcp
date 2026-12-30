@@ -128,8 +128,18 @@ event still missing its blank line is discarded, as the SSE spec requires.
   escapes such as `\uD800` pass through unchanged, exactly as
   ghc-proxy forwards them.
 - **Owned mode** holds a `string` for values the proxy synthesizes or rewrites: concatenated
-  blocks, flattened `search_result` text, joined instructions, marker-stripped text. It is written
-  with `WriteStringValue`, so normal escaping applies.
+  blocks, flattened `search_result` text, marker-stripped text. It is written with
+  `WriteStringValue`, so normal escaping applies. Where a value has to keep the JavaScript
+  spelling instead (`WriteJsTo`), it goes through `JsJsonWriter.WriteString`.
+
+**JS-spelling reuse.** `ConversationText.TryGetJsEscapedContent` returns a borrowed token's content
+bytes when they already equal what the JavaScript escaper would write: raw bytes for everything that
+needs no escape, plus the escapes `JsJsonString.WriteQuoted` spells (`\"`, `\\`, the named C0
+escapes, lowercase `\u00xx` for the other controls, lowercase `\udXXX` for a lone surrogate). The
+Responses encoder joins the translated `instructions` value from those bytes (one space between
+non-empty blocks, `null` when the joined text is empty) instead of decoding every block to UTF-16 and
+escaping it back; a token with any other escape spelling, invalid UTF-8, or an owned value falls back
+to that transcode, which produces the identical token.
 
 `ConversationText.Decode()` produces a `string` only where needed (token counting, marker detection).
 Fixture `conversation-text-escapes` covers `\uXXXX`, surrogate pairs, lone surrogates, `\"`, `\\`, control
