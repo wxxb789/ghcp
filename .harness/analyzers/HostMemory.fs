@@ -43,3 +43,11 @@ module HostMemory =
     /// collection: fixture overlays are never cached and old cells' models are cleared first.
     let collectGarbage () =
         GC.Collect(2, GCCollectionMode.Forced, true, true)
+
+    /// The live working set, so a batch can collect before its next tree instead of after a number of
+    /// trees; this is the counter the analyzer budget check reads.
+    let workingSet () =
+        try
+            use current = Process.GetCurrentProcess()
+            current.WorkingSet64
+        with _ -> 0L

@@ -629,10 +629,21 @@ module ProjectCompilation =
                   | cells ->
                       for key, projects in cells do
                           yield Some key, fun cache -> visit (buildCell cache plan reads fixtureByProject files diagnosticPaths projects) ]
+        let collect = scans |> List.exists (fun (plan, _, _) -> not plan.FixtureMode)
+        // A fixture batch puts every tree of one family in the same cell and keeps no compilation of
+        // its own, so the trees' garbage is all that grows: collect at half the analyzer budget
+        // instead of after every tree, which would pay a full compaction per tree. A single tree
+        // keeps the old shape.
+        let fixtureBatch = not collect && scans.Length > 1
+        let fixtureCollectBytes = 2L * 1024L * 1024L * 1024L
+
         let visitCell guards =
             let cache = CellCache(pathComparer)
-            for _, visit in guards do visit cache
-        let collect = scans |> List.exists (fun (plan, _, _) -> not plan.FixtureMode)
+
+            for _, visit in guards do
+                visit cache
+                if fixtureBatch && HostMemory.workingSet () > fixtureCollectBytes then HostMemory.collectGarbage ()
+
         for _, guards in visits |> List.groupBy fst do
             visitCell guards
             if collect then HostMemory.collectGarbage ()

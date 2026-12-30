@@ -156,7 +156,7 @@ module AnalyzerHost =
                     | None -> findings
                 let payload =
                     HostJson.tryProperty "sourceLiteral" root
-                    |> Option.orElseWith (fun () -> HostJson.tryProperty "guards" root)
+                    |> Option.orElseWith (fun () -> HostJson.tryProperty "results" root)
                     |> Option.map (fun element -> element.Clone())
                 Ok(findings, identity, payload)
             with ex -> Error [ hostFinding (sprintf "analyzer host output parse failed: %s" ex.Message) ]
@@ -571,17 +571,19 @@ module AnalyzerHost =
 
     let batchGuards = [ "platform-guard"; "dependency-guard"; "secret-log-guard"; "trust-guard"; "banned-api" ]
 
-    /// Retain each guard's exact evaluated input plan and output, while the child shares each cell.
-    let scanBatch root guards =
+    /// Retain each capture's exact evaluated input plan and output, while the child shares each cell.
+    /// A capture is an id, a guard and a scan root: a fixture family names one guard once per tree, so
+    /// findings come back by id instead of by guard name.
+    let scanPlans root label captures =
         let plans, errors =
-            guards |> List.fold (fun (plans, errors) guard ->
-                match prepareScan root root guard with
-                | Ok plan -> (guard, plan) :: plans, errors
-                | Error findings -> plans, Map.add guard findings errors) ([], Map.empty)
+            captures |> List.fold (fun (plans, errors) (id, guard, scanRoot) ->
+                match prepareScan scanRoot root guard with
+                | Ok plan -> (id, guard, plan) :: plans, errors
+                | Error findings -> plans, Map.add id findings errors) ([], Map.empty)
         let plans = List.rev plans
         let fail remaining failures errors =
-            remaining |> List.fold (fun state (guard, plan) ->
-                Map.add guard (failures @ plan.Suppressions) state) errors
+            remaining |> List.fold (fun state (id, _, plan) ->
+                Map.add id (failures @ plan.Suppressions) state) errors
         if plans.IsEmpty then errors
         else
             try
@@ -592,29 +594,38 @@ module AnalyzerHost =
                         let json =
                             HostJson.encode (fun writer ->
                                 writer.WriteStartArray()
-                                for _, plan in plans do plan.WritePlan writer server
+                                for _, _, plan in plans do plan.WritePlan writer server
                                 writer.WriteEndArray())
                         File.WriteAllText(Path.Combine(server.Directory, "msbuild.json"), json)
                         let timeout = TimeSpan.FromMinutes(5.0 * float plans.Length)
-                        let outPath, status = requestWith timeout server "csharp-guards" (fun writer -> writer.Write 6)
+                        let outPath, status = requestWith timeout server label (fun writer -> writer.Write 6)
                         let failKnown identity failures errors =
-                            plans |> List.fold (fun state (guard, plan) ->
-                                Map.add guard (finishScan root roslynPath sdkVersion plan identity failures) state) errors
+                            plans |> List.fold (fun state (id, _, plan) ->
+                                Map.add id (finishScan root roslynPath sdkVersion plan identity failures) state) errors
                         match readResponse outPath status (if status = 0 then "" else serverOutput server.Child) with
                         | Error failures -> fail plans failures errors
                         | Ok((_ :: _ as failures), identity, _) -> failKnown identity failures errors
-                        | Ok([], _, None) -> fail plans [ hostFinding "C# batch response has no guard results" ] errors
+                        | Ok([], _, None) -> fail plans [ hostFinding "C# batch response has no results" ] errors
                         | Ok([], identity, Some payload) ->
-                            plans |> List.fold (fun state (guard, plan) ->
-                                let guardFindings =
-                                    try
-                                        let response = payload.GetProperty(guard: string)
-                                        match HostJson.stringProperty "failure" response with
-                                        | Some message -> finishScan root roslynPath sdkVersion plan identity [ hostFinding message ]
-                                        | None -> finishScan root roslynPath sdkVersion plan identity (responseFindings response)
-                                    with ex -> finishScan root roslynPath sdkVersion plan identity [ hostFinding ex.Message ]
-                                Map.add guard guardFindings state) errors)
+                            let items = List.ofSeq (payload.EnumerateArray())
+                            if items.Length <> plans.Length then
+                                fail plans [ hostFinding (sprintf "C# batch returned %d results for %d plans" items.Length plans.Length) ] errors
+                            else
+                                List.indexed plans
+                                |> List.fold (fun state (index, (id, _, plan)) ->
+                                    let findings =
+                                        try
+                                            let response = items.[index]
+                                            match HostJson.stringProperty "failure" response with
+                                            | Some message -> finishScan root roslynPath sdkVersion plan identity [ hostFinding message ]
+                                            | None -> finishScan root roslynPath sdkVersion plan identity (responseFindings response)
+                                        with ex -> finishScan root roslynPath sdkVersion plan identity [ hostFinding ex.Message ]
+                                    Map.add id findings state) errors)
             with ex -> fail plans [ hostFinding ex.Message ] errors
+
+    /// Retain each guard's exact evaluated input plan and output, while the child shares each cell.
+    let scanBatch root guards =
+        scanPlans root "csharp-guards" [ for guard in guards -> guard, guard, root ]
 
     /// Analyze the current or pinned historical checkout using this invocation's existing SDK host.
     let inspectSourceLiteral root scanRoot plants =

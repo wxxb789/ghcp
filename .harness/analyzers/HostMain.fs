@@ -144,19 +144,20 @@ module HostMain =
             try
                 use document = JsonDocument.Parse(File.ReadAllText msbuildPath)
                 let plans = [ for element in document.RootElement.EnumerateArray() -> ProjectCompilation.parsePlan element ]
-                if plans |> List.exists (fun plan -> plan.FixtureMode || isFSharp plan.Guard) then
-                    failwith "a C# guard batch only accepts repository C# scans"
+                if plans |> List.exists (fun plan -> isFSharp plan.Guard) then
+                    failwith "a C# batch only accepts C# scans"
                 scanCSharp plans, None
             with ex -> [], Some(ex.ToString())
         let output = JsonWrite.responseWith [] host failure (fun writer ->
-            writer.WriteStartObject("guards")
-            for guard, result in results do
-                writer.WriteStartObject guard
+            // Results are index-keyed and in plan order: a fixture family names its guard in every plan.
+            writer.WriteStartArray("results")
+            for _, result in results do
+                writer.WriteStartObject()
                 match result with
                 | Ok findings -> JsonWrite.writeFindings writer findings
                 | Error message -> writer.WriteString("failure", message)
                 writer.WriteEndObject()
-            writer.WriteEndObject())
+            writer.WriteEndArray())
         File.WriteAllText(outPath, output)
         if failure.IsSome then 1 else 0
 

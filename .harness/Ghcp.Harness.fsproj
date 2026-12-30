@@ -60,6 +60,7 @@
     <Compile Include="AnalyzerHostBaseline.fs" />
     <Compile Include="AnalyzerHost.fs" />
     <Compile Include="AnalyzerHostMemory.fs" />
+    <Compile Include="FixtureFamilies.fs" />
     <Compile Include="ScanParity.fs" />
     <Compile Include="EgressReports.fs" />
     <Compile Include="TestEgress.fs" />
