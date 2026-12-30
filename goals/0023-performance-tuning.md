@@ -1,7 +1,7 @@
 # 0023 - Profiling pass first, then tuning against the owner's measured targets
 
-Status: Ready (2026-12-29 owner directive, decision item 78: phase A profiling merged in PR #69;
-phase B targets chosen by the owner below. **Not Done**: none of the three end-to-end targets is
+Status: Ready (in progress; 2026-12-29 owner directive, decision item 78: phase A profiling merged in
+PR #69; phase B targets chosen by the owner below. None of the three end-to-end targets is
 met yet; the activity-store lock, the S6 encoder allocation, the cold-start editor probe overlap and
 the S3/S6 raw-byte validation/predicate fast paths are landed and measured, while the S1 overhead
 (measured below the fastest runtime's own floor on this host), the cold-start total (probe-bound),
@@ -203,6 +203,63 @@ window, 326-403 ms p50 on the loaded phase-B window; the remote PKGBUILD GET is 
 bind because the first Copilot request must carry the resolved version, and the measured
 remove-the-wait candidate was reverted (above). Target 2 is reported below the fastest runtime's own
 floor on this host (Bun 418.8 us).
+
+**Progress (2026-12-30, phase-B part 3 PR).** Landed and measured: the translated Responses
+`instructions` value is joined from the source tokens instead of transcode-build-escape
+(`ConversationText.TryGetJsEscapedContent` plus `CopilotResponsesRequestEncoder.TryWriteRawInstructions`;
+non-canonical escape spellings, invalid UTF-8 and synthesized blocks keep the old path, and an
+all-empty prompt still writes
+`null`). Measured with `bench micro --filter "*S6*" --job short`, before -> after in one session:
+`S6RequestEncodeOnly` 482.7 -> 155.4 us and 1,000,511 -> 208,841 B, `S6RequestTranslate` 575.1 ->
+281.8 us and 1,042,369 -> 250,641 B, `S6RequestPipeline` 741.9 -> 350.0 us and 1,045,537 ->
+253,632 B, gen2 per 1k operations 249 -> 56 on the encoder row. The end-to-end S6 c=1 cell follows the
+allocation: 1,462,607 -> 673,090 B per request, gen2 77 -> 59 per 1k requests, GC pause 118,308 ->
+9,691 ms per 100k, process CPU 6,978.7 -> 3,908.9 us per request, and the ghcp/Node p50 overhead
+ratio 0.85x [0.84, 0.86] -> 1.02x [1.00, 1.04]. Three permanent attribution rows were added
+(`S6RequestPlan`, `S6RequestRewrite`, `S6RequestPipeline`), and `ResponsesInstructionsTests` pins both
+spellings plus the emptied-prompt `null`; `bench equivalence --scenario all` stays PASS (S1-S7).
+A final-tree re-run of the same rows measures the encoder at 166.6 us / 208,839 B and the whole
+request pipeline at 390.7 us / 253,631 B, and the S6 c=1 cell re-measures 3,798.4 us process CPU with
+a ghcp/Node p50 ratio of 1.01x [1.00, 1.03] (allocations near-identical at 673,098 B).
+
+**Review fix (2026-12-30, same PR).** The first landing accepted only escape-free tokens, so a real
+multi-line system prompt (a `\n` escape every few dozen characters) still took the ~1 MB transcode
+path; the S6 e2e cell and the BDN rows used the escape-free fixture and could not show it. The fast
+path now accepts a token whose escapes are already in the JS escaper's spelling, rejects every other
+spelling, and `S6RequestEncodeOnlyMultiline` is a permanent row.
+`ResponsesInstructionsTests.MultiLineSystemPromptKeepsJsSpellingWithoutTranscoding` failed at
+910,851 B per encode before the widening (threshold 300,000 B) and passes after; the same class also
+pins `\/`, `\u0061`, uppercase hex, an escaped surrogate pair and an empty borrowed token. Two runs
+(`bench micro --filter "*S6*" --job short`; a detached worktree at the first landing `88921856` with
+the same benchmark file, then this tree): `S6RequestEncodeOnlyMultiline` 872.7 -> 201.2 us, 990,778
+-> 208,834 B, gen2 248.0 -> 55.7 per 1k, against `S6RequestEncodeOnly` 260.3 -> 182.6 us / 208,859
+-> 208,821 B. The two runs differ by ~1.4x on near-identical code (window drift), so only allocation
+and the within-run ratios are comparable: the multi-line prompt cost 3.35x the escape-free one before
+and 1.10x after, the remaining 19 us being the escape scan. The "S6 at Node parity" statement above
+therefore covers the fixture prompt the e2e scenario sends; the allocation path now also covers a
+real multi-line prompt at the same 208.8 KB per encode.
+
+The joined system prompt is no longer the largest allocation in the S6 request; what remains on that path
+is the 206 KB body copy of the plan's `phase` strip (`S6RequestRewrite` 103.9 us / 240 B) and the
+encoder's final `ToArray`. Measured and not shipped: an op-family ablation of the S3 rewrite pass
+(scratch JIT probe, not committed) shows `RemoveArrayElementsWhere` x4 ~990 us / ~129 KB and
+`ProjectObject` x4 ~930 us dominating `S3RequestThroughFullPlan` (1,256.7 us / 196.3 KB), while the
+copy with no ops at all is ~76 us; closing S3 therefore needs an element-preserving predicate and
+projection pass rather than another named fast path, which is not in this PR. No candidate was
+reverted for failing its measurement in this part: nothing else was implemented.
+
+Final same-run window on this host (`bench profile --scenario all --target direct,ghcp,node,bun
+--concurrency 1 --duration 10 --warmup-seconds 5 --repetitions 2 --label "phase B part 3 final"`,
+direct S1 p50 240.2 us): target 1 holds for S1 1.47x [1.45, 1.48], S2 2.35x, S4 1.22x, S5 1.31x,
+S6 1.02x [1.00, 1.04] and S7 1.24x (ghcp p50 over Node p50, >1 = ghcp faster), and **fails for S3
+0.73x [0.72, 0.73]** (ghcp 4,106.0 us against Node 3,239.3; process CPU 3,889.0 against 3,444.4 and
+619,993 B per request). Target 2: unmet at 501.1 us added overhead p50 (Node 735.1, Bun 676.1 in
+the same window; Bun 418.8 and ghcp 446.6 on the quietest window this host produced), i.e. below the
+fastest runtime's own floor for the same hop. Target 3: unmet and probe-bound, 301.79 ms p50
+(spawn -> accept 289.82, accept -> first 200 11.96; Node 438.72, Bun 303.69) in this window against
+207.05 ms on the quietest one; the remote PKGBUILD GET is still awaited before the listener binds
+because the first Copilot request must carry the resolved editor version (0004b), and the measured
+overlap candidate was reverted in part 2. S4 keeps its no-change decision (1.22x in this window).
 
 ## Phase B Done when
 
