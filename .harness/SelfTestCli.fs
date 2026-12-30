@@ -18,12 +18,21 @@ module SelfTestCli =
 
     let private zeroMatch (root: string) : bool * string =
         withTree (fun temp ->
+            // The self-test invocation stays a real child process: it is the end-to-end proof that a
+            // harness script run reaches the CLI, the zero-match policy and the caller's exit code.
+            // The other three commands run in this process, which already compiled the harness.
             let run args =
                 let config = DotNet.activeRestoreConfigFile () |> Option.toList |> List.collect (fun path -> [ "--configfile"; path ])
                 Proc.runCapture root DotNet.environment (Some(TimeSpan.FromMinutes 10.0)) "dotnet" (("fsi" :: "build.fsx" :: args) @ config)
 
+            let invoke (args: string list) : int * string * string =
+                ConsoleCapture.run (fun () -> CliDispatch.runInProcess root args)
+
             let unmatched expected (result: ProcCapture) =
                 result.ExitCode = 1 && result.Stdout = expected + Environment.NewLine
+
+            let unmatchedInProcess expected (code: int, output: string, _: string) =
+                code = 1 && output = expected + Environment.NewLine
 
             let casesPath = Path.Combine(temp, "cases.json")
             let self = run [ "self-test"; "--filter"; "no-such-case"; "--json"; casesPath ]
@@ -34,8 +43,8 @@ module SelfTestCli =
                     use document = JsonDocument.Parse stream
                     document.RootElement.GetProperty("cases").GetArrayLength() = 0)
 
-            let jit = run [ "test"; "--filter"; "/*/*/NoSuchClassZz/*" ]
-            let jitPassed = unmatched "0 cases matched filter '/*/*/NoSuchClassZz/*'" jit
+            let jit = invoke [ "test"; "--filter"; "/*/*/NoSuchClassZz/*" ]
+            let jitPassed = unmatchedInProcess "0 cases matched filter '/*/*/NoSuchClassZz/*'" jit
 
             // A report from a previous invocation cannot count as a match. Only this case's file is removed.
             let legacyResults = Directory.CreateDirectory(Path.Combine(root, "BenchmarkDotNet.Artifacts", "results"))
@@ -44,102 +53,84 @@ module SelfTestCli =
                 File.WriteAllText(staleReport, "{\"Benchmarks\":[{\"Method\":\"ParseWholePayload\"}]}")
 
                 try
-                    let result = run [ "bench"; "micro"; "--filter"; "NoSuchBenchZz"; "--job"; "dry" ]
+                    let result = invoke [ "bench"; "micro"; "--filter"; "NoSuchBenchZz"; "--job"; "dry" ]
                     result, File.Exists staleReport
                 finally
                     File.Delete staleReport
 
-            let benchPassed = unmatched "0 cases matched filter 'NoSuchBenchZz'" bench && stalePreserved
-            let aot = run [ "test"; "--aot"; "--filter"; "X" ]
-            let aotPassed = aot.ExitCode = 2 && aot.Stderr = "error: test --aot does not support --filter" + Environment.NewLine
+            let benchPassed = unmatchedInProcess "0 cases matched filter 'NoSuchBenchZz'" bench && stalePreserved
+            let aot = invoke [ "test"; "--aot"; "--filter"; "X" ]
+            let aotPassed =
+                (let code, _, error = aot in code = 2 && error = "error: test --aot does not support --filter" + Environment.NewLine)
 
             let detail =
-                [ "self-test", self, selfPassed; "test", jit, jitPassed; "bench micro", bench, benchPassed; "test --aot", aot, aotPassed ]
-                |> List.map (fun (name, result, passed) -> sprintf "%s: exit=%d, diagnostic and evidence=%b" name result.ExitCode passed)
+                [ "self-test", self.ExitCode, selfPassed
+                  "test", (let code, _, _ = jit in code), jitPassed
+                  "bench micro", (let code, _, _ = bench in code), benchPassed
+                  "test --aot", (let code, _, _ = aot in code), aotPassed ]
+                |> List.map (fun (name, code, passed) -> sprintf "%s: exit=%d, diagnostic and evidence=%b" name code passed)
                 |> String.concat "; "
 
             selfPassed && jitPassed && benchPassed && aotPassed, detail)
 
     let private isolatedFilters (root: string) : bool * string =
         withTree (fun temp ->
-            // Load the real CLI in an isolated tree. If validation regresses, no SDK project or suite can run here.
-            File.Copy(Path.Combine(root, "global.json"), Path.Combine(temp, "global.json"))
-            File.Copy(Path.Combine(root, Repo.SolutionFileName), Path.Combine(temp, Repo.SolutionFileName))
-            let harness = Directory.CreateDirectory(Path.Combine(temp, ".harness")).FullName
+            // The tree stays empty: no guard fixtures, no SDK project, no harness sources. Every
+            // command below is served by the process that already loaded the harness, so a command
+            // that evaluated anything outside its selection fails here instead of passing silently.
+            let invoke (args: string list) : int * string * string =
+                ConsoleCapture.run (fun () -> CliDispatch.runInProcess temp args)
 
-            for source in Directory.EnumerateFiles(Path.Combine(root, ".harness"), "*.fs") do
-                File.Copy(source, Path.Combine(harness, Path.GetFileName source))
-            File.Copy(Path.Combine(root, ".harness", "All.fsx"), Path.Combine(harness, "All.fsx"))
+            let blank = " \t "
 
-            let driver = Path.Combine(temp, "BlankFilters.fsx")
-            File.WriteAllText(driver, """#load ".harness/All.fsx"
+            let invocations =
+                [ [ "self-test"; "--filter"; blank; "--json"; "cases.json" ]
+                  [ "test"; "--filter"; blank ]
+                  [ "bench"; "micro"; "--filter"; blank; "--job"; "dry" ] ]
 
-open System
-open System.IO
-open System.Text.Json
-open Ghcp.Harness
+            use usage = new StringWriter()
+            CliUsage.usage usage
+            let expected = "error: --filter must be nonblank" + Environment.NewLine + usage.ToString()
 
-let blank = " \t "
-let invocations =
-    [ [| "self-test"; "--filter"; blank; "--json"; "cases.json" |]
-      [| "test"; "--filter"; blank |]
-      [| "bench"; "micro"; "--filter"; blank; "--job"; "dry" |] ]
+            let errors =
+                [ for args in invocations do
+                      let code, output, error = invoke args
+                      if code <> 2 || output <> "" || error <> expected then
+                          yield sprintf "%s: exit=%d, diagnostic matched=%b" args.Head code (error = expected) ]
 
-let invoke (args: string array) =
-    use output = new StringWriter()
-    use error = new StringWriter()
-    let stdout, stderr = Console.Out, Console.Error
-    let code =
-        try
-            Console.SetOut output
-            Console.SetError error
-            Cli.main args
-        finally
-            Console.SetOut stdout
-            Console.SetError stderr
-    code, output.ToString(), error.ToString()
+            let wroteArtifacts =
+                Directory.Exists(Path.Combine(temp, "artifacts")) || File.Exists(Path.Combine(temp, "cases.json"))
 
-let errors =
-    use usage = new StringWriter()
-    CliUsage.usage usage
-    let expected = "error: --filter must be nonblank" + Environment.NewLine + usage.ToString()
+            // This tree has no guard fixtures or product projects. Unselected checks must not touch them.
+            let missingCode, missingOutput, missingError = invoke [ "self-test"; "--filter"; "no-such-case"; "--json"; "missing.json" ]
+            let selectedCode, _, selectedError = invoke [ "self-test"; "--filter"; "dotnet.telemetry-environment"; "--json"; "selected.json" ]
+            let ruleCode, ruleOutput, ruleError = invoke [ "self-test"; "--json"; "--filter"; "scan.sdk-mismatch" ]
+            let blankPathCode, blankPathOutput, _ = invoke [ "self-test"; "--json"; "" ]
 
-    [ for args in invocations do
-          let code, output, error = invoke args
-          if code <> 2 || output <> "" || error <> expected then
-              yield sprintf "%s: exit=%d, diagnostic matched=%b" args.[0] code (error = expected) ]
+            let selectedCases (json: string) =
+                use document = JsonDocument.Parse json
+                [ for item in document.RootElement.GetProperty("cases").EnumerateArray() ->
+                      item.GetProperty("name").GetString(), item.GetProperty("passed").GetBoolean(), item.GetProperty("rule").GetString(),
+                      [ for rule in item.GetProperty("rules").EnumerateArray() -> rule.GetString() ] ]
 
-for error in errors do Console.Error.WriteLine error
-let wroteArtifacts = Directory.Exists "artifacts" || File.Exists "cases.json"
-if wroteArtifacts then Console.Error.WriteLine "a whitespace-only filter started command work"
-
-// This tree has no guard fixtures or product projects. Unselected checks must not touch them.
-let missingCode, missingOutput, missingError =
-    invoke [| "self-test"; "--filter"; "no-such-case"; "--json"; "missing.json" |]
-let selectedCode, _, selectedError =
-    invoke [| "self-test"; "--filter"; "dotnet.telemetry-environment"; "--json"; "selected.json" |]
-let ruleCode, ruleOutput, ruleError =
-    invoke [| "self-test"; "--json"; "--filter"; "scan.sdk-mismatch" |]
-let blankPathCode, blankPathOutput, _ = invoke [| "self-test"; "--json"; "" |]
-let selectedCases (json: string) =
-    use document = JsonDocument.Parse json
-    [ for item in document.RootElement.GetProperty("cases").EnumerateArray() ->
-          item.GetProperty("name").GetString(), item.GetProperty("passed").GetBoolean(), item.GetProperty("rule").GetString(),
-          [ for rule in item.GetProperty("rules").EnumerateArray() -> rule.GetString() ] ]
-let missing = missingCode = 1 && missingError = "" &&
-              missingOutput = "0 cases matched filter 'no-such-case'" + Environment.NewLine &&
-              selectedCases (File.ReadAllText "missing.json") = []
-let selected = selectedCode = 0 && selectedError = "" && selectedCases (File.ReadAllText "selected.json") = [ ("dotnet.telemetry-environment", true, "", []) ]
-let ruleBearing = ruleCode = 0 && ruleError = "" && selectedCases ruleOutput = [ ("scan.sdk-mismatch", true, "SCAN.sdk-mismatch", [ "SCAN.sdk-mismatch" ]) ]
-if not (missing && selected) then Console.Error.WriteLine "self-test evaluated work outside its selection"
-if not ruleBearing then Console.Error.WriteLine "self-test JSON did not carry the selected guard rule"
-exit (if errors.IsEmpty && not wroteArtifacts && missing && selected && ruleBearing && blankPathCode = 2 && blankPathOutput = "" then 0 else 1)
-            """)
-
-            let result = Proc.runCapture temp DotNet.environment (Some(TimeSpan.FromMinutes 2.0)) "dotnet" [ "fsi"; "--quiet"; driver ]
-            result.ExitCode = 0,
-            (if result.ExitCode = 0 then "blank filters were rejected; selected self-tests preserved rule metadata without evaluating unrelated fixtures"
-             else sprintf "isolated CLI driver exited %d: %s" result.ExitCode result.Stderr))
+            let written name = File.ReadAllText(Path.Combine(temp, name))
+            let missing =
+                missingCode = 1 && missingError = ""
+                && missingOutput = "0 cases matched filter 'no-such-case'" + Environment.NewLine
+                && selectedCases (written "missing.json") = []
+            let selected = selectedCode = 0 && selectedError = "" && selectedCases (written "selected.json") = [ ("dotnet.telemetry-environment", true, "", []) ]
+            let ruleBearing = ruleCode = 0 && ruleError = "" && selectedCases ruleOutput = [ ("scan.sdk-mismatch", true, "SCAN.sdk-mismatch", [ "SCAN.sdk-mismatch" ]) ]
+            let passed =
+                errors.IsEmpty && not wroteArtifacts && missing && selected && ruleBearing
+                && blankPathCode = 2 && blankPathOutput = ""
+            passed,
+            (if passed then
+                 "blank filters were rejected; selected self-tests preserved rule metadata without evaluating unrelated fixtures"
+             else
+                 sprintf
+                     "blank filters rejected=%b, no artifacts=%b, selection=%b, rule metadata=%b, blank --json path=%b, error(s)=[%s]"
+                     errors.IsEmpty (not wroteArtifacts) (missing && selected) ruleBearing (blankPathCode = 2 && blankPathOutput = "")
+                     (String.concat "; " errors)))
 
     let private suiteExitEight (root: string) : bool * string =
         withTree (fun temp ->
