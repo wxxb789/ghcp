@@ -180,7 +180,7 @@ internal static class JsonRewritePredicates
 
         return content.Kind switch
         {
-            JsonRewriteNodeKind.StringValue => content.TryGetString(out string? text) && string.IsNullOrEmpty(text),
+            JsonRewriteNodeKind.StringValue => content.IsEmptyString(),
             JsonRewriteNodeKind.Array => IsResponsesEmptiedContentArray(content),
             _ => false,
         };
@@ -204,8 +204,7 @@ internal static class JsonRewritePredicates
         JsonRewriteNode? text = part.FindProperty("text");
         return text is not null
             && text.Kind == JsonRewriteNodeKind.StringValue
-            && text.TryGetString(out string? value)
-            && string.IsNullOrEmpty(value);
+            && text.IsEmptyString();
     }
 
     public static HashSet<string> CollectResponsesFunctionCallIds(IEnumerable<JsonRewriteNode> items)
@@ -328,7 +327,7 @@ internal static class JsonRewritePredicates
         }
 
         JsonRewriteNode? text = part.FindProperty("text");
-        return text is not null && text.TryGetString(out string? value) && string.IsNullOrEmpty(value);
+        return text is not null && text.IsEmptyString();
     }
 
     public static bool IsMarkerEmptiedMessage(JsonRewriteNode message)
@@ -355,7 +354,7 @@ internal static class JsonRewritePredicates
         return content.Kind switch
         {
             JsonRewriteNodeKind.Null => string.Equals(role, "user", StringComparison.Ordinal),
-            JsonRewriteNodeKind.StringValue => content.TryGetString(out string? text) && string.IsNullOrEmpty(text),
+            JsonRewriteNodeKind.StringValue => content.IsEmptyString(),
             JsonRewriteNodeKind.Array => IsEmptiedContentArray(content),
             _ => false,
         };
@@ -364,7 +363,7 @@ internal static class JsonRewritePredicates
     public static bool IsMarkerEmptiedSystemProperty(JsonRewriteNode value) =>
         value.Kind switch
         {
-            JsonRewriteNodeKind.StringValue => value.TryGetString(out string? text) && string.IsNullOrEmpty(text),
+            JsonRewriteNodeKind.StringValue => value.IsEmptyString(),
             JsonRewriteNodeKind.Array => IsEmptiedContentArray(value),
             _ => false,
         };

@@ -2,9 +2,11 @@
 
 Status: Ready (2026-12-29 owner directive, decision item 78: phase A profiling merged in PR #69;
 phase B targets chosen by the owner below. **Not Done**: none of the three end-to-end targets is
-met yet; the activity-store lock is removed and measured, the S6 encoder allocation cut and the
-cold-start editor probe overlapped with host construction, while the S1 overhead, cold-start time,
-JSON validation tree and S4 items remain open with their measured floors in performance.md)
+met yet; the activity-store lock, the S6 encoder allocation, the cold-start editor probe overlap and
+the S3/S6 raw-byte validation/predicate fast paths are landed and measured, while the S1 overhead
+(measured below the fastest runtime's own floor on this host), the cold-start total (probe-bound),
+the remaining allocation amplification and S4 remain open with their measured floors in
+performance.md)
 Activation: phase A (profiling) closed in PR #69. Phase B (tuning) is the contract in "Phase B
 contract" below; its targets were chosen by the owner on 2026-12-29.
 Prerequisite: 0022 accepted
@@ -166,6 +168,38 @@ exchange is the floor), S3 Node parity (ratio 0.79-0.95 across loaded windows), 
 parse (validation 759 us / 954 KB + streaming rewrite 1,255 us / 518 KB; tree reuse measured at
 -0.86 ms for +315 KB and unshipped), and the S4 event-overhead measurement (S4 CPU 6.9 ms vs
 Node 11.0 ms).
+
+**Progress (2026-12-30, phase-B part 2 PR).** Landed and measured: (1) the editor-version probe no
+longer blocks startup. `EditorVersionSource` is a fixed value or a delegate read when each upstream
+header is built; `CreateAsync` publishes the probe result the moment it resolves and awaits it only
+after account startup, before the bind. Cold start becomes `max(startup, probe)` and pre-probe
+upstream calls carry the fallback version (new parity delta `editor-version-startup-overlap`,
+`drop-header`). (2) The S3/S6 request path answers the marker/emptiness questions on raw bytes when
+the JSON string has no escape: `AnthropicMessagesRequestFacts.ApplyMarker` and
+`StartsWithCompactPrefix` skip materializing text, and `JsonRewriteNode.IsEmptyString` replaces the
+decoding `IsNullOrEmpty` predicates (marker-emptied removal and its Responses arm, plus JS
+falsiness/truthiness). Measured `bench micro --filter "*S3*" --job short`, HEAD `cd230242` ->
+branch: `S3RequestValidate` 773.3 -> 361.0 us, 952.33 -> 384.56 KB, gen2 153.3 -> 0 per 1k;
+`S3RequestThroughFullPlan` 1,357.8 -> 1,256.7 us, 517.71 -> 196.30 KB, gen2 76.2 -> 0;
+`S3RewriteDocumentTotal` 944.7 -> 415.5 us, 1,789.95 -> 1,152.47 KB. End-to-end S3 c=1 moved
+1,536,160 -> 620,085 B per request with gen2 47 -> 0 per 1k, GC pause 124,569 -> 9,738 ms/100k and
+7,325 -> 5,164 us CPU per request; S6 2,049,727 -> 1,496,771 B and 8,540 -> 7,813 us.
+Still open: the S1 250 us target (measured *below* the fastest runtime on this host: same-run Bun
+pays 418.8 us of added overhead for the same hop, ghcp 446.6 us, Node 685.2 us), the cold-start total
+(the remote probe is the floor; see below), the validator walk (200 KB) and the rewrite's array
+materialization (200 KB), and S4 (no change preserves streaming latency).
+
+Final same-run-profile status on this host (every measured window carried heavy unrelated CPU load;
+direct S1 p50 293.8 us vs 213.9 us on the phase-B baseline window, so absolute numbers are not
+comparable to the baseline): target 1 holds for S1 1.81x, S2 3.15x, S4 1.54x, S5 1.64x and S7 1.28x
+(ghcp/Node overhead ratio, >1 = ghcp faster); S3 0.82x and S6 0.96x [0.93, 1.01] remain short, while
+their process CPU per request is now at Node's level (S3 4,162 vs 4,036 us, S6 7,708 vs 4,948 us)
+instead of the pre-change 1.95x S3 gap, and S3 gen2 fell from 47 to 1 per 1k requests. Target 3:
+best window p50 204.74 ms (20 runs, spawn -> accept 195.07, accept -> first 200 9.67, min 179.52)
+against Node 359.71 and Bun 315.36 in the same window, i.e. 2.4 % above 200 ms and not demonstrated;
+the remote PKGBUILD GET is awaited before the bind because the first Copilot request must carry the
+resolved version. Target 2 is reported below the fastest runtime's own floor on this host (Bun
+418.8 us).
 
 ## Phase B Done when
 

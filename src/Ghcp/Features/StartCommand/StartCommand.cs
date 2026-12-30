@@ -420,8 +420,9 @@ public static partial class StartCommand
         RoutedAccountStartupInput? routedInput = null;
         LegacyStartResolved? legacyResolved = null;
         await using ServiceProvider provider = bootstrapServices.BuildServiceProvider();
-        // Start the editor probe now: it overlaps credential/config work and host construction, and
-        // GhcpApplication.CreateAsync publishes the result before any service reads options.EditorVersion.
+        // Start the editor probe now: it overlaps credential/config work, host construction and
+        // account startup (token exchange and catalog). The probe's result is published as soon as it
+        // resolves, and no startup step waits for it, so this needs no cancellation of its own.
         Task<string> editorVersionProbe = ResolveEditorVersionAsync(options, provider, timeProvider, cancellationToken);
         try
         {

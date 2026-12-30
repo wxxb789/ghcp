@@ -42,6 +42,7 @@
     { "id": "chat-invalid-utf8", "kind": "exclude" },
     { "id": "chat-content-type", "kind": "exclude" },
     { "id": "chat-response-no-choices", "kind": "exclude" },
-    { "id": "diagnostic-headers", "kind": "exclude" }
+    { "id": "diagnostic-headers", "kind": "exclude" },
+    { "id": "editor-version-startup-overlap", "kind": "drop-header", "headers": ["editor-version"] }
   ]
 }

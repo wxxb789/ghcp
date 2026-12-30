@@ -8,6 +8,7 @@ using Ghcp.Features.StartCommand;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Features.UpstreamProxyFromEnv;
 using Ghcp.Features.UsageStatus;
+using Ghcp.Kernel.UpstreamCredentials;
 using Ghcp.Platform;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -208,7 +209,7 @@ public static class CheckUsageCommand
 
         var dispatcher = new UpstreamDispatcher(
             provider.GetRequiredService<IHttpClientFactory>(),
-            editorVersion);
+            EditorVersionSource.Lazy(() => editorVersion));
         var usageClient = new CopilotUsageClient(dispatcher, urls.ApiBaseUrl, origin.Token);
 
         try

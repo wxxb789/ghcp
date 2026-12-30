@@ -54,9 +54,10 @@ public sealed partial class GhcpRuntimeOptions
     public bool Verbose { get; init; }
 
     /// <summary>
-    /// The editor version, injected before the first GitHub API call. The startup path may resolve it
-    /// concurrently with host construction and publish the result through
-    /// <see cref="SetResolvedEditorVersion"/> before any service reads it.
+    /// The editor version. The startup probe runs concurrently with credential, host and account
+    /// startup and publishes its result through <see cref="SetResolvedEditorVersion"/> as soon as it
+    /// resolves; consumers read the value per request, so requests issued before the probe finished
+    /// carry <see cref="CopilotHeaders.FallbackEditorVersion"/> and later ones the resolved version.
     /// </summary>
     public string EditorVersion
     {
@@ -64,9 +65,9 @@ public sealed partial class GhcpRuntimeOptions
         init => _editorVersion = value;
     }
 
-    private string _editorVersion = CopilotHeaders.FallbackEditorVersion;
+    private volatile string _editorVersion = CopilotHeaders.FallbackEditorVersion;
 
-    /// <summary>Publishes the concurrently resolved probe result before the host resolves consumers.</summary>
+    /// <summary>Publishes the concurrently resolved probe result; safe to call from any thread.</summary>
     internal void SetResolvedEditorVersion(string version)
     {
         ArgumentException.ThrowIfNullOrEmpty(version);

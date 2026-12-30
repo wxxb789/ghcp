@@ -1,5 +1,6 @@
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.UpstreamAdmission;
+using Ghcp.Kernel.UpstreamCredentials;
 using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.AccountRouting;
@@ -13,7 +14,7 @@ public sealed record RoutedHostingContext(
     IHttpClientFactory HttpClientFactory,
     ILoggerFactory LoggerFactory,
     TimeProvider TimeProvider,
-    string EditorVersion,
+    EditorVersionSource EditorVersion,
     bool ShowToken,
     TextWriter ConsoleOut,
     IServiceProvider Services,
