@@ -1,13 +1,15 @@
 # 0023 - Profiling pass first, then tuning against the owner's measured targets
 
 Status: Ready (in progress; 2026-12-29 owner directive, decision item 78: phase A profiling merged in
-PR #69; phase B targets chosen by the owner below. Target 1 has S3 at same-run Node parity after the
-phase-B part-4 element-preserving rewrite, but no quiet window was available: the literal "ghcp p50 at
-most Node's" held in three of five loaded windows (1.14x [1.10, 1.17], 1.18x [1.13, 1.22], 2.06x
-[1.90, 2.19]) and the other two sat on parity (0.99x, 1.00x), so it is not proven; targets 2 (S1
-added overhead, measured below the fastest runtime's own floor on this host) and 3 (cold start, bound
-by the remote editor-version probe) were accepted by the owner as unreachable on 2026-12-30. The goal
-stays open until the goal-delivering PR marks it Done)
+PR #69; phase B targets chosen by the owner below. Target 1 was measured on a probe-confirmed quiet
+host on 2026-12-30 (direct S1 p50 209.5 us and 219.3 us): six of seven scenarios are at or faster than
+same-run Node in the first window and five of seven in the second (S7 0.98x, its interval touching
+parity), while S3 stays short in both (3,716.1 against 3,371.5 us, 0.87x [0.86, 0.88]; 3,619.6
+against 3,371.4 us, 0.91x [0.90, 0.91], and 0.85-0.89x in three S3-only windows) even though ghcp now
+uses less CPU per request than Node, so target 1 is unmet and the goal stays open pending the owner;
+targets 2 (S1 added overhead, below the fastest runtime's own floor on this host) and 3 (cold start,
+bound by the remote editor-version probe) were accepted by the owner as unreachable on 2026-12-30.
+The goal becomes Done only in the PR that delivers it)
 Activation: phase A (profiling) closed in PR #69. Phase B (tuning) is the contract in "Phase B
 contract" below; its targets were chosen by the owner on 2026-12-29.
 Prerequisite: 0022 accepted
@@ -326,6 +328,55 @@ pooled `JsonRewriteBuffer`/`Utf8JsonWriter` objects of the four predicate evalua
 `S1RequestPathAllocatesUnderFourKilobytes` stays green, where the first fix attempt (copying the
 applied element) measured 4,136 B and failed it. Binding docs follow D23 below.
 
+**Quiet-window target 1 measurement (2026-12-30).** The host was confirmed quiet by a bounded probe
+rather than by inspection: 10 s windows sampled per-process CPU-time deltas (no sleeps between
+rounds), and the bench started only from a window with 1.7-2.8 % total system CPU on 16 logical cores
+and no process outside the probe above 2.5 % of a core. Two full windows ran on `bb4678ae` with the
+published binary set (0 IL warnings) and direct S1 p50 209.5 us / 219.3 us, i.e. the 240.2 us band of
+the quiet part-3 window; three S3-only windows ran in the same band (direct p50 893.8 / 924.2 /
+953.9 us). The ratio column is Node's added overhead over `direct` divided by ghcp's (> 1 = ghcp
+faster):
+
+| Scenario | window 1: ghcp / Node p50 | ratio | window 2: ghcp / Node p50 | ratio |
+|---|---|---|---|---|
+| S1 | 671.0 / 798.5 us | 1.28x [1.27, 1.28] | 746.1 / 864.3 us | 1.22x [1.22, 1.23] |
+| S2 | 2,153.7 / 3,715.7 us | 2.21x [2.20, 2.21] | 2,170.3 / 3,711.8 us | 2.17x [2.16, 2.18] |
+| S3 | 3,716.1 / 3,371.5 us | 0.87x [0.86, 0.88] | 3,619.6 / 3,371.4 us | 0.91x [0.90, 0.91] |
+| S4 | 4,255.6 / 6,887.0 us | 1.93x [1.89, 1.98] | 4,094.8 / 5,281.8 us | 1.44x [1.43, 1.45] |
+| S5 | 5,390.7 / 6,492.2 us | 1.30x [1.27, 1.32] | 8,271.0 / 13,949.1 us | 2.00x [1.88, 2.13] |
+| S6 | 3,881.3 / 4,285.3 us | 1.15x [1.13, 1.17] | 4,014.4 / 4,255.4 us | 1.09x [1.07, 1.12] |
+| S7 | 1,300.6 / 1,461.0 us | 1.16x [1.16, 1.17] | 1,740.1 / 1,713.8 us | 0.98x [0.96, 1.00] |
+
+Target 1 is **unmet on a quiet host, and only for S3**. The literal "ghcp p50 at most Node's" holds
+for six of seven scenarios in the first window and for five of seven in the second, where S7 sits on
+parity (26 us slower, interval touching 1.0; it is 1.16x in the quieter first window) and S3 stays
+short in every quiet window measured: 0.85x [0.85, 0.86], 0.87x [0.87, 0.88], 0.89x [0.88, 0.90] in
+the three S3-only windows and 0.87x / 0.91x in the two full ones, i.e. 248-345 us (7-10 %) of p50.
+The gap is not CPU: ghcp's process CPU per request is below Node's in all five quiet windows
+(3,373.8-3,596.6 us against 3,571.6-3,683.9 us) at a flat 476.1-476.2 KB allocated per request and at
+most one gen2 collection per 1k requests, where part 3 measured 619,993 B and 13 % above Node's CPU.
+S3's p50 is 93 % of its own per-request CPU because one request is processed on one thread, while
+Node's p50 is 106 % of its larger CPU spread over its async/GC threads, so parity in CPU does not buy
+parity in p50: closing the cell needs about 350 us less S3 request CPU, which the phase-A attribution
+puts in the 200 KB validation walk plus the rewrite's remaining materialization (the unshipped path
+is a streaming validator, one parse instead of parse plus validate). Next to Node, Bun remains the
+faster runtime on this scenario (2,660.2 / 2,661.9 us, ghcp/Bun 0.61-0.64x). Reproduction:
+
+```text
+dotnet fsi build.fsx -- bench profile --scenario S3 --target direct,ghcp,node,bun --concurrency 1 \
+    --duration 10 --warmup-seconds 5 --repetitions 2 --label "<say which window>" --no-publish
+dotnet fsi build.fsx -- bench profile --scenario all --target direct,ghcp,node,bun --concurrency 1 \
+    --duration 10 --warmup-seconds 5 --repetitions 2 --label "<say which window>" --no-publish
+```
+
+Every request count is at or above the harness minimum (3,398-3,539 for S3 ghcp/Node in the full
+windows, 3,114-3,531 for S6, 1,449-9,402 elsewhere) and no cell reported an error.
+`bench equivalence --scenario all --no-publish` stays PASS for S1-S7 against Node and Bun on the same
+tree. Of the other Phase B Done-when commands, the c=32 throughput cell and the cold-start command
+were not re-run for this record (no product change since part 4, and target 3's command is STUCK by
+D23): the c=32 cell stays an open Done-when for the delivering PR, and the activity-store micro row
+covers code this record does not touch.
+
 ## Phase B Done when
 
 Mechanical, in the phase-B PR, all on one quiet host and one same-run baseline:
@@ -334,6 +385,10 @@ Mechanical, in the phase-B PR, all on one quiet host and one same-run baseline:
 dotnet fsi build.fsx -- bench profile --scenario all --target direct,ghcp,node,bun --concurrency 1 \
     --duration 10 --warmup-seconds 5 --repetitions 2 --label "phase B quiet" --no-publish
 # every scenario cell: ghcp p50 <= node p50
+# RUN TWICE 2026-12-30 (labels "phase B quiet full window 1|2 (bb4678ae)"): S1, S2, S4, S5 and S6
+# pass in both windows, S7 passes in the first (1.16x) and sits on parity in the second (0.98x), and
+# S3 fails in both (0.87x and 0.91x). The goal therefore stays In Progress; see the quiet-window
+# measurement above for the numbers and the floor.
 # STUCK 2026-12-30 (owner decision, item 78, design.md D23): "S1 overhead_p50 <= 250 us" is
 # accepted unreachable at its measured floor (446.6 us against Bun's own 418.8 us for the hop)
 # and is no longer a Done-when condition.
