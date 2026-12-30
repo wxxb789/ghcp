@@ -7,6 +7,7 @@ using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Kernel.Conversation;
+using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Sse;
 using static Ghcp.Kernel.Conversation.ConversationStreamEvent;
 
@@ -25,6 +26,9 @@ public class CanonicalTranslationBenchmarks : IDisposable
     private AnthropicMessagesRequestFacts _s3Facts = null!;
     private ConversationRequest _s3Request = null!;
     private ConversationRequest _s5Request = null!;
+    private CopilotResponsesTranslatedFacts _s6Facts = null!;
+    private CopilotResponsesPatchPlan _s6Plan = null!;
+    private ReadOnlyMemory<byte> _s6Encoded;
     private ReadOnlyMemory<byte>[] _frames = [];
     private ConversationStreamEvent[] _events = [];
     private Action<ConversationStreamEvent> _countEvent = null!;
@@ -38,6 +42,10 @@ public class CanonicalTranslationBenchmarks : IDisposable
         _s3Facts = Validate(_s3Lease);
         _s3Request = AnthropicMessagesRequestDecoder.Decode(_s3Lease, _s3Facts, _s3Facts.Model, _context);
         _s5Request = AnthropicMessagesRequestDecoder.Decode(_s5Lease, Validate(_s5Lease), ChatModel, _context);
+        CopilotResponsesEncodedRequest s6Encoded = CopilotResponsesRequestEncoder.Encode(_s3Request, BenchModels.Claude());
+        _s6Encoded = s6Encoded.Body;
+        _s6Facts = s6Encoded.Facts;
+        _s6Plan = CopilotResponsesPatchPlan.BuildTranslated(_s6Facts, BenchModels.Claude(), _context);
         _frames = ParseFrames(File.ReadAllBytes(ScenarioPath("s5", "response.sse")));
 
         List<ConversationStreamEvent> events = [];
@@ -82,6 +90,44 @@ public class CanonicalTranslationBenchmarks : IDisposable
     [Benchmark]
     public int S6RequestEncodeOnly() =>
         CopilotResponsesRequestEncoder.Encode(_s3Request, BenchModels.Claude()).Body.Length;
+
+    [Benchmark]
+    public int S6RequestPlan() =>
+        CopilotResponsesPatchPlan.BuildTranslated(_s6Facts, BenchModels.Claude(), _context).RequestOps.Count;
+
+    // The translated cell's second pass: the plan's ops over the body the encoder just built.
+    [Benchmark]
+    public int S6RequestRewrite()
+    {
+        using var buffer = new JsonRewriteBuffer(Math.Max(256, _s6Encoded.Length + 64));
+        JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(
+            _s6Encoded,
+            _s6Plan.RequestOps,
+            _s3Facts.GenericFacts,
+            headers: null,
+            buffer);
+        return rewritten.Body.Length;
+    }
+
+    // Everything the S6 request side does per request outside Kestrel and the upstream send.
+    [Benchmark]
+    public int S6RequestPipeline()
+    {
+        ConversationRequest request = AnthropicMessagesRequestDecoder.Decode(_s3Lease, _s3Facts, _s3Facts.Model, _context);
+        CopilotResponsesEncodedRequest encoded = CopilotResponsesRequestEncoder.Encode(request, BenchModels.Claude());
+        CopilotResponsesPatchPlan plan = CopilotResponsesPatchPlan.BuildTranslated(
+            encoded.Facts,
+            BenchModels.Claude(),
+            _context);
+        using var buffer = new JsonRewriteBuffer(Math.Max(256, encoded.Body.Length + 64));
+        JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(
+            encoded.Body,
+            plan.RequestOps,
+            _s3Facts.GenericFacts,
+            headers: null,
+            buffer);
+        return rewritten.Body.Length;
+    }
 
     [Benchmark]
     public ReadOnlyMemory<byte> ChatEncode() => CopilotChatRequestEncoder.Encode(_s5Request).Body;

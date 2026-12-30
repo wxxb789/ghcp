@@ -325,6 +325,60 @@ finds no schema annotation property name; parsing it into a `JsonRewriteNode` tr
 is only needed when something can be removed. Both are measured by the `S6RequestEncodeOnly` /
 `S6RequestTranslate` BenchmarkDotNet rows.
 
+**Translated Responses instructions join (S6, shipped in phase B part 3).** `JoinInstructions`
+decoded every system block to a UTF-16 `string`, appended it to a `StringBuilder` and re-escaped the
+whole prompt with the JavaScript escaper. For the 204 KB S3/S6 request (two escape-free system
+blocks, 128,931 characters) a differential encode (`encode` minus the same request with no
+instructions) attributed 918,800 B and about 400 us to it — the largest single allocation in the S6
+request, and the reason the encoder allocated ~1 MB per request. `ConversationText.TryGetRawContent`
+now exposes a borrowed token's content bytes when the token is escape-free valid UTF-8; those bytes
+are exactly the ECMAScript-escaped form, because a raw JSON string token cannot carry a quote, a
+backslash or a control character and every escape or unpaired surrogate would have produced the
+backslash. `TryWriteRawInstructions` joins such parts into one pooled buffer (one quote pair, one
+space between blocks, the join rule the builder had: a separator only once the joined text is
+non-empty) and writes it as one raw value; a block with escapes, invalid UTF-8 or synthesized text
+takes the previous transcode path unchanged, and an all-empty prompt still writes `null`.
+
+Measured with `bench micro --filter "*S6*" --job short` before -> after (same host, same session,
+HEAD `62bed023` + the new rows, then the change; `[MemoryDiagnoser]`, Gen2 per 1000 operations):
+
+| Row | Mean | Allocated | Gen2 |
+|---|---|---|---|
+| `S6RequestEncodeOnly` | 482.7 -> 155.4 us | 1,000,511 -> 208,841 B | 249.0 -> 55.7 |
+| `S6RequestTranslate` | 575.1 -> 281.8 us | 1,042,369 -> 250,641 B | 249.0 -> 54.7 |
+| `S6RequestRewrite` | 127.1 -> 103.9 us | 240 -> 240 B | 0 -> 0 |
+| `S6RequestPipeline` | 741.9 -> 350.0 us | 1,045,537 -> 253,632 B | 248.0 -> 57.6 |
+
+`S6RequestRewrite` runs unchanged code in both windows, so its move is window noise. The three new
+rows split the translated request the way the runner charges it: `S6RequestPlan` (1.0 us / 2,768 B),
+`S6RequestRewrite` (the plan's ops over the encoded body) and `S6RequestPipeline` (decode + encode +
+plan + rewrite, everything outside Kestrel and the upstream send). The end-to-end S6 c=1 cell moved
+with the allocation, not just with the encoder time: allocated bytes per request 1,462,607 ->
+673,090, gen2 collections 77 -> 59 per 1k requests, GC pause 118,308 -> 9,691 ms per 100k requests,
+process CPU per request 6,978.7 -> 3,908.9 us, and the ghcp/Node p50 overhead ratio 0.85x [0.84,
+0.86] -> 1.02x [1.00, 1.04]. `ResponsesInstructionsTests` pins the two spellings (escape-free blocks
+emit their own bytes; a block with escapes keeps the JavaScript spelling) and the emptied-prompt
+`null`; `bench equivalence --scenario all` stays `PASS` for S1-S7, so the wire bytes match ghc-proxy.
+A final-tree re-run of the same rows (after the encoder's instruction code moved to its own partial
+file, identical code) measures `S6RequestEncodeOnly` 166.6 us / 208,839 B, `S6RequestTranslate`
+256.9 us / 250,610 B, `S6RequestRewrite` 105.5 us / 240 B and `S6RequestPipeline` 390.7 us /
+253,631 B; the short-row spread is about +-10 % on time and the allocation columns are identical, and
+the S6 c=1 cell re-measures 3,798.4 us process CPU, 673,098 B per request, gen2 59 per 1k and a
+ghcp/Node p50 ratio of 1.01x [1.00, 1.03].
+
+**Remaining S3 gap, measured and not closed in part 3.** The same window measures S3 c=1 at 3,889.0
+us process CPU per request and 4,106.0 us p50 against Node's 3,444.4 and 3,239.3, i.e. ratio 0.73x
+[0.72, 0.73] and still short of target 1. A scratch JIT ablation of `S3RequestThroughFullPlan` (not
+committed; the row itself is 1,256.7 us / 196.3 KB) splits the one rewrite pass by op family:
+`RemoveArrayElementsWhere` x4 ~990 us / ~129 KB, `ProjectObject` x4 ~930 us, `RewriteString` x4
+~610 us, `ReplaceSubtree` x1 ~460 us, `RemoveAtPath` x1 ~100 us, `ClampNumber` x1 ~85 us and ~76 us
+for the copy with no ops at all, against ~2,980 us for the whole list. Both large families reserialize
+each array element (`Materialize` copies a changed element into a fresh array for the predicate, and
+the projection rebuilds every object), so closing S3 needs an element-preserving predicate/projection
+pass rather than another named fast path; that work is not in this PR. The validation walk
+(`S3RequestValidate` 361.0 us / 384.6 KB after phase B part 2) and the tree-reuse trade below are
+unchanged.
+
 **JSON rewriter experiments that did not survive measurement.** A custom append-only emitter
 replacing `Utf8JsonWriter`, a per-materialize retained pooled buffer, and an ops-by-depth index in
 `AnyBodyOpApplies` were each implemented and measured with the `S1RequestThroughFullPlan` /

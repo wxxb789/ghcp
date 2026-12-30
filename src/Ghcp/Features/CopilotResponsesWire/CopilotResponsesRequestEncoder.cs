@@ -729,45 +729,6 @@ public static partial class CopilotResponsesRequestEncoder
         writer.WriteEndArray();
     }
 
-    private static void WriteInstructions(Utf8JsonWriter writer, ConversationRequest request)
-    {
-        string? instructions = JoinInstructions(request);
-        writer.WritePropertyName("instructions");
-        if (instructions is null)
-        {
-            writer.WriteNullValue();
-            return;
-        }
-
-        JsJsonWriter.WriteString(writer, instructions);
-    }
-
-    private static string? JoinInstructions(ConversationRequest request)
-    {
-        if (request.Instructions.Length == 0)
-        {
-            return null;
-        }
-
-        var text = new System.Text.StringBuilder();
-        foreach (ConversationPart part in request.Instructions)
-        {
-            if (part is not ConversationPart.TextPart block)
-            {
-                continue;
-            }
-
-            if (text.Length > 0)
-            {
-                text.Append(' ');
-            }
-
-            text.Append(block.Text.Decode());
-        }
-
-        return text.Length > 0 ? text.ToString() : null;
-    }
-
     /// <summary>The facts the written item list determines, mirroring ghc-proxy's payload scan.</summary>
     private sealed class InputScan
     {

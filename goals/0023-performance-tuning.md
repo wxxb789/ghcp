@@ -204,6 +204,45 @@ bind because the first Copilot request must carry the resolved version, and the 
 remove-the-wait candidate was reverted (above). Target 2 is reported below the fastest runtime's own
 floor on this host (Bun 418.8 us).
 
+**Progress (2026-12-30, phase-B part 3 PR).** Landed and measured: the translated Responses
+`instructions` value is joined from the source tokens instead of transcode-build-escape
+(`ConversationText.TryGetRawContent` plus `CopilotResponsesRequestEncoder.TryWriteRawInstructions`;
+escaped, invalid-UTF-8 and synthesized blocks keep the old path, and an all-empty prompt still writes
+`null`). Measured with `bench micro --filter "*S6*" --job short`, before -> after in one session:
+`S6RequestEncodeOnly` 482.7 -> 155.4 us and 1,000,511 -> 208,841 B, `S6RequestTranslate` 575.1 ->
+281.8 us and 1,042,369 -> 250,641 B, `S6RequestPipeline` 741.9 -> 350.0 us and 1,045,537 ->
+253,632 B, gen2 per 1k operations 249 -> 56 on the encoder row. The end-to-end S6 c=1 cell follows the
+allocation: 1,462,607 -> 673,090 B per request, gen2 77 -> 59 per 1k requests, GC pause 118,308 ->
+9,691 ms per 100k, process CPU 6,978.7 -> 3,908.9 us per request, and the ghcp/Node p50 overhead
+ratio 0.85x [0.84, 0.86] -> 1.02x [1.00, 1.04]. Three permanent attribution rows were added
+(`S6RequestPlan`, `S6RequestRewrite`, `S6RequestPipeline`), and `ResponsesInstructionsTests` pins both
+spellings plus the emptied-prompt `null`; `bench equivalence --scenario all` stays PASS (S1-S7).
+A final-tree re-run of the same rows measures the encoder at 166.6 us / 208,839 B and the whole
+request pipeline at 390.7 us / 253,631 B, and the S6 c=1 cell re-measures 3,798.4 us process CPU with
+a ghcp/Node p50 ratio of 1.01x [1.00, 1.03] (allocations unchanged at 673,098 B).
+
+The joined system prompt is no longer the largest allocation in the S6 request; what remains on that path
+is the 206 KB body copy of the plan's `phase` strip (`S6RequestRewrite` 103.9 us / 240 B) and the
+encoder's final `ToArray`. Measured and not shipped: an op-family ablation of the S3 rewrite pass
+(scratch JIT probe, not committed) shows `RemoveArrayElementsWhere` x4 ~990 us / ~129 KB and
+`ProjectObject` x4 ~930 us dominating `S3RequestThroughFullPlan` (1,256.7 us / 196.3 KB), while the
+copy with no ops at all is ~76 us; closing S3 therefore needs an element-preserving predicate and
+projection pass rather than another named fast path, which is not in this PR. No candidate was
+reverted for failing its measurement in this part: nothing else was implemented.
+
+Final same-run window on this host (`bench profile --scenario all --target direct,ghcp,node,bun
+--concurrency 1 --duration 10 --warmup-seconds 5 --repetitions 2 --label "phase B part 3 final"`,
+direct S1 p50 240.2 us): target 1 holds for S1 1.47x [1.45, 1.48], S2 2.35x, S4 1.22x, S5 1.31x,
+S6 1.02x [1.00, 1.04] and S7 1.24x (ghcp p50 over Node p50, >1 = ghcp faster), and **fails for S3
+0.73x [0.72, 0.73]** (ghcp 4,106.0 us against Node 3,239.3; process CPU 3,889.0 against 3,444.4 and
+619,993 B per request). Target 2: unmet at 501.1 us added overhead p50 (Node 735.1, Bun 676.1 in
+the same window; Bun 418.8 and ghcp 446.6 on the quietest window this host produced), i.e. below the
+fastest runtime's own floor for the same hop. Target 3: unmet and probe-bound, 301.79 ms p50
+(spawn -> accept 289.82, accept -> first 200 11.96; Node 438.72, Bun 303.69) in this window against
+207.05 ms on the quietest one; the remote PKGBUILD GET is still awaited before the listener binds
+because the first Copilot request must carry the resolved editor version (0004b), and the measured
+overlap candidate was reverted in part 2. S4 keeps its no-change decision (1.22x in this window).
+
 ## Phase B Done when
 
 Mechanical, in the phase-B PR, all on one quiet host and one same-run baseline:

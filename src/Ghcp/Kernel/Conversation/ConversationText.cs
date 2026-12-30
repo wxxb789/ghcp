@@ -31,6 +31,33 @@ public readonly struct ConversationText
 
     public bool IsEmpty => _owned is { } owned ? owned.Length == 0 : _token.Span.Length <= 2;
 
+    /// <summary>
+    /// The borrowed token's content bytes when the token is an escape-free valid UTF-8 string, i.e.
+    /// when those bytes are exactly the ECMAScript-escaped form of the decoded text: a raw JSON
+    /// string token cannot carry a quote, a backslash or a control character, and every escape and
+    /// every unpaired surrogate would have produced the backslash. Callers can therefore re-emit a
+    /// long value without transcoding it to UTF-16 and escaping it back.
+    /// </summary>
+    public bool TryGetRawContent(out ReadOnlySpan<byte> content)
+    {
+        ReadOnlySpan<byte> bytes = _token.Span;
+        if (bytes.Length < 2 || bytes[0] != (byte)'"' || bytes[^1] != (byte)'"')
+        {
+            content = default;
+            return false;
+        }
+
+        ReadOnlySpan<byte> inner = bytes[1..^1];
+        if (inner.IndexOf((byte)'\\') >= 0 || !Utf8.IsValid(inner))
+        {
+            content = default;
+            return false;
+        }
+
+        content = inner;
+        return true;
+    }
+
     public string Decode()
     {
         if (_owned is not null)
