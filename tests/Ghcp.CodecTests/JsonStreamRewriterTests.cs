@@ -294,6 +294,61 @@ public sealed class JsonStreamRewriterTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task MarkerEmptiedRemovalSeesAnEarlierSetInsideTheElement(CancellationToken ct)
+    {
+        // The element's source bytes carry no empty text, null, empty array or marker; the earlier set
+        // creates the empty text, so the removal has to decide on the applied bytes (stream == DOM).
+        const string json = """{"messages":[{"role":"user","content":[{"type":"text","text":"x"}]},{"role":"user","content":"keep"}]}""";
+        JsonRewriteOp[] ops =
+        [
+            JsonRewriteOp.SetAtPath("messages[0].content[0].text", JsonRewriteValue.Text(string.Empty)),
+            JsonRewriteOp.RemoveArrayElementsWhere("messages", JsonPatchPredicate.SubagentMarkerEmptied),
+        ];
+        const string expected = """{"messages":[{"role":"user","content":"keep"}]}""";
+        await AssertStreamMatchesDomAsync(json, expected, ops);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task PlaceholderThinkingRemovalSeesAnEarlierSetInsideTheElement(CancellationToken ct)
+    {
+        // Same shape for the other large predicate: the part is a plain text part until the set writes
+        // type "thinking", and its source bytes never spell the token the filter looks for.
+        const string json = """{"messages":[{"role":"assistant","content":[{"type":"text","text":"Thinking..."},{"type":"text","text":"keep"}]}]}""";
+        JsonRewriteOp[] ops =
+        [
+            JsonRewriteOp.SetAtPath("messages[0].content[0].type", JsonRewriteValue.Text("thinking")),
+            JsonRewriteOp.RemoveArrayElementsWhere("messages[0].content", JsonPatchPredicate.MessagesPlaceholderThinking),
+        ];
+        const string expected = """{"messages":[{"role":"assistant","content":[{"type":"text","text":"keep"}]}]}""";
+        await AssertStreamMatchesDomAsync(json, expected, ops);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RemoveAtPathFindsAPropertyNameTheSourceSpellsWithASlashEscape(CancellationToken ct)
+    {
+        // A configured Responses parameter name can contain '/', which a client may spell as \/.
+        string json = "{\"a\":{\"b\\/c\":1,\"pad\":\"" + new string('p', 300) + "\"}}";
+        await AssertStreamMatchesDomAsync(
+            json,
+            "{\"a\":{\"pad\":\"" + new string('p', 300) + "\"}}",
+            JsonRewriteOp.RemoveAtPath("a.b/c"));
+    }
+
+    private static async Task AssertStreamMatchesDomAsync(string json, string expected, params JsonRewriteOp[] ops)
+    {
+        byte[] bytes = Encoding.UTF8.GetBytes(json);
+        JsonRewriteResult stream = JsonStreamRewriter.Rewrite(bytes, ops);
+        JsonRewriteNode root = JsonRewriteParser.Parse(bytes, rejectDuplicateKeys: false).Root!;
+        JsonRewriteResult dom = JsonStreamRewriter.RewriteDocument(root, bytes, hadBom: false, ops);
+        await Assert.That(FixtureJson.CanonicalEqual(Encoding.UTF8.GetString(dom.Body.Span), expected))
+            .IsTrue()
+            .Because($"dom {Encoding.UTF8.GetString(dom.Body.Span)}");
+        await Assert.That(FixtureJson.CanonicalEqual(Encoding.UTF8.GetString(stream.Body.Span), expected))
+            .IsTrue()
+            .Because($"stream {Encoding.UTF8.GetString(stream.Body.Span)}");
+    }
+
+    [Test, Timeout(10_000)]
     public async Task RewriteStringStripsTheMarkerAndKeepsEscapes(CancellationToken ct)
     {
         JsonRewriteResult result = Apply(

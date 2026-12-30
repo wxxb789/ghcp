@@ -489,7 +489,7 @@ internal sealed partial class JsonRewriteStream
                 return entry.Value;
             }
 
-            return Materialize(entry.Value, childDepth, entry.StartOp, opIndex, parentAssistantWithToolCalls: false, ref changed);
+            return Materialize(entry.Value, entry.Kind, childDepth, entry.StartOp, opIndex, parentAssistantWithToolCalls: false, ref changed);
         }
         finally
         {
