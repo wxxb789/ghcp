@@ -740,11 +740,12 @@ module SelfTest =
                                 index <- index + 1 ] ]
             // Evidence fixtures change GHCP_EVIDENCE_BASE. Keep the real-source scrape, the
             // checkout-mutating fixture, and product builds away from concurrent fixture work too.
-            // `cli.blank-filter` dispatches the CLI in this process and captures the process console,
-            // so it must not overlap another case's output.
+            // The cases that dispatch the CLI in this process capture the process console, so they
+            // must not overlap another case's output.
             let isolatedNames =
                 [ "scrape.primitive-body-seed"; "scrape.unchecked-file"; "deprecated-field-guard.temp-tree-git-env-isolated"
-                  "ui-contract.drift"; "cli-contract.drift"; "cli-contract.clean"; "cli.blank-filter" ]
+                  "ui-contract.drift"; "cli-contract.drift"; "cli-contract.clean"; "cli.blank-filter"
+                  "deprecated-field-guard.must-fail-plant" ]
                 @ evidencePrimaryNames @ SelfTestCli.productCaseNames
                 |> Set.ofList
             let serialGroup, parallelGroups =
