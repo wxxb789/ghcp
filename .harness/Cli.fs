@@ -29,29 +29,19 @@ module Cli =
         | Ok values -> Ok(ListCommand(flag "--json" values))
 
     let private parseGate (arguments: string list) : Result<Command, string> =
-        let parseCells (configurations: string option) (rids: string option) : Result<(string * string) list option, string> =
-            match configurations with
-            | None ->
+        let parseCells (configurations: string list) (rids: string list) : Result<(string * string) list option, string> =
+            if configurations.IsEmpty then
                 // No selection: the whole matrix stays the default, and --cell-rids alone means nothing.
                 Ok None
-            | Some value ->
-                let configurations = splitList value
-                let rids =
-                    match rids with
-                    | None -> [ "no-rid" ]
-                    | Some text -> splitList text
-                if configurations.IsEmpty then
-                    Error "--cells needs at least one Configuration"
-                elif configurations = [ "all" ] then
-                    Ok None
-                elif rids.IsEmpty then
-                    Error "--cell-rids needs at least one Rid or no-rid"
-                else
-                    Ok(
-                        Some
-                            [ for configuration in configurations do
-                                  for rid in rids -> configuration, (if rid = "no-rid" then "" else rid) ]
-                    )
+            elif List.contains "all" configurations then
+                Ok None
+            else
+                let rids = if rids.IsEmpty then [ "no-rid" ] else rids
+                Ok(
+                    Some
+                        [ for configuration in configurations do
+                              for rid in rids -> configuration, (if rid = "no-rid" then "" else rid) ]
+                )
 
         let known =
             [ "--group"; "-g"; "--no-publish"; "--skip-restore-preflight"; "--check"; "--skip"; "--json"; "--cells"; "--cell-rids" ]
@@ -65,17 +55,15 @@ module Cli =
             | "--cells" :: next :: _
                 when List.contains next known -> Error "missing value for --cells"
             | [ "--cells" ] -> Error "missing value for --cells"
-            | "--cells" :: value :: tail ->
-                match cells with
-                | Some _ -> Error "--cells may only appear once"
-                | None -> options group checks skip json reuse skipRestorePreflight (Some value) rids tail
+            | "--cells" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
+                options group checks skip json reuse skipRestorePreflight (cells @ [ value ]) rids tail
+            | "--cells" :: _ -> Error "missing value for --cells"
             | "--cell-rids" :: next :: _
                 when List.contains next known -> Error "missing value for --cell-rids"
             | [ "--cell-rids" ] -> Error "missing value for --cell-rids"
-            | "--cell-rids" :: value :: tail ->
-                match rids with
-                | Some _ -> Error "--cell-rids may only appear once"
-                | None -> options group checks skip json reuse skipRestorePreflight cells (Some value) tail
+            | "--cell-rids" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
+                options group checks skip json reuse skipRestorePreflight cells (rids @ [ value ]) tail
+            | "--cell-rids" :: _ -> Error "missing value for --cell-rids"
             | "--check" :: next :: _ when List.contains next known -> Error "missing value for --check"
             | [ "--check" ] -> Error "missing value for --check"
             | "--check" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
@@ -97,7 +85,7 @@ module Cli =
                 match parseCells cells rids with
                 | Error message -> Error message
                 | Ok selected -> Ok(GateCommand(group, checks, skip, json, reuse, skipRestorePreflight, selected))
-        options None [] [] None false false None None arguments
+        options None [] [] None false false [] [] arguments
 
     let private parseSelfTest arguments =
         let rec options filter filterPrefix json = function
