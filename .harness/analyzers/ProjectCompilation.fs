@@ -678,7 +678,7 @@ module ProjectCompilation =
             { FileTexts = ConcurrentDictionary<string, Lazy<string option>>(pathComparer)
               MetadataInputs = ConcurrentDictionary<string, Lazy<string>>() }
         let cells =
-            [ for plan, overrides, visit in scans do
+            [ for planIndex, (plan, overrides, visit) in List.indexed scans do
                   let fixtureByProject =
                       overrides |> List.groupBy (fun item -> item.ProjectRelativePath) |> Map.ofList
                   let files = Dictionary<string, FilePlan>(pathComparer)
@@ -694,14 +694,14 @@ module ProjectCompilation =
                   match plan.Projects |> List.groupBy (fun project -> project.Configuration, project.Rid) with
                   | [] ->
                       // XML-only fixtures still run the same rules over an empty compilation.
-                      yield 0UL, (fun _ -> buildCell (CellCache(pathComparer)) plan reads fixtureByProject files diagnosticPaths []), visit
+                      yield (planIndex, 0UL), (fun _ -> buildCell (CellCache(pathComparer)) plan reads fixtureByProject files diagnosticPaths []), visit
                   | groups ->
                       for _, projects in groups do
                           let digest = cellDigest reads overrides projects
                           let build () = buildCell (CellCache(pathComparer)) plan reads fixtureByProject files diagnosticPaths projects
-                          yield digest, build, visit ]
+                          yield (planIndex, digest), build, visit ]
         let collect = scans |> List.exists (fun (plan, _, _) -> not plan.FixtureMode)
-        for _, visitors in cells |> List.groupBy (fun (digest, _, _) -> digest) do
+        for _, visitors in cells |> List.groupBy (fun (key, _, _) -> key) do
             let built = visitors |> List.head |> (fun (_, build, _) -> build ())
             for _, _, visit in visitors do visit built
             if collect then HostMemory.collectGarbage ()
