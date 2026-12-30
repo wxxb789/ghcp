@@ -18,12 +18,21 @@ module SelfTestCli =
 
     let private zeroMatch (root: string) : bool * string =
         withTree (fun temp ->
+            // The self-test invocation stays a real child process: it is the end-to-end proof that a
+            // harness script run reaches the CLI, the zero-match policy and the caller's exit code.
+            // The other three commands run in this process, which already compiled the harness.
             let run args =
                 let config = DotNet.activeRestoreConfigFile () |> Option.toList |> List.collect (fun path -> [ "--configfile"; path ])
                 Proc.runCapture root DotNet.environment (Some(TimeSpan.FromMinutes 10.0)) "dotnet" (("fsi" :: "build.fsx" :: args) @ config)
 
+            let invoke (args: string list) : int * string * string =
+                ConsoleCapture.run (fun () -> CliDispatch.runInProcess root args)
+
             let unmatched expected (result: ProcCapture) =
                 result.ExitCode = 1 && result.Stdout = expected + Environment.NewLine
+
+            let unmatchedInProcess expected (code: int, output: string, _: string) =
+                code = 1 && output = expected + Environment.NewLine
 
             let casesPath = Path.Combine(temp, "cases.json")
             let self = run [ "self-test"; "--filter"; "no-such-case"; "--json"; casesPath ]
@@ -34,8 +43,8 @@ module SelfTestCli =
                     use document = JsonDocument.Parse stream
                     document.RootElement.GetProperty("cases").GetArrayLength() = 0)
 
-            let jit = run [ "test"; "--filter"; "/*/*/NoSuchClassZz/*" ]
-            let jitPassed = unmatched "0 cases matched filter '/*/*/NoSuchClassZz/*'" jit
+            let jit = invoke [ "test"; "--filter"; "/*/*/NoSuchClassZz/*" ]
+            let jitPassed = unmatchedInProcess "0 cases matched filter '/*/*/NoSuchClassZz/*'" jit
 
             // A report from a previous invocation cannot count as a match. Only this case's file is removed.
             let legacyResults = Directory.CreateDirectory(Path.Combine(root, "BenchmarkDotNet.Artifacts", "results"))
@@ -44,34 +53,31 @@ module SelfTestCli =
                 File.WriteAllText(staleReport, "{\"Benchmarks\":[{\"Method\":\"ParseWholePayload\"}]}")
 
                 try
-                    let result = run [ "bench"; "micro"; "--filter"; "NoSuchBenchZz"; "--job"; "dry" ]
+                    let result = invoke [ "bench"; "micro"; "--filter"; "NoSuchBenchZz"; "--job"; "dry" ]
                     result, File.Exists staleReport
                 finally
                     File.Delete staleReport
 
-            let benchPassed = unmatched "0 cases matched filter 'NoSuchBenchZz'" bench && stalePreserved
-            let aot = run [ "test"; "--aot"; "--filter"; "X" ]
-            let aotPassed = aot.ExitCode = 2 && aot.Stderr = "error: test --aot does not support --filter" + Environment.NewLine
+            let benchPassed = unmatchedInProcess "0 cases matched filter 'NoSuchBenchZz'" bench && stalePreserved
+            let aot = invoke [ "test"; "--aot"; "--filter"; "X" ]
+            let aotPassed =
+                (let code, _, error = aot in code = 2 && error = "error: test --aot does not support --filter" + Environment.NewLine)
 
             let detail =
-                [ "self-test", self, selfPassed; "test", jit, jitPassed; "bench micro", bench, benchPassed; "test --aot", aot, aotPassed ]
-                |> List.map (fun (name, result, passed) -> sprintf "%s: exit=%d, diagnostic and evidence=%b" name result.ExitCode passed)
+                [ "self-test", self.ExitCode, selfPassed
+                  "test", (let code, _, _ = jit in code), jitPassed
+                  "bench micro", (let code, _, _ = bench in code), benchPassed
+                  "test --aot", (let code, _, _ = aot in code), aotPassed ]
+                |> List.map (fun (name, code, passed) -> sprintf "%s: exit=%d, diagnostic and evidence=%b" name code passed)
                 |> String.concat "; "
 
             selfPassed && jitPassed && benchPassed && aotPassed, detail)
 
     let private isolatedFilters (root: string) : bool * string =
         withTree (fun temp ->
-            // Load the real CLI against a tree with no guard fixtures and no SDK projects: a command
-            // that evaluates anything outside its selection fails here instead of passing silently.
-            File.Copy(Path.Combine(root, "global.json"), Path.Combine(temp, "global.json"))
-            File.Copy(Path.Combine(root, Repo.SolutionFileName), Path.Combine(temp, Repo.SolutionFileName))
-            let harness = Directory.CreateDirectory(Path.Combine(temp, ".harness")).FullName
-
-            for source in Directory.EnumerateFiles(Path.Combine(root, ".harness"), "*.fs") do
-                File.Copy(source, Path.Combine(harness, Path.GetFileName source))
-            File.Copy(Path.Combine(root, ".harness", "All.fsx"), Path.Combine(harness, "All.fsx"))
-
+            // The tree stays empty: no guard fixtures, no SDK project, no harness sources. Every
+            // command below is served by the process that already loaded the harness, so a command
+            // that evaluated anything outside its selection fails here instead of passing silently.
             let invoke (args: string list) : int * string * string =
                 ConsoleCapture.run (fun () -> CliDispatch.runInProcess temp args)
 

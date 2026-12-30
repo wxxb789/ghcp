@@ -231,6 +231,13 @@ module SelfTestDeprecatedExtra =
 
         result.ExitCode
 
+    /// The same `deprecated-field-guard` dispatch in this process. `Repo.gitEnvironmentFor` strips the
+    /// inherited git environment for any root outside the checkout, so the guard still runs as the
+    /// isolated scan the child process ran; only the harness script compilation is gone.
+    let runGuardInProcess (tree: string) (jsonPath: string) : int =
+        let code, _, _ = ConsoleCapture.run (fun () -> CliDispatch.runInProcess tree [ "deprecated-field-guard"; "--json"; jsonPath ])
+        code
+
     let readGuardJson (path: string) : (int * (string * string) list) option =
         if not (File.Exists path) then
             None

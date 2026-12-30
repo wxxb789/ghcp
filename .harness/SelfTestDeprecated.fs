@@ -269,7 +269,7 @@ module SelfTestDeprecated =
 
             let cleanJson = Path.Combine(tree, "clean.json")
             let plantedJson = Path.Combine(tree, "planted.json")
-            let cleanExit = SelfTestDeprecatedExtra.runGuard tree cleanJson
+            let cleanExit = SelfTestDeprecatedExtra.runGuardInProcess tree cleanJson
 
             let cleanOk =
                 match SelfTestDeprecatedExtra.readGuardJson cleanJson with
@@ -292,7 +292,7 @@ module SelfTestDeprecated =
                     node["max_tokens"] <- JsonValue.Create(64)
                     File.WriteAllText(path, node.ToJsonString())
 
-                    let exit = SelfTestDeprecatedExtra.runGuard tree plantedJson
+                    let exit = SelfTestDeprecatedExtra.runGuardInProcess tree plantedJson
 
                     match SelfTestDeprecatedExtra.readGuardJson plantedJson with
                     | Some(scanned, findings) ->

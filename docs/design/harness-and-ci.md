@@ -1008,13 +1008,15 @@ and `bench/results/**` as self-test inputs. `guards-selftest-win` runs the Windo
 (`dependency-guard.CL-7.*`, `corpus-capture.stdout-to-file`, `scrape.process-published-ghcp`) and
 both CLI process checks, while Ubuntu keeps the full self-test and its CLI checks.
 
-Self-test cases that exercise the CLI itself (`cli.blank-filter`, `cli.zero-match-filter`) call
-`Cli.runInProcess` with the tree they must read instead of spawning `dotnet fsi build.fsx` again:
+Self-test cases that exercise the CLI itself (`cli.blank-filter`, `cli.zero-match-filter`,
+`deprecated-field-guard.must-fail-plant`) call `Cli.runInProcess` with the tree they must read
+instead of spawning `dotnet fsi build.fsx` again:
 the outer `self-test` invocation has already compiled the harness and holds the analyzer servers,
 so a nested run would only repeat that work inside the same check. They run in the isolated serial
-group because they capture the process console, and `cli.zero-match-filter` keeps one child
-`dotnet fsi build.fsx` run as the end-to-end proof that a script invocation reaches the CLI, the
-zero-match policy and the caller's exit code.
+group because they capture the process console, `cli.blank-filter` reads an empty temp tree, and
+`cli.zero-match-filter` keeps one child `dotnet fsi build.fsx` run as the end-to-end proof that a
+script invocation reaches the CLI, the zero-match policy and the caller's exit code;
+`deprecated-field-guard.temp-tree-git-env-isolated` keeps the same proof for that guard.
 
 ### Failed-only reruns (2026-12-29)
 
