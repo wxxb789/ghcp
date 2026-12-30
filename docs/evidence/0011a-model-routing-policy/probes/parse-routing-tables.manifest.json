@@ -14,7 +14,7 @@
     },
     {
       "path": "docs/evidence/0011a-model-routing-policy/probes/matrix-rows.oracle.json",
-      "sha256": "2ab020616f17a98787cc94d95cdf9463118e777503e1995220c4539f082f9bc8"
+      "sha256": "83cd3637ea50178cbde976430557ebda77f16f20899890548d6bdbeaaf0e4865"
     },
     {
       "path": "docs/evidence/0011a-model-routing-policy/probes/parse-routing-tables.out.txt",
@@ -28,7 +28,7 @@
     },
     {
       "path": "docs/design/parity-matrix.md",
-      "sha256": "0f2e22cbb5ded396bd25aa101a464bdcac699766ec9828cc7ab50cfca1e350c1"
+      "sha256": "bb440c2e3ba6e34a4cb712b4a0eb614c684766c7e61a4f9d0c46c49565ce2018"
     }
   ]
 }

@@ -74,15 +74,6 @@ public static class GhcpApplication
     {
         ArgumentNullException.ThrowIfNull(options);
 
-        // Publish the probe's result the moment it resolves instead of only when it is awaited below:
-        // account startup (token exchange, catalog) then overlaps the probe, and every upstream call
-        // made before the probe finished carries the fallback version. The await before the host binds
-        // still enforces the probe's deadline and surfaces its failure.
-        if (editorVersionTask is not null)
-        {
-            editorVersionTask = PublishEditorVersionAsync(options, editorVersionTask);
-        }
-
         TimeProvider timeProvider = options.TimeProvider ?? TimeProvider.System;
         DateTimeOffset startupStartedAt = timeProvider.GetUtcNow();
         TextWriter consoleOut = options.ConsoleOut ?? Console.Out;
@@ -284,7 +275,7 @@ public static class GhcpApplication
             options.GitHubApiBaseUrl,
             options.GitHubToken,
             accountType,
-            EditorVersionSource.Lazy(() => options.EditorVersion),
+            options.EditorVersion,
             sp.GetRequiredService<IHttpClientFactory>(),
             sp.GetRequiredService<TimeProvider>(),
             options.ShowToken,
@@ -297,7 +288,7 @@ public static class GhcpApplication
             observer: sp.GetService<IUpstreamAdmissionObserver>()));
         builder.Services.AddSingleton(sp => new UpstreamDispatcher(
             sp.GetRequiredService<IHttpClientFactory>(),
-            EditorVersionSource.Lazy(() => options.EditorVersion),
+            options.EditorVersion,
             timeProvider,
             sp.GetRequiredService<UpstreamAdmissionQueue>(),
             new UpstreamRecoveryOptions(
@@ -318,7 +309,7 @@ public static class GhcpApplication
             return new RoutedHostingFactories(
                 queue => new UpstreamDispatcher(
                     httpClientFactory,
-                    EditorVersionSource.Lazy(() => options.EditorVersion),
+                    options.EditorVersion,
                     timeProvider,
                     queue,
                     new UpstreamRecoveryOptions(
@@ -340,7 +331,7 @@ public static class GhcpApplication
             sp.GetRequiredService<IHttpClientFactory>(),
             sp.GetRequiredService<ILoggerFactory>(),
             timeProvider,
-            EditorVersionSource.Lazy(() => options.EditorVersion),
+            options.EditorVersion,
             ShowToken: routed is null && options.ShowToken,
             consoleOut,
             sp,
@@ -395,6 +386,12 @@ public static class GhcpApplication
 
         configureBuilder?.Invoke(builder);
         WebApplication app = builder.Build();
+        // Awaiting the probe only now lets host construction and DI run while the network probe is in
+        // flight; every consumer of options.EditorVersion resolves after this point.
+        if (editorVersionTask is not null)
+        {
+            options.SetResolvedEditorVersion(await editorVersionTask.ConfigureAwait(false));
+        }
 
         RoutedHostingFactories hostingFactories = app.Services.GetRequiredService<RoutedHostingFactories>();
         RoutedHostingContext hostingContext = app.Services.GetRequiredService<RoutedHostingContext>();
@@ -416,15 +413,6 @@ public static class GhcpApplication
                     app.Services.GetRequiredService<UpstreamDispatcher>(),
                     legacyGitHubLogin);
                 await startup.BuildLegacyAsync(options, legacy, runtimeAccessor, runtimeTable, cancellationToken);
-            }
-
-            // The probe result is published the moment it resolves (the publication wrapping at the top
-            // of this method), so account startup above overlaps the network probe instead of waiting
-            // for it. Awaiting the task here only enforces its deadline and surfaces a probe failure
-            // before the host binds.
-            if (editorVersionTask is not null)
-            {
-                await editorVersionTask.ConfigureAwait(false);
             }
         }
         catch
@@ -508,17 +496,6 @@ public static class GhcpApplication
 
         GhcpEndpointMap.Map(app);
         return app;
-    }
-
-    /// <summary>
-    /// Publishes the startup probe's result into <paramref name="options"/> as soon as it resolves and
-    /// returns the same value, so a later await still surfaces a probe failure.
-    /// </summary>
-    private static async Task<string> PublishEditorVersionAsync(GhcpRuntimeOptions options, Task<string> probe)
-    {
-        string version = await probe.ConfigureAwait(false);
-        options.SetResolvedEditorVersion(version);
-        return version;
     }
 
     private static TimeSpan ConfiguredDuration(long seconds) =>

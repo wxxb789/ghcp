@@ -15,7 +15,7 @@ namespace Ghcp.Features.UpstreamDispatch;
 public sealed partial class UpstreamDispatcher
 {
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly EditorVersionSource _editorVersion;
+    private readonly string _editorVersion;
     private readonly TimeProvider _clock;
     private readonly UpstreamAdmissionQueue _admission;
     private readonly UpstreamRecoveryOptions _policy;
@@ -25,7 +25,7 @@ public sealed partial class UpstreamDispatcher
 
     public UpstreamDispatcher(
         IHttpClientFactory httpClientFactory,
-        EditorVersionSource editorVersion,
+        string editorVersion,
         TimeProvider? timeProvider = null,
         UpstreamAdmissionQueue? admission = null,
         UpstreamRecoveryOptions? recovery = null,
@@ -34,6 +34,7 @@ public sealed partial class UpstreamDispatcher
         Action<RecoveryEvent>? recoveryObserver = null)
     {
         ArgumentNullException.ThrowIfNull(httpClientFactory);
+        ArgumentException.ThrowIfNullOrEmpty(editorVersion);
         _httpClientFactory = httpClientFactory;
         _editorVersion = editorVersion;
         _clock = timeProvider ?? TimeProvider.System;
@@ -716,7 +717,7 @@ public sealed partial class UpstreamDispatcher
         ArgumentException.ThrowIfNullOrEmpty(gitHubToken);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(gitHubApiBaseUrl, relativePath));
-        CopilotHeaders.ApplyGitHubApi(request, gitHubToken, _editorVersion.Value);
+        CopilotHeaders.ApplyGitHubApi(request, gitHubToken, _editorVersion);
 
         HttpClient client = _httpClientFactory.CreateClient(CopilotHttpClientSetup.GitHubClientName);
         return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
@@ -755,7 +756,7 @@ public sealed partial class UpstreamDispatcher
         }
         else
         {
-            CopilotHeaders.Apply(request, bearer.Token, _editorVersion.Value, requestId, attempt.ApiVersion, attempt.Headers);
+            CopilotHeaders.Apply(request, bearer.Token, _editorVersion, requestId, attempt.ApiVersion, attempt.Headers);
         }
 
         HttpClient client = _httpClientFactory.CreateClient(CopilotHttpClientSetup.ClientName);

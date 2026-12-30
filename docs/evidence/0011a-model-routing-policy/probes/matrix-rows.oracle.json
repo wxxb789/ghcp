@@ -199,7 +199,7 @@
     },
     {
       "table": "Surface",
-      "surface": "Env vars: MODEL_FALLBACK_CLAUDE_*, DUMP_FAILED_PAYLOADS (1 or case-insensitive true), HTTP(S)_PROXY/NO_PROXY (with --proxy-env). GHC_MSC_AUTH_EXE is not read (delta m365-in-process). ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_MODEL, ANTHROPIC_DEFAULT_SONNET_MODEL, ANTHROPIC_DEFAULT_HAIKU_MODEL and CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC are emitted by start --claude-code for the Claude Code launch line, never read by ghcp"
+      "surface": "Env vars: MODEL_FALLBACK_CLAUDE_*, DUMP_FAILED_PAYLOADS, HTTP(S)_PROXY/NO_PROXY (with --proxy-env). GHC_MSC_AUTH_EXE is not read (delta m365-in-process)"
     },
     {
       "table": "Surface",

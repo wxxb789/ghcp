@@ -292,28 +292,30 @@ total and accept -> first 200 stayed 14-16 ms. That still serialized the token e
 probe because `CopilotHeaders.ApplyGitHubApi` sends `editor-version: vscode/<version>` on the token
 request.
 
-The second change removes the probe from startup's critical path. `EditorVersionSource`
-(`Kernel/UpstreamCredentials`) is either a fixed value or a delegate; the token exchange, the
-upstream dispatcher and the routed hosting context take the delegate and read the current value when
-they build headers. `GhcpApplication.CreateAsync` wraps the probe task at entry so the resolved value
-is published through `GhcpRuntimeOptions.SetResolvedEditorVersion` the moment the probe completes,
-and awaits the wrapped task only after account startup, before the host binds, to keep the probe's
-deadline and failure behavior. Cold start is then `max(credential + build + account startup, probe)`
-instead of `probe + token + catalog`, and the first served request already carries the resolved
-version. Requests issued before the probe resolved (the token exchange, early GitHub API calls) carry
-`CopilotHeaders.FallbackEditorVersion`, recorded as the `editor-version-startup-overlap` parity
-delta; parity equivalence already excludes the header value, and the smoke/Host tests assert the
-header on the token exchange and on the first served request.
+**Editor-version overlap beyond host construction, measured and reverted (M6).** A candidate removed
+the probe from startup's critical path as well: an `EditorVersionSource` delegate read when each
+upstream header was built, with `CreateAsync` publishing the probe result the moment it resolved and
+awaiting it only after account startup, before the bind. Cold start would then be
+`max(credential + build + account startup, probe)`, and requests issued before the probe resolved
+(the Copilot token exchange, early GitHub API calls) would carry
+`CopilotHeaders.FallbackEditorVersion`. It was reverted rather than shipped:
 
-Measured with `bench cold-start --target ghcp,node,bun --runs 20 --phases --no-publish` on this
-host, which had ~90 % unrelated CPU load during the runs: ghcp p50 204.74 ms (spawn -> accept
-195.07, accept -> first 200 9.67, min 179.52, p95 264.72), Node 359.71 ms and Bun 315.36 ms in the
-same window. The pre-change binary measured 207.05 ms p50 on a quieter window (12 runs, spawn ->
-accept 196.83), so the structural saving (~one token-exchange round trip, 45-60 ms here) is partly
-masked by the load; a second loaded window measured 271.60 ms against Node 491.58 ms. The target is
-**not demonstrated**: the best same-window p50 is 204.74 ms, 2.4 % above 200 ms, and the remote
-PKGBUILD GET is the floor — it is awaited before the listener binds because the first Copilot
-request must carry the resolved version.
+- It contradicts the frozen Goal 0004b contract that the token exchange, usage and chat calls carry
+  the probed editor version, and its must-fail case ("value captured before resolution") — the
+  reviewer's P1 on PR #76. Making the mock-probe smoke case pass would only make that check racy.
+- It needed a new `drop-header` known-delta entry for `editor-version`, which removes the header
+  from the parity comparison instead of normalizing its value.
+- The gain is not demonstrable on this host: the cold-start windows measured around it varied with
+  unrelated CPU load (204.74 ms p50 against Node 359.71 on a ~90 % loaded window, 271.60 vs 491.58 in
+  another), the pre-change binary measured 207.05 ms p50 (12 runs, spawn -> accept 196.83) on a
+  quieter window, and the reverted build measures 207.93 ms p50 (20 runs, spawn -> accept 199.01) in
+  the next window: the 3.2 ms difference is inside the run-to-run spread and no same-window A/B
+  separates the change.
+
+Target 3 (<= 200 ms) therefore remains unmet and **probe-bound**: the remote PKGBUILD GET is awaited
+before the listener binds because the first Copilot request must carry the resolved version. The
+measured pre-change figures are 326-403 ms p50 on the loaded phase-B window and 207.05 ms p50 on the
+quieter baseline window, against Node 847/344 ms and Bun 506/296 ms in those windows.
 
 **Translated Responses request encode (S6, owner-directed).** `CopilotResponsesRequestEncoder` builds
 its body into a pooled `JsonRewriteBuffer` and copies the final bytes once, instead of an
