@@ -104,7 +104,7 @@ public sealed class ResponsesInstructionsTests
     /// characters. Those escapes are already spelled the way the JS escaper would spell them, so the
     /// encode must stay a byte copy instead of transcoding the whole prompt to UTF-16 and back.
     /// </summary>
-    [Test, Timeout(60_000)]
+    [Test, Timeout(10_000)]
     public async Task MultiLineSystemPromptKeepsJsSpellingWithoutTranscoding(CancellationToken ct)
     {
         (string bigText, string tailText) = await MultiLineSystemPromptAsync(ct);

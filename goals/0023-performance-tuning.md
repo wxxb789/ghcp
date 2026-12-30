@@ -1,7 +1,7 @@
 # 0023 - Profiling pass first, then tuning against the owner's measured targets
 
-Status: In Progress (2026-12-29 owner directive, decision item 78: phase A profiling merged in PR #69;
-phase B targets chosen by the owner below. None of the three end-to-end targets is
+Status: Ready (in progress; 2026-12-29 owner directive, decision item 78: phase A profiling merged in
+PR #69; phase B targets chosen by the owner below. None of the three end-to-end targets is
 met yet; the activity-store lock, the S6 encoder allocation, the cold-start editor probe overlap and
 the S3/S6 raw-byte validation/predicate fast paths are landed and measured, while the S1 overhead
 (measured below the fastest runtime's own floor on this host), the cold-start total (probe-bound),
