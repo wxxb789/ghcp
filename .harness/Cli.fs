@@ -743,5 +743,6 @@ module Cli =
         | Invocation(configFile, command) ->
             let root = Repo.repoRoot ()
             AnalyzerHost.beginInvocation configFile
+            FixtureFamilies.reset ()
             SelfTest.configureCatalog ()
             runCommand root command

@@ -49,6 +49,7 @@
 #load "AnalyzerHostBaseline.fs"
 #load "AnalyzerHost.fs"
 #load "AnalyzerHostMemory.fs"
+#load "FixtureFamilies.fs"
 #load "ScanParity.fs"
 #load "EgressReports.fs"
 #load "TestEgress.fs"

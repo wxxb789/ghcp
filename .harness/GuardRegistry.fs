@@ -182,4 +182,6 @@ module GuardRegistry =
             finally
                 IO.Directory.Delete(temp, recursive = true)
         else
-            scanCore root guard false Map.empty
+            match FixtureFamilies.scan root guard with
+            | Some findings -> findings |> List.map ofHost
+            | None -> scanCore root guard false Map.empty

@@ -940,6 +940,7 @@ lands; the 0002c merging PR also flips 0002c itself to `Done` and appends its st
 | `AnalyzerHostSupport.fs` | MSBuild query, project graph, file plans, evaluated properties/items and restore cache |
 | `RoslynSupport.fs` | shared `latest < supported` language-version comparison |
 | `FilterOutcome.fs` | zero-match filter message/exit policy |
+| `FixtureFamilies.fs` | one analyzer-host request per self-test fixture family, findings keyed by tree |
 | `SelfTestMore.fs`, `SelfTestScrape.fs`, `SelfTestHost.fs`, `SelfTestTrust.fs`, `SelfTestEvidence.fs` | self-test case modules |
 | `Cli.fs` | argument parsing and dispatch; `runInProcess` dispatches one command inside the running process so a self-test case needs no second harness script compilation |
 | `ConsoleCapture.fs` | serialized `Console.Out`/`Console.Error` capture around an in-process CLI command |
@@ -1363,9 +1364,29 @@ the affected project subgraph and are not cached. Metadata references are keyed 
 replaced when the file identity changes. On the merged step-2 matrix the batched C# server peaks
 at 2,458 MiB working set / 2,388 MiB private bytes and the F# scrape server at 3,087 MiB / 2,638 MiB.
 
+Self-test fixture trees are batched the same way: one `FixtureFamilies` request carries every tree
+of a guard family (`fixture-batch:<guard>`, one plan per tree), so the family's project
+compilations and metadata references are built once instead of once per case. Fixture overlays still
+recompile only the affected project subgraph and are never cached; the trees share the cell cache
+for every project they do not overlay, and each tree's findings come back by plan index (the batch
+response is an array of findings-or-failure in plan order, because a family names its guard in every
+plan). A fixture tree outside `<repo>/.harness/fixtures/<guard>/` keeps the single-tree request the
+fixture cases used before batching. The family's per-tree compilation garbage is collected when the
+child's working set passes half the analyzer budget, so a 45-tree family peaks at 1,046 MiB working
+set / 965 MiB private bytes locally instead of paying one compaction per tree. On CI the `guards /
+self-test` run peaks at 2,761 MiB working set / 2,056 MiB private bytes (C# server 1,657 / 2,056)
+against the 4 GiB budget. A family request waits `min (5 * trees) 15` minutes, so a hung tree fails
+that family's cases with `SCAN.host` inside the 30-minute job instead of letting the job be
+cancelled. A request-level failure applies to every tree of the family, which is coarser than the
+per-tree diagnostics of the single-tree request; verdicts are never masked because each tree's
+expected rule still has to appear. A restore-policy breach reaches a family tree as that tree's
+`SCAN.restore` from `prepareScan`'s restore step rather than the individual policy findings the
+single-tree path returns first; nothing is scanned and no case turns green either way.
+
 Scan responses carry the child's own high-water working set and private bytes.
 `gate --group guards --json` reports both counters by server role under `analyzerMemory.processes`,
-with per-request `wallMs`; the C# batch appears as `csharp-guards`. The `analyzer-memory` check
+with per-request `wallMs`; the C# guards batch appears as `csharp-guards`, and self-test fixture
+families as `fixture-batch:<guard>`. The `analyzer-memory` check
 compares the highest reading of each counter across child processes with the budget in
 `AnalyzerHostMemory.fs`. It is a per-process limit, not a sum or a machine-wide memory reading.
 Waivers are per repo-relative file and API, optionally narrowed to one binding, in

@@ -118,6 +118,7 @@ module AnalyzerHostSupport =
     let private securityInputs = ConcurrentDictionary<string, Lazy<Result<MsBuildEvaluation, string>>>(pathComparer)
     let private fsharpQueries = ConcurrentDictionary<string, Lazy<Result<HostFSharpProject, string>>>(pathComparer)
     let private sdkInputs = ConcurrentDictionary<string, Lazy<Result<string * string * string * string, string>>>(pathComparer)
+    let private projectNodes = ConcurrentDictionary<string, Lazy<ProjectNode list>>(pathComparer)
     let private generatedInputGates = ConcurrentDictionary<string, obj>(pathComparer)
     let private stableRoot = lazy (Repo.tryFindRoot () |> Option.map Path.TrimEndingDirectorySeparator)
 
@@ -150,6 +151,7 @@ module AnalyzerHostSupport =
         securityInputs.Clear()
         fsharpQueries.Clear()
         sdkInputs.Clear()
+        projectNodes.Clear()
 
     let finding rule path message : HostFinding = { Rule = rule; Path = path; Line = 0; Message = message }
 
@@ -552,11 +554,14 @@ module AnalyzerHostSupport =
             let version = (property document "NETCoreSdkVersion").GetString()
             version, Path.GetDirectoryName sdks)
 
+    /// The evaluated project set of one tree. A fixture family asks for it once per tree, so the
+    /// repository walk is cached for the invocation instead of repeated per plan.
     let loadProjectNodes root =
-        Repo.enumerateSourceFiles root [] [ ".csproj" ]
-        |> List.map (fun relative ->
-            let full = normalizeMsBuildPath root relative
-            { FullPath = full; RelativePath = relative; DirectoryRelative = relativePath root (Path.GetDirectoryName full) })
+        cached projectNodes (Path.GetFullPath root) (fun () ->
+            Repo.enumerateSourceFiles root [] [ ".csproj" ]
+            |> List.map (fun relative ->
+                let full = normalizeMsBuildPath root relative
+                { FullPath = full; RelativePath = relative; DirectoryRelative = relativePath root (Path.GetDirectoryName full) }))
 
     let private kindOf (relative: string) =
         let extension = Path.GetExtension relative
