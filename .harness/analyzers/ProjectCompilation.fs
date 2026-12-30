@@ -363,7 +363,9 @@ module ProjectCompilation =
         | Some _ as snapshot -> snapshot
         | None -> readFile path
 
-    type private CellCache = Dictionary<string, CompilationInput * CompiledProject>
+    /// Versions of one project's compilation, keyed by the project and selected by exact input: the
+    /// batch keeps one entry per distinct consumed input so a later cell or guard reuses it.
+    type private CellCache = Dictionary<string, (CompilationInput * CompiledProject) list>
 
     let private compilationInput project (fixture: FixtureOverride list) readFile readMetadata (dependencies: Dictionary<string, CSharpCompilation>) =
         let read = readInput project readFile
@@ -490,11 +492,15 @@ module ProjectCompilation =
           Findings = List.ofSeq failures }
 
     let private cachedProject (cache: CellCache) (project: ProjectPlan) input =
-        match cache.TryGetValue project.FullPath with
-        | true, (previous, built) when previous = input -> built
-        | _ ->
+        let entries =
+            match cache.TryGetValue project.FullPath with
+            | true, found -> found
+            | _ -> []
+        match entries |> List.tryFind (fun (previous, _) -> previous = input) with
+        | Some(_, built) -> built
+        | None ->
             let built = buildProject project input
-            if built.Findings.IsEmpty then cache.[project.FullPath] <- input, built
+            if built.Findings.IsEmpty then cache.[project.FullPath] <- (input, built) :: entries
             built
 
     let private hostFinding (project: ProjectPlan) (ex: exn) =
@@ -600,16 +606,14 @@ module ProjectCompilation =
         { Projects = List.ofSeq results; Sources = List.ofSeq sources
           AdditionalFiles = additionalFiles; Metrics = metrics; Findings = List.ofSeq findings }
 
-    /// The evaluated properties Roslyn consumes when the harness turns a project into a compilation.
-    /// Output and intermediate directories, the RID and every other path-only property stay out: the
-    /// build matrix repeats them, and a cell with the same consumed inputs compiles to the same trees,
-    /// options, references and diagnostics.
+    /// The evaluated properties that decide the parse and compile options of a project. Output and
+    /// intermediate directories, the RID and the reference-path hints stay out: the build matrix
+    /// repeats them, and a cell with the same consumed inputs compiles to the same trees, options,
+    /// references and diagnostics.
     let private consumedProperties =
         [ "AssemblyName"; "LangVersion"; "Features"; "InterceptorsNamespaces"; "InterceptorsPreviewNamespaces"
           "DefineConstants"; "TreatWarningsAsErrors"; "WarningsAsErrors"; "WarningsNotAsErrors"; "NoWarn"
-          "WarningLevel"; "Nullable"; "OutputType"; "CheckForOverflowUnderflow"; "AllowUnsafeBlocks"
-          "GhcpCompilerGeneratedDirectory"; "GhcpCompilerOutputDirectory"; "AssemblySearchPaths"
-          "GhcpResolvedReferencePaths" ]
+          "WarningLevel"; "Nullable"; "OutputType"; "CheckForOverflowUnderflow"; "AllowUnsafeBlocks" ]
 
     let private appendText (hash: IncrementalHash) (text: string) =
         hash.AppendData(Encoding.UTF8.GetBytes(string text.Length))
@@ -636,22 +640,21 @@ module ProjectCompilation =
                 add name
                 add (match project.Properties.TryFind name with Some property -> property.GetRawText() | None -> "")
             for path, relative, generated in project.CompileFiles do
-                add path
-                add relative
+                // Generated inputs live under the intermediate directory, whose path carries the
+                // configuration and the RID, so they are compared by content; repository sources are
+                // compared by their stable relative path and content.
                 add (if generated then "generated" else "source")
+                if not generated then add relative
                 add (match project.Snapshots.TryFind path with Some snapshot -> snapshot | None -> read path)
             for path, fromProject, kind, aliases, identity in project.References do
-                add path
-                add (defaultArg fromProject "")
                 add kind
                 add (String.Join(",", aliases))
-                add (defaultArg identity "")
                 match fromProject with
                 | Some source ->
                     match digests.TryGetValue source with
                     | true, dependency -> add dependency
                     | _ -> add source
-                | None -> ()
+                | None -> add (defaultArg identity path)
             for path in project.Analyzers do add path
             for path in project.AdditionalFiles do
                 add path
@@ -672,6 +675,7 @@ module ProjectCompilation =
         let reads =
             { FileTexts = ConcurrentDictionary<string, Lazy<string option>>(pathComparer)
               MetadataInputs = ConcurrentDictionary<string, Lazy<string>>() }
+        let cache = CellCache(pathComparer)
         let cells =
             [ for planIndex, (plan, overrides, visit) in List.indexed scans do
                   let fixtureByProject =
@@ -689,11 +693,11 @@ module ProjectCompilation =
                   match plan.Projects |> List.groupBy (fun project -> project.Configuration, project.Rid) with
                   | [] ->
                       // XML-only fixtures still run the same rules over an empty compilation.
-                      yield (planIndex, ""), (fun _ -> buildCell (CellCache(pathComparer)) plan reads fixtureByProject files diagnosticPaths []), visit
+                      yield (planIndex, ""), (fun () -> buildCell cache plan reads fixtureByProject files diagnosticPaths []), visit
                   | groups ->
                       for _, projects in groups do
                           let digest = cellDigest reads overrides projects
-                          let build () = buildCell (CellCache(pathComparer)) plan reads fixtureByProject files diagnosticPaths projects
+                          let build () = buildCell cache plan reads fixtureByProject files diagnosticPaths projects
                           yield (planIndex, digest), build, visit ]
         let collect = scans |> List.exists (fun (plan, _, _) -> not plan.FixtureMode)
         for _, visitors in cells |> List.groupBy (fun (key, _, _) -> key) do
