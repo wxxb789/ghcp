@@ -494,8 +494,10 @@ the target: see "Quiet-window target 1 verdict" below.
 **Quiet-window target 1 verdict (2026-12-30).** The host was confirmed quiet by a bounded probe, not
 by inspection: 10 s windows sampled per-process CPU-time deltas with no sleeps between rounds, and the
 bench started only from a window at 1.7-2.8 % total system CPU on 16 logical cores with no process
-outside the probe above 2.5 % of a core. Five windows were taken on `bb4678ae` with the published
-binary set (0 IL warnings): three S3-only (direct p50 893.8 / 924.2 / 953.9 us) and two full
+outside the probe above 2.5 % of a core. The probe gates the start of a run, not the run itself, and
+the second full window measured higher than the first on the same scenarios (S5 `direct` p50
+1,664.3 -> 2,619.4 us; S7 below). Five windows were taken on `bb4678ae` with the published binary
+set (0 IL warnings): three S3-only (direct p50 893.8 / 924.2 / 953.9 us) and two full
 `--scenario all` (direct S1 p50 209.5 / 219.3 us, the quiet part-3 band). The ratio is Node's added
 overhead over `direct` divided by ghcp's (> 1 = ghcp faster):
 
@@ -507,21 +509,28 @@ overhead over `direct` divided by ghcp's (> 1 = ghcp faster):
 | S4 | 4,255.6 / 6,887.0 us | 1.93x | 4,094.8 / 5,281.8 us | 1.44x |
 | S5 | 5,390.7 / 6,492.2 us | 1.30x | 8,271.0 / 13,949.1 us | 2.00x |
 | S6 | 3,881.3 / 4,285.3 us | 1.15x | 4,014.4 / 4,255.4 us | 1.09x |
-| S7 | 1,300.6 / 1,461.0 us | 1.16x | 1,740.1 / 1,713.8 us | 0.98x [0.96, 1.00] |
+| S7 | 1,300.6 / 1,461.0 us | 1.16x | 1,740.1 / 1,713.8 us | 0.981x [0.962, 0.998] |
 
-Target 1 is unmet for S3 alone. Six of seven scenarios beat same-run Node in the first window and five
-in the second, where S7 lands on parity (26 us slower, interval touching 1.0). S3 is slower in every
+Target 1 is unmet for S3 in all five windows and for S7 in the second full window. Six of seven
+scenarios beat same-run Node in the first window (S7 1.16x) and five in the second, where S7 measures
+26 us slower at 0.981x [0.962, 0.998] — an interval wholly below 1.0, so the table's earlier
+"0.98x [0.96, 1.00]" was rounding — on a window that also moved its own baseline (direct S7 311.0 ->
+352.4 us, ghcp 1,300.6 -> 1,740.1 us). Whether that cell is in-run noise or a regression is the
+owner's call; the Done-when is literal, so the record counts it as a failure. S3 is slower in every
 quiet window measured — 0.85x [0.85, 0.86], 0.87x [0.87, 0.88], 0.89x [0.88, 0.90] in the S3-only
-windows and 0.87x / 0.91x in the full ones, 248-345 us (7-10 %) of p50 — although ghcp's process CPU
-per request is now below Node's in all five (3,373.8-3,596.6 us against 3,571.6-3,683.9 us) at
-476.1-476.2 KB allocated per request and at most one gen2 collection per 1k requests. The mechanism is
-the single-threaded shape: S3's p50 is 93 % of its own per-request CPU, while Node's p50 is 106 % of
-its larger CPU spread over async and GC threads, so CPU parity does not buy p50 parity. Closing the
-cell needs about 350 us less S3 request CPU, in the 200 KB validation walk and the rewrite's remaining
-materialization; the unshipped path is a streaming validator that parses once instead of
-parse-then-validate. Bun stays the fastest runtime on the scenario (2,660.2 / 2,661.9 us, ghcp/Bun
-0.61-0.64x). The goal therefore stays open; its Status line and its `Phase B Done when` block carry
-these numbers as the floor for the owner's decision.
+windows and 0.87x / 0.91x in the full ones, 248-412 us (7-11 %) of ghcp p50 — although ghcp's total
+process CPU per request is now below Node's in all five (3,373.8-3,596.6 us against 3,571.6-3,683.9
+us) at 476.1-476.2 KB allocated per request and at most one gen2 collection per 1k requests. The
+mechanism the shares are consistent with is the single-threaded shape: S3's p50 is 92.6-96.9 % of its
+own per-request CPU across the five windows, while Node's p50 is 103.6-109.9 % of a larger CPU spread
+over async and GC threads, so matching Node's p50 needs less CPU than Node spends rather than CPU
+parity. Closing the cell needs about 250-410 us less S3 request CPU (about 350 us on the median
+window), which the phase-B allocation attribution suggests sits in the ~200 KB validation walk and
+the rewrite's remaining materialization — an attribution in bytes, not a measured CPU split; the
+unshipped path is a streaming validator that parses once instead of parse-then-validate. Bun stays
+the fastest runtime on the scenario (2,660.2 / 2,661.9 us, ghcp/Bun 0.61-0.64x). The goal therefore
+stays open; its Status line and its `Phase B Done when` block carry these numbers as the floor for
+the owner's decision.
 
 **Review fix: the raw removal pre-check (PR #79 Opus review).** The probe itself was sound, but the
 emptied-element fast path answered a removal predicate on the element's *source* bytes before the
