@@ -76,6 +76,7 @@ module HostMain =
 
         let finish () =
             findings.AddRange(ProjectCompilation.roslynBehindFindings plan.Projects)
+            for path in plan.MatrixSources do covered.Add path |> ignore
             findings.AddRange(ProjectCompilation.coverageFindings plan covered)
 
             if plan.Guard = "trust-guard" then

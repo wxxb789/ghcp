@@ -11,7 +11,7 @@ module AnalyzerHostPlan =
 
     let writePlan (writer: Utf8JsonWriter) (repoRoot: string) (scanRoot: string) (guard: string) (fixtureMode: bool) projects files
                               (bannedBase: Map<string, string>) (scrapeBase: Map<string, string>)
-                              (fsharpProjects: HostFSharpProject list) selfTestCases (loaderPath: string) loaderReferences =
+                              (fsharpProjects: HostFSharpProject list) selfTestCases matrixSources (loaderPath: string) loaderReferences =
         writer.WriteStartObject()
         writer.WriteString("repoRoot", repoRoot)
         writer.WriteString("scanRoot", scanRoot)
@@ -20,6 +20,7 @@ module AnalyzerHostPlan =
         writer.WriteString("loaderPath", loaderPath)
         writeStrings writer "loaderReferences" loaderReferences
         writeStrings writer "selfTestCases" selfTestCases
+        writeStrings writer "matrixSources" matrixSources
         writer.WriteStartArray("projects")
         for project: ProjectQuery in projects do
             writer.WriteStartObject()
@@ -84,5 +85,6 @@ module AnalyzerHostPlan =
         writer.WriteEndArray()
         writer.WriteEndObject()
 
-    let writePlanJson repoRoot scanRoot guard fixtureMode projects files bannedBase scrapeBase fsharpProjects cases loader references =
-        HostJson.encode (fun writer -> writePlan writer repoRoot scanRoot guard fixtureMode projects files bannedBase scrapeBase fsharpProjects cases loader references)
+    let writePlanJson repoRoot scanRoot guard fixtureMode projects files bannedBase scrapeBase fsharpProjects cases matrixSources loader references =
+        HostJson.encode (fun writer ->
+            writePlan writer repoRoot scanRoot guard fixtureMode projects files bannedBase scrapeBase fsharpProjects cases matrixSources loader references)

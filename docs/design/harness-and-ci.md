@@ -28,7 +28,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
 | `smoke [--rid <rid>] [--no-publish] [--json [<path>]] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--json` emits `{schema_version, ok, checks:[{name, status, detail}]}` to stdout or the given path; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017a; JSON file output from 0007a) |
 | `mock [--port <p>] [--connect-proxy <p>] [--proxy-log <path>] [--socks-require-auth <user:pass>] [--tls-port <p> --tls-dir <dir>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` serves HTTP `CONNECT`/absolute-form and sniffs SOCKS5 on the same loopback listener. The stub relays only to loopback and records the method and authority in JSONL (`--proxy-log` sets the path). `--socks-require-auth` requires RFC 1929 with synthetic credentials. `--tls-port` adds HTTPS with a throwaway leaf and writes only public `ca-a.pem` and `ca-b.pem` to `--tls-dir`. `--tls-front` adds the separate benchmark TLS front. With `GHCP_MOCK_CAPTURE_DIR` set, received upstream requests are appended to `<dir>/*.jsonl` | 0001 (HTTP proxy flags 0004, SOCKS5 and HTTPS 0004c, `--tls-front` 0022) |
-| `gate [--group build\|guards\|tests\|all] [--check <id>]... [--skip <id>]... [--json [<path>]] [--no-publish]` | runs the check registry; repeatable `--check`/`--skip` select named checks inside the group; `--no-publish` makes `smoke` reuse the published binaries. JSON includes complete structured guard findings and, for runs that scanned through the analyzer host, `analyzerMemory` (the child's peak working set/private bytes, budget and per-request `wallMs`). | 0001 |
+| `gate [--group build\|guards\|tests\|all] [--check <id>]... [--skip <id>]... [--json [<path>]] [--no-publish] [--cells <Configuration>]... [--cell-rids <Rid|no-rid>]...` | runs the check registry; repeatable `--check`/`--skip` select named checks inside the group; `--no-publish` makes `smoke` reuse the published binaries; `--cells` (repeatable, one Configuration each) with `--cell-rids` (repeatable, default `no-rid`) narrows a repository C# guard scan to the named build cells, `--cells all` keeps the whole matrix, and a selection that matches none of a guard's cells fails instead of scanning nothing; that is how CI splits the guard batch across runners. The cell values are plain flag values, so the selector adds no string splitting of its own. JSON includes complete structured guard findings and, for runs that scanned through the analyzer host, `analyzerMemory` (the child's peak working set/private bytes, budget and per-request `wallMs`). | 0001 |
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
 | `naming-guard` | rules R1-R7 and the R8 ui pass (slice-map.md) | 0001 (R1-R7), 0017a (R8) |
@@ -73,8 +73,12 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 child those checks started), `tests` (smoke, test, test --aot,
 test-egress, then `deprecated-field-guard-captures` over this run's own
 `artifacts/mock-captures/runs/<run-id>/{test,smoke}` sources). Default `all`. CI splits the `guards`
-group into core, scrape, self-test, win-x64 cache-backed self-test and CLI checks; the aggregate
-`guards` check requires all of them, so a guard that stops rejecting its `fail` fixture fails the PR.
+group into the cell-independent static checks, the C# batch guards split across one job per build
+cell (the five batch guards evaluate `Debug`/`Release` against no RID and the three tier-1 RIDs, and
+`banned-api` adds the two arm64 RIDs in its own cell jobs, so every evaluated cell still runs on its
+own runner with its own analyzer-memory budget), scrape, self-test, win-x64 cache-backed self-test
+and CLI checks; the aggregate `guards` check requires all of them, so a guard that stops rejecting
+its `fail` fixture fails the PR.
 
 Goal 0007a adds `source-literal-guard` to `guards` and plants compiler cases in `self-test`.
 It uses the [0002d analyzer host](#parser-rule), not a separate compiler loader or restore.

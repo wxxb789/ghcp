@@ -578,7 +578,9 @@ module Gate =
         writer.WriteLine(sprintf "%d passed, %d failed, %d skipped" passed failed skipped)
         writer.WriteLine(if report.Ok then "GATE: PASS" else "GATE: FAIL")
 
-    let runWithOptions (root: string) (rid: string) (group: string option) (only: string list) (skip: string list) (json: string option option) (reusePublished: bool) (skipRestorePreflight: bool) runSelfTests : int =
+    let runWithOptions (root: string) (rid: string) (group: string option) (only: string list) (skip: string list) (json: string option option) (reusePublished: bool) (skipRestorePreflight: bool) (cells: (string * string) list option) runSelfTests : int =
+        AnalyzerHost.setCells cells
+
         match selectChecks group only skip with
         | Error message ->
             Console.Error.WriteLine("error: " + message)

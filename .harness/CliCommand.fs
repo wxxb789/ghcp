@@ -14,7 +14,14 @@ module CliCommand =
         | ReleaseChecksumsCommand of directory: string * output: string
         | SmokeCommand of rid: string option * reusePublished: bool * json: string option option * requireUi: bool
         | MockCommand of arguments: string list
-        | GateCommand of group: string option * checks: string list * skip: string list * json: string option option * reusePublished: bool * skipRestorePreflight: bool
+        | GateCommand of
+            group: string option *
+            checks: string list *
+            skip: string list *
+            json: string option option *
+            reusePublished: bool *
+            skipRestorePreflight: bool *
+            cells: (string * string) list option
         | ListCommand of asJson: bool
         | GuardCommand of name: string * json: string option option
         | DeprecatedFieldGuardCommand of captures: string option * json: string option
