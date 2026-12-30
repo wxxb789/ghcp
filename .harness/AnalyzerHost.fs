@@ -383,15 +383,30 @@ module AnalyzerHost =
     let mutable private selfTestCases : string list = []
     let setSelfTestCases (cases: string list) = selfTestCases <- cases
 
+    let private cellSelection : (string * string) list option ref = ref None
+
+    /// Restrict a repository C# scan to the build cells one CI job owns. `None` scans the whole matrix,
+    /// which stays the default; a selection that matches nothing fails instead of scanning nothing.
+    let setCells (cells: (string * string) list option) = cellSelection.Value <- cells
+
+    let private selectedMatrix (guard: string) (matrix: (string * string) list) =
+        match cellSelection.Value with
+        | None -> matrix
+        | Some cells ->
+            match matrix |> List.filter (fun cell -> List.contains cell cells) with
+            | [] -> failwithf "%s scans none of the evaluated cells %A" guard cells
+            | selected -> selected
+
     let private collectProjects root fixtureMode guard (initial: string list) =
         let findings = ResizeArray<HostFinding>()
         let suppressions = ResizeArray<HostFinding>()
         let projects = ResizeArray<ProjectQuery>()
         let matrix =
-            if fixtureMode then [ ("Debug", "") ]
-            elif guard = "source-literal-guard" then [ ("Release", "") ]
-            elif isBanned guard then MsBuild.securityMatrix
-            else [ "Debug", ""; "Release", "" ] @ tier1Matrix
+            (if fixtureMode then [ ("Debug", "") ]
+             elif guard = "source-literal-guard" then [ ("Release", "") ]
+             elif isBanned guard then MsBuild.securityMatrix
+             else [ "Debug", ""; "Release", "" ] @ tier1Matrix)
+            |> selectedMatrix guard
         // Parallelize independent projects. Cells of one project may write the same SDK-generated
         // paths, so snapshot them in order; only the subsequent DFS orders compilation references.
         initial

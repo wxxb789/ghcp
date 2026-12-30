@@ -29,30 +29,52 @@ module Cli =
         | Ok values -> Ok(ListCommand(flag "--json" values))
 
     let private parseGate (arguments: string list) : Result<Command, string> =
-        let rec options group checks skip json reuse skipRestorePreflight = function
-            | ("--group" | "-g") :: value :: tail -> options (Some value) checks skip json reuse skipRestorePreflight tail
+        let parseCells (value: string) : Result<(string * string) list option, string> =
+            let entries =
+                value.Split(',', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+                |> Array.toList
+            if entries.IsEmpty then Error "--cells needs at least one Configuration[:Rid] entry"
+            elif entries |> List.exists (fun entry -> (entry.Split(':') |> Array.head).Trim() = "") then
+                Error "--cells entry must name a Configuration"
+            elif entries |> List.exists (fun entry -> entry = "all") then Ok None
+            else
+                entries
+                |> List.map (fun entry ->
+                    let parts = entry.Split(':')
+                    parts.[0].Trim(), (if parts.Length > 1 then parts.[1].Trim() else ""))
+                |> fun cells -> Ok(Some cells)
+
+        let rec options group checks skip json reuse skipRestorePreflight cells = function
+            | ("--group" | "-g") :: value :: tail -> options (Some value) checks skip json reuse skipRestorePreflight cells tail
             | ["--group"] | ["-g"] -> Error "missing value for --group"
-            | "--no-publish" :: tail -> options group checks skip json true skipRestorePreflight tail
-            | "--skip-restore-preflight" :: tail -> options group checks skip json reuse true tail
+            | "--no-publish" :: tail -> options group checks skip json true skipRestorePreflight cells tail
+            | "--skip-restore-preflight" :: tail -> options group checks skip json reuse true cells tail
+            | "--cells" :: ("--group" | "-g" | "--no-publish" | "--skip-restore-preflight" | "--check" | "--skip" | "--json" | "--cells") :: _
+            | [ "--cells" ] -> Error "missing value for --cells"
+            | "--cells" :: value :: tail ->
+                match cells, parseCells value with
+                | Some _, _ -> Error "--cells may only appear once"
+                | None, Error message -> Error message
+                | None, Ok parsed -> options group checks skip json reuse skipRestorePreflight (Some parsed) tail
             | "--check" :: ("--group" | "-g" | "--no-publish" | "--skip-restore-preflight" | "--check" | "--skip" | "--json") :: _
             | [ "--check" ] -> Error "missing value for --check"
             | "--check" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
-                options group (checks @ [ value ]) skip json reuse skipRestorePreflight tail
+                options group (checks @ [ value ]) skip json reuse skipRestorePreflight cells tail
             | "--check" :: _ -> Error "missing value for --check"
             | "--skip" :: ("--group" | "-g" | "--no-publish" | "--skip-restore-preflight" | "--check" | "--skip" | "--json") :: _
             | [ "--skip" ] -> Error "missing value for --skip"
             | "--skip" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
-                options group checks (skip @ [ value ]) json reuse skipRestorePreflight tail
+                options group checks (skip @ [ value ]) json reuse skipRestorePreflight cells tail
             | "--skip" :: _ -> Error "missing value for --skip"
             | "--json" :: _ when Option.isSome json -> Error "--json may only appear once"
-            | "--json" :: ("--group" | "-g" | "--no-publish" | "--skip-restore-preflight" | "--check" | "--skip") :: _ as args ->
-                options group checks skip (Some None) reuse skipRestorePreflight args.Tail
+            | "--json" :: ("--group" | "-g" | "--no-publish" | "--skip-restore-preflight" | "--check" | "--skip" | "--cells") :: _ as args ->
+                options group checks skip (Some None) reuse skipRestorePreflight cells args.Tail
             | "--json" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
-                options group checks skip (Some(Some value)) reuse skipRestorePreflight tail
-            | ["--json"] -> options group checks skip (Some None) reuse skipRestorePreflight []
+                options group checks skip (Some(Some value)) reuse skipRestorePreflight cells tail
+            | ["--json"] -> options group checks skip (Some None) reuse skipRestorePreflight cells []
             | unknown :: _ -> Error("unknown option: " + unknown)
-            | [] -> Ok(GateCommand(group, checks, skip, json, reuse, skipRestorePreflight))
-        options None [] [] None false false arguments
+            | [] -> Ok(GateCommand(group, checks, skip, json, reuse, skipRestorePreflight, Option.flatten cells))
+        options None [] [] None false false None arguments
 
     let private parseSelfTest arguments =
         let rec options filter filterPrefix json = function
@@ -374,8 +396,18 @@ module Cli =
         | ListCommand asJson ->
             Gate.writeList Console.Out asJson
             0
-        | GateCommand(group, checks, skip, json, reusePublished, skipRestorePreflight) ->
-            Gate.runWithOptions root (Host.hostRuntimeIdentifier ()) group checks skip json reusePublished skipRestorePreflight (SelfTest.runGuards root splitList)
+        | GateCommand(group, checks, skip, json, reusePublished, skipRestorePreflight, cells) ->
+            Gate.runWithOptions
+                root
+                (Host.hostRuntimeIdentifier ())
+                group
+                checks
+                skip
+                json
+                reusePublished
+                skipRestorePreflight
+                cells
+                (SelfTest.runGuards root splitList)
         | BuildCommand configuration ->
             let result = DotNet.build root configuration
 

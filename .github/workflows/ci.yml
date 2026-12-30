@@ -53,9 +53,9 @@ jobs:
           fi
 
   guards:
-    name: guards / core
+    name: guards / static
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -124,10 +124,117 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
           rm "$archive"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - name: Gate guards
+      - name: Gate static guards
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: dotnet fsi build.fsx gate --group guards --skip self-test --skip scrape-guard --json
+        run: >-
+          dotnet fsi build.fsx gate --group guards
+          --check loc-guard --check naming-guard --check slice-deps-guard --check workflow-guard
+          --check filetype-guard --check lockfile-guard --check egress-guard --check evidence-guard
+          --check deprecated-field-guard --check corpus-guard --check secrets --check cli-contract
+          --check source-literal-guard --json
+
+  # The C# guard batch recompiles every evaluated project once per build cell. Splitting the cells
+  # across runners keeps every cell audited while the analyzer-memory budget applies per runner, so
+  # the wall time is the slowest cell instead of the sum of all cells.
+  guards-cells:
+    name: guards / cell (${{ matrix.configuration }}, ${{ matrix.rid || 'no-rid' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - configuration: Debug
+            rid: ""
+          - configuration: Release
+            rid: ""
+          - configuration: Debug
+            rid: win-x64
+          - configuration: Release
+            rid: win-x64
+          - configuration: Debug
+            rid: linux-x64
+          - configuration: Release
+            rid: linux-x64
+          - configuration: Debug
+            rid: osx-arm64
+          - configuration: Release
+            rid: osx-arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Verify merge tree (PR head includes current base)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
+      - name: Gate cell guards
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          CELL: ${{ matrix.configuration }}:${{ matrix.rid }}
+        run: >-
+          dotnet fsi build.fsx gate --group guards
+          --check platform-guard --check dependency-guard --check secret-log-guard
+          --check trust-guard --check banned-api --check analyzer-memory
+          --cells "$CELL" --json
+
+  # The banned-api guard evaluates the wider security matrix (it adds both arm64 RIDs), so its two
+  # extra cells get their own jobs. Nothing is checked twice and no cell is dropped.
+  guards-banned-cells:
+    name: guards / banned cell (${{ matrix.configuration }}, ${{ matrix.rid }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - configuration: Debug
+            rid: linux-arm64
+          - configuration: Release
+            rid: linux-arm64
+          - configuration: Debug
+            rid: win-arm64
+          - configuration: Release
+            rid: win-arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Gate banned cell
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          CELL: ${{ matrix.configuration }}:${{ matrix.rid }}
+        run: >-
+          dotnet fsi build.fsx gate --group guards
+          --check banned-api --check analyzer-memory
+          --cells "$CELL" --json
 
   guards-scrape:
     name: guards / scrape
@@ -292,6 +399,8 @@ jobs:
     needs:
       - scope
       - guards
+      - guards-cells
+      - guards-banned-cells
       - guards-scrape
       - guards-selftest
       - guards-selftest-win
