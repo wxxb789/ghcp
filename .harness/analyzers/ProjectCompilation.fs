@@ -599,13 +599,85 @@ module ProjectCompilation =
         { Projects = List.ofSeq results; Sources = List.ofSeq sources
           AdditionalFiles = additionalFiles; Metrics = metrics; Findings = List.ofSeq findings }
 
-    /// Visit every guard's view of a cell before opening the next cell. Reuse compilations
-    /// only on exact inputs (including compilation references) within that cell.
+    /// The evaluated properties Roslyn consumes when the harness turns a project into a compilation.
+    /// Output and intermediate directories, the RID and every other path-only property stay out: the
+    /// build matrix repeats them, and a cell with the same consumed inputs compiles to the same trees,
+    /// options, references and diagnostics.
+    let private consumedProperties =
+        [ "AssemblyName"; "LangVersion"; "Features"; "InterceptorsNamespaces"; "InterceptorsPreviewNamespaces"
+          "DefineConstants"; "TreatWarningsAsErrors"; "WarningsAsErrors"; "WarningsNotAsErrors"; "NoWarn"
+          "WarningLevel"; "Nullable"; "OutputType"; "CheckForOverflowUnderflow"; "AllowUnsafeBlocks"
+          "GhcpCompilerGeneratedDirectory"; "GhcpCompilerOutputDirectory"; "AssemblySearchPaths"
+          "GhcpResolvedReferencePaths" ]
+
+    let private fnv1a (hash: uint64) (text: string) =
+        let mutable value = hash
+        for character in text do
+            value <- (value ^^^ uint64 (int character)) * 1099511628211UL
+        value
+
+    let private digestText hash (text: string) = fnv1a (fnv1a hash (string text.Length)) text
+
+    let private digestProperty project name hash =
+        let value =
+            match project.Properties.TryFind name with
+            | Some property -> property.GetRawText()
+            | None -> ""
+        digestText (digestText hash name) value
+
+    /// A digest of everything that decides one project's compilation: the properties the parse and
+    /// compile options read, the source paths with the snapshot text that replaces them, the reference
+    /// inputs with their metadata identities, the transitive project digests, analyzers and additional
+    /// files. Cells with equal digests are the same compilation and the same rule work.
+    let private cellDigest (reads: ScanReads) (overrides: FixtureOverride list) (projects: ProjectPlan list) : uint64 =
+        let digests = Dictionary<string, uint64>(pathComparer)
+        let read path = readScanFile reads path |> Option.defaultValue ""
+        let mutable cell = 14695981039346656037UL
+        for name, path, text in [ for item in overrides -> item.ProjectRelativePath, item.FullPath, item.Text ] do
+            cell <- digestText cell name
+            cell <- digestText cell path
+            cell <- digestText cell text
+        for project in projects do
+            let mutable digest = 14695981039346656037UL
+            digest <- digestText digest project.FullPath
+            digest <- digestText digest project.RelativePath
+            for name in consumedProperties do
+                digest <- digestProperty project name digest
+            for path, relative, generated in project.CompileFiles do
+                digest <- digestText digest path
+                digest <- digestText digest relative
+                digest <- digestText digest (if generated then "generated" else "source")
+                match project.Snapshots.TryFind path with
+                | Some snapshot -> digest <- digestText digest snapshot
+                | None -> digest <- digestText digest (read path)
+            for path, fromProject, kind, aliases, identity in project.References do
+                digest <- digestText digest path
+                digest <- digestText digest (defaultArg fromProject "")
+                digest <- digestText digest kind
+                digest <- digestText digest (String.Join(",", aliases))
+                digest <- digestText digest (defaultArg identity "")
+                match fromProject with
+                | Some source ->
+                    match digests.TryGetValue source with
+                    | true, dependency -> digest <- (digest ^^^ dependency) * 1099511628211UL
+                    | _ -> digest <- digestText digest source
+                | None -> ()
+            for path in project.Analyzers do digest <- digestText digest path
+            for path in project.AdditionalFiles do digest <- digestText (digestText digest path) (read path)
+            for path in project.EditorConfigFiles do digest <- digestText (digestText digest path) (read path)
+            digests.[project.FullPath] <- digest
+            cell <- (cell ^^^ digest) * 1099511628211UL
+        cell
+
+    /// Visit every guard's view of a cell before opening the next cell. A cell whose consumed inputs
+    /// repeat another cell of the batch (the Debug/Release matrix against the tier-1 RID cells) builds
+    /// and analyzes once, and every visitor still sees it; the compilation cache spans the batch so a
+    /// project that differs only in a sibling still reuses its identical dependencies.
     let visitCells (scans: (ScanPlan * FixtureOverride list * (CompilationSet -> unit)) list) =
         let reads =
             { FileTexts = ConcurrentDictionary<string, Lazy<string option>>(pathComparer)
               MetadataInputs = ConcurrentDictionary<string, Lazy<string>>() }
-        let visits =
+        let cells =
             [ for plan, overrides, visit in scans do
                   let fixtureByProject =
                       overrides |> List.groupBy (fun item -> item.ProjectRelativePath) |> Map.ofList
@@ -622,16 +694,16 @@ module ProjectCompilation =
                   match plan.Projects |> List.groupBy (fun project -> project.Configuration, project.Rid) with
                   | [] ->
                       // XML-only fixtures still run the same rules over an empty compilation.
-                      yield None, fun cache -> visit (buildCell cache plan reads fixtureByProject files diagnosticPaths [])
-                  | cells ->
-                      for key, projects in cells do
-                          yield Some key, fun cache -> visit (buildCell cache plan reads fixtureByProject files diagnosticPaths projects) ]
-        let visitCell guards =
-            let cache = CellCache(pathComparer)
-            for _, visit in guards do visit cache
+                      yield 0UL, (fun _ -> buildCell (CellCache(pathComparer)) plan reads fixtureByProject files diagnosticPaths []), visit
+                  | groups ->
+                      for _, projects in groups do
+                          let digest = cellDigest reads overrides projects
+                          let build () = buildCell (CellCache(pathComparer)) plan reads fixtureByProject files diagnosticPaths projects
+                          yield digest, build, visit ]
         let collect = scans |> List.exists (fun (plan, _, _) -> not plan.FixtureMode)
-        for _, guards in visits |> List.groupBy fst do
-            visitCell guards
+        for _, visitors in cells |> List.groupBy (fun (digest, _, _) -> digest) do
+            let built = visitors |> List.head |> (fun (_, build, _) -> build ())
+            for _, _, visit in visitors do visit built
             if collect then HostMemory.collectGarbage ()
 
     /// A source no cell compiled is a host problem, and only the last cell knows that no cell
