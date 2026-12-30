@@ -30,22 +30,28 @@ module Cli =
 
     let private parseGate (arguments: string list) : Result<Command, string> =
         let parseCells (configurations: string option) (rids: string option) : Result<(string * string) list option, string> =
-            let configurations =
-                match configurations with
-                | None -> []
-                | Some value -> splitList value
-            let rids =
-                match rids with
-                | None -> [ "no-rid" ]
-                | Some value -> splitList value
-            if configurations.IsEmpty && rids.IsEmpty then
-                Error "--cells needs at least one Configuration"
-            elif configurations = [ "all" ] then Ok None
-            else
-                let cells =
-                    [ for configuration in configurations do
-                          for rid in rids -> configuration, (if rid = "no-rid" then "" else rid) ]
-                Ok(Some cells)
+            match configurations with
+            | None ->
+                // No selection: the whole matrix stays the default, and --cell-rids alone means nothing.
+                Ok None
+            | Some value ->
+                let configurations = splitList value
+                let rids =
+                    match rids with
+                    | None -> [ "no-rid" ]
+                    | Some text -> splitList text
+                if configurations.IsEmpty then
+                    Error "--cells needs at least one Configuration"
+                elif configurations = [ "all" ] then
+                    Ok None
+                elif rids.IsEmpty then
+                    Error "--cell-rids needs at least one Rid or no-rid"
+                else
+                    Ok(
+                        Some
+                            [ for configuration in configurations do
+                                  for rid in rids -> configuration, (if rid = "no-rid" then "" else rid) ]
+                    )
 
         let known =
             [ "--group"; "-g"; "--no-publish"; "--skip-restore-preflight"; "--check"; "--skip"; "--json"; "--cells"; "--cell-rids" ]
