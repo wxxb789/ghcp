@@ -22,7 +22,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | Command | Does | Lands in |
 |---|---|---|
 | `build [--configuration Release]` | `dotnet build Ghcp.slnx` (locked restore, `-warnaserror`) | 0001 |
-| `test [--filter <expr>]` | JIT run of `Ghcp.CodecTests` and `Ghcp.HostTests` | 0001 |
+| `test [--filter <expr>]` | JIT run of `Ghcp.CodecTests` and `Ghcp.HostTests`; reuses the attested Release build of the same tree with `dotnet test --no-build --no-restore` (see "Test build reuse") | 0001 |
 | `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID into `artifacts/aot-tests/<rid>/`, runs it, and requires the same TRX `total` and `passed` counts as the JIT run with zero failures | 0002 (TRX comparison from 0007a) |
 | `test-egress [--expect-denied]` | runs the `[Explicit]` canary suite `tests/Ghcp.TestEgress.Canary` JIT, then NativeAOT for the host RID: the loopback cases must pass with 0 violations, the TEST-NET-1 `192.0.2.1:9` cases (500 ms timeouts) must fail with exactly 3 attributed violations, a never-stopped test-owned connect activity must produce 1 `pending` violation, a reflection-disposed listener and an early session end must both fail the run, a non-loopback connect that starts after the session seal must fail the whole process (whether it stops or is still running at exit) while a loopback one is allowed, a test cannot seal the session early through the public hook and a result override cannot hide its violation, the lifecycle API must stay internal, failing runs must still leave a report, and the detector self-check must pass (30 cases). Denied mode (`--expect-denied` or `GHCP_TEST_EGRESS_EXPECT_DENIED=1`, set by the `egress-deny` job) also requires `network_unreachable` in under 1 s and a flagged reverse-DNS case (34 cases). `test` and `test --aot` additionally require one clean egress report per suite process (section "Test egress guard") | 0002b |
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
@@ -85,6 +85,28 @@ It uses the [0002d analyzer host](#parser-rule), not a separate compiler loader 
 The 0007a standalone `parsers-only` self-test is removed: `scrape-guard` covers harness
 code through typed F# trees, and `banned-api` covers C# banned APIs through Roslyn.
 New guards and test tools follow the same parser rule.
+
+## Test build reuse
+
+`dotnet test` restores and builds its project unless told not to, so the `test` check used to pay a
+second restore and compile for outputs the `build` check had just produced. A Release `build` writes
+`artifacts/build-stamp.json`: `{schema:1, fingerprint}` where `fingerprint` is SHA-256 over every
+committable file's path and content hash — the index plus untracked, non-ignored files
+(`Repo.committableFiles`) — plus `artifacts/ui/manifest.json` when the dashboard bundle exists, because
+the product project embeds that git-ignored bundle. The fingerprint is computed **before** the build and
+the stamp is written only when the build succeeds and the tree did not change while it ran, so a file
+edited mid-build is never certified. `test` runs `dotnet test --no-build --no-restore` for a project only
+while the stamp's fingerprint equals the recomputed one and the project's `bin/Release/<tfm>/<project>.dll`
+exists; otherwise it restores and builds exactly as before. Every command that writes those outputs
+removes the stamp before it starts — the Release `build` and the rebuild path of `test` — so a failed,
+timed-out or killed build, or a `test` that had to rebuild, can never leave an earlier success standing in
+for it. A Debug build never touches the stamp. The decision is computed once per test project run and
+returned with the result, so the check detail cannot disagree with what ran. The fingerprint is
+content-based on purpose: a pre-push gate usually runs with uncommitted work, and that tree must still
+reuse the build it just made. `ci.yml` uploads the stamp with the `tier1-build` bin/obj artifact, so the
+JIT test jobs, and the `egress-deny` job that downloads the same artifact, skip the second restore and
+compile; the check detail reports `build reused` per suite, so a silent fallback to the build path is
+visible in the gate log.
 
 `ui-e2e` is its own CI job and **not** a `gate` group member: it rebuilds `ui` and republishes ghcp
 and the mock upstream, so it belongs to the browser-proof job (or a local `build.fsx ui-e2e` run),

@@ -40,7 +40,7 @@ module CliRuns =
             |> List.map (fun (name, project) ->
                 let directory = Path.Combine(egressRoot, name)
                 let captureDirectory = MockCaptures.suiteDirectory captureRun project
-                let result = DotNet.test root project testFilter directory captureDirectory
+                let result = (DotNet.test root project testFilter directory captureDirectory).Result
                 let trx = TestTrx.read (EvidenceClauses.reportFile root directory)
                 name, directory, result, FilterOutcome.suite testFilter result, trx)
 

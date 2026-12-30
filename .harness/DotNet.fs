@@ -5,6 +5,10 @@ module DotNet =
     open System
     open System.Collections.Concurrent
     open System.IO
+    open System.Security.Cryptography
+    open System.Text
+    open System.Text.Json
+    open System.Text.Json.Nodes
 
     let environment : (string * string option) list =
         [ "DOTNET_CLI_TELEMETRY_OPTOUT", Some "1"
@@ -126,13 +130,128 @@ module DotNet =
             else Proc.runCapture root env (Some timeout) "dotnet" (verb :: "--no-restore" :: rest)
         | [] -> invalidArg (nameof arguments) "expected a dotnet command"
 
+    /// Test build reuse: `test` used to restore and compile a project that `build` had just produced.
+    /// The build check records a stamp attesting that this tree content compiled in Release; the test
+    /// step then runs the built assemblies with `dotnet test --no-build --no-restore` while the stamp
+    /// still matches. The stamp carries a content hash of the whole committable tree, and every command
+    /// that writes those outputs drops the stamp before it starts, so a stamp from another revision, or
+    /// one left over from before a rebuild, never attests the outputs.
+    let private stampPath (root: string) =
+        Path.Combine(Path.GetFullPath root, "artifacts", "build-stamp.json")
+
+    let private hex (hash: byte[]) = Convert.ToHexStringLower hash
+
+    let private sha256Text (value: string) = value |> Encoding.UTF8.GetBytes |> SHA256.HashData |> hex
+
+    let private fileHash (path: string) =
+        use stream = File.OpenRead path
+        hex (SHA256.HashData stream)
+
+    /// Content identity of the tree a build sees: every tracked file plus every untracked, non-ignored
+    /// file, by path and content hash, plus the generated dashboard bundle's manifest. `artifacts/` is
+    /// ignored and is mostly build output, but the product project embeds `artifacts/ui/**` when that
+    /// manifest exists, so the manifest is a build input and enters the hash.
+    let private treeFingerprint (root: string) : string =
+        let entries =
+            Repo.committableFiles root
+            |> List.map (fun relative ->
+                let path = Path.Combine(root, relative)
+                let content = if File.Exists path then fileHash path else "absent"
+                relative + "\000" + content)
+
+        let uiManifest = Path.Combine(root, "artifacts", "ui", "manifest.json")
+
+        let uiEntities =
+            if File.Exists uiManifest then
+                [ "artifacts/ui/manifest.json\000" + fileHash uiManifest ]
+            else
+                []
+
+        sha256Text (String.Join("\000", entries @ uiEntities))
+
+    let private deleteBuildStamp (root: string) =
+        // Any command that writes these outputs drops the attestation first, so a build that fails,
+        // times out or is killed can never leave an earlier success standing in for it. A clean
+        // checkout has no `artifacts/` at all, and File.Delete throws DirectoryNotFoundException for a
+        // path whose parent is missing.
+        let path = stampPath root
+
+        if File.Exists path then
+            File.Delete path
+
+    let private writeBuildStamp (root: string) (fingerprint: string) : unit =
+        let path = stampPath root
+        let node = JsonObject()
+        node["schema"] <- JsonValue.Create 1
+        node["fingerprint"] <- JsonValue.Create fingerprint
+        Directory.CreateDirectory(Path.GetDirectoryName path) |> ignore
+        File.WriteAllText(path, node.ToJsonString(JsonSerializerOptions(WriteIndented = true)) + "\n")
+
+    let private readBuildStamp (root: string) : string option =
+        let path = stampPath root
+
+        if not (File.Exists path) then
+            None
+        else
+            try
+                use document = JsonDocument.Parse(File.ReadAllText path)
+                let element = document.RootElement
+
+                match element.TryGetProperty "schema", element.TryGetProperty "fingerprint" with
+                | (true, schema), (true, fingerprint)
+                    when schema.ValueKind = JsonValueKind.Number
+                         && schema.GetInt32() = 1
+                         && fingerprint.ValueKind = JsonValueKind.String ->
+                    Some(fingerprint.GetString())
+                | _ -> None
+            with :? JsonException ->
+                None
+
+    /// The Release output assembly the attested build produced for one test project.
+    let private builtTestAssembly (root: string) (project: string) : bool =
+        let name = Path.GetFileNameWithoutExtension project
+        let binDirectory = Path.Combine(root, Path.GetDirectoryName project, "bin", "Release")
+
+        Directory.Exists binDirectory
+        && (Directory.EnumerateDirectories binDirectory
+            |> Seq.exists (fun framework -> File.Exists(Path.Combine(framework, name + ".dll"))))
+
+    let private attestBuild (root: string) (project: string) : bool =
+        match readBuildStamp root with
+        | Some fingerprint when builtTestAssembly root project ->
+            String.Equals(fingerprint, treeFingerprint root, StringComparison.Ordinal)
+        | _ -> false
+
     let build (root: string) (configuration: string) : Proc.ProcessResult =
-        runWithRestore root environment (TimeSpan.FromMinutes 15.0) Repo.SolutionFileName configuration
-            [ "build"; Repo.SolutionFileName; "-c"; configuration; "-warnaserror" ]
+        // Only a Release build writes the outputs the stamp attests, and it drops the old stamp first.
+        let attests = configuration = "Release"
+
+        if attests then
+            deleteBuildStamp root
+
+        // Hash before the build: a file edited while the build ran must not be certified by the stamp.
+        let before = if attests then treeFingerprint root else ""
+
+        let result =
+            runWithRestore root environment (TimeSpan.FromMinutes 15.0) Repo.SolutionFileName configuration
+                [ "build"; Repo.SolutionFileName; "-c"; configuration; "-warnaserror" ]
+
+        if attests then
+            if result.ExitCode = 0 && String.Equals(treeFingerprint root, before, StringComparison.Ordinal) then
+                writeBuildStamp root before
+            else
+                deleteBuildStamp root
+
+        result
 
     /// Restores the whole solution in locked mode without `-r`, so the RID set matches the committed lock files.
     let restore (root: string) : Proc.ProcessResult =
         checkedRestore root Repo.SolutionFileName None (TimeSpan.FromMinutes 15.0)
+
+    /// One test project run, with whether it reused the attested build instead of restoring and compiling.
+    type TestRun =
+        { Result: Proc.ProcessResult
+          ReusedBuild: bool }
 
     /// Runs one test project with its own egress report directory and mock capture directory, both
     /// cleared first so stale files cannot pass the egress or capture guards.
@@ -142,7 +261,7 @@ module DotNet =
         (filter: string option)
         (egressDirectory: string)
         (captureDirectory: string)
-        : Proc.ProcessResult =
+        : TestRun =
         if Directory.Exists egressDirectory then
             Directory.Delete(egressDirectory, recursive = true)
 
@@ -154,24 +273,43 @@ module DotNet =
         Directory.CreateDirectory captureDirectory |> ignore
 
         let reportDirectory = EvidenceClauses.prepareReportDirectory root egressDirectory
+
+        let reused = attestBuild root project
+
+        let buildSwitches = if reused then [ "--no-build"; "--no-restore" ] else []
+
         let arguments =
-            [ "test"; project; "-c"; "Release"; "--results-directory"; reportDirectory; "--no-artifact-post-processing"; "--" ]
+            [ "test"
+              project
+              "-c"
+              "Release"
+              "--results-directory"
+              reportDirectory
+              "--no-artifact-post-processing" ] @ buildSwitches @ [ "--" ]
             @ EvidenceClauses.trxSwitches reportDirectory
             @ (match filter with
                | Some value when not (String.IsNullOrWhiteSpace value) ->
                    [ "--treenode-filter"; value ]
                | _ -> [])
 
-        runWithRestore
-            root
-            (environment
-             @ [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory)
-                 ("GHCP_TEST_EGRESS_DIR", Some egressDirectory) ])
-            (TimeSpan.FromMinutes 20.0)
-            project
-            "Release"
-            arguments
-        |> EvidenceClauses.recordReportOrigin root reportDirectory
+        let testEnvironment =
+            environment
+            @ [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory)
+                ("GHCP_TEST_EGRESS_DIR", Some egressDirectory) ]
+
+        // A reuse runs the assemblies the stamp attests; otherwise the rebuild writes those outputs, so the
+        // attestation goes before it starts and a failed or killed compile cannot leave an earlier one standing.
+        let run =
+            if reused then
+                Proc.runCapture root testEnvironment (Some(TimeSpan.FromMinutes 20.0)) "dotnet" arguments
+            else
+                deleteBuildStamp root
+                runWithRestore root testEnvironment (TimeSpan.FromMinutes 20.0) project "Release" arguments
+
+        let result = EvidenceClauses.recordReportOrigin root reportDirectory run
+
+        { Result = result
+          ReusedBuild = reused }
 
     let publishWith
         (properties: string list)
