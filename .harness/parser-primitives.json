@@ -222,6 +222,7 @@
       "binding": "Cli.splitList",
       "signature": "string -> string list",
       "callers": [
+        ".harness/Cli.fs:Ghcp.Harness.Cli.parseGate",
         ".harness/Cli.fs:Ghcp.Harness.Cli.runCommand"
       ],
       "kind": "exact",
