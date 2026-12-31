@@ -35,17 +35,27 @@ prediction appears only as history in the M1-M7 rows; it is not an acceptance ta
 
 1. **One clean release candidate.** `docs/perf/report.md` is rendered from one result set selected by
    commit: `bench report --commit <sha>` selects only rows whose `source.commit` matches and whose
-   `source.dirty=false`, one row per required cell (S1-S7 at c=1 and c=32, cold start, size), with
-   duplicate variants resolved deterministically, and legacy `run_kind` rows excluded. The command
-   fails closed on mixed commits, a dirty row, a missing required cell, or a broken parity table.
+   `source.dirty=false`, one row per required cell, with duplicate variants resolved deterministically,
+   and legacy `run_kind` rows excluded. The required cells are the M1/M2 primary pass (S1-S7 at c=1
+   and c=32), the M2(c) inter-event cells (S2, S4, S5, S6, S7 at c=1 with `--inter-event 5`), the M3
+   saturation sweep (S1 at c=1,2,4,8,16,32,64,128,256,512 with `--queue-concurrency 512`), the M5
+   steady window (S1 at c=32 with `--steady-seconds 60`), the M6 cold start and the M7 size row. A row
+   is identified by its scenario, concurrency and the settings that name its variant, so a sweep or a
+   steady row never stands in for a primary cell. The command fails closed on mixed commits, a dirty
+   row, a missing required cell, or a broken parity table.
 2. **Provenance and reproduction.** The report carries the machine fingerprint (RID, host, OS, logical
    cores, .NET, Node and Bun versions, per-row JSON fingerprints) and the exact reproduction command
    for every selected row, reconstructed from that row's own settings. Rendering is deterministic: no
    timestamps, no host paths, byte-identical on re-render.
 3. **Interval or n/a, with the floor.** Every metric cell carries a 95 % CI `[lower, upper]` and its
    resolution-floor label, or says n/a with the reason (no raw samples in the row, deterministic size
+   snapshot, single aggregate throughput window, single process-CPU sample, single RSS or GC counter
    snapshot, pipe-buffered GC source, insufficient samples). Intervals the writer does not emit are
-   bootstrapped from the raw repetition samples; no point estimate is dressed as a CI.
+   bootstrapped from the raw repetition samples; no point estimate is dressed as a CI. The M2(c) cells
+   render their event p99 intervals, the M3 table states each sweep cell's sustained requests per
+   second with its error rate and requests per proxy CPU-second plus the max sustained cell under the
+   0.1 % error rate, and the M5 table uses `rss.steady_bytes` (never the final snapshot) with the
+   ghcp/runtime steady ratio.
 4. **Equivalence.** `bench equivalence --scenario all` passes for S1-S7 on the same commit.
 5. **Parity completeness.** A generated table from `docs/design/parity-matrix.md` (Markdig analyzer
    path, no regex scraping) lists every P0/P1 row with the accepted goal(s) that cover it;
@@ -72,12 +82,14 @@ prediction appears only as history in the M1-M7 rows; it is not an acceptance ta
    per-cell CI/floor-or-n/a rendering, the parity-completeness generator and check command, the
    headline and re-run comparison, the targets/coverage/contract sections.
 2. The release-candidate matrix on a quiet host at the PR head, then `bench report --commit <rc-sha>`
-   committed together with the result JSON: S1-S7 through `bench macro` at c=1 and c=32 with
-   `--stamp-events --runtime-stats --trace-gc`, plus `bench cold-start` and `bench size`.
+   committed together with the result JSON: the M1/M2 primary pass, the M2(c) inter-event pass, the M3
+   sweep, the M5 steady window, `bench cold-start` and `bench size`.
 3. The operator re-run from a second clean set, rendered with `--rerun-commit`, and the handoff.
 
-Until step 2 runs, `docs/perf/report.md` in this PR is the pipeline proof rendered from the 2026-12-28
-reduced-window set (`--commit d7b58adb`); step 2 replaces it with the release-candidate set.
+`docs/perf/report.md` stays at its main-branch state until step 2: the 2026-12-28 reduced-window set
+cannot satisfy the required cells (it has no M3 sweep, no M2(c) and no M5 steady row), so it is not a
+report proof. The renderer is proven by the fixture self-tests instead, and step 2 regenerates the
+file from the release-candidate set.
 
 ## Done when
 
@@ -107,21 +119,33 @@ The staged commands for step 2 (duration estimates on the owner workstation; eve
 land under `bench/results/` on `<rc>`):
 
 ```text
+# M1/M2 primary: 14 cells
 dotnet fsi build.fsx -- bench macro --scenario all --target direct,ghcp,node,bun --concurrency 1,32 \
     --duration 30 --warmup-seconds 10 --repetitions 5 --stamp-events --runtime-stats --trace-gc
+# M2(c) inter-event 5: 5 cells
+dotnet fsi build.fsx -- bench macro --scenario S2,S4,S5,S6,S7 --target direct,ghcp,node,bun \
+    --concurrency 1 --duration 30 --warmup-seconds 10 --repetitions 5 --inter-event 5 \
+    --stamp-events --queue-concurrency 32
+# M3 saturation sweep: 10 cells (c=1,2,4,8,16,32,64,128,256,512)
+dotnet fsi build.fsx -- bench macro --scenario S1 --target direct,ghcp,node,bun --sweep \
+    --duration 30 --warmup-seconds 10 --repetitions 5 --queue-concurrency 512 --runtime-stats
+# M5 steady window: 1 cell
+dotnet fsi build.fsx -- bench macro --scenario S1 --target direct,ghcp,node,bun --concurrency 32 \
+    --duration 30 --warmup-seconds 10 --repetitions 5 --steady-seconds 60 --queue-concurrency 32 \
+    --label "M5 steady"
 dotnet fsi build.fsx -- bench cold-start --target ghcp,node,bun --runs 20 --timeout 30 --phases
 dotnet fsi build.fsx -- bench size
 dotnet fsi build.fsx -- bench parity-completeness --check
 dotnet fsi build.fsx -- bench report --commit <rc>
 ```
 
-`bench macro --scenario all --target direct,ghcp,node,bun --concurrency 1,32` covers 14 cells at 30 s
-measured + 10 s warmup × 5 repetitions × 4 targets interleaved: one repetition is 160 s, one cell
-13.3 min, so roughly 3.1 hours for the matrix. The cold start adds about 3-5 minutes, the size row
-under a minute, and the report render 1-3 minutes including its bootstrap intervals (plus about 2
-minutes of FSI startup). The operator re-run repeats the macro matrix once (about another 3.1 hours)
-and renders with `--rerun-commit <rerun-sha>`. A reduced 10 s / 5 s / 2-repetition pass is about 28
-minutes and useful only to prove cell completeness before the headline run.
+One macro cell is 5 repetitions × 4 targets × (10 s warmup + 30 s measured) = 13.3 min. The matrix is
+14 primary + 5 M2(c) + 10 M3 + 1 M5 cells ≈ 6.7-6.8 hours (the M5 cell adds its 60 s steady window),
+the cold start 3-5 minutes, the size row under a minute, and the report render 1-3 minutes including
+its bootstrap intervals (plus about 2 minutes of FSI startup). The operator re-run repeats the 14-cell
+primary pass once (3.1 hours) and renders with `--rerun-commit <rerun-sha>`; the whole run is about
+10 hours on the host. A reduced 10 s / 5 s / 2-repetition pass over every variant is about 50 minutes
+and useful only to prove cell completeness before the headline run.
 
 Pass conditions: the report contains no cell without an interval or an explicit n/a reason; the
 selected set is one clean commit with every required cell; the parity table lists every P0/P1 row with

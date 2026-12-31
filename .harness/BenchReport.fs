@@ -25,6 +25,12 @@ module BenchReport =
     let Scenarios = [ "S1"; "S2"; "S3"; "S4"; "S5"; "S6"; "S7" ]
     let Concurrencies = [ 1; 32 ]
 
+    /// The M2(c) inter-event cells, the M3 saturation sweep concurrencies and the M5 steady window are cells the
+    /// primary pass cannot stand in for; their settings name the variant.
+    let InterEventScenarios = [ "S2"; "S4"; "S5"; "S6"; "S7" ]
+    let SweepConcurrencies = [ 1; 2; 4; 8; 16; 32; 64; 128; 256; 512 ]
+    let SweepQueueConcurrency = 512.0
+
     let missing = "-"
     let invariant = CultureInfo.InvariantCulture
 
@@ -82,7 +88,8 @@ module BenchReport =
         | Some value when value.ValueKind = JsonValueKind.Number -> value.GetDouble().ToString("0.###", invariant)
         | _ -> missing
 
-    let private parseRow (fileName: string) (json: string) : Row =
+    /// Parses one result row; exposed so the self-tests can classify fixture rows.
+    let parseRow (fileName: string) (json: string) : Row =
         use document = JsonDocument.Parse json
         let root = document.RootElement
         if root.ValueKind <> JsonValueKind.Object then
@@ -254,6 +261,42 @@ module BenchReport =
         | "" -> "legacy"
         | value -> value
 
+    /// Which pass a macro row belongs to: `steady` when it ran the 60 s steady window, `m2c` when it stamped
+    /// inter-event 5, `sweep` when it ran the 512-queue saturation pass, else the primary M1/M2 cell.
+    let variantOf (row: Row) : string =
+        let settings = tryProperty "settings" row.Json
+
+        let number (name: string) =
+            tryChild settings name
+            |> Option.bind (fun value -> if value.ValueKind = JsonValueKind.Number then Some(value.GetDouble()) else None)
+
+        let steady =
+            match tryProperty "steady" row.Json with
+            | Some value when value.ValueKind = JsonValueKind.Object ->
+                match tryChild (Some value) "seconds" with
+                | Some seconds when seconds.ValueKind = JsonValueKind.Number -> seconds.GetDouble() > 0.0
+                | _ -> false
+            | _ -> false
+
+        let interEvent =
+            match tryProperty "inter_event_ms" row.Json with
+            | Some value when value.ValueKind = JsonValueKind.Number -> value.GetDouble() > 0.0
+            | _ -> false
+
+        let queue = number "upstream_queue_concurrency" |> Option.defaultValue 0.0
+
+        if steady then "steady"
+        elif interEvent then "m2c"
+        elif queue >= SweepQueueConcurrency then "sweep"
+        else "primary"
+
+    let private variantRows (variant: string) (rows: Row list) : Row list =
+        rows |> List.filter (fun row -> row.Kind = "macro" && variantOf row = variant)
+
+    let primaryRows (rows: Row list) = variantRows "primary" rows
+    let sweepRows (rows: Row list) = variantRows "sweep" rows
+    let steadyRows (rows: Row list) = variantRows "steady" rows
+
     let private isLegacy (row: Row) : bool =
         row.Kind <> "macro" && row.Kind <> "cold-start" && row.Kind <> "size"
 
@@ -267,20 +310,28 @@ module BenchReport =
     let private requiredCells (rows: Row list) : string list =
         let macro = macroRows rows
 
-        let has (scenario: string) (concurrency: int) =
+        let has (scenario: string) (concurrency: int) (variant: string) =
             macro
-            |> List.exists (fun row -> row.Scenario = scenario && row.Concurrency = string concurrency)
+            |> List.exists (fun row ->
+                row.Scenario = scenario && row.Concurrency = string concurrency && variantOf row = variant)
 
         [ for scenario in Scenarios do
               for concurrency in Concurrencies do
-                  if not (has scenario concurrency) then
-                      yield sprintf "%s c=%d macro" scenario concurrency
+                  if not (has scenario concurrency "primary") then
+                      yield sprintf "%s c=%d primary macro" scenario concurrency
+          for scenario in InterEventScenarios do
+              if not (has scenario 1 "m2c") then
+                  yield sprintf "%s c=1 m2c macro (inter-event)" scenario
+          for concurrency in SweepConcurrencies do
+              if not (has "S1" concurrency "sweep") then
+                  yield sprintf "S1 c=%d sweep macro (queue 512)" concurrency
+          if not (has "S1" 32 "steady") then yield "S1 c=32 steady macro (60 s window)"
           if coldRows rows |> List.isEmpty then yield "M6 cold-start"
           if sizeRows rows |> List.isEmpty then yield "M7 size" ]
 
-    /// Picks one row per (scenario, concurrency, kind) cell: the row that measured the most requests, then a
-    /// stamped row over an unstamped one, then file name. A variant file (an event tap with two requests, a
-    /// steady-state window) therefore never shadows the cell it repeats.
+    /// Picks one row per (scenario, concurrency, kind, variant) cell: the row that measured the most requests,
+    /// then a stamped row over an unstamped one, then file name. A repeat with different settings (an event tap,
+    /// the sweep, the steady window) is its own cell; a duplicate of one cell never shadows it.
     let private dedupeCells (rows: Row list) : Row list =
         let measured (row: Row) : int =
             match targets row with
@@ -299,7 +350,7 @@ module BenchReport =
 
         let keyed =
             rows
-            |> List.groupBy (fun row -> row.Scenario, row.Concurrency, row.Kind)
+            |> List.groupBy (fun row -> row.Scenario, row.Concurrency, row.Kind, variantOf row)
 
         [ for (_, group) in keyed do
               yield
@@ -431,18 +482,73 @@ module BenchReport =
         if entries.IsEmpty then missing else String.Join("; ", entries)
 
     let measuredM3 (rows: Row list) : string =
-        let entries =
-            macroRows rows
-            |> List.collect (fun row ->
-                targetEntries row
-                |> List.choose (fun (name, target) ->
-                    if tryProperty "repetitions" target |> Option.isSome then
-                        let rps = fixed1 (tryProperty "requests_per_second" target)
-                        let cpu = tryChild (tryProperty "cpu" target) "requests_per_cpu_second" |> fixed1
-                        Some(sprintf "%s c=%s %s %s req/s, %s req/s/cpu-s" row.Scenario row.Concurrency name rps cpu)
-                    else
-                        None))
-        if entries.IsEmpty then missing else String.Join("; ", entries)
+        let sweep = sweepRows rows
+
+        if sweep.IsEmpty then
+            missing
+        else
+            let number (element: JsonElement option) : int =
+                match element with
+                | Some value when value.ValueKind = JsonValueKind.Number -> int (value.GetDouble())
+                | _ -> 0
+
+            let perSecond (target: JsonElement) : string =
+                match tryProperty "requests_per_second" target with
+                | Some value when value.ValueKind = JsonValueKind.Number -> value.GetDouble().ToString("F1", invariant)
+                | _ -> missing
+
+            let perCpuSecond (target: JsonElement) : string =
+                match tryChild (tryProperty "cpu" target) "requests_per_cpu_second" with
+                | Some value when value.ValueKind = JsonValueKind.Number ->
+                    value.GetDouble().ToString("F1", invariant) + " req/s/cpu-s"
+                | _ -> "n/a (proxy CPU not measured)"
+
+            let entries =
+                [ for row in sweep do
+                      for (name, target) in targetEntries row do
+                          let requests = number (tryProperty "measured_requests" target)
+                          let errors = number (tryProperty "errors" target)
+                          let rate = if requests > 0 then 100.0 * float errors / float requests else nan
+                          yield
+                              sprintf
+                                  "S1 c=%s %s %s (%d errors, %.2f %%), %s (n/a: single aggregate window)"
+                                  row.Concurrency
+                                  name
+                                  (perSecond target + " req/s")
+                                  errors
+                                  rate
+                                  (perCpuSecond target) ]
+
+            let sustained =
+                sweep
+                |> List.choose (fun row ->
+                    match tryChild (tryProperty "targets" row.Json) "ghcp" with
+                    | Some ghcp ->
+                        let requests = number (tryProperty "measured_requests" ghcp)
+                        let errors = number (tryProperty "errors" ghcp)
+
+                        match tryProperty "requests_per_second" ghcp with
+                        | Some value when value.ValueKind = JsonValueKind.Number && requests > 0 ->
+                            if (float errors / float requests) < 0.001 then
+                                Some(row.Concurrency, value.GetDouble())
+                            else
+                                None
+                        | _ -> None
+                    | None -> None)
+
+            let best = sustained |> List.sortBy snd |> List.tryLast
+
+            let summary =
+                match best with
+                | Some(concurrency, value) ->
+                    sprintf
+                        "max sustained ghcp %s req/s at c=%s with every cell's error rate below 0.1 %% (reported cells: %d)"
+                        (value.ToString("F1", invariant))
+                        concurrency
+                        sustained.Length
+                | None -> "no sweep cell stayed below the 0.1 % error rate"
+
+            summary + "; " + String.Join("; ", entries)
 
     let measuredM4 (rows: Row list) : string =
         let entries =
@@ -465,7 +571,14 @@ module BenchReport =
                             let requests = fixed0 (tryProperty "requests" gc)
                             let pause = fixed2 (tryProperty "pause_ms_per_100k_requests" gc)
                             let allocated = fixed1 (tryProperty "allocated_bytes_per_request" gc)
-                            parts.Add(sprintf "%s %s GC/%s req (pause %s ms/100k, alloc %s B/req)" name count requests pause allocated)
+                            parts.Add(
+                                sprintf
+                                    "%s %s GC/%s req (pause %s ms/100k, alloc %s B/req; n/a interval: single counter snapshot)"
+                                    name
+                                    count
+                                    requests
+                                    pause
+                                    allocated)
                     | _ when hasGc && name = "bun" ->
                         parts.Add("bun n/a (no stable GC source)")
                     | _ -> ()
@@ -473,24 +586,50 @@ module BenchReport =
         if entries.IsEmpty then missing else String.Join("; ", entries)
 
     let measuredM5 (rows: Row list) : string =
-        let entries =
-            macroRows rows
-            |> List.collect (fun row ->
-                targetEntries row
-                |> List.choose (fun (name, target) ->
-                    match tryProperty "rss" target with
-                    | Some rss when rss.ValueKind = JsonValueKind.Object ->
-                        let idle = tryProperty "idle_bytes" rss |> Option.bind (fun value -> if value.ValueKind = JsonValueKind.Number then Some(value.GetDouble()) else None)
-                        let steady = tryProperty "steady_bytes" rss |> Option.bind (fun value -> if value.ValueKind = JsonValueKind.Number then Some(value.GetDouble()) else None)
-                        let finalValue = tryProperty "final_bytes" rss |> Option.bind (fun value -> if value.ValueKind = JsonValueKind.Number then Some(value.GetDouble()) else None)
-                        let steadyText =
-                            match steady with
-                            | Some value -> megabytes value + " MB steady"
-                            | None -> finalValue |> Option.map (fun value -> megabytes value + " MB final") |> Option.defaultValue missing
-                        let idleText = idle |> Option.map (fun value -> megabytes value + " MB idle") |> Option.defaultValue missing
-                        Some(sprintf "%s c=%s %s %s %s" row.Scenario row.Concurrency name idleText steadyText)
-                    | _ -> None))
-        if entries.IsEmpty then missing else String.Join("; ", entries)
+        let steady = steadyRows rows
+
+        if steady.IsEmpty then
+            missing
+        else
+            let bytes (target: JsonElement) (field: string) : float option =
+                tryChild (tryProperty "rss" target) field
+                |> Option.bind (fun value -> if value.ValueKind = JsonValueKind.Number then Some(value.GetDouble()) else None)
+
+            let entries =
+                [ for row in steady do
+                      let targets = targetEntries row
+                      let ghcpSteady = targets |> List.tryFind (fst >> (=) "ghcp") |> Option.bind (fun (_, target) -> bytes target "steady_bytes")
+
+                      for (name, target) in targets do
+                          let steadyBytes = bytes target "steady_bytes"
+                          let idle = bytes target "idle_bytes"
+                          let finalValue = bytes target "final_bytes"
+
+                          let ratio =
+                              match ghcpSteady, steadyBytes with
+                              | Some ghcp, Some runtime when runtime > 0.0 -> sprintf "ghcp/runtime %sx" ((ghcp / runtime).ToString("F2", invariant))
+                              | _ -> "ratio n/a (steady bytes missing)"
+
+                          let steadyText =
+                              match steadyBytes with
+                              | Some value -> megabytes value + " MB steady"
+                              | None -> "n/a (steady window not recorded)"
+
+                          let idleText = idle |> Option.map (fun value -> megabytes value + " MB idle") |> Option.defaultValue "idle n/a"
+                          let finalText = finalValue |> Option.map (fun value -> megabytes value + " MB final") |> Option.defaultValue "final n/a"
+
+                          yield
+                              sprintf
+                                  "%s c=%s %s %s %s %s (%s; n/a interval: single RSS snapshot)"
+                                  row.Scenario
+                                  row.Concurrency
+                                  name
+                                  idleText
+                                  steadyText
+                                  finalText
+                                  ratio ]
+
+            String.Join("; ", entries)
 
     let measuredM6 (rows: Row list) : string =
         let entries =

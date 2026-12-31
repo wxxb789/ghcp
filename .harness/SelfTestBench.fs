@@ -28,34 +28,42 @@ module SelfTestBench =
 
     // ---- Report fixtures: one clean commit with every required cell, small enough to render instantly ----
 
-    let private reportTarget (samples: string) : string =
+    let private reportTarget (steady: bool) (samples: string) : string =
         sprintf
-            """{"repetitions":[[%s],[%s]],"ttfb_repetitions":[[%s],[%s]],"event_repetitions":[[%s],[%s]],"measured_requests":3,"errors":0,"requests_per_second":100.0,"cpu":{"cpu_ms":0.0,"requests_per_cpu_second":0.0},"rss":{"idle_bytes":1,"final_bytes":2},"gc":{"status":"n/a","reason":"pipe-buffered"}}"""
+            """{"repetitions":[[%s],[%s]],"ttfb_repetitions":[[%s],[%s]],"event_repetitions":[[%s],[%s]],"measured_requests":3,"errors":0,"requests_per_second":100.0,"cpu":{"cpu_ms":0.0,"requests_per_cpu_second":10.0},"rss":{"idle_bytes":1,"steady_bytes":%s,"final_bytes":2},"gc":{"status":"n/a","reason":"pipe-buffered"}}"""
             samples
             samples
             samples
             samples
             samples
             samples
+            (if steady then "3000.0" else "null")
 
     let private reportComparison (floorLimited: bool) : string =
         sprintf
             """{"p50":{"estimate":742.3,"lower":1.0,"upper":2.0},"ratio_p50":{"estimate":1.52,"lower":1.51,"upper":1.53},"floor_limited_p50":%s,"floor_limited_ratio_p50":0.02,"target_met":false,"samples_insufficient":true,"samples_reason":"insufficient samples (2 requests < 20)"}"""
             (if floorLimited then "true" else "false")
 
-    let private reportMacro (commit: string) (scenario: string) (concurrency: int) (dirty: bool) : string =
+    let private reportMacro (commit: string) (scenario: string) (concurrency: int) (dirty: bool) (variant: string) : string =
+        let queue = if variant = "sweep" then 512 else 32
+        let interEvent = if variant = "m2c" then 5 else 0
+        let steady = if variant = "steady" then ",\"steady\":{\"seconds\":60,\"requests\":300,\"errors\":0}" else ""
+
         sprintf
-            """{"schema_version":2,"kind":"macro","source":{"commit":"%s","dirty":%s},"scenario":"%s","concurrency":%d,"duration_seconds":1,"warmup_seconds":0,"repetitions":2,"stamp_events":false,"runtime_stats":false,"trace_gc":false,"runtime_identifier":"win-x64","machine":"quiet-host","os":"Linux","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","mode":"stream","floor_us":45236.0,"runtimes":{"node":"v26.15.1","bun":"1.5.0"},"settings":{"targets":["direct","ghcp","node","bun"],"upstream_queue_concurrency":1},"targets":{"direct":%s,"ghcp":%s,"node":%s,"bun":%s},"comparisons":{"node":%s,"bun":%s}}"""
+            """{"schema_version":2,"kind":"macro","source":{"commit":"%s","dirty":%s},"scenario":"%s","concurrency":%d,"duration_seconds":1,"warmup_seconds":0,"repetitions":2,"inter_event_ms":%d,"stamp_events":true,"runtime_stats":true,"trace_gc":true,"runtime_identifier":"win-x64","machine":"quiet-host","os":"Linux","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","mode":"stream","floor_us":45236.0,"runtimes":{"node":"v26.15.1","bun":"1.5.0"},"settings":{"targets":["direct","ghcp","node","bun"],"upstream_queue_concurrency":%d},"targets":{"direct":%s,"ghcp":%s,"node":%s,"bun":%s},"comparisons":{"node":%s,"bun":%s}%s}"""
             commit
             (if dirty then "true" else "false")
             scenario
             concurrency
-            (reportTarget "1.0,1.1,1.2")
-            (reportTarget "2.0,2.1,2.2")
-            (reportTarget "3.0,3.1,3.2")
-            (reportTarget "4.0,4.1,4.2")
+            interEvent
+            queue
+            (reportTarget (variant = "steady") "1.0,1.1,1.2")
+            (reportTarget (variant = "steady") "2.0,2.1,2.2")
+            (reportTarget (variant = "steady") "3.0,3.1,3.2")
+            (reportTarget (variant = "steady") "4.0,4.1,4.2")
             (reportComparison true)
             (reportComparison false)
+            steady
 
     let private reportCold (commit: string) : string =
         sprintf
@@ -67,12 +75,18 @@ module SelfTestBench =
             """{"schema_version":2,"kind":"size","source":{"commit":"%s","dirty":false},"runtime_identifier":"win-x64","machine":"quiet-host","os":"Linux","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","runtimes":{"node":"v26.15.1","bun":"1.5.0"},"ghcp":{"single_file_bytes":1000},"ghc_proxy":{"package_bytes":2000,"node_executable_bytes":500,"with_node_bytes":2500,"bun_executable_bytes":null,"bun_status":"n/a"},"ratios":{"package_over_ghcp":2.0}}"""
             commit
 
-    /// One macro row per required S1-S7 x c=1,32 cell plus cold start and size, all on one clean commit.
+    /// One macro row per required cell: the primary S1-S7 x c=1,32 pass, the M2(c) inter-event cells, the M3
+    /// sweep, the M5 steady window, plus cold start and size, all on one clean commit.
     let reportDocuments (commit: string) : (string * string) list =
         [ for scenario in BenchReport.Scenarios do
               for concurrency in BenchReport.Concurrencies do
-                  yield sprintf "%s-c%d.json" scenario concurrency, reportMacro commit scenario concurrency false ]
-        @ [ "cold.json", reportCold commit
+                  yield sprintf "%s-c%d.json" scenario concurrency, reportMacro commit scenario concurrency false "primary" ]
+        @ [ for scenario in BenchReport.InterEventScenarios do
+                yield sprintf "%s-c1-m2c.json" scenario, reportMacro commit scenario 1 false "m2c" ]
+        @ [ for concurrency in BenchReport.SweepConcurrencies do
+                yield sprintf "S1-c%d-sweep.json" concurrency, reportMacro commit "S1" concurrency false "sweep" ]
+        @ [ "S1-c32-steady.json", reportMacro commit "S1" 32 false "steady"
+            "cold.json", reportCold commit
             "size.json", reportSize commit ]
 
     let reportParity : BenchParity.ParityTable =
@@ -436,18 +450,21 @@ module SelfTestBench =
               | Ok rendered ->
                   let checks =
                       [ BenchJson.containsOrdinal rendered "Selected rows: commit `abc123`"
-                        BenchJson.containsOrdinal rendered "Files in the set: 16"
+                        BenchJson.containsOrdinal rendered "Files in the set: 32"
                         BenchJson.containsOrdinal rendered "Excluded legacy rows"
-                        BenchJson.containsOrdinal rendered "S7 c=32" ]
+                        BenchJson.containsOrdinal rendered "S7 c=32"
+                        BenchJson.containsOrdinal rendered "S2-c1-m2c.json"
+                        BenchJson.containsOrdinal rendered "S1-c256-sweep.json"
+                        BenchJson.containsOrdinal rendered "S1-c32-steady.json" ]
                   (checks |> List.forall id), sprintf "checks=%A" checks)
           "bench.report-rc-rejects", lazy (
               let documents = reportDocuments "abc123"
 
               let mixed =
-                  documents @ [ ("extra.json", reportMacro "def456" "S1" 1 false) ]
+                  documents @ [ ("extra.json", reportMacro "def456" "S1" 1 false "primary") ]
 
               let dirty =
-                  ("S1-c1.json", reportMacro "abc123" "S1" 1 true) :: (documents |> List.filter (fun (name, _) -> name <> "S1-c1.json"))
+                  ("S1-c1.json", reportMacro "abc123" "S1" 1 true "primary") :: (documents |> List.filter (fun (name, _) -> name <> "S1-c1.json"))
 
               let incomplete = documents |> List.filter (fun (name, _) -> name <> "S7-c32.json")
 
@@ -470,9 +487,54 @@ module SelfTestBench =
               let checks =
                   [ BenchJson.containsOrdinal code.[0] "mixes commits"
                     BenchJson.containsOrdinal code.[1] "dirty rows"
-                    BenchJson.containsOrdinal code.[2] "S7 c=32 macro"
+                    BenchJson.containsOrdinal code.[2] "S7 c=32 primary macro"
                     BenchJson.containsOrdinal code.[3] "selected no clean" ]
               (checks |> List.forall id), sprintf "checks=%A errors=%A" checks code)
+          "bench.report-rc-variants", lazy (
+              let documents = reportDocuments "abc123"
+
+              let without (name: string) = documents |> List.filter (fun (file, _) -> file <> name)
+
+              let code =
+                  [ for name in [ "S2-c1-m2c.json"; "S1-c256-sweep.json"; "S1-c32-steady.json"; "cold.json"; "size.json" ] do
+                        match BenchReportRender.renderDocuments None (without name) None [] reportParity with
+                        | Error message -> yield message
+                        | Ok _ -> yield "accepted" ]
+
+              let checks =
+                  [ BenchJson.containsOrdinal code.[0] "S2 c=1 m2c macro"
+                    BenchJson.containsOrdinal code.[1] "S1 c=256 sweep macro"
+                    BenchJson.containsOrdinal code.[2] "S1 c=32 steady macro"
+                    BenchJson.containsOrdinal code.[3] "M6 cold-start"
+                    BenchJson.containsOrdinal code.[4] "M7 size" ]
+              (checks |> List.forall id), sprintf "checks=%A errors=%A" checks code)
+          "bench.report-variant-classify", lazy (
+              let classify (variant: string) (concurrency: int) =
+                  BenchReport.variantOf (BenchReport.parseRow "x.json" (reportMacro "abc123" "S1" concurrency false variant))
+
+              let checks =
+                  [ classify "primary" 1 = "primary"
+                    classify "primary" 32 = "primary"
+                    classify "m2c" 1 = "m2c"
+                    classify "sweep" 1 = "sweep"
+                    classify "sweep" 32 = "sweep"
+                    classify "steady" 32 = "steady" ]
+              (checks |> List.forall id), sprintf "checks=%A" checks)
+          "bench.report-m3-m5", lazy (
+              match BenchReportRender.renderDocuments None (reportDocuments "abc123") None [] reportParity with
+              | Error message -> false, message
+              | Ok rendered ->
+                  let checks =
+                      [ BenchJson.containsOrdinal rendered "## Saturation sweep (M3)"
+                        BenchJson.containsOrdinal rendered "max sustained ghcp"
+                        BenchJson.containsOrdinal rendered "req/s/cpu-s"
+                        BenchJson.containsOrdinal rendered "n/a (single aggregate window)"
+                        BenchJson.containsOrdinal rendered "## Steady-state RSS (M5)"
+                        BenchJson.containsOrdinal rendered "ghcp/runtime steady"
+                        BenchJson.containsOrdinal rendered "n/a (single RSS snapshot)"
+                        BenchJson.containsOrdinal rendered "n/a interval: single process CPU sample"
+                        BenchJson.containsOrdinal rendered "variant" ]
+                  (checks |> List.forall id), sprintf "checks=%A" checks)
           "bench.parity-analyze", lazy (
               let cell (text: string) : EvidenceResults.MdCell = { Text = text; Links = []; Codes = [] }
 
@@ -519,7 +581,7 @@ module SelfTestBench =
                    && goals |> List.forall (fun goal -> String.Equals(goal.Status, "Done", StringComparison.Ordinal))),
                   BenchParity.summary table)
           "bench.headline-rerun", lazy (
-              let documents = [ ("S1-c1.json", reportMacro "abc123" "S1" 1 false) ]
+              let documents = [ ("S1-c1.json", reportMacro "abc123" "S1" 1 false "primary") ]
               let cells = BenchHeadline.cells documents
               let inside = BenchHeadline.compare cells cells
 

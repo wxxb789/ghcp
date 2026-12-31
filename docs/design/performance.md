@@ -163,20 +163,28 @@ from them.
 - `bench report [--commit <sha>] [--input <file>]... [--rerun-commit <sha> | --rerun <file>]...`
   renders `docs/perf/report.md` from one clean release-candidate result set: rows with
   `source.commit` matching `--commit` (or the single clean commit present when the flag is omitted)
-  and `source.dirty=false`, one row per required cell (S1-S7 at c=1 and c=32, cold start, size;
-  duplicates resolved by most measured requests, then a stamped row, then file name), and legacy
-  `run_kind` rows excluded. It fails closed on mixed commits, a dirty row, a missing required cell
-  or a P0/P1 parity row without an accepted goal. With invariant formatting, no timestamps and no
-  host paths, two renders are byte-identical. It renders the selected set and machine fingerprint
-  (RID, host, OS, cores, .NET, Node, Bun, JSON fingerprints), the exact reproduction command per
-  row, the owner targets (D22/D23/D24), headline M1/M2 ratios with intervals, Measured vs predicted
-  M1-M7, per-target macro cells with a bootstrap CI or an explicit n/a reason, the overhead
-  comparison intervals with their resolution floor, cold start with CIs, deterministic size rows
-  (n/a interval), the generated P0/P1 parity-completeness table, the operator re-run comparison
-  (inside/outside each main interval) and the measured host coverage, which says macOS is not
-  covered while the tier-1 `osx-arm64` leg stays paused. Where the writer emits no interval (per-target
-  quantiles, the TTFB ratio), the report bootstraps it from the raw repetition samples at 400 resamples
-  with the same seed and stratification. Numbers are never hand-edited.
+  and `source.dirty=false`, one row per required cell, and legacy `run_kind` rows excluded. The
+  required cells are the M1/M2 primary pass (S1-S7 at c=1 and c=32), the M2(c) inter-event cells
+  (S2,S4,S5,S6,S7 at c=1 with `--inter-event 5`), the M3 sweep (S1 at c=1,2,4,8,16,32,64,128,256,512
+  with `--queue-concurrency 512`), the M5 steady window (S1 c=32 with `--steady-seconds 60`), the M6
+  cold start and the M7 size row. A row's cell is (scenario, concurrency, kind, variant), where the
+  variant is `steady`, `m2c`, `sweep` or `primary` from its settings, and a duplicate of one cell is
+  resolved by most measured requests, then a stamped row, then file name. It fails closed on mixed
+  commits, a dirty row, a missing required cell or a P0/P1 parity row without an accepted goal. With
+  invariant formatting, no timestamps and no host paths, two renders are byte-identical. It renders
+  the selected set and machine fingerprint (RID, host, OS, cores, .NET, Node, Bun, JSON fingerprints),
+  the exact reproduction command per row, the owner targets (D22/D23/D24), headline M1/M2 ratios with
+  intervals, Measured vs predicted M1-M7, per-target macro cells with a bootstrap CI or an explicit n/a
+  reason, the M3 sweep table (sustained req/s, error rate, req/s per proxy CPU-second, max sustained
+  cell under the 0.1 % error rate), the M5 steady table (`rss.steady_bytes` with the ghcp/runtime
+  ratio, never the final snapshot), the overhead comparison intervals with their resolution floor,
+  cold start with CIs, deterministic size rows (n/a interval), the generated P0/P1 parity-completeness
+  table, the operator re-run comparison (inside/outside each main interval) and the measured host
+  coverage, which says macOS is not covered while the tier-1 `osx-arm64` leg stays paused. Where the
+  writer emits no interval (per-target quantiles, the TTFB ratio), the report bootstraps it from the
+  raw repetition samples at 400 resamples with the same seed and stratification; a single aggregate
+  window, process-CPU sample, RSS or GC snapshot says n/a with that reason. Numbers are never
+  hand-edited.
 
 `bench micro` drives `bench/Ghcp.Benchmarks` through BenchmarkDotNet. That project targets
 **net10.0** and compiles the product sources each row drives directly. The shared source set

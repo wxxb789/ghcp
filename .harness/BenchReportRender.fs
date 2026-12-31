@@ -71,7 +71,7 @@ module BenchReportRender =
         appendTable
             builder
             [ "scenario"; "concurrency"; "mode"; "metric"; "runtime"; "ratio [lower, upper]"; "note" ]
-            (BenchHeadline.cells (documents rows)
+            (BenchHeadline.cells (documents (primaryRows rows))
              |> List.map (fun headline ->
                  [ headline.Scenario
                    headline.Concurrency
@@ -118,7 +118,7 @@ module BenchReportRender =
         appendLine builder ""
         appendTable
             builder
-            [ "file"; "scenario"; "concurrency"; "mode"; "target"; "requests"; "errors"; "p50 us [CI]"; "p99 us [CI]"; "ttfb_p50 us [CI]"; "event_p99 us [CI]"; "req/s"; "cpu ms"; "floor" ]
+            [ "file"; "scenario"; "concurrency"; "variant"; "mode"; "target"; "requests"; "errors"; "p50 us [CI]"; "p99 us [CI]"; "ttfb_p50 us [CI]"; "event_p99 us [CI]"; "req/s"; "cpu ms"; "floor" ]
             (macroRows rows
              |> List.collect (fun row ->
                  targetEntries row
@@ -126,6 +126,7 @@ module BenchReportRender =
                      [ row.File
                        row.Scenario
                        row.Concurrency
+                       variantOf row
                        row.Mode
                        name
                        text (tryProperty "measured_requests" target)
@@ -134,9 +135,93 @@ module BenchReportRender =
                        sampleCell 0.99 "repetitions" target
                        sampleCell 0.5 "ttfb_repetitions" target
                        sampleCell 0.99 "event_repetitions" target
-                       fixed1 (tryProperty "requests_per_second" target)
-                       fixed1 (tryChild (tryProperty "cpu" target) "cpu_ms")
+                       fixed1 (tryProperty "requests_per_second" target) + " (n/a interval: single aggregate window)"
+                       fixed1 (tryChild (tryProperty "cpu" target) "cpu_ms") + " (n/a interval: single process CPU sample)"
                        floorCell row ])))
+        appendLine builder ""
+        appendLine builder "## Saturation sweep (M3)"
+        appendLine builder ""
+        appendLine builder "One row per sweep concurrency and target: sustained requests per second with the cell's error"
+        appendLine builder "rate (a cell above 0.1 % errors is excluded from the max) and requests per proxy CPU-second."
+        appendLine builder "Throughput is a single aggregate window per row, so its interval is n/a with that reason."
+        appendLine builder ""
+        appendTable
+            builder
+            [ "file"; "scenario"; "concurrency"; "target"; "requests"; "errors"; "error %"; "req/s"; "req/s/cpu-s"; "interval" ]
+            (sweepRows rows
+             |> List.collect (fun row ->
+                 targetEntries row
+                 |> List.map (fun (name, target) ->
+                     let requests =
+                         match tryProperty "measured_requests" target with
+                         | Some value when value.ValueKind = JsonValueKind.Number -> int (value.GetDouble())
+                         | _ -> 0
+
+                     let errors =
+                         match tryProperty "errors" target with
+                         | Some value when value.ValueKind = JsonValueKind.Number -> int (value.GetDouble())
+                         | _ -> 0
+
+                     let rate = if requests > 0 then 100.0 * float errors / float requests else nan
+
+                     let perCpu =
+                         match tryChild (tryProperty "cpu" target) "requests_per_cpu_second" with
+                         | Some value when value.ValueKind = JsonValueKind.Number -> value.GetDouble().ToString("F1", invariant)
+                         | _ -> "n/a (proxy CPU not measured)"
+
+                     [ row.File
+                       row.Scenario
+                       row.Concurrency
+                       name
+                       string requests
+                       string errors
+                       (if Double.IsNaN rate then "n/a (no requests)" else rate.ToString("F2", invariant))
+                       fixed1 (tryProperty "requests_per_second" target)
+                       perCpu
+                       "n/a (single aggregate window)" ])))
+        appendLine builder ""
+        appendLine builder "## Steady-state RSS (M5)"
+        appendLine builder ""
+        appendLine builder "RSS after the 60 s steady window (`rss.steady_bytes`, never the final snapshot), with the"
+        appendLine builder "ghcp/runtime steady ratio; a row without a steady window says so."
+        appendLine builder ""
+        appendTable
+            builder
+            [ "file"; "scenario"; "concurrency"; "target"; "idle MB"; "steady MB"; "final MB"; "ghcp/runtime steady"; "interval" ]
+            (steadyRows rows
+             |> List.collect (fun row ->
+                 let targets = targetEntries row
+                 let mbOf (target: JsonElement) (field: string) : string =
+                     match tryChild (tryProperty "rss" target) field with
+                     | Some value when value.ValueKind = JsonValueKind.Number -> (value.GetDouble() / 1048576.0).ToString("F1", invariant)
+                     | _ -> "n/a"
+
+                 let steadyOf (target: JsonElement) : float option =
+                     match tryChild (tryProperty "rss" target) "steady_bytes" with
+                     | Some value when value.ValueKind = JsonValueKind.Number -> Some(value.GetDouble())
+                     | _ -> None
+
+                 let ghcpSteady =
+                     targets
+                     |> List.tryFind (fun (name, _) -> String.Equals(name, "ghcp", StringComparison.Ordinal))
+                     |> Option.bind (fun (_, target) -> steadyOf target)
+
+                 targets
+                 |> List.map (fun (name, target) ->
+                     let ratio =
+                         match ghcpSteady, steadyOf target with
+                         | Some ghcp, Some runtime when runtime > 0.0 -> (ghcp / runtime).ToString("F2", invariant) + "x"
+                         | _ -> "n/a (steady bytes missing)"
+
+                     [ row.File
+                       row.Scenario
+                       row.Concurrency
+                       name
+                       mbOf target "idle_bytes"
+                       mbOf target "steady_bytes"
+                       mbOf target "final_bytes"
+                       ratio
+                       "n/a (single RSS snapshot)" ])))
         appendLine builder ""
         appendLine builder "## Overhead comparisons (us)"
         appendLine builder ""
@@ -242,7 +327,7 @@ module BenchReportRender =
             appendLine builder "No operator re-run is attached to this report. The sections above are the main intervals the"
             appendLine builder "re-run is compared against."
         | rerun ->
-            let verdicts = BenchHeadline.compare (BenchHeadline.cells (documents rows)) (BenchHeadline.cells (documents rerun))
+            let verdicts = BenchHeadline.compare (BenchHeadline.cells (documents (primaryRows rows))) (BenchHeadline.cells (documents (primaryRows rerun)))
             let outside = verdicts |> List.filter (fun verdict -> not verdict.Inside)
 
             appendLine builder ("Re-run selection: commit `" + (defaultArg rerunCommit "-") + "`.")
