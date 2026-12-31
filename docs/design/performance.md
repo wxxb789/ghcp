@@ -275,6 +275,12 @@ The fresh c=32 profile backs the store change: S1 ran 2,457 requests/s at 32 con
 445 us CPU per request, below the c=1 cell's 658 us CPU per request, so concurrent requests no longer
 pay a shared-monitor convoy (Node: 989 us CPU per request in the same cell).
 
+Re-measured in the goal-closing PR on 2026-12-31 on a probe-quiet host (two windows, published binaries
+from `4747fdcf`): 3,906.9 and 3,774.4 requests/s at 32 connections (+53.6 % and +59.0 % over the
+2,457 above) with 479.1 and 471.9 us CPU per request against 445, i.e. 6.0-7.7 % above the phase-A cell
+and still below this host's c=1 cells (521.7 / 554.3 us on the 2026-12-30 quiet windows), so the convoy
+has not returned; same-run Node measured 756.9 us CPU per request at 1,552.3 requests/s.
+
 **Cold-start editor-version overlap (M6, owner-directed).** Temporary env-gated timing marks on the
 published win-x64 binary under the bench isolation measured, per run: options+trust 25-35 ms; the
 editor-version probe 200-320 ms (the remote PKGBUILD GET; the local `code --version` probe finished
