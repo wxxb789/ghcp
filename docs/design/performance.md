@@ -160,11 +160,23 @@ from them.
   compare` accepts it unchanged), and `gc {count, requests}` when M4 ran. Cold-start and size
   results use the same schema_version 2 with `kind: "cold-start"` / `"size"`; no result carries a
   timestamp, temp path or host-absolute path.
-- `bench report [--input <file>]` renders `docs/perf/report.md` from the checked-in
-  `bench/results/*.json` rows (one file, or all, sorted by file name) with invariant formatting, no
-  timestamps and no host paths, so two renders are byte-identical. It renders Provenance, Measured
-  vs predicted M1-M7, Macro measurements, Overhead comparisons, Legacy rows, Cold start and Binary
-  size tables; numbers are never hand-edited.
+- `bench report [--commit <sha>] [--input <file>]... [--rerun-commit <sha> | --rerun <file>]...`
+  renders `docs/perf/report.md` from one clean release-candidate result set: rows with
+  `source.commit` matching `--commit` (or the single clean commit present when the flag is omitted)
+  and `source.dirty=false`, one row per required cell (S1-S7 at c=1 and c=32, cold start, size;
+  duplicates resolved by most measured requests, then a stamped row, then file name), and legacy
+  `run_kind` rows excluded. It fails closed on mixed commits, a dirty row, a missing required cell
+  or a P0/P1 parity row without an accepted goal. With invariant formatting, no timestamps and no
+  host paths, two renders are byte-identical. It renders the selected set and machine fingerprint
+  (RID, host, OS, cores, .NET, Node, Bun, JSON fingerprints), the exact reproduction command per
+  row, the owner targets (D22/D23/D24), headline M1/M2 ratios with intervals, Measured vs predicted
+  M1-M7, per-target macro cells with a bootstrap CI or an explicit n/a reason, the overhead
+  comparison intervals with their resolution floor, cold start with CIs, deterministic size rows
+  (n/a interval), the generated P0/P1 parity-completeness table, the operator re-run comparison
+  (inside/outside each main interval) and the measured host coverage, which says macOS is not
+  covered while the tier-1 `osx-arm64` leg stays paused. Where the writer emits no interval (per-target
+  quantiles, the TTFB ratio), the report bootstraps it from the raw repetition samples at 400 resamples
+  with the same seed and stratification. Numbers are never hand-edited.
 
 `bench micro` drives `bench/Ghcp.Benchmarks` through BenchmarkDotNet. That project targets
 **net10.0** and compiles the product sources each row drives directly. The shared source set
@@ -719,8 +731,8 @@ documented one-line `GITHUB_API_BASE_URL` env override patch, labeled as a devia
   Node/Bun versions, power plan and pinned settings are in the Goal 0022 result JSON (`runtimes`,
   `settings`). Headline numbers come from the owner Windows 11 workstation `cpc-lhan-awgglb`
   (`win-x64`, Node `v26.15.1`, Bun `1.5.0`, .NET SDK `11.0.101`).
-  `docs/perf/report.md` is rendered from the result JSON by `bench report`; numbers are never
-  hand-edited.
+  `docs/perf/report.md` is rendered from one clean release-candidate result set by
+  `bench report --commit <sha>`; numbers are never hand-edited.
 - `.github/workflows/bench.yml` (`workflow_dispatch`, ubuntu-latest, Node 26, Bun latest, .NET
   10.0.405) runs the same commands and uploads `bench/results/*.json` + `docs/perf/report.md` for
   reproducibility, not headlines.
@@ -744,7 +756,8 @@ fsion build.fsx -- bench profile [--target direct|ghcp|node|bun|all] [--scenario
     [--label <text>] [--json <path>] [--no-publish]
 fsion build.fsx -- bench cold-start [--target ghcp,node,bun|all] [--runs 20] [--timeout 30] [--phases] [--no-publish]
 fsion build.fsx -- bench size [--rid <rid>] [--no-publish]
-fsion build.fsx -- bench report [--input <file>]  |  bench compare <before.json> <after.json>
+fsion build.fsx -- bench report [--commit <sha>] [--input <file>]... [--rerun-commit <sha> | --rerun <file>]...
+fsion build.fsx -- bench parity-completeness [--check]  |  bench compare <before.json> <after.json>
 ```
 (`dotnet fsi build.fsx bench ...` is equivalent.)
 
@@ -815,8 +828,9 @@ capture separately).
 ### Pre-parity rows (Goal 0001, legacy)
 
 The 0001 rows already under `bench/results/` keep `run_kind: "ghcp-only"`, `stage: "pre-parity"`,
-`run_kind`/`stage` provenance and `targets.<t>.repetitions`; `bench report` renders them in a Legacy
-rows table and never computes a ghc-proxy ratio from them. Since Goal 0022, `bench macro` writes
+`run_kind`/`stage` provenance and `targets.<t>.repetitions`. `bench report` selects one clean
+release-candidate commit and excludes them, so a legacy row never enters the report and no ghc-proxy
+ratio is ever computed from one; the files stay on disk as history. Since Goal 0022, `bench macro` writes
 schema_version 2 `kind: "macro"` rows only; no new pre-parity row is produced.
 The 0001 build set the minimum log level to `Warning` in ghcp and the mock, filtering out
 `Information` logs from ASP.NET Core request logging and `HttpClient` to keep host-level logging

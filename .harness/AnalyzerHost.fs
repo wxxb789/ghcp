@@ -309,7 +309,9 @@ module AnalyzerHost =
     let private runServerRequest root (server: Server) (planJson: string) (plants: bool option) (label: string) =
         try
             File.WriteAllText(Path.Combine(server.Directory, "msbuild.json"), planJson)
-            let outPath, status = request server label (fun writer ->
+            // FCS analyses both harness projects for the scrape guard, so it gets 10 minutes; the 30-minute job bounds it.
+            let budget = if isScrapeGuard label || label = "scrape-inputs" then TimeSpan.FromMinutes 10.0 else TimeSpan.FromMinutes 5.0
+            let outPath, status = requestWith budget server label (fun writer ->
                 match plants with
                 | None -> writer.Write 1
                 | Some enabled ->

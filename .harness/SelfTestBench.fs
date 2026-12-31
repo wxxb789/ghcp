@@ -26,6 +26,63 @@ module SelfTestBench =
             let outcome = BenchMicro.judge job filter (Set.ofList selected) (Map.ofList readings)
             (outcome.ExitCode = exitCode && outcome.Lines = lines), String.concat " | " outcome.Lines
 
+    // ---- Report fixtures: one clean commit with every required cell, small enough to render instantly ----
+
+    let private reportTarget (samples: string) : string =
+        sprintf
+            """{"repetitions":[[%s],[%s]],"ttfb_repetitions":[[%s],[%s]],"event_repetitions":[[%s],[%s]],"measured_requests":3,"errors":0,"requests_per_second":100.0,"cpu":{"cpu_ms":0.0,"requests_per_cpu_second":0.0},"rss":{"idle_bytes":1,"final_bytes":2},"gc":{"status":"n/a","reason":"pipe-buffered"}}"""
+            samples
+            samples
+            samples
+            samples
+            samples
+            samples
+
+    let private reportComparison (floorLimited: bool) : string =
+        sprintf
+            """{"p50":{"estimate":742.3,"lower":1.0,"upper":2.0},"ratio_p50":{"estimate":1.52,"lower":1.51,"upper":1.53},"floor_limited_p50":%s,"floor_limited_ratio_p50":0.02,"target_met":false,"samples_insufficient":true,"samples_reason":"insufficient samples (2 requests < 20)"}"""
+            (if floorLimited then "true" else "false")
+
+    let private reportMacro (commit: string) (scenario: string) (concurrency: int) (dirty: bool) : string =
+        sprintf
+            """{"schema_version":2,"kind":"macro","source":{"commit":"%s","dirty":%s},"scenario":"%s","concurrency":%d,"duration_seconds":1,"warmup_seconds":0,"repetitions":2,"stamp_events":false,"runtime_stats":false,"trace_gc":false,"runtime_identifier":"win-x64","machine":"quiet-host","os":"Linux","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","mode":"stream","floor_us":45236.0,"runtimes":{"node":"v26.15.1","bun":"1.5.0"},"settings":{"targets":["direct","ghcp","node","bun"],"upstream_queue_concurrency":1},"targets":{"direct":%s,"ghcp":%s,"node":%s,"bun":%s},"comparisons":{"node":%s,"bun":%s}}"""
+            commit
+            (if dirty then "true" else "false")
+            scenario
+            concurrency
+            (reportTarget "1.0,1.1,1.2")
+            (reportTarget "2.0,2.1,2.2")
+            (reportTarget "3.0,3.1,3.2")
+            (reportTarget "4.0,4.1,4.2")
+            (reportComparison true)
+            (reportComparison false)
+
+    let private reportCold (commit: string) : string =
+        sprintf
+            """{"schema_version":2,"kind":"cold-start","source":{"commit":"%s","dirty":false},"scenario":"S1","runs":2,"runtime_identifier":"win-x64","machine":"quiet-host","os":"Linux","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","runtimes":{"node":"v26.15.1","bun":"1.5.0"},"settings":{"timeout_seconds":30},"targets":{"ghcp":{"runs":2,"errors":0,"samples_ms":[10.0,12.0],"p50_ms":11.0,"p95_ms":12.0,"min_ms":10.0,"max_ms":12.0},"node":{"status":"n/a","reason":"x"}}}"""
+            commit
+
+    let private reportSize (commit: string) : string =
+        sprintf
+            """{"schema_version":2,"kind":"size","source":{"commit":"%s","dirty":false},"runtime_identifier":"win-x64","machine":"quiet-host","os":"Linux","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","runtimes":{"node":"v26.15.1","bun":"1.5.0"},"ghcp":{"single_file_bytes":1000},"ghc_proxy":{"package_bytes":2000,"node_executable_bytes":500,"with_node_bytes":2500,"bun_executable_bytes":null,"bun_status":"n/a"},"ratios":{"package_over_ghcp":2.0}}"""
+            commit
+
+    /// One macro row per required S1-S7 x c=1,32 cell plus cold start and size, all on one clean commit.
+    let reportDocuments (commit: string) : (string * string) list =
+        [ for scenario in BenchReport.Scenarios do
+              for concurrency in BenchReport.Concurrencies do
+                  yield sprintf "%s-c%d.json" scenario concurrency, reportMacro commit scenario concurrency false ]
+        @ [ "cold.json", reportCold commit
+            "size.json", reportSize commit ]
+
+    let reportParity : BenchParity.ParityTable =
+        { Rows =
+            [ { Line = 12
+                Surface = "GET /"
+                Priority = "P0"
+                Goals = [ { Id = "0001"; Status = "Done" } ] } ]
+          Findings = [] }
+
     let private parseReportCase =
         lazy
             let parsed =
@@ -195,17 +252,16 @@ module SelfTestBench =
                && BenchStatistics.meetsTarget 100.0),
               sprintf "limited=%b ratio=%.6f" limited ratio)
           "bench.report-floor-limited", lazy (
-              let macroJson =
-                  """{"schema_version":2,"kind":"macro","source":{"commit":"c","dirty":false},"scenario":"S1","concurrency":1,"duration_seconds":1,"repetitions":2,"runtime_identifier":"win-x64","machine":"quiet-host","os":"Linux","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","mode":"stream","floor_us":45236.0,"comparisons":{"node":{"p50":{"estimate":742.3,"lower":1.0,"upper":2.0},"ttfb_p50":{"estimate":10.0,"lower":1.0,"upper":2.0},"event_p99":{"estimate":20.0,"lower":1.0,"upper":2.0},"ratio_p50":{"estimate":1.52,"lower":1.51,"upper":1.53},"floor_limited_p50":true,"floor_limited_ratio_p50":0.02,"target_met":false,"samples_insufficient":true,"samples_reason":"insufficient samples (2 requests < 20)"}},"targets":{"node":{"gc":{"status":"n/a","reason":"pipe-buffered"}},"bun":{}}}"""
-              let input = ("m.json", macroJson)
-              let rendered = BenchReport.render [ input ]
-              let checks =
-                  [ BenchJson.containsOrdinal rendered ">= 0.02x (floor-limited)"
-                    BenchJson.containsOrdinal rendered "target not met"
-                    BenchJson.containsOrdinal rendered "n/a (insufficient samples (2 requests < 20))"
-                    BenchJson.containsOrdinal rendered "node n/a (pipe-buffered)"
-                    BenchJson.containsOrdinal rendered "bun n/a (no stable GC source)" ]
-              checks |> List.forall id, sprintf "checks=%A" checks)
+              match BenchReportRender.renderDocuments (Some "abc123") (reportDocuments "abc123") None [] reportParity with
+              | Error message -> false, message
+              | Ok rendered ->
+                  let checks =
+                      [ BenchJson.containsOrdinal rendered ">= 0.02x (floor-limited)"
+                        BenchJson.containsOrdinal rendered "target not met"
+                        BenchJson.containsOrdinal rendered "n/a (insufficient samples (2 requests < 20))"
+                        BenchJson.containsOrdinal rendered "floor 45236.00 us"
+                        BenchJson.containsOrdinal rendered "n/a (deterministic snapshot)" ]
+                  checks |> List.forall id, sprintf "checks=%A" checks)
           "bench.known-deltas", lazy (
               match BenchEquivalence.loadEntries root, BenchEquivalence.loadParityRows root with
               | Ok entries, Ok parity ->
@@ -258,24 +314,34 @@ module SelfTestBench =
               finally
                   if Directory.Exists directory then Directory.Delete(directory, recursive = true))
           "bench.report-v2-deterministic", lazy (
-              let macroJson =
-                  """{"schema_version":2,"kind":"macro","source":{"commit":"abc123","dirty":false},"scenario":"S1","concurrency":1,"duration_seconds":1,"repetitions":1,"runtime_identifier":"win-x64","machine":"quiet-host","os":"Windows","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","floor_us":3.0,"targets":{"direct":{"repetitions":[[1.0]],"measured_requests":1,"errors":0,"latency_us":{"p50":1.0,"p99":1.0},"requests_per_second":100.0,"cpu":{"cpu_ms":0.0,"requests_per_cpu_second":0.0},"rss":{"idle_bytes":1,"final_bytes":2}},"ghcp":{"repetitions":[[2.0]],"measured_requests":1,"errors":0,"latency_us":{"p50":2.0,"p99":2.0},"requests_per_second":100.0,"gc":{"count":0,"requests":1,"pause_ms":0.0,"pause_ms_per_100k_requests":0.0,"allocated_bytes_per_request":10.0}},"node":{"status":"n/a","reason":"bun not installed"}},"comparisons":{"ghcp":{"p50":{"estimate":1.0,"lower":0.5,"upper":1.5},"p99":{"estimate":1.0,"lower":0.5,"upper":1.5},"ratio_p50":{"estimate":10.0,"lower":5.0,"upper":15.0},"ratio_p99":{"estimate":10.0,"lower":5.0,"upper":15.0}},"node":{"ratio_p50":{"estimate":10.0,"lower":5.0,"upper":15.0}}},"gc":{"count":0,"requests":1}}"""
-              let coldJson =
-                  """{"schema_version":2,"kind":"cold-start","source":{"commit":"abc123","dirty":false},"scenario":"S1","runs":2,"runtime_identifier":"win-x64","machine":"quiet-host","os":"Windows","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","targets":{"ghcp":{"runs":2,"errors":0,"samples_ms":[10.0,12.0],"p50_ms":11.0,"p95_ms":12.0,"min_ms":10.0,"max_ms":12.0},"node":{"status":"n/a","reason":"x"}}}"""
-              let sizeJson =
-                  """{"schema_version":2,"kind":"size","source":{"commit":"abc123","dirty":false},"runtime_identifier":"win-x64","machine":"quiet-host","os":"Windows","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","ghcp":{"single_file_bytes":1000},"ghc_proxy":{"package_bytes":2000,"node_executable_bytes":500,"with_node_bytes":2500,"bun_executable_bytes":null,"bun_status":"n/a"},"ratios":{"package_over_ghcp":2.0}}"""
-              let documents = [ "macro.json", macroJson; "cold.json", coldJson; "size.json", sizeJson ]
-              let rendered = BenchReport.render documents
-              let again = BenchReport.render documents
-              let checks =
-                  [ rendered = again
-                    BenchJson.containsOrdinal rendered "## Measured vs predicted"
-                    BenchJson.containsOrdinal rendered "M1 overhead"
-                    BenchJson.containsOrdinal rendered "M7 binary"
-                    BenchJson.containsOrdinal rendered "ratio p50 10.00x"
-                    not (BenchJson.containsOrdinal rendered (Path.GetTempPath())) ]
-              (checks |> List.forall id),
-              sprintf "%d chars deterministic=%b checks=%A" rendered.Length (rendered = again) checks)
+              let documents = reportDocuments "abc123"
+
+              let parity =
+                  { reportParity with
+                      Rows =
+                        reportParity.Rows
+                        @ [ { Line = 30
+                              Surface = "POST /v1/messages"
+                              Priority = "P1 (D4)"
+                              Goals = [ { Id = "0007a"; Status = "Done" } ] } ] }
+
+              match BenchReportRender.renderDocuments (Some "abc123") documents None [] parity with
+              | Error message -> false, message
+              | Ok rendered ->
+                  let again = BenchReportRender.renderDocuments (Some "abc123") documents None [] parity
+
+                  let checks =
+                      [ again = Ok rendered
+                        BenchJson.containsOrdinal rendered "## Measured vs predicted"
+                        BenchJson.containsOrdinal rendered "M1 overhead"
+                        BenchJson.containsOrdinal rendered "M7 binary"
+                        BenchJson.containsOrdinal rendered "## Headline ratios (M1/M2)"
+                        BenchJson.containsOrdinal rendered "## Parity completeness (P0/P1)"
+                        BenchJson.containsOrdinal rendered "2 P0/P1 rows"
+                        BenchJson.containsOrdinal rendered "macOS is not covered"
+                        not (BenchJson.containsOrdinal rendered (Path.GetTempPath())) ]
+                  (checks |> List.forall id),
+                  sprintf "%d chars deterministic=%b checks=%A" rendered.Length checks.Head checks)
           "bench.ratio-interval", lazy (
               let direct = [| [| 1.0; 2.0; 3.0 |] |]
               let ghcp = [| [| 3.0; 4.0; 5.0 |] |]
@@ -350,4 +416,118 @@ module SelfTestBench =
                && fields |> List.map fst = [ "accept_p50_ms"; "accept_p95_ms"; "accept_min_ms" ]
                && values |> List.forall (fun value -> value > 0.0)),
               sprintf "plain=%A empty=%A fields=%A" plain empty fields)
+          "bench.text-tokens", lazy (
+              let checks =
+                  [ BenchText.tokens "P1 (D4)" = [ "P1"; "D4" ]
+                    BenchText.tokens "0007 Part A" = [ "0007"; "Part"; "A" ]
+                    BenchText.tokens "P0/P1" = [ "P0/P1" ]
+                    BenchText.beforeFirst '-' "0021a-cli-ops-diagnostics" = "0021a"
+                    BenchText.isGoalIdShape "0024"
+                    BenchText.isGoalIdShape "0007a"
+                    not (BenchText.isGoalIdShape "P1")
+                    not (BenchText.isGoalIdShape "2026-12-31")
+                    BenchText.startsWithOrdinal "abc" "abcdef"
+                    not (BenchText.startsWithOrdinal "abd" "abcdef")
+                    not (BenchText.startsWithOrdinal "abcdefg" "abcdef") ]
+              (checks |> List.forall id), sprintf "checks=%A" checks)
+          "bench.report-rc-selects", lazy (
+              match BenchReportRender.renderDocuments None (reportDocuments "abc123") None [] reportParity with
+              | Error message -> false, message
+              | Ok rendered ->
+                  let checks =
+                      [ BenchJson.containsOrdinal rendered "Selected rows: commit `abc123`"
+                        BenchJson.containsOrdinal rendered "Files in the set: 16"
+                        BenchJson.containsOrdinal rendered "Excluded legacy rows"
+                        BenchJson.containsOrdinal rendered "S7 c=32" ]
+                  (checks |> List.forall id), sprintf "checks=%A" checks)
+          "bench.report-rc-rejects", lazy (
+              let documents = reportDocuments "abc123"
+
+              let mixed =
+                  documents @ [ ("extra.json", reportMacro "def456" "S1" 1 false) ]
+
+              let dirty =
+                  ("S1-c1.json", reportMacro "abc123" "S1" 1 true) :: (documents |> List.filter (fun (name, _) -> name <> "S1-c1.json"))
+
+              let incomplete = documents |> List.filter (fun (name, _) -> name <> "S7-c32.json")
+
+              let wrongCommit = BenchReportRender.renderDocuments (Some "deadbeef") documents None [] reportParity
+
+              let code =
+                  [ match BenchReportRender.renderDocuments None mixed None [] reportParity with
+                    | Error message -> message
+                    | Ok _ -> "accepted"
+                    match BenchReportRender.renderDocuments None dirty None [] reportParity with
+                    | Error message -> message
+                    | Ok _ -> "accepted"
+                    match BenchReportRender.renderDocuments None incomplete None [] reportParity with
+                    | Error message -> message
+                    | Ok _ -> "accepted"
+                    match wrongCommit with
+                    | Error message -> message
+                    | Ok _ -> "accepted" ]
+
+              let checks =
+                  [ BenchJson.containsOrdinal code.[0] "mixes commits"
+                    BenchJson.containsOrdinal code.[1] "dirty rows"
+                    BenchJson.containsOrdinal code.[2] "S7 c=32 macro"
+                    BenchJson.containsOrdinal code.[3] "selected no clean" ]
+              (checks |> List.forall id), sprintf "checks=%A errors=%A" checks code)
+          "bench.parity-analyze", lazy (
+              let cell (text: string) : EvidenceResults.MdCell = { Text = text; Links = []; Codes = [] }
+
+              let row : EvidenceResults.MdRow =
+                  { Line = 12
+                    StatusWord = ""
+                    Cells = [ cell "POST /v1/messages"; cell "src/x.ts"; cell "Messages"; cell "P1 (D4)"; cell "0001 0024 0099" ] }
+
+              let table : EvidenceResults.MdTable =
+                  { Line = 10
+                    Section = "HTTP routes"
+                    SectionLevel = 2
+                    SectionLine = 1
+                    HeaderLine = 11
+                    Header = [ "Surface"; "ghc-proxy source"; "ghcp slice"; "Pri"; "Goal" ]
+                    Rows = [ row ] }
+
+              let file : EvidenceResults.MdFile =
+                  { Path = BenchParity.MatrixPath
+                    Headings = []
+                    Paragraphs = []
+                    Tables = [ table ]
+                    Links = []
+                    StatusWord = "" }
+
+              let goals = Map.ofList [ "0001", "Done"; "0024", "Ready" ]
+              let result = BenchParity.analyze goals file
+              let rules = result.Findings |> List.map (fun finding -> finding.Rule)
+
+              (result.Rows.Length = 1
+               && rules |> List.contains "PARITY.goal-not-accepted"
+               && rules |> List.contains "PARITY.goal-unresolved"
+               && not (result.Rows.Head.Goals |> List.exists (fun goal -> goal.Id = "0099"))),
+              sprintf "rows=%d findings=%A" result.Rows.Length rules)
+          "bench.parity-complete", lazy (
+              match BenchParity.load root with
+              | Error message -> false, message
+              | Ok table ->
+                  let goals = table.Rows |> List.collect (fun row -> row.Goals) |> List.distinctBy (fun goal -> goal.Id)
+
+                  (table.Accepted
+                   && table.Rows.Length >= 100
+                   && not goals.IsEmpty
+                   && goals |> List.forall (fun goal -> String.Equals(goal.Status, "Done", StringComparison.Ordinal))),
+                  BenchParity.summary table)
+          "bench.headline-rerun", lazy (
+              let documents = [ ("S1-c1.json", reportMacro "abc123" "S1" 1 false) ]
+              let cells = BenchHeadline.cells documents
+              let inside = BenchHeadline.compare cells cells
+
+              let outside =
+                  BenchHeadline.compare cells (cells |> List.map (fun cell -> { cell with Estimate = cell.Lower - 1.0 }))
+
+              (not cells.IsEmpty
+               && inside |> List.forall (fun verdict -> verdict.Inside)
+               && outside |> List.forall (fun verdict -> not verdict.Inside)),
+              sprintf "cells=%d inside=%d outside=%d" cells.Length inside.Length outside.Length)
         ]

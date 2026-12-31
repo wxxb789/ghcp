@@ -1,0 +1,65 @@
+namespace Ghcp.Harness
+
+/// Static prose sections of `docs/perf/report.md`: owner targets, measured coverage, the contract commands and
+/// the operator re-run rule. Text only, so the rendered report stays byte-identical for identical inputs.
+module BenchReportProse =
+
+    let targets : string list =
+        [ "## Targets and acceptance"
+          ""
+          "The owner decisions are the acceptance record (`docs/design.md`): D22 set the phase-B targets and"
+          "dropped the 100x prediction, D23 accepted targets 2 and 3 as unreachable, and D24 accepted target 1"
+          "as missed at its measured gap. The original 100x prediction appears in the M1-M7 rows as history"
+          "only; it is not an acceptance target."
+          ""
+          "| target | definition | decision | measured |"
+          "|---|---|---|---|"
+          "| T1 | no scenario slower than the same-run Node baseline | accepted as missed (D24) | S3 short in all five quiet windows by 248-412 us (7-11 % of p50); S7 window 2 at 0.981x [0.962, 0.998], window 1 at 1.16x |"
+          "| T2 | small-request S1 added overhead p50 <= 250 us | accepted unreachable (D23) | 446.6 us on the quietest window against Bun's own 418.8 us for the same hop |"
+          "| T3 | cold start to first served request <= 200 ms p50 | accepted unreachable (D23) | 207.05 ms p50, bound by the remote editor-version probe |" ]
+
+    let coverage (rid: string) (os: string) (machine: string) (node: string) (bun: string) : string list =
+        [ "## Measured host coverage"
+          ""
+          "| runtime_identifier | os | machine | node | bun |"
+          "|---|---|---|---|---|"
+          (sprintf "| %s | %s | %s | %s | %s |" rid os machine node bun)
+          ""
+          "Tier-1 platforms are win-x64, linux-x64 and osx-arm64 (all built, tested, AOT-published and"
+          "smoke-tested per PR). This report covers the rows the result set names above and nothing else."
+          ""
+          "**macOS is not covered.** PR #25 paused the tier-1 osx-arm64 leg because GitHub-hosted macOS runner"
+          "capacity was insufficient, and the owner keeps design decision 2 as the target. No claim of a"
+          "verified macOS artifact may be made from this report: restoring the `ci.yml` tier-1 matrix line and"
+          "the matching `WorkflowGuard` RID relaxation, then re-running this report on a head that includes the"
+          "restored leg, is the precondition." ]
+
+    let contractChecks : string list =
+        [ "## Contract checks"
+          ""
+          "The report is one input of the goal's Done-when; these commands run beside it on the same commit:"
+          ""
+          "```text"
+          "dotnet fsi build.fsx -- bench equivalence --scenario all --no-publish   # S1-S7 equivalent to ghc-proxy"
+          "dotnet fsi build.fsx -- bench parity-completeness --check               # every P0/P1 row accepted"
+          "dotnet fsi build.fsx -- gate --group all                                # full local gate"
+          "```" ]
+
+    let rerunRule : string list =
+        [ "## Operator re-run"
+          ""
+          "Headline ratios are fixed by construction, so the re-run has something exact to reproduce:"
+          ""
+          "```text"
+          "dotnet fsi build.fsx -- bench macro --scenario all --target direct,ghcp,node,bun --concurrency 1,32 \\"
+          "    --duration 30 --warmup-seconds 10 --repetitions 5 --stamp-events --runtime-stats --trace-gc --no-publish"
+          "dotnet fsi build.fsx -- bench report --commit $(git rev-parse HEAD)"
+          "```"
+          ""
+          "- M1 (non-stream cells): the overhead p50 ratio of each runtime against ghcp, i.e."
+          "  `(runtime p50 - direct p50) / (ghcp p50 - direct p50)` with its bootstrap interval."
+          "- M2 (SSE cells): the same construction on completion p50, plus the TTFB p50 ratio bootstrapped from"
+          "  the raw TTFB samples (the writer emits no TTFB ratio interval)."
+          "- The operator re-run is compared cell by cell against the intervals in this report: a re-run"
+          "  estimate inside the interval confirms the number; one outside it is reported with both values and"
+          "  opened as a follow-up goal. Numbers are never hand-edited." ]

@@ -155,8 +155,8 @@ artifact and is not a ruleset-required context.
   (warmup then measured window per repetition) in rule-3 isolated environments, and writes schema
   version 2 results under `bench/results/`. Legacy 0001 rows keep `run_kind: "ghcp-only"`,
   `stage: "pre-parity"`, `source{commit,dirty}`, per-target `measured_requests`, `errors`,
-  `latency_us` and `overhead_us`; `bench report` renders them in the Legacy rows table and never
-  computes a ghc-proxy ratio from them. New macro results carry `kind: "macro"`, `fingerprint`,
+  `latency_us` and `overhead_us`; `bench report` selects one clean release-candidate commit and
+  excludes them, so no ghc-proxy ratio is ever computed from a legacy row. New macro results carry `kind: "macro"`, `fingerprint`,
   pinned settings, `isolation` (redirected variables, absolute candidates, headline flag),
   per-target raw `repetitions` / `ttfb_repetitions` / `event_repetitions`, `cpu`, `rss`, optional
   `gc`, `comparisons`, `floor_us` and top-level `overhead_us`/`baseline_overhead_us` so
@@ -1377,7 +1377,9 @@ set / 965 MiB private bytes locally instead of paying one compaction per tree. O
 self-test` run peaks at 2,761 MiB working set / 2,056 MiB private bytes (C# server 1,657 / 2,056)
 against the 4 GiB budget. A family request waits `min (5 * trees) 15` minutes, so a hung tree fails
 that family's cases with `SCAN.host` inside the 30-minute job instead of letting the job be
-cancelled. A request-level failure applies to every tree of the family, which is coarser than the
+cancelled. The scrape guard request, which compiles both harness projects through FCS, waits 10
+minutes instead of 5 because the harness grows with every goal; the 30-minute job still bounds it. A
+request-level failure applies to every tree of the family, which is coarser than the
 per-tree diagnostics of the single-tree request; verdicts are never masked because each tree's
 expected rule still has to appear. A restore-policy breach reaches a family tree as that tree's
 `SCAN.restore` from `prepareScan`'s restore step rather than the individual policy findings the
