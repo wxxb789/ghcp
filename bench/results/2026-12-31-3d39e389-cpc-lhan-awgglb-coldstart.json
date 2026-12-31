@@ -1,0 +1,172 @@
+{
+  "schema_version": 2,
+  "kind": "cold-start",
+  "fingerprint": "a8dec29b632be779380092603a1f3d96ae72aa543907033e933b3f099fe20d18",
+  "source": {
+    "commit": "3d39e3897a0605e4bb6c7c3abe8ef9b8dceefe64",
+    "dirty": false
+  },
+  "scenario": "S1",
+  "runs": 20,
+  "settings": {
+    "queue_concurrency": 1,
+    "timeout_seconds": 30,
+    "phases": true,
+    "mock": {
+      "ttfb_ms": 0,
+      "inter_event_ms": 0
+    }
+  },
+  "runtime_identifier": "win-x64",
+  "machine": "cpc-lhan-awgglb",
+  "os": "Microsoft Windows 10.0.26300",
+  "logical_cores": 16,
+  "dotnet_version": "11.0.1",
+  "runtimes": {
+    "bun": "1.5.0",
+    "node": "v26.15.1"
+  },
+  "isolation": {
+    "redirected_variables": [
+      "HOME",
+      "USERPROFILE",
+      "LOCALAPPDATA",
+      "APPDATA",
+      "PROGRAMFILES",
+      "PROGRAMFILES(X86)",
+      "XDG_DATA_HOME",
+      "XDG_CONFIG_HOME",
+      "XDG_CACHE_HOME",
+      "TMPDIR",
+      "TEMP",
+      "TMP",
+      "PATH",
+      "GHCP_HOME"
+    ],
+    "absolute_candidates": [
+      {
+        "path": "/usr/share/code/resources/app/package.json",
+        "exists": false
+      },
+      {
+        "path": "/usr/share/code-insiders/resources/app/package.json",
+        "exists": false
+      },
+      {
+        "path": "/var/lib/flatpak/app/com.visualstudio.code/current/active/files/extra/vscode/resources/app/package.json",
+        "exists": false
+      },
+      {
+        "path": "/Applications/Visual Studio Code.app/Contents/Resources/app/package.json",
+        "exists": false
+      },
+      {
+        "path": "/Applications/Visual Studio Code - Insiders.app/Contents/Resources/app/package.json",
+        "exists": false
+      }
+    ],
+    "path_removed_directories": 1,
+    "headline": true
+  },
+  "targets": {
+    "ghcp": {
+      "runs": 20,
+      "errors": 0,
+      "samples_ms": [
+        426.06,
+        427.312,
+        429.14,
+        433.696,
+        434.142,
+        436.478,
+        440.182,
+        448.377,
+        454.892,
+        457.417,
+        459.198,
+        460.832,
+        462.728,
+        463.659,
+        467.491,
+        477.31,
+        487.155,
+        498.706,
+        529.162,
+        724.987
+      ],
+      "p50_ms": 458.307,
+      "p95_ms": 538.953,
+      "min_ms": 426.06,
+      "max_ms": 724.987,
+      "accept_p50_ms": 448.536,
+      "accept_p95_ms": 527.726,
+      "accept_min_ms": 415.075
+    },
+    "node": {
+      "runs": 20,
+      "errors": 0,
+      "samples_ms": [
+        381.755,
+        392.685,
+        408.39,
+        410.957,
+        411.183,
+        416.494,
+        419.774,
+        422.191,
+        433.196,
+        435.827,
+        441.028,
+        442.231,
+        444.4,
+        447.67,
+        448.376,
+        450.095,
+        453.447,
+        461.02,
+        465.114,
+        572.034
+      ],
+      "p50_ms": 438.427,
+      "p95_ms": 470.46,
+      "min_ms": 381.755,
+      "max_ms": 572.034,
+      "accept_p50_ms": 408.505,
+      "accept_p95_ms": 442.789,
+      "accept_min_ms": 354.175
+    },
+    "bun": {
+      "runs": 20,
+      "errors": 0,
+      "samples_ms": [
+        297.896,
+        307.4,
+        312.056,
+        326.226,
+        344.552,
+        357.552,
+        360.798,
+        372.075,
+        379.112,
+        391.645,
+        406.848,
+        431.216,
+        443.212,
+        494.795,
+        497.163,
+        518.752,
+        528.308,
+        545.593,
+        567.493,
+        640.423
+      ],
+      "p50_ms": 399.246,
+      "p95_ms": 571.14,
+      "min_ms": 297.896,
+      "max_ms": 640.423,
+      "accept_p50_ms": 370.313,
+      "accept_p95_ms": 516.995,
+      "accept_min_ms": 273.458
+    }
+  }
+}
