@@ -276,10 +276,12 @@ The fresh c=32 profile backs the store change: S1 ran 2,457 requests/s at 32 con
 pay a shared-monitor convoy (Node: 989 us CPU per request in the same cell).
 
 Re-measured in the goal-closing PR on 2026-12-31 on a probe-quiet host (two windows, published binaries
-from `4747fdcf`): 3,906.9 and 3,774.4 requests/s at 32 connections (+53.6 % and +59.0 % over the
-2,457 above) with 479.1 and 471.9 us CPU per request against 445, i.e. 6.0-7.7 % above the phase-A cell
-and still below this host's c=1 cells (521.7 / 554.3 us on the 2026-12-30 quiet windows), so the convoy
-has not returned; same-run Node measured 756.9 us CPU per request at 1,552.3 requests/s.
+from `4747fdcf`): 3,906.9 and 3,774.4 requests/s at 32 connections, i.e. +81.3 % and +75.1 % over the
+phase-A c=32 cell's 2,155 requests/s (PR #69, 468 us CPU per request) and +59.0 % and +53.6 % over the
+post-store-change cell above (2,457), with 479.1 and 471.9 us CPU per request, +2.4 % and +0.8 % above
+phase A's 468 us (+7.7 % and +6.1 % above the post-store 445 us) and still below this host's c=1 cells
+(521.7 / 554.3 us on the 2026-12-30 quiet windows), so the convoy has not returned; same-run Node
+measured 756.9 us CPU per request at 1,552.3 requests/s.
 
 **Cold-start editor-version overlap (M6, owner-directed).** Temporary env-gated timing marks on the
 published win-x64 binary under the bench isolation measured, per run: options+trust 25-35 ms; the
@@ -324,8 +326,9 @@ measured pre-change figures are 326-403 ms p50 on the loaded phase-B window and 
 quieter baseline window, against Node 847/344 ms and Bun 506/296 ms in those windows.
 
 **Owner decision (2026-12-30, item 78): target 2 and target 3 are accepted as unreachable at these
-floors and are no longer tuned.** Only target 1 stays open, and the S1 and cold-start numbers above
-stay recorded as measured.
+floors and are no longer tuned.** Only target 1 stayed open, and the S1 and cold-start numbers above
+stay recorded as measured; target 1 was accepted as missed on 2026-12-31 (owner decision, item 78,
+design.md D24) and goal 0023 closed `Done` at that recorded gap.
 
 **Translated Responses request encode (S6, owner-directed).** `CopilotResponsesRequestEncoder` builds
 its body into a pooled `JsonRewriteBuffer` and copies the final bytes once, instead of an
@@ -535,8 +538,9 @@ window), which the phase-B allocation attribution suggests sits in the ~200 KB v
 the rewrite's remaining materialization — an attribution in bytes, not a measured CPU split; the
 unshipped path is a streaming validator that parses once instead of parse-then-validate. Bun stays
 the fastest runtime on the scenario (2,660.2 / 2,661.9 us, ghcp/Bun 0.61-0.64x). The goal therefore
-stays open; its Status line and its `Phase B Done when` block carry these numbers as the floor for
-the owner's decision.
+stayed open on that window's evidence; its Status line and its `Phase B Done when` block carry these
+numbers as the floor. Owner decision (2026-12-31, item 78, design.md D24): target 1 is accepted as
+missed at this gap, not tuned further, and goal 0023 closed `Done`.
 
 **Review fix: the raw removal pre-check (PR #79 Opus review).** The probe itself was sound, but the
 emptied-element fast path answered a removal predicate on the element's *source* bytes before the

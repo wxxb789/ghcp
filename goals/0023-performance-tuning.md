@@ -5,9 +5,9 @@ measured gap - S3 missed all five quiet windows by 248-412 us (7-11 % of p50) an
 0.981x [0.962, 0.998] - while targets 2 (S1 added overhead, below the fastest runtime's own floor on
 this host) and 3 (cold start, bound by the remote editor-version probe) stay accepted unreachable per
 D23. Phase A (profiling, PR #69) and phase B parts 1-4 landed; the last Done-when cell, the S1 c=32
-throughput cell, re-ran on a probe-quiet host on 2026-12-31 at 3,774-3,907 requests/s against phase A's
-2,457 with 471.9-479.1 us CPU per request against 445, still below the same host's c=1 cells. Evidence
-frozen under 0023-performance-tuning)
+throughput cell, re-ran on a probe-quiet host on 2026-12-31 at 3,774-3,907 requests/s against the
+phase-A cell's 2,155 with 471.9-479.1 us CPU per request against 468, still below the same host's c=1
+cells. Evidence frozen under 0023-performance-tuning)
 Activation: phase A (profiling) closed in PR #69. Phase B (tuning) is the contract in "Phase B
 contract" below; its targets were chosen by the owner on 2026-12-29.
 Prerequisite: 0022 accepted
@@ -397,7 +397,8 @@ accepted unreachable at their measured floors (D23). Nothing further is tuned fo
 
 **c=32 Done-when cell (2026-12-31).** Ran the contracted command - `bench profile --scenario S1
 --target direct,ghcp --concurrency 32 --duration 10 --warmup-seconds 5 --repetitions 2 --label
-"phase B c=32"` - on `4747fdcf` with the published binary set (0 IL warnings), each run gated by the
+"phase B c=32"` - on `4747fdcf` with the published binary set (0 IL warnings); window 2 adds `node` to
+`--target` for the same-run baseline, window 3 is the literal command. Each run was gated by the
 bounded quiet probe (10 s per-process CPU-time deltas, no sleeps between rounds; qualifying windows at
 2.7-3.2 % total system CPU on 16 logical cores, no process above 30 % of a core, and no compiler,
 build or test process running). Two clean windows:
@@ -407,10 +408,13 @@ build or test process running). Two clean windows:
 | 2 (with Node same-run) | 78,137 | 3,906.9 | 479.1 us | 26,442 B | 1 | 4,700.2 us | 771.8 us |
 | 3 | 75,487 | 3,774.4 | 471.9 us | 26,462 B | 1 | 4,766.5 us | 754.1 us |
 
-Phase A's cell was 2,457 requests/s at 32 connections with 445 us CPU per request (Node 989 us in the
-same cell). The cell therefore improves on the throughput the Done-when names: +53.6 % and +59.0 %
-(+1,317 and +1,450 requests/s) in the two windows, with CPU per request 6.0-7.7 % above phase A's
-445 us and still below the same host's c=1 cells (521.7 / 554.3 us on the 2026-12-30 quiet windows), so
+The phase-A c=32 cell (PR #69's report, 10 s) was 2,155 requests/s at 32 connections with 468 us CPU per
+request and `direct` at 5,434; the phase-B part 1 cell that backed the activity-store change (PR #73,
+5 s, Node 989 us in the same cell) was 2,457 requests/s at 445 us. The cell therefore improves on the
+throughput the Done-when names: +81.3 % and +75.1 % (+1,752 and +1,619 requests/s) over the phase-A cell
+in windows 2 and 3, and +59.0 % and +53.6 % (+1,450 and +1,317) over the post-store-change cell, with
+CPU per request +2.4 % and +0.8 % above phase A's 468 us (+7.7 % and +6.1 % above the post-store
+445 us) and still below the same host's c=1 cells (521.7 / 554.3 us on the 2026-12-30 quiet windows), so
 the shared-monitor convoy the activity-store change removed has not returned; same-run Node measured
 756.9 us CPU per request at 1,552.3 requests/s in window 2. A first window taken while the probe was
 still sampling the host is excluded from this record (3,432.1 requests/s, 504.9 us CPU per request).
@@ -436,9 +440,10 @@ dotnet fsi build.fsx -- bench profile --scenario all --target direct,ghcp,node,b
 dotnet fsi build.fsx -- bench profile --scenario S1 --target direct,ghcp --concurrency 32 \
     --duration 10 --warmup-seconds 5 --repetitions 2 --label "phase B c=32" --no-publish
 # the c=32 throughput cell improves over the phase-A c=32 cell (activity-store contention)
-# RUN 2026-12-31 on a probe-quiet host: 3,906.9 and 3,774.4 requests/s against phase A's 2,457
-# (+53.6 % and +59.0 %), 479.1 and 471.9 us CPU per request against 445 (still below the same
-# host's c=1 cells at 521.7 / 554.3 us); full table in "c=32 Done-when cell" above.
+# RUN 2026-12-31 on a probe-quiet host: 3,906.9 and 3,774.4 requests/s against the phase-A cell's
+# 2,155 (+81.3 % and +75.1 %) and the post-store-change cell's 2,457 (+59.0 % and +53.6 %), 479.1
+# and 471.9 us CPU per request against phase A's 468 (+2.4 % and +0.8 %) and still below the same
+# host's c=1 cells at 521.7 / 554.3 us; full table in "c=32 Done-when cell" above.
 
 dotnet fsi build.fsx -- bench cold-start --target ghcp,node,bun --runs 20 --timeout 30 --phases --no-publish
 # STUCK 2026-12-30 (owner decision, item 78, design.md D23): "ghcp p50 spawn -> first 200 <= 200 ms"
