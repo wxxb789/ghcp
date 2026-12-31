@@ -298,7 +298,9 @@ Must-fail control: the marked phases sum to within 10 % of the marked probe tota
 build's cold-start p50 is within 10 % of the unmarked one. A split that fails either check is not
 reported as attribution. Any file outside documentation in the diff fails the lane.
 
-## Closing PR - mechanical Done-when
+## Mechanical Done-when
+
+The closing PR runs:
 
 ```text
 git diff --stat <final product commit> HEAD -- src tools      # empty
