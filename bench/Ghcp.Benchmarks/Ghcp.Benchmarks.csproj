@@ -69,6 +69,7 @@
     <Content Include="../scenarios/s3/request.json" Link="scenarios/s3/request.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../scenarios/s5/request.json" Link="scenarios/s5/request.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../scenarios/s5/response.sse" Link="scenarios/s5/response.sse" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../scenarios/s7/request.json" Link="scenarios/s7/request.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
