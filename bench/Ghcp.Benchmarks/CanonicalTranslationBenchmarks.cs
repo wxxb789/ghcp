@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.IO.Pipelines;
 using System.Text.Json;
 using BenchmarkDotNet.Attributes;
 using Ghcp.Features.AnthropicMessagesProtocol;
@@ -39,8 +38,8 @@ public class CanonicalTranslationBenchmarks : IDisposable
     [GlobalSetup]
     public async Task SetUp()
     {
-        _s3Lease = await ReadRequestAsync("s3").ConfigureAwait(false);
-        _s5Lease = await ReadRequestAsync("s5").ConfigureAwait(false);
+        _s3Lease = await BenchScenarios.ReadRequestAsync("s3").ConfigureAwait(false);
+        _s5Lease = await BenchScenarios.ReadRequestAsync("s5").ConfigureAwait(false);
         _s3Facts = Validate(_s3Lease);
         _s3Request = AnthropicMessagesRequestDecoder.Decode(_s3Lease, _s3Facts, _s3Facts.Model, _context);
         _s3MultilineRequest = WithMultiLineSystemPrompt(_s3Request);
@@ -49,7 +48,7 @@ public class CanonicalTranslationBenchmarks : IDisposable
         _s6Encoded = s6Encoded.Body;
         _s6Facts = s6Encoded.Facts;
         _s6Plan = CopilotResponsesPatchPlan.BuildTranslated(_s6Facts, BenchModels.Claude(), _context);
-        _frames = ParseFrames(File.ReadAllBytes(ScenarioPath("s5", "response.sse")));
+        _frames = ParseFrames(File.ReadAllBytes(BenchScenarios.PathOf("s5", "response.sse")));
 
         List<ConversationStreamEvent> events = [];
         DecodeStream(item => events.Add(OwnEvent(item)));
@@ -259,20 +258,6 @@ public class CanonicalTranslationBenchmarks : IDisposable
         decoder.Complete(emit);
     }
 
-    private static async Task<RequestBufferLease> ReadRequestAsync(string scenario)
-    {
-        using var stream = File.OpenRead(ScenarioPath(scenario, "request.json"));
-        PipeReader pipe = PipeReader.Create(stream, new StreamPipeReaderOptions(leaveOpen: true));
-        try
-        {
-            return await RequestBufferLease.ReadAsync(pipe).ConfigureAwait(false);
-        }
-        finally
-        {
-            await pipe.CompleteAsync().ConfigureAwait(false);
-        }
-    }
-
     private static AnthropicMessagesRequestFacts Validate(RequestBufferLease lease)
     {
         AnthropicMessagesValidationResult result = AnthropicMessagesRequestValidator.Validate(lease.Memory, "application/json");
@@ -291,7 +276,4 @@ public class CanonicalTranslationBenchmarks : IDisposable
 
         return [.. frames];
     }
-
-    private static string ScenarioPath(string scenario, string fileName) =>
-        Path.Combine(AppContext.BaseDirectory, "scenarios", scenario, fileName);
 }
