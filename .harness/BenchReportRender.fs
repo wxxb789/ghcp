@@ -375,14 +375,14 @@ module BenchReportRender =
         (rerun: (string * string) list)
         (parity: BenchParity.ParityTable)
         : Result<string, string> =
-        match selectSet "release-candidate set" commit documents with
+        match selectSet "release-candidate set" commit requiredCells documents with
         | Error message -> Error message
         | Ok set ->
             match
                 if rerun.IsEmpty then
                     Ok None
                 else
-                    selectSet "operator re-run" rerunCommit rerun |> Result.map Some
+                    selectSet "operator re-run" rerunCommit requiredPrimaryCells rerun |> Result.map Some
             with
             | Error message -> Error message
             | Ok rerunSet ->

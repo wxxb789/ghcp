@@ -89,6 +89,12 @@ module SelfTestBench =
             "cold.json", reportCold commit
             "size.json", reportSize commit ]
 
+    /// Only the 14 primary S1-S7 x c=1,32 rows: exactly what the operator re-run repeats.
+    let primaryDocuments (commit: string) : (string * string) list =
+        [ for scenario in BenchReport.Scenarios do
+              for concurrency in BenchReport.Concurrencies do
+                  yield sprintf "%s-c%d.json" scenario concurrency, reportMacro commit scenario concurrency false "primary" ]
+
     let reportParity : BenchParity.ParityTable =
         { Rows =
             [ { Line = 12
@@ -535,6 +541,31 @@ module SelfTestBench =
                         BenchJson.containsOrdinal rendered "n/a interval: single process CPU sample"
                         BenchJson.containsOrdinal rendered "variant" ]
                   (checks |> List.forall id), sprintf "checks=%A" checks)
+          "bench.report-rerun-primary", lazy (
+              match
+                  BenchReportRender.renderDocuments (Some "abc123") (reportDocuments "abc123") (Some "bbb") (primaryDocuments "bbb") reportParity
+              with
+              | Error message -> false, message
+              | Ok rendered ->
+                  let checks =
+                      [ BenchJson.containsOrdinal rendered "Re-run selection: commit `bbb`"
+                        BenchJson.containsOrdinal rendered "Cells inside the main interval"
+                        BenchJson.containsOrdinal rendered "verdict" ]
+                  (checks |> List.forall id), sprintf "checks=%A" checks)
+          "bench.report-rerun-missing", lazy (
+              let rerun = primaryDocuments "bbb" |> List.filter (fun (name, _) -> name <> "S7-c32.json")
+
+              match BenchReportRender.renderDocuments (Some "abc123") (reportDocuments "abc123") (Some "bbb") rerun reportParity with
+              | Error message -> (BenchJson.containsOrdinal message "S7 c=32 primary macro"), message
+              | Ok _ -> false, "accepted a re-run set without S7 c=32")
+          "bench.report-rerun-ignores-variants", lazy (
+              let rerun =
+                  (primaryDocuments "bbb")
+                  @ [ ("S1-c2-extra.json", reportMacro "bbb" "S1" 2 false "sweep") ]
+
+              match BenchReportRender.renderDocuments (Some "abc123") (reportDocuments "abc123") (Some "bbb") rerun reportParity with
+              | Error message -> false, message
+              | Ok rendered -> (BenchJson.containsOrdinal rendered "Re-run selection: commit `bbb`"), "selected")
           "bench.parity-analyze", lazy (
               let cell (text: string) : EvidenceResults.MdCell = { Text = text; Links = []; Codes = [] }
 

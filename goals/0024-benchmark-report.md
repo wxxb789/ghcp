@@ -64,8 +64,10 @@ prediction appears only as history in the M1-M7 rows; it is not an acceptance ta
 6. **Operator re-run.** The headline ratios are fixed by construction: M1 is a non-stream cell's
    overhead p50 ratio `(runtime - direct) / (ghcp - direct)` and M2 is the same on SSE completion p50
    plus the TTFB p50 ratio, against Node and Bun, at c=1 and c=32 for S1-S7. The operator re-run is a
-   second clean set rendered with `--rerun-commit <sha>`; the report compares it cell by cell against
-   the main intervals and states both values when one falls outside. Numbers are never hand-edited.
+   second clean set rendered with `--rerun-commit <sha>`: it repeats exactly the 14 primary S1-S7
+   c=1/c=32 cells, and those are the only cells a re-run set must carry (M2(c), M3, M5, cold start
+   and size are not required there). The report compares it cell by cell against the main intervals
+   and states both values when one falls outside. Numbers are never hand-edited.
 7. **Coverage statement.** The report states the measured host coverage and that macOS is not covered
    while the tier-1 `osx-arm64` leg is paused (see the tracking note); no claim of a verified macOS
    artifact may be made from it.
@@ -90,6 +92,13 @@ prediction appears only as history in the M1-M7 rows; it is not an acceptance ta
 cannot satisfy the required cells (it has no M3 sweep, no M2(c) and no M5 steady row), so it is not a
 report proof. The renderer is proven by the fixture self-tests instead, and step 2 regenerates the
 file from the release-candidate set.
+
+Ordering matters because `bench macro` names its file by date, short commit, host, scenario and
+concurrency: the release-candidate pass runs at the clean candidate head and its rows are committed
+as the set commit `<rc>`, the tree is clean again, and only then does the operator re-run run on that
+set commit B (`source.commit = B`, distinct filenames). The report is rendered with
+`--commit <rc> --rerun-commit <B>`: the main set is still selected by the candidate commit `<rc>`
+and the re-run rows by B. Results are committed after each pass so progress survives.
 
 ## Done when
 

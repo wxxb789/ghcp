@@ -307,7 +307,21 @@ module BenchReport =
           Documents: (string * string) list
           Excluded: int }
 
-    let private requiredCells (rows: Row list) : string list =
+    /// The 14 primary M1/M2 cells: what the operator re-run repeats, and the only cells a re-run set must carry.
+    let requiredPrimaryCells (rows: Row list) : string list =
+        let macro = macroRows rows
+
+        let has (scenario: string) (concurrency: int) =
+            macro
+            |> List.exists (fun row ->
+                row.Scenario = scenario && row.Concurrency = string concurrency && variantOf row = "primary")
+
+        [ for scenario in Scenarios do
+              for concurrency in Concurrencies do
+                  if not (has scenario concurrency) then yield sprintf "%s c=%d primary macro" scenario concurrency ]
+
+    /// Everything the release-candidate report needs: the primary pass plus M2(c), the M3 sweep, M5 and M6/M7.
+    let requiredCells (rows: Row list) : string list =
         let macro = macroRows rows
 
         let has (scenario: string) (concurrency: int) (variant: string) =
@@ -315,19 +329,16 @@ module BenchReport =
             |> List.exists (fun row ->
                 row.Scenario = scenario && row.Concurrency = string concurrency && variantOf row = variant)
 
-        [ for scenario in Scenarios do
-              for concurrency in Concurrencies do
-                  if not (has scenario concurrency "primary") then
-                      yield sprintf "%s c=%d primary macro" scenario concurrency
-          for scenario in InterEventScenarios do
-              if not (has scenario 1 "m2c") then
-                  yield sprintf "%s c=1 m2c macro (inter-event)" scenario
-          for concurrency in SweepConcurrencies do
-              if not (has "S1" concurrency "sweep") then
-                  yield sprintf "S1 c=%d sweep macro (queue 512)" concurrency
-          if not (has "S1" 32 "steady") then yield "S1 c=32 steady macro (60 s window)"
-          if coldRows rows |> List.isEmpty then yield "M6 cold-start"
-          if sizeRows rows |> List.isEmpty then yield "M7 size" ]
+        requiredPrimaryCells rows
+        @ [ for scenario in InterEventScenarios do
+                if not (has scenario 1 "m2c") then
+                    yield sprintf "%s c=1 m2c macro (inter-event)" scenario
+            for concurrency in SweepConcurrencies do
+                if not (has "S1" concurrency "sweep") then
+                    yield sprintf "S1 c=%d sweep macro (queue 512)" concurrency
+            if not (has "S1" 32 "steady") then yield "S1 c=32 steady macro (60 s window)"
+            if coldRows rows |> List.isEmpty then yield "M6 cold-start"
+            if sizeRows rows |> List.isEmpty then yield "M7 size" ]
 
     /// Picks one row per (scenario, concurrency, kind, variant) cell: the row that measured the most requests,
     /// then a stamped row over an unstamped one, then file name. A repeat with different settings (an event tap,
@@ -363,9 +374,15 @@ module BenchReport =
                       else String.CompareOrdinal(left.File, right.File))
                   |> List.head ]
 
-    /// Selects one clean release-candidate set; fails closed on mixed commits, a dirty row, a missing required
-    /// cell, or more than one cold-start/size row.
-    let selectSet (label: string) (commit: string option) (documents: (string * string) list) : Result<RcSet, string> =
+    /// Selects one clean set; `required` names the cells the caller needs (all M1-M7 for the release candidate,
+    /// the 14 primary cells for the operator re-run). Fails closed on mixed commits, a dirty row, a missing
+    /// required cell, or more than one cold-start/size row.
+    let selectSet
+        (label: string)
+        (commit: string option)
+        (required: Row list -> string list)
+        (documents: (string * string) list)
+        : Result<RcSet, string> =
         let parsed =
             documents
             |> List.sortWith (fun (left, _) (right, _) -> String.CompareOrdinal(left, right))
@@ -417,7 +434,7 @@ module BenchReport =
                 Error(sprintf "%s carries more than one cold-start or size row; one run of each belongs to a set" label)
             else
                 let selected = dedupeCells scoped
-                let missingCells = requiredCells selected
+                let missingCells = required selected
 
                 if not missingCells.IsEmpty then
                     Error(
