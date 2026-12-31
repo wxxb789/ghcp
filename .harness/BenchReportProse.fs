@@ -4,6 +4,13 @@ namespace Ghcp.Harness
 /// the operator re-run rule. Text only, so the rendered report stays byte-identical for identical inputs.
 module BenchReportProse =
 
+    /// Scope statement every rendered report carries: this set is the pre-tuning baseline, and goal 0025 owns the
+    /// post-tuning re-run of the same matrix.
+    let measurementScope : string list =
+        [ "**Measurement scope:** this result set measures the code at the reported release-candidate commit,"
+          "before the Goal 0025 performance tuning. Goal 0025 ends by re-running this matrix and updating this"
+          "report on the final tuned code; no number below measures post-tuning code." ]
+
     let targets : string list =
         [ "## Targets and acceptance"
           ""
