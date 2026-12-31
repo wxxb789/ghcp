@@ -165,11 +165,15 @@ module BenchReport =
     let intervalCell (name: string) (comparison: JsonElement) : string =
         match tryProperty name comparison with
         | Some interval ->
-            sprintf
-                "%s [%s, %s]"
-                (fixed2 (tryProperty "estimate" interval))
-                (fixed2 (tryProperty "lower" interval))
-                (fixed2 (tryProperty "upper" interval))
+            let read (field: string) =
+                match tryProperty field interval with
+                | Some value when value.ValueKind = JsonValueKind.Number -> Some(value.GetDouble())
+                | _ -> None
+
+            match read "estimate", read "lower", read "upper" with
+            | Some estimate, Some lower, Some upper when Double.IsFinite estimate && Double.IsFinite lower && Double.IsFinite upper ->
+                sprintf "%s [%s, %s]" (estimate.ToString("F2", invariant)) (lower.ToString("F2", invariant)) (upper.ToString("F2", invariant))
+            | _ -> "n/a (interval not finite: the overhead estimate crosses zero)"
         | None -> "n/a (not measured)"
 
     let ratioCell (comparison: JsonElement) : string =

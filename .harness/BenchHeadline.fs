@@ -89,19 +89,22 @@ module BenchHeadline =
             else
                 Error "TTFB ratio interval is not finite"
         | Some _, Some _, Some _ -> Error "TTFB repetitions differ in count between targets"
-        | _ -> Error "raw TTFB repetitions missing"
+        | _ -> Error "no TTFB ratio interval in this row"
 
     /// The writer emits the TTFB p50 ratio interval (schema v3); a v2 row without it is bootstrapped from its
     /// committed raw TTFB samples.
     let private ttfbRatio (rows: JsonElement) (target: string) : Result<(float * float * float), string> =
-        let emitted =
+        let emittedElement =
             match BenchJson.tryChild (BenchJson.tryProperty "comparisons" rows) target with
-            | Some comparison -> interval (BenchJson.tryProperty "ttfb_ratio_p50" comparison)
+            | Some comparison -> BenchJson.tryProperty "ttfb_ratio_p50" comparison
             | None -> None
 
-        match emitted with
+        match interval emittedElement with
         | Some value -> Ok value
-        | None -> ttfbRatioFromSamples rows target
+        | None ->
+            match emittedElement with
+            | Some _ -> Error "TTFB ratio interval not finite (overhead crosses zero)"
+            | None -> ttfbRatioFromSamples rows target
 
     /// Headline cells of one result set, sorted for deterministic rendering.
     let cells (documents: (string * string) list) : HeadlineCell list =
@@ -147,6 +150,12 @@ module BenchHeadline =
                               FloorLimited = floorLimited
                               Note = "" }
                     | None ->
+                        let note =
+                            match comparison with
+                            | Some value when (BenchJson.tryProperty "ratio_p50" value).IsSome ->
+                                "ratio interval not finite (overhead crosses zero)"
+                            | _ -> "ratio_p50 interval missing"
+
                         found.Add
                             { Scenario = scenario
                               Concurrency = concurrency
@@ -157,7 +166,7 @@ module BenchHeadline =
                               Lower = nan
                               Upper = nan
                               FloorLimited = false
-                              Note = "ratio_p50 interval missing" }
+                              Note = note }
 
                     if mode = "stream" then
                         match ttfbRatio rows target with

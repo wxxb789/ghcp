@@ -12,11 +12,14 @@ module BenchReportProse =
           "as missed at its measured gap. The original 100x prediction appears in the M1-M7 rows as history"
           "only; it is not an acceptance target."
           ""
-          "| target | definition | decision | measured |"
+          "| target | definition | decision | decision-record measurement |"
           "|---|---|---|---|"
-          "| T1 | no scenario slower than the same-run Node baseline | accepted as missed (D24) | S3 short in all five quiet windows by 248-412 us (7-11 % of p50); S7 window 2 at 0.981x [0.962, 0.998], window 1 at 1.16x |"
-          "| T2 | small-request S1 added overhead p50 <= 250 us | accepted unreachable (D23) | 446.6 us on the quietest window against Bun's own 418.8 us for the same hop |"
-          "| T3 | cold start to first served request <= 200 ms p50 | accepted unreachable (D23) | 207.05 ms p50, bound by the remote editor-version probe |" ]
+          "| T1 | no scenario slower than the same-run Node baseline | accepted as missed (D24) | S3 short in all five D24 windows by 248-412 us (7-11 % of p50); S7 window 2 at 0.981x [0.962, 0.998], window 1 at 1.16x |"
+          "| T2 | small-request S1 added overhead p50 <= 250 us | accepted unreachable (D23) | 446.6 us on the quietest D23 window against Bun's own 418.8 us for the same hop |"
+          "| T3 | cold start to first served request <= 200 ms p50 | accepted unreachable (D23) | 207.05 ms p50 in the D23 window, bound by the remote editor-version probe |"
+          ""
+          "The measurements above are the ones the owner decisions accepted; the M1/M2 headline cells, M6 cold"
+          "start and M7 size rows below are this result set's own measurement of the same targets." ]
 
     let coverage (rid: string) (os: string) (machine: string) (node: string) (bun: string) : string list =
         [ "## Measured host coverage"
@@ -58,8 +61,8 @@ module BenchReportProse =
           ""
           "- M1 (non-stream cells): the overhead p50 ratio of each runtime against ghcp, i.e."
           "  `(runtime p50 - direct p50) / (ghcp p50 - direct p50)` with its bootstrap interval."
-          "- M2 (SSE cells): the same construction on completion p50, plus the TTFB p50 ratio bootstrapped from"
-          "  the raw TTFB samples (the writer emits no TTFB ratio interval)."
+          "- M2 (SSE cells): the same construction on completion p50, plus the TTFB p50 ratio the writer emits"
+          "  (`comparisons.<runtime>.ttfb_ratio_p50`)."
           "- The operator re-run is compared cell by cell against the intervals in this report: a re-run"
           "  estimate inside the interval confirms the number; one outside it is reported with both values and"
           "  opened as a follow-up goal. Numbers are never hand-edited." ]

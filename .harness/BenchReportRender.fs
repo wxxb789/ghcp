@@ -65,7 +65,7 @@ module BenchReportRender =
         appendLine builder "## Headline ratios (M1/M2)"
         appendLine builder ""
         appendLine builder "M1 is a non-stream cell's overhead p50 ratio, M2 a stream cell's completion p50 ratio plus the"
-        appendLine builder "TTFB p50 ratio bootstrapped from the raw TTFB samples; every cell is against ghcp, so a"
+        appendLine builder "TTFB p50 ratio the writer emits; every cell is against ghcp, so a"
         appendLine builder "larger number means the runtime pays more overhead than ghcp."
         appendLine builder ""
         appendTable
@@ -113,8 +113,8 @@ module BenchReportRender =
         appendLine builder ""
         appendLine builder "## Macro cells (per-target intervals)"
         appendLine builder ""
-        appendLine builder "Intervals are stratified bootstrap CIs over the raw repetition samples the JSON carries"
-        appendLine builder ("(" + string BenchHeadline.Resamples + " resamples, seed " + string BenchHeadline.Seed + "); a metric without raw samples is n/a, never a point estimate dressed as a CI.")
+        appendLine builder "Intervals are the writer's stratified bootstrap CIs over the per-request samples, emitted per"
+        appendLine builder ("target and channel (" + string BenchMacro.Resamples + " resamples, seed " + string BenchMacro.Seed + "); a metric without an interval is n/a, never a point estimate dressed as a CI. A v2 row that carries raw repetition samples is bootstrapped at " + string BenchHeadline.Resamples + " resamples.")
         appendLine builder ""
         appendTable
             builder
@@ -328,11 +328,17 @@ module BenchReportRender =
             appendLine builder "re-run is compared against."
         | rerun ->
             let verdicts = BenchHeadline.compare (BenchHeadline.cells (documents (primaryRows rows))) (BenchHeadline.cells (documents (primaryRows rerun)))
-            let outside = verdicts |> List.filter (fun verdict -> not verdict.Inside)
+            let measurable =
+                verdicts
+                |> List.filter (fun verdict ->
+                    Double.IsFinite verdict.Estimate && Double.IsFinite verdict.Lower && Double.IsFinite verdict.Upper)
+
+            let outside = measurable |> List.filter (fun verdict -> not verdict.Inside)
 
             appendLine builder ("Re-run selection: commit `" + (defaultArg rerunCommit "-") + "`.")
             appendLine builder ""
-            appendLine builder ("Cells inside the main interval: " + string (verdicts.Length - outside.Length) + " of " + string verdicts.Length + ".")
+            appendLine builder ("Cells inside the main interval: " + string (measurable.Length - outside.Length) + " of " + string measurable.Length + ".")
+            appendLine builder ("Cells whose main interval is not finite (n/a, never a point estimate): " + string (verdicts.Length - measurable.Length) + ".")
             appendLine builder ""
 
             if not outside.IsEmpty then
@@ -344,15 +350,26 @@ module BenchReportRender =
                 [ "scenario"; "concurrency"; "metric"; "runtime"; "main [lower, upper]"; "re-run"; "verdict" ]
                 (verdicts
                  |> List.map (fun verdict ->
+                     let mainCell, verdictCell =
+                         if Double.IsFinite verdict.Estimate && Double.IsFinite verdict.Lower && Double.IsFinite verdict.Upper then
+                             (sprintf
+                                 "%s [%s, %s]"
+                                 (verdict.Estimate.ToString("F2", invariant))
+                                 (verdict.Lower.ToString("F2", invariant))
+                                 (verdict.Upper.ToString("F2", invariant))),
+                             (if verdict.Inside then "inside" else "outside")
+                         else
+                             "n/a (not finite)", "n/a (main interval not finite)"
+
                      [ verdict.Scenario
                        verdict.Concurrency
                        verdict.Metric
                        verdict.Runtime
-                       (sprintf "%s [%s, %s]" (verdict.Estimate.ToString("F2", invariant)) (verdict.Lower.ToString("F2", invariant)) (verdict.Upper.ToString("F2", invariant)))
+                       mainCell
                        (match verdict.Rerun with
                         | Some value -> value.ToString("F2", invariant)
                         | None -> "missing")
-                       (if verdict.Inside then "inside" else "outside") ]))
+                       verdictCell ]))
         appendLine builder ""
         let coverage =
             match rows |> List.tryHead with
