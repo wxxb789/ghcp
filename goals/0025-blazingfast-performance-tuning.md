@@ -5,6 +5,8 @@ matrix run to finish)
 Activation: full contract below.
 Prerequisite: **0023** Done. No lane starts a local build, test or benchmark before the Goal 0024
 baseline matrix run has finished. This goal does not depend on Goal 0024 being accepted.
+Its closing report refresh uses Goal 0024's report harness (PR #89): that harness must be on main or
+carried by the closing PR, and Goal 0024's owner gate is unchanged.
 Design: [performance](../docs/design/performance.md) (binding: fairness rules, statistics, commands),
 [canonical-ir](../docs/design/canonical-ir.md), [parity-matrix](../docs/design/parity-matrix.md),
 [harness-and-ci](../docs/design/harness-and-ci.md), [design.md](../docs/design.md) D22-D25.
@@ -13,12 +15,16 @@ Design: [performance](../docs/design/performance.md) (binding: fairness rules, s
 
 Re-attempt the targets Goal 0023 missed. The inspected candidates are estimated to cover only
 80-200 us of the latest observed 408 us S3 gap, so the round measures before it changes product code.
+Lane 0 then measured the before-baseline S3 gap at 283 us (ghcp 3,540.7 us vs Node 3,257.8 us) and
+attributed 18 % of S3 CPU (about 577 us) to the request rewrite and about 156 KB of S7 allocation to
+the subagent-marker rewrite. On 2027-01-01 the owner added C7 for the request rewrite and extended
+C3 to cover the marker rewrite.
 
 ## One goal, several PRs (owner exception)
 
 The owner opened one goal for the whole round (D25). This is an explicit exception to "one goal = one
 PR": Lane 0 and every implementation lane land as their own PR, and one closing PR delivers the goal.
-The lanes are Lane 0, C1, C4 with M1 (one PR, as the owner ordered it), C3, C2, C5 and C6.
+The lanes are Lane 0, C1, C7, C4 with M1 (one PR, as the owner ordered it), C3, C2, C5 and C6.
 
 - Lane and candidate PRs write `goal 0025` in lower case after the type
   (for example `perf: goal 0025 messages validator valid path (#N)`).
@@ -34,15 +40,20 @@ The lanes are Lane 0, C1, C4 with M1 (one PR, as the owner ordered it), C3, C2, 
    **before-baseline** below. `<base>` is the commit named in its results. While it runs, no local
    build, test, benchmark, gate, publish or other CPU-heavy process runs on the benchmark host.
 2. **Lane 0** runs first and merges first. No product code is changed before its report.
-3. **Implementation**, in this merge order: C1, then C4 with M1, then C3 (after its S7 profile), then
-   C2 (riskiest, last of the implementation lanes). Lanes may be developed in parallel; a lane that
-   shares a benchmark row or a kernel file with an earlier one rebases on it and re-measures.
+3. **Implementation.** C1 starts first. C7 starts in parallel as soon as this amendment and Lane 0
+   merge. Merge/start order: C1, C7, C4 with M1 (starts after C1 and C7 have merged or been
+   dropped), C3 (its S7 profile is Lane 0's), C2 (riskiest, last of the implementation lanes).
+   Lanes may be developed in parallel subject to shared files; only one benchmark measurement runs
+   on the host at a time; a lane that shares a benchmark row or a kernel file with an earlier one
+   rebases on it and re-measures.
 4. **C5** runs after C2 has merged or been dropped. It is not part of `<base>`, so the before-baseline
    stays free of it.
 5. **C6** changes no product code and may run at any point after the before-baseline.
-6. **Report refresh.** After the last tuning PR merges, the Goal 0024 matrix is run again on the final
-   code (C5 included if kept), so the published report reflects the final code. Goal 0024's owner gate
-   is unchanged.
+6. **Report refresh.** After the last tuning PR merges, the Goal 0024 matrix procedure is run on the
+   final code (C5 included if kept): full four-target main matrix, operator re-run, cold-start with
+   `--phases`, and size. `docs/perf/report.md` is regenerated on that final code with
+   `bench report --commit <final> --rerun-commit <B>` (never hand-edited), including its
+   measurement-scope statement, before this goal closes. Goal 0024's owner gate is unchanged.
 
 ## Targets
 
@@ -56,15 +67,16 @@ Primary condition for every scenario: **ghcp end-to-end p50 <= same-run Node p50
 |---|---|---|---|---|---|
 | S1 | 1.308 | 26.5 KB | ghcp p50 <= Node p50 | none | C4, C5 |
 | S2 | 3.049 | 25 KB | ghcp p50 <= Node p50 | none | C5 |
-| S3 | 0.861 (ghcp 3,976.8 us, Node 3,568.6 us) | 476 KB | ghcp p50 <= Node p50 (Goal 0023 missed by 7-11 %) | none | C1, C4, M1, C5 |
-| S4 | 1.435 | 486-487 KB | ghcp p50 <= Node p50 | none | C1, C4, M1 |
-| S5 | 4.79 | 977,633 B; 110 gen2 per 1k | ghcp p50 <= Node p50 | <= 600,000 B per request; gen2 per 1k at least 35 % below the before-baseline | C1, C2, C4, M1 |
-| S6 | 0.976 | 673 KB; 59 gen2 per 1k | ghcp p50 <= Node p50 | <= 500,000 B per request; gen2 per 1k at least 35 % below the before-baseline | C1, C2, C4, M1 |
-| S7 | 1.162 | 462,752 B for a 20 KB request | ghcp p50 <= Node p50 | <= 300,000 B per request | C3, C4, M1 |
+| S3 | 0.861 (ghcp 3,976.8 us, Node 3,568.6 us) | 476 KB | ghcp p50 <= Node p50 (Goal 0023 missed by 7-11 %) | none | C1, C4, M1, C5, C7 |
+| S4 | 1.435 | 486-487 KB | ghcp p50 <= Node p50 | none | C1, C4, M1, C7 |
+| S5 | 4.79 | 977,633 B; 110 gen2 per 1k | ghcp p50 <= Node p50 | <= 600,000 B per request; gen2 per 1k at least 35 % below the before-baseline | C1, C2, C4, M1, C7 |
+| S6 | 0.976 | 673 KB; 59 gen2 per 1k | ghcp p50 <= Node p50 | <= 500,000 B per request; gen2 per 1k at least 35 % below the before-baseline | C1, C2, C4, M1, C7 |
+| S7 | 1.162 | 462,752 B for a 20 KB request | ghcp p50 <= Node p50 | <= 300,000 B per request | C3, C4, M1, C7 |
 
 The gen2 targets compare with the before-baseline c=1 cells of the same scenario; if that result has no
 gen2 count, with the Lane 0 profile of `<base>`. The S6 allocation limit has little margin (C2's
-estimated 206 KB leaves about 467 KB). The S7 limit depends on C3: if C3 is dropped, expect it unmet.
+estimated 206 KB leaves about 467 KB). The S7 limit depends on the subagent-marker rewrite (C7 or
+C3): without it, expect S7 unmet.
 
 Overall targets:
 
@@ -78,7 +90,7 @@ and an unmet target is not reclassified without an owner decision.
 
 ## Scope
 
-Lane 0, candidates C1-C6 and M1 below, and the closing PR. M1 ships inside the C4 lane.
+Lane 0, candidates C1-C7 and M1 below, and the closing PR. M1 ships inside the C4 lane.
 
 Non-goals:
 
@@ -87,7 +99,10 @@ Non-goals:
 - A streaming validator replacing parse-then-validate.
 - Certificate validation changes, editor-version probe reordering (frozen Goal 0004b contract).
 - GC knobs, logging provider removal, `RequestActivity` changes, SSE flush batching.
-- Changes to Goal 0024 files.
+- Changes to Goal 0024 files other than the closing PR's final-code report refresh: the rerun result
+  rows under `bench/results/` (including its cold-start and size rows), `docs/perf/report.md`, and
+  the report renderer prose/format (for example `.harness/BenchReportProse.fs`) needed to state the
+  final-code scope. Goal 0024's owner gate is unchanged.
 
 ## Common rules for every candidate
 
@@ -127,6 +142,8 @@ evidence comes from `bench profile` on the published AOT binaries. BenchmarkDotN
 `bench cold-start` and `bench size` have no `--json` option and always write a tracked
 `bench/results/*.json`; delete those files and never commit them. No sleeps in tests or harness code.
 No benchmark-specific product path, no committed result dumps.
+Exception: the closing PR's final-code Goal 0024 report refresh commits its rerun `bench/results/*.json`
+rows (including its cold-start and size rows) as Goal 0024 requires.
 
 **Filtered tests.** A `test --filter` named by a candidate runs at least as many tests as at the base
 head; the PR body states both counts.
@@ -213,6 +230,51 @@ Done when (plus the common commands):
 Must-fail: the common allocation rule. Control: planting a probe that accepts one
 invalid branch (for example skipping the `tool_choice.name` check) turns the differential test red.
 
+## C7 - S3 request rewrite (S3)
+
+Starts in parallel with C1 as soon as this amendment and Lane 0 merge. Lane 0 attributes 18 % of S3
+CPU (about 577 us per request) to `JsonStreamRewriter.RewriteInto` and about 58 KB of S3 allocation
+to the same rewrite (mostly marker-string rewriting). Owner decision 2027-01-01: C1, C4 and M1
+alone cannot close the before-baseline 283 us S3 gap, so C7 owns this cost.
+
+Contents: reduce the cost of the S3 request rewrite path (`JsonStreamRewriter.RewriteInto` and the
+marker/string rewrite work it performs) without changing output. The rewritten S3 body, its header
+map, JSON escape and duplicate-key semantics, and error bytes stay byte-identical. This lane may
+share `JsonRewriteStream`/`JsonWireString`/`SubagentMarkerText` with C3's extended marker rewrite;
+whichever merges first owns the shared change and the later lane rebases and re-measures. The lane
+that first changes marker-rewrite code carries the marker byte-equality test, its control and the
+four marker/rewrite filters below.
+
+Done when (plus the common commands):
+
+- `S3RequestThroughFullPlan` shows a measured gain under the keep-or-drop rule, and
+  `S3RequestValidate` does not regress.
+- A committed byte-equality test compares the rewritten S3 request output against bytes captured
+  from the base head (or the old path kept as a test reference) for the S3 fixture, including
+  subagent-marker and escaped-string cases. `bench equivalence --scenario all` remains the semantic
+  check against Node and passes; it is not the byte-level proof.
+- Marker rewriting stays byte-identical: existing marker tests pass, and the byte-equality test
+  covers marker text that is present, absent, repeated or escaped and newline collapse.
+- If allocation is reduced by at least 5 % on `S3RequestThroughFullPlan`, an allocation test on the
+  rewrite path uses the allocation must-fail limit. If the gain is time-only, the must-fail is the
+  keep-or-drop record required by the common rule.
+- Scenario target (S3): at the lane head rebased on current implementation main after C1 (if C1 is
+  still open, rebase on the latest main and say so), measure the quiet-host `bench profile` S3 cell
+  B1/A/B2 against the lane's pre-C7 base head. Record `ghcp p50 <= same-run Node p50` as met or
+  unmet at the C7 head; the target is judged at closing over both final windows. C7 merges on its
+  measured gain and no regression (or drops if it has none); an S3 gap still open at the C7 head
+  does not block C4 with M1.
+- `test --filter "/*/*/JsonStreamRewriterTests/*"`,
+  `test --filter "/*/*/MessagesSubagentMarkerTests/*"`,
+  `test --filter "/*/*/ResponsesMarkerStripTests/*"` and
+  `test --filter "/*/*/SubagentMarkerTests/*"` exit 0.
+
+Must-fail: the common allocation rule or time-only keep-or-drop record. Control: planting a rewrite
+that changes one output byte (for example drops a marker or alters an escaped name) turns the
+byte-equality test or `bench equivalence --scenario all` red; ignoring the optimization turns the
+allocation test red when one exists, or makes the B2/B1 keep-or-drop record no-gain under the time
+rule.
+
 ## C4 with M1 - JSON DOM parser allocations and request buffer pre-size (all JSON requests)
 
 One lane, one PR. C4 and M1 are judged separately: each has its own rows, keep-or-drop verdict and
@@ -256,24 +318,42 @@ removing the ceiling turns the huge-declared-length test red.
 
 ## C3 - Responses passthrough request amplification (S7)
 
-Starts only after Lane 0's S7 profile names the cost. Candidates, not yet attributed:
-`OpenAiResponsesRequestValidator` paths and unions, `OpenAiResponsesRequestScanner.Scan`, and the
-`ReplaceSubtree` tool normalization.
+Starts after Lane 0's S7 profile (now available) and after C4 with M1. Lane 0 attributes the largest
+S7 allocator, about 156 KB of 463 KB, to the subagent-marker string rewrite; the other named costs
+are `OpenAiResponsesRequestValidator` paths and unions, `OpenAiResponsesRequestScanner.Scan`, and
+the `ReplaceSubtree` tool normalization.
 
-Contents: fix what the profile ranks, parse once. Streaming rewrite output stays equal to the DOM
-rewrite output, and Responses validator accept/reject and error bytes are unchanged.
+Contents: fix what the profile ranks, parse once, and include the subagent-marker string rewrite
+(`JsonRewriteStream.TryRewriteMarkerString`, `JsonWireString`, `SubagentMarkerText`) so the S7
+<= 300,000 B target can be reached (owner decision 2027-01-01). Marker behavior stays byte-identical;
+preserve JS UTF-16 and whitespace-trimming behavior, including unpaired surrogates and JS whitespace;
+streaming rewrite output stays equal to the DOM rewrite output; Responses validator accept/reject and
+error bytes are unchanged. If C7 already changed the shared marker-rewrite code, C3 rebases on it and
+re-measures; the first marker-rewrite lane carries the marker byte-equality test and its control.
 
 Done when (plus the common commands):
 
-- The Lane 0 S7 stage rows are measured B1/A/B2; the changed stage shows a measured gain.
+- The Lane 0 S7 stage rows are measured B1/A/B2; the changed stage or stages (including the marker
+  rewrite where changed) show a measured gain.
 - An allocation test for the changed stage, with the allocation must-fail limit.
 - A differential test for Responses validator accept/reject and error bytes, and a stream == DOM test
-  over the S7 fixture and the tool normalization cases.
+  over the S7 fixture, the tool normalization cases and the marker cases.
+- Marker rewriting stays byte-identical: a committed byte-equality test compares output against
+  bytes captured from the base head (or the old path kept as a test reference) for marker text that
+  is present, absent, repeated or escaped and newline collapse; existing marker tests pass.
+  `bench equivalence --scenario all` remains the semantic check against Node and passes; it is not
+  the byte-level proof.
 - `test --filter "/*/*/OpenAiResponsesRequestValidator*/*"` and
-  `test --filter "/*/*/JsonStreamRewriterTests/*"` exit 0.
+  `test --filter "/*/*/JsonStreamRewriterTests/*"`,
+  `test --filter "/*/*/MessagesSubagentMarkerTests/*"`,
+  `test --filter "/*/*/ResponsesMarkerStripTests/*"` and
+  `test --filter "/*/*/SubagentMarkerTests/*"` exit 0.
 
 Must-fail: the common allocation rule. Control: planting a skipped normalization
 (a function tool with `strict: null` left unchanged) turns the stream == DOM or differential test red.
+Marker control: planting a marker rewrite that changes one output byte (for example keeps or drops
+a marker, or changes newline collapse) turns the marker byte-equality test or
+`bench equivalence --scenario all` red.
 If the profile names no removable cost, C3 is dropped with that profile as the record.
 
 ## C2 - Pooled, caller-owned translated request body buffers (S5, S6)
@@ -353,23 +433,32 @@ dotnet fsi build.fsx -- bench profile --scenario all --target direct,ghcp,node,b
     --duration 10 --warmup-seconds 5 --repetitions 2 --label "goal 0025 final window 1" --json "<path under TEMP>"
 # the same command with label "final window 2": a scenario is met only if ghcp p50 <= node p50 in both
 dotnet fsi build.fsx -- bench cold-start --target ghcp,node,bun --runs 20 --timeout 30 --phases --no-publish
+dotnet fsi build.fsx -- bench size
 dotnet fsi build.fsx -- bench equivalence --scenario all      # PASS for S1-S7
 dotnet fsi build.fsx -- test                                  # exit 0
 dotnet fsi build.fsx -- test --aot                            # exit 0
 dotnet fsi build.fsx -- gate --group all                      # exit 0
 ```
 
-`bench cold-start` writes a tracked `bench/results/*.json`; delete it.
+`bench cold-start` and `bench size` write tracked `bench/results/*.json` rows. For this closing report
+refresh, commit the final-code rerun rows (four-target matrix, operator re-run, cold-start and size) as
+Goal 0024 requires; other lanes still delete them.
 
 And:
 
-- Every item (Lane 0, C1, C2, C3, C4, M1, C5, C6) is recorded as merged (with PR number) or dropped
-  (with numbers).
+- Every item (Lane 0, C1, C2, C3, C4, M1, C5, C6, C7) is recorded as merged (with PR number) or
+  dropped (with numbers).
 - Every primary, secondary and overall target is reported met or unmet; the owner has recorded a
   decision on each unmet primary or overall target.
-- The Goal 0024 matrix has been re-run on the final product commit. The closing PR records that commit,
-  the command and the result file names, and that they were handed to the Goal 0024 PR or report. This
-  goal edits no Goal 0024 file, and may close before Goal 0024 merges or the owner accepts its report.
+- The Goal 0024 matrix procedure has been run on the final product commit: full four-target main
+  matrix, operator re-run, cold-start with `--phases`, and size. The closing PR records that commit,
+  the commands and the result file names, and regenerates `docs/perf/report.md` with
+  `bench report --commit <final> --rerun-commit <B>` (never hand-edited), replacing the
+  pre-Goal-0025 measurement-scope statement. The Goal 0024 report harness (PR #89 fixes) is on main
+  or carried by the closing PR. The final-code report refresh is on main before this goal is marked
+  Done. The only Goal 0024 files changed are the final-code rerun rows under `bench/results/`
+  (including cold-start and size), `docs/perf/report.md`, and the report renderer prose/format
+  needed for the final-code scope. Goal 0024's owner gate is unchanged.
 
 Must-fail: the Lane 0 and per-candidate must-fail checks above. A closing report that omits a target
 row, or a scenario met in only one window but reported met, fails this Done-when.
@@ -380,7 +469,7 @@ Stop the lane and report to the coordinator when:
 
 - parity cannot be kept without changing accept/reject, error bytes or upstream bytes;
 - Lane 0 shows that a candidate cannot produce a measured gain, or that the S3 gap lies mainly outside
-  C1, C4 and M1 (the owner decides any new candidate);
+  C1, C4, M1 and C7 (the owner decides any new candidate);
 - no quiet window is available: report the loaded numbers as loaded, never as a target verdict;
 - a change needs a new package, an instruction-set change or a non-goal above.
 
@@ -393,6 +482,8 @@ the item outcomes and the target table.
 
 ## Size
 
-Estimates per PR, each within the 12 h goal size limit: Lane 0 ~5 h, C1 ~8 h, C4 with M1 ~6 h,
-C3 ~7 h, C2 ~10 h, C5 ~2 h, C6 ~3 h, closing ~3 h. The round as a whole is ~44 h, over the 24 h goal
-ceiling; it is one contract by owner decision (D25).
+Estimates per PR, each within the 12 h goal size limit: Lane 0 ~5 h, C1 ~8 h, C7 ~8 h, C4 with M1
+~6 h, C3 ~10 h (extended with the subagent-marker rewrite), C2 ~10 h, C5 ~2 h, C6 ~3 h, closing
+~4 h (including the final-code report refresh). The extended C3 (~10 h) and C7 (~8 h) are each
+within the owner's 24 h check. The round as a whole is ~56 h, over the 24 h goal ceiling; it is one
+contract by owner decision (D25).

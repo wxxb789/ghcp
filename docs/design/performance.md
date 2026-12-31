@@ -218,6 +218,13 @@ contract: every file it picks up must be net10-safe and host-free — nothing it
 in the command slice that runs it (`EditorVersionResolver` in `StartCommand`), so a change to the
 probe cannot break the benchmark. `bench micro --aot` passes `--runtimes nativeaot10.0` to
 BenchmarkDotNet (the `NativeAot10` toolchain) alongside the default JIT run.
+The goal 0025 stage rows split request-side work so that a tuning change is judged on the stage it
+touches. `S3RequestParse` is the Messages syntax parse alone and `S3SchemaValidate` is
+`ValidateSchema` (walk and facts) on a tree parsed once in setup; setup fails when the fixture does
+not parse or validate, or when validation changes the tree. `S7RequestValidate` is the whole
+Responses validation entry (parse, walk, scan), `S7RequestScan` the facts scan alone,
+`S7RequestPlan` the patch plan and `S7RequestRewrite` the plan's ops over the S7 body.
+`RequestLeaseRead200KB` is `RequestBufferLease.ReadAsync` of the 200 KB S3 body.
 `JsonStreamRewriterBenchmarks` (Goal 0005b) measures the two passthrough-patched Chat work units with
 `[MemoryDiagnoser]`: the S1 request through the whole `CopilotChatPatchPlan` op list (charging a
 fresh pooled buffer per request, as the runner does) and one S2 chunk through
