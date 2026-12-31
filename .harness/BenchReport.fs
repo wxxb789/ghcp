@@ -356,19 +356,49 @@ module BenchReport =
     let requiredCells (rows: Row list) : string list =
         let macro = macroRows rows
 
-        let has (scenario: string) (concurrency: int) (variant: string) =
+        let cell (scenario: string) (concurrency: int) (variant: string) : Row option =
             macro
-            |> List.exists (fun row ->
+            |> List.tryFind (fun row ->
                 row.Scenario = scenario && row.Concurrency = string concurrency && variantOf row = variant)
+
+        let targetsOf (row: Row) : string list =
+            match tryChild (tryProperty "settings" row.Json) "targets" with
+            | Some value when value.ValueKind = JsonValueKind.Array ->
+                value.EnumerateArray()
+                |> Seq.choose (fun item -> if item.ValueKind = JsonValueKind.String then Some(item.GetString()) else None)
+                |> Seq.toList
+            | _ -> targetEntries row |> List.map fst
+
+        /// M2(c) and M3 rows must carry the contract's four targets; a two-target row is a reduced set and the
+        /// report fails closed instead of presenting it as the contract measurement.
+        let targetGap (scenario: string) (concurrency: int) (variant: string) (cellLabel: string) : string list =
+            match cell scenario concurrency variant with
+            | Some row ->
+                let targets = targetsOf row
+                let missing = [ "node"; "bun" ] |> List.filter (fun target -> not (List.contains target targets))
+
+                if missing.IsEmpty then
+                    []
+                else
+                    [ sprintf
+                          "%s lacks %s targets (settings.targets=[%s])"
+                          cellLabel
+                          (String.Join(" and ", missing))
+                          (String.Join(",", targets)) ]
+            | None -> []
 
         requiredPrimaryCells rows
         @ [ for scenario in InterEventScenarios do
-                if not (has scenario 1 "m2c") then
+                if (cell scenario 1 "m2c").IsNone then
                     yield sprintf "%s c=1 m2c macro (inter-event)" scenario
+                else
+                    yield! targetGap scenario 1 "m2c" (sprintf "%s c=1 m2c macro" scenario)
             for concurrency in SweepConcurrencies do
-                if not (has "S1" concurrency "sweep") then
+                if (cell "S1" concurrency "sweep").IsNone then
                     yield sprintf "S1 c=%d sweep macro (queue 512)" concurrency
-            if not (has "S1" 32 "steady") then yield "S1 c=32 steady macro (60 s window)"
+                else
+                    yield! targetGap "S1" concurrency "sweep" (sprintf "S1 c=%d sweep macro" concurrency)
+            if (cell "S1" 32 "steady").IsNone then yield "S1 c=32 steady macro (60 s window)"
             if coldRows rows |> List.isEmpty then yield "M6 cold-start"
             if sizeRows rows |> List.isEmpty then yield "M7 size" ]
 
@@ -487,6 +517,7 @@ module BenchReport =
     let measuredM1 (rows: Row list) : string =
         let entries =
             macroRows rows
+            |> List.filter (fun row -> variantOf row = "primary")
             |> List.collect (fun row ->
                 comparisons row
                 |> List.collect (fun (name, comparison) ->
@@ -502,12 +533,14 @@ module BenchReport =
     let measuredM2 (rows: Row list) : string =
         let entries =
             macroRows rows
-            |> List.filter (fun row -> row.Mode = "stream")
+            |> List.filter (fun row -> row.Mode = "stream" && (variantOf row = "primary" || variantOf row = "m2c"))
             |> List.collect (fun row ->
+                let prefix = if variantOf row = "m2c" then "M2(c) " else ""
+
                 comparisons row
                 |> List.collect (fun (name, comparison) ->
                     match insufficientReason comparison with
-                    | Some reason -> [ sprintf "%s c=%s %s n/a (%s)" row.Scenario row.Concurrency name reason ]
+                    | Some reason -> [ sprintf "%s%s c=%s %s n/a (%s)" prefix row.Scenario row.Concurrency name reason ]
                     | None ->
                         let parts = ResizeArray<string>()
                         match tryProperty "ttfb_p50" comparison with
@@ -527,7 +560,10 @@ module BenchReport =
                         match tryProperty "p50" comparison with
                         | Some _ -> parts.Add("completion_p50 " + intervalCell "p50" comparison)
                         | None -> ()
-                        if parts.Count = 0 then [] else [ sprintf "%s c=%s %s %s" row.Scenario row.Concurrency name (String.Join(", ", parts)) ]))
+                        if parts.Count = 0 then
+                            []
+                        else
+                            [ sprintf "%s%s c=%s %s %s" prefix row.Scenario row.Concurrency name (String.Join(", ", parts)) ]))
         if entries.IsEmpty then missing else String.Join("; ", entries)
 
     let measuredM3 (rows: Row list) : string =
@@ -602,6 +638,7 @@ module BenchReport =
     let measuredM4 (rows: Row list) : string =
         let entries =
             macroRows rows
+            |> List.filter (fun row -> variantOf row = "primary")
             |> List.choose (fun row ->
                 let parts = ResizeArray<string>()
                 let hasGc = targetEntries row |> List.exists (fun (_, target) -> tryProperty "gc" target |> Option.isSome)
@@ -723,6 +760,14 @@ module BenchReport =
         let json = row.Json
         let settings = tryProperty "settings" json
 
+        let booleanSetting (name: string) : bool =
+            let read (element: JsonElement option) : bool =
+                match element with
+                | Some value -> value.ValueKind = JsonValueKind.True
+                | None -> false
+
+            read (tryChild settings name) || read (tryProperty name json)
+
         let targetsText =
             match tryChild settings "targets" with
             | Some value when value.ValueKind = JsonValueKind.Array ->
@@ -751,14 +796,26 @@ module BenchReport =
             | Some value when value.ValueKind = JsonValueKind.Number && value.GetDouble() > 0.0 -> flags.Add(sprintf "--inter-event %s" (seconds (Some value)))
             | _ -> ()
             if text (tryProperty "stamp_events" json) = "true" then flags.Add "--stamp-events"
-            if text (tryProperty "runtime_stats" json) = "true" then flags.Add "--runtime-stats"
-            if text (tryProperty "trace_gc" json) = "true" then flags.Add "--trace-gc"
+            match tryProperty "steady" json |> Option.bind (tryProperty "seconds") with
+            | Some value when value.ValueKind = JsonValueKind.Number && value.GetDouble() > 0.0 ->
+                flags.Add(sprintf "--steady-seconds %s" (seconds (Some value)))
+            | _ -> ()
+            if booleanSetting "runtime_stats" then flags.Add "--runtime-stats"
+            if booleanSetting "trace_gc" then flags.Add "--trace-gc"
+            match tryProperty "label" json with
+            | Some value when value.ValueKind = JsonValueKind.String ->
+                let label = value.GetString()
+
+                if not (String.IsNullOrWhiteSpace label) then
+                    flags.Add("--label \"" + label.Replace("\"", "\\\"") + "\"")
+            | _ -> ()
             flags.Add "--no-publish"
             String.Join(" ", flags)
         | "cold-start" ->
             let runs = text (tryProperty "runs" json)
             let timeout = text (tryChild settings "timeout_seconds")
-            sprintf "bench cold-start --target %s --runs %s --timeout %s --no-publish" targetsText runs timeout
+            let phases = if booleanSetting "phases" then " --phases" else ""
+            sprintf "bench cold-start --target %s --runs %s --timeout %s%s --no-publish" targetsText runs timeout phases
         | "size" -> sprintf "bench size --rid %s --no-publish" row.RuntimeIdentifier
         | _ -> "bench baseline-setup"
 

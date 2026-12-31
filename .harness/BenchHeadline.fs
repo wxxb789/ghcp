@@ -24,6 +24,10 @@ module BenchHeadline =
           Lower: float
           Upper: float
           FloorLimited: bool
+          /// The writer's lower-bound ratio for a floor-limited cell (estimate / resolution floor).
+          FloorRatio: float option
+          /// The cell's measured resolution floor in microseconds, when the row carries one.
+          FloorUs: float option
           Note: string }
 
     type RerunVerdict =
@@ -35,6 +39,7 @@ module BenchHeadline =
           Lower: float
           Upper: float
           Rerun: float option
+          FloorLimited: bool
           Inside: bool }
 
     let private finite (value: float) = not (Double.IsNaN value) && not (Double.IsInfinity value)
@@ -73,6 +78,26 @@ module BenchHeadline =
                 Some(estimate, lower, upper)
             | _ -> None
         | _ -> None
+
+    let private floorOf (rows: JsonElement) : float option =
+        match BenchJson.doubleValue (BenchJson.tryProperty "floor_us" rows) with
+        | Some value when finite value && value > 0.0 -> Some value
+        | _ -> None
+
+    let private comparisonOf (rows: JsonElement) (target: string) : JsonElement option =
+        BenchJson.tryChild (BenchJson.tryProperty "comparisons" rows) target
+
+    let private upperOf (comparison: JsonElement option) (name: string) : float option =
+        comparison
+        |> Option.bind (BenchJson.tryProperty name)
+        |> Option.bind (fun value -> BenchJson.doubleValue (BenchJson.tryProperty "upper" value))
+        |> Option.filter finite
+
+    let private estimateOf (comparison: JsonElement option) (name: string) : float option =
+        comparison
+        |> Option.bind (BenchJson.tryProperty name)
+        |> Option.bind (fun value -> BenchJson.doubleValue (BenchJson.tryProperty "estimate" value))
+        |> Option.filter finite
 
     let private ttfbRatioFromSamples (rows: JsonElement) (target: string) : Result<(float * float * float), string> =
         let direct = targetRepetitions rows "direct" "ttfb_repetitions"
@@ -122,9 +147,11 @@ module BenchHeadline =
                 let scenario = defaultArg (BenchJson.stringValue (BenchJson.tryProperty "scenario" rows)) ""
                 let concurrency = defaultArg (BenchJson.intValue (BenchJson.tryProperty "concurrency" rows) |> Option.map string) ""
                 let mode = defaultArg (BenchJson.stringValue (BenchJson.tryProperty "mode" rows)) ""
+                let floor = floorOf rows
+                let ghcp = comparisonOf rows "ghcp"
 
                 for target in [ "node"; "bun" ] do
-                    let comparison = BenchJson.tryChild (BenchJson.tryProperty "comparisons" rows) target
+                    let comparison = comparisonOf rows target
 
                     let ratio =
                         match comparison with
@@ -138,6 +165,15 @@ module BenchHeadline =
                             | Some value -> BenchJson.boolValue (BenchJson.tryProperty "floor_limited_p50" value) = Some true
                             | None -> false
 
+                        let floorRatio =
+                            if floorLimited then
+                                comparison
+                                |> Option.bind (BenchJson.tryProperty "floor_limited_ratio_p50")
+                                |> BenchJson.doubleValue
+                                |> Option.filter finite
+                            else
+                                None
+
                         found.Add
                             { Scenario = scenario
                               Concurrency = concurrency
@@ -148,6 +184,8 @@ module BenchHeadline =
                               Lower = lower
                               Upper = upper
                               FloorLimited = floorLimited
+                              FloorRatio = floorRatio
+                              FloorUs = floor
                               Note = "" }
                     | None ->
                         let note =
@@ -166,9 +204,23 @@ module BenchHeadline =
                               Lower = nan
                               Upper = nan
                               FloorLimited = false
+                              FloorRatio = None
+                              FloorUs = floor
                               Note = note }
 
                     if mode = "stream" then
+                        // The writer flags floor limiting on the completion ratio; the TTFB ratio is marked the
+                        // same way when the direct path's resolution floor exceeds ghcp's TTFB p50 upper bound.
+                        let ttfbLimited =
+                            match floor, upperOf ghcp "ttfb_p50" with
+                            | Some value, Some upper -> value > upper
+                            | _ -> false
+
+                        let ttfbFloorRatio =
+                            match ttfbLimited, floor, estimateOf (comparisonOf rows target) "ttfb_p50" with
+                            | true, Some resolution, Some estimate -> Some(estimate / resolution)
+                            | _ -> None
+
                         match ttfbRatio rows target with
                         | Ok(estimate, lower, upper) ->
                             found.Add
@@ -180,7 +232,9 @@ module BenchHeadline =
                                   Estimate = estimate
                                   Lower = lower
                                   Upper = upper
-                                  FloorLimited = false
+                                  FloorLimited = ttfbLimited
+                                  FloorRatio = ttfbFloorRatio
+                                  FloorUs = floor
                                   Note = "" }
                         | Error reason ->
                             found.Add
@@ -193,6 +247,8 @@ module BenchHeadline =
                                   Lower = nan
                                   Upper = nan
                                   FloorLimited = false
+                                  FloorRatio = None
+                                  FloorUs = floor
                                   Note = reason }
 
         found
@@ -223,7 +279,10 @@ module BenchHeadline =
 
               let inside =
                   match match_ with
-                  | Some candidate when finite candidate.Estimate && finite cell.Lower && finite cell.Upper ->
+                  | Some candidate when not cell.FloorLimited
+                                        && finite candidate.Estimate
+                                        && finite cell.Lower
+                                        && finite cell.Upper ->
                       candidate.Estimate >= cell.Lower && candidate.Estimate <= cell.Upper
                   | _ -> false
 
@@ -235,4 +294,5 @@ module BenchHeadline =
                 Lower = cell.Lower
                 Upper = cell.Upper
                 Rerun = match_ |> Option.map (fun candidate -> candidate.Estimate)
+                FloorLimited = cell.FloorLimited
                 Inside = inside } ]

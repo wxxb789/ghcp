@@ -13,6 +13,81 @@ module BenchReportRender =
     let private documents (source: Row list) : (string * string) list =
         source |> List.map (fun row -> row.File, row.Json.GetRawText())
 
+    let private fixed2Text (value: float) : string = value.ToString("F2", invariant)
+
+    /// A headline ratio cell: floor-limited cells print the writer's lower bound, never a point estimate
+    /// dressed as a CI; a cell whose interval is not finite prints n/a with the cell's reason.
+    let private headlineRatioText (headline: BenchHeadline.HeadlineCell) : string =
+        if headline.Note <> "" then
+            "n/a"
+        elif headline.FloorLimited then
+            match headline.FloorRatio with
+            | Some value -> ">= " + fixed2Text value + "x (floor-limited)"
+            | None -> ">= n/a (floor-limited, lower bound missing)"
+        else
+            sprintf "%s [%s, %s]" (fixed2Text headline.Estimate) (fixed2Text headline.Lower) (fixed2Text headline.Upper)
+
+    /// The T2 quantity in this set: ghcp's own added overhead p50 on S1 c=1, beside the static target.
+    let private ghcpOverheadQuote (rows: Row list) : string option =
+        rows
+        |> List.tryFind (fun row -> row.Scenario = "S1" && row.Concurrency = "1")
+        |> Option.bind (fun row ->
+            comparisons row
+            |> List.tryFind (fun (name, _) -> String.Equals(name, "ghcp", StringComparison.Ordinal)))
+        |> Option.map (fun (_, comparison) ->
+            "S1 c=1 ghcp added overhead p50 (the T2 quantity, target <= 250 us): " + intervalCell "p50" comparison)
+
+    /// What the rows themselves record about the host: an affinity plan, PATH isolation, and the sweep's
+    /// direct baseline. The harness has no load probe, so a quiet host is never asserted from data.
+    let private hostConditionLines (rows: Row list) : string list =
+        let head = rows |> List.tryHead
+
+        let affinity =
+            head
+            |> Option.bind (fun row ->
+                tryChild (tryChild (tryProperty "settings" row.Json) "affinity") "applied"
+                |> Option.bind (fun applied ->
+                    if applied.ValueKind = JsonValueKind.True then
+                        Some "applied (disjoint processor masks)"
+                    else
+                        let reason =
+                            tryChild (tryChild (tryProperty "settings" row.Json) "affinity") "reason"
+                            |> Option.map (fun value -> text (Some value))
+                            |> Option.defaultValue "not applied"
+                        Some("not applied (" + reason + ")")))
+            |> Option.defaultValue "not recorded"
+
+        let isolation =
+            head
+            |> Option.bind (fun row -> tryChild (tryProperty "isolation" row.Json) "headline")
+            |> Option.map (fun value -> if value.ValueKind = JsonValueKind.True then "clean" else "absolute candidates present")
+            |> Option.defaultValue "not recorded"
+
+        let directRate (concurrency: string) : string option =
+            rows
+            |> List.tryFind (fun row ->
+                row.Scenario = "S1" && row.Concurrency = concurrency && variantOf row = "sweep")
+            |> Option.bind (fun row ->
+                targetEntries row
+                |> List.tryFind (fun (name, _) -> String.Equals(name, "direct", StringComparison.Ordinal))
+                |> Option.bind (fun (_, target) -> tryProperty "requests_per_second" target)
+                |> Option.bind (fun value ->
+                    if value.ValueKind = JsonValueKind.Number then Some(fixed1 (Some value)) else None))
+
+        let sweep =
+            [ "1"; "4"; "8" ]
+            |> List.choose (fun concurrency ->
+                directRate concurrency |> Option.map (fun rate -> "c=" + concurrency + ": " + rate + " req/s"))
+
+        [ "Host condition: the harness records no host-load probe, so this report does not assert a quiet"
+          "host from data. Affinity: " + affinity + "; PATH isolation: " + isolation + "."
+          (if sweep.IsEmpty then
+              "No sweep rows are present, so the report has no sweep direct-baseline evidence."
+           else
+              "The sweep's direct baseline is non-monotonic ("
+              + String.Join(", ", sweep)
+              + "), so the sweep cells are queue-bound measurements, not host-contention evidence.") ]
+
     let render
         (commit: string)
         (excluded: int)
@@ -54,10 +129,20 @@ module BenchReportRender =
         appendLine builder ""
         appendTable builder [ "field"; "value" ] (fingerprintTable rows commit)
         appendLine builder ""
+        appendLine builder "## Host condition"
+        appendLine builder ""
+        for line in hostConditionLines rows do
+            appendLine builder line
+        appendLine builder ""
         appendLine builder "## Reproduction"
         appendLine builder ""
         appendLine builder "```text"
-        appendLine builder ("dotnet fsi build.fsx -- bench report --commit " + commit)
+        let rerunOption =
+            match rerunCommit with
+            | Some value -> " --rerun-commit " + value
+            | None -> ""
+
+        appendLine builder ("dotnet fsi build.fsx -- bench report --commit " + commit + rerunOption)
         for row in rows do
             appendLine builder ("dotnet fsi build.fsx -- " + commandFor row)
         appendLine builder "```"
@@ -71,18 +156,36 @@ module BenchReportRender =
         appendLine builder "TTFB p50 ratio the writer emits; every cell is against ghcp, so a"
         appendLine builder "larger number means the runtime pays more overhead than ghcp."
         appendLine builder ""
+
+        let headlineCells = BenchHeadline.cells (documents (primaryRows rows))
+
+        if headlineCells |> List.exists (fun headline -> headline.FloorLimited) then
+            appendLine builder "Floor-limited rows print `>= Xx (floor-limited)`: the direct path was saturated (the"
+            appendLine builder "measured resolution floor exceeds ghcp's p50 upper bound), so the ratio is a lower bound and no"
+            appendLine builder "point estimate is presented as a CI. The floor column carries the resolution floor used."
+            appendLine builder ""
+
         appendTable
             builder
-            [ "scenario"; "concurrency"; "mode"; "metric"; "runtime"; "ratio [lower, upper]"; "note" ]
-            (BenchHeadline.cells (documents (primaryRows rows))
+            [ "scenario"; "concurrency"; "mode"; "metric"; "runtime"; "ratio [lower, upper]"; "floor"; "note" ]
+            (headlineCells
              |> List.map (fun headline ->
+                 let note =
+                     if headline.FloorLimited then
+                         "queue-bound: resolution floor exceeds the overhead (lower bound)"
+                     else
+                         headline.Note
+
                  [ headline.Scenario
                    headline.Concurrency
                    headline.Mode
                    headline.Metric
                    headline.Runtime
-                   (if headline.Note = "" then sprintf "%s [%s, %s]" (headline.Estimate.ToString("F2", invariant)) (headline.Lower.ToString("F2", invariant)) (headline.Upper.ToString("F2", invariant)) else "n/a")
-                   headline.Note ]))
+                   (headlineRatioText headline)
+                   (match headline.FloorUs with
+                    | Some value -> fixed2Text value + " us"
+                    | None -> "n/a")
+                   note ]))
         appendLine builder ""
         appendLine builder "## Measured vs predicted (M1-M7)"
         appendLine builder ""
@@ -228,6 +331,17 @@ module BenchReportRender =
         appendLine builder ""
         appendLine builder "## Overhead comparisons (us)"
         appendLine builder ""
+        appendLine builder "Each non-ghcp row carries the measured overhead delta against direct (p50, p99, TTFB p50,"
+        appendLine builder "event p99) and the ratio against ghcp; ghcp's own row carries the same measured deltas, while its"
+        appendLine builder "runtime ratio and target verdict are n/a because it is the baseline."
+        appendLine builder ""
+
+        match ghcpOverheadQuote (primaryRows rows) with
+        | Some quote ->
+            appendLine builder quote
+            appendLine builder ""
+        | None -> ()
+
         appendTable
             builder
             [ "file"; "scenario"; "concurrency"; "target"; "samples"; "p50_delta"; "p99_delta"; "ttfb_p50_delta"; "event_p99_delta"; "ratio_p50"; "ratio_p99"; "target_met"; "floor_us"; "floor label" ]
@@ -243,7 +357,7 @@ module BenchReportRender =
 
                      let self = String.Equals(name, "ghcp", StringComparison.Ordinal)
 
-                     let cellOf (cellText: string) =
+                     let baselineCell (cellText: string) =
                          if self then "n/a (ghcp baseline)" else cellText
 
                      [ row.File
@@ -251,13 +365,13 @@ module BenchReportRender =
                        row.Concurrency
                        name
                        (defaultArg (insufficientReason comparison) "ok")
-                       cellOf (intervalCell "p50" comparison)
-                       cellOf (intervalCell "p99" comparison)
-                       cellOf (intervalCell "ttfb_p50" comparison)
-                       cellOf (intervalCell "event_p99" comparison)
-                       cellOf (ratioCell comparison)
-                       cellOf (intervalCell "ratio_p99" comparison)
-                       cellOf (targetCell comparison)
+                       (intervalCell "p50" comparison)
+                       (intervalCell "p99" comparison)
+                       (intervalCell "ttfb_p50" comparison)
+                       (intervalCell "event_p99" comparison)
+                       (baselineCell (ratioCell comparison))
+                       (baselineCell (intervalCell "ratio_p99" comparison))
+                       (baselineCell (targetCell comparison))
                        floor
                        limited ])))
         appendLine builder ""
@@ -334,18 +448,26 @@ module BenchReportRender =
             let measurable =
                 verdicts
                 |> List.filter (fun verdict ->
-                    Double.IsFinite verdict.Estimate && Double.IsFinite verdict.Lower && Double.IsFinite verdict.Upper)
+                    not verdict.FloorLimited
+                    && Double.IsFinite verdict.Estimate
+                    && Double.IsFinite verdict.Lower
+                    && Double.IsFinite verdict.Upper)
 
+            let floorLimited = verdicts |> List.filter (fun verdict -> verdict.FloorLimited)
             let outside = measurable |> List.filter (fun verdict -> not verdict.Inside)
 
             appendLine builder ("Re-run selection: commit `" + (defaultArg rerunCommit "-") + "`.")
             appendLine builder ""
             appendLine builder ("Cells inside the main interval: " + string (measurable.Length - outside.Length) + " of " + string measurable.Length + ".")
-            appendLine builder ("Cells whose main interval is not finite (n/a, never a point estimate): " + string (verdicts.Length - measurable.Length) + ".")
+            appendLine builder ("Cells outside the main interval (both values stated below): " + string outside.Length + ".")
+            appendLine builder ("Floor-limited main cells (lower-bound ratio, neither inside nor outside): " + string floorLimited.Length + ".")
+            appendLine builder ("Cells whose main interval is not finite (n/a, never a point estimate): " + string (verdicts.Length - measurable.Length - floorLimited.Length) + ".")
             appendLine builder ""
 
             if not outside.IsEmpty then
-                appendLine builder "Outside the main interval (both values stated; a follow-up goal investigates):"
+                appendLine builder "Outside the main interval: the re-run estimate is stated beside the main interval. These are queue-bound"
+                appendLine builder "cells; Goal 0025's closing re-run re-measures the same cells on the tuned code and updates this"
+                appendLine builder "section, and the PR records the divergence as an open owner item for a separate follow-up goal."
                 appendLine builder ""
 
             appendTable
@@ -354,7 +476,9 @@ module BenchReportRender =
                 (verdicts
                  |> List.map (fun verdict ->
                      let mainCell, verdictCell =
-                         if Double.IsFinite verdict.Estimate && Double.IsFinite verdict.Lower && Double.IsFinite verdict.Upper then
+                         if verdict.FloorLimited then
+                             ">= n/a (floor-limited lower bound)", "floor-limited (main ratio is a lower bound)"
+                         elif Double.IsFinite verdict.Estimate && Double.IsFinite verdict.Lower && Double.IsFinite verdict.Upper then
                              (sprintf
                                  "%s [%s, %s]"
                                  (verdict.Estimate.ToString("F2", invariant))
@@ -421,7 +545,14 @@ module BenchReportRender =
 
     /// Renders `docs/perf/report.md`; fails closed when the set is not one clean commit, a required cell is
     /// missing, or the parity matrix has a P0/P1 row without an accepted goal.
+    /// An omitted `--commit` selects HEAD: the rows the invoking tree measured, never an arbitrary mix.
+    let resolveCommit (root: string) (commit: string option) : string option =
+        match commit with
+        | Some value -> Some value
+        | None -> Some(Repo.headSha root)
+
     let write (root: string) (options: ReportOptions) : string =
+        let options = { options with Commit = resolveCommit root options.Commit }
         let resultsDirectory = Path.Combine(root, "bench", "results")
 
         let resultPaths =

@@ -161,7 +161,7 @@ artifact and is not a ruleset-required context.
   per-target `intervals` (`latency`, `ttfb`, `event` p50/p99 at 10,000 stratified resamples, seed
   `20260102`), a `samples` block with per-channel counts and one SHA-256 digest, `cpu`, `rss`, optional
   `gc`, `comparisons` (including the TTFB `ttfb_ratio_p50`), `floor_us` and top-level
-  `overhead_us`/`baseline_overhead_us`, so `bench compare`, `bench report` and `bench headline` read the
+  `overhead_us`/`baseline_overhead_us`, so `bench compare` and `bench report` read the
   emitted intervals without raw arrays; schema v2 rows stay readable by bootstrapping their samples.
   Every measured window must have at least one request and
   zero errors. The load client writes its result — including every raw latency sample — to the path

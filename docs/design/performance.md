@@ -165,13 +165,13 @@ from them.
   the report) and a `samples` block with per-channel counts, the repetition count and one SHA-256
   digest over the raw samples; the raw arrays are not written, so a row stays well under 1 MB. A
   committed row's digest is reproducible from its raw capture, which stays a CI artifact. Schema v2
-  rows (previous releases and fixtures) remain readable by `bench report`, `bench headline` and
+  rows (previous releases and fixtures) remain readable by `bench report` and
   `bench compare`, which bootstrap their committed raw samples exactly as before. Cold-start and size
   results keep schema_version 2 with `kind: "cold-start"` / `"size"`; no result carries a timestamp,
   temp path or host-absolute path.
 - `bench report [--commit <sha>] [--input <file>]... [--rerun-commit <sha> | --rerun <file>]...`
   renders `docs/perf/report.md` from one clean release-candidate result set: rows with
-  `source.commit` matching `--commit` (or the single clean commit present when the flag is omitted)
+  `source.commit` matching `--commit` (or `HEAD` when the flag is omitted)
   and `source.dirty=false`, one row per required cell, and legacy `run_kind` rows excluded. The
   required cells are the M1/M2 primary pass (S1-S7 at c=1 and c=32), the M2(c) inter-event cells
   (S2,S4,S5,S6,S7 at c=1 with `--inter-event 5`), the M3 sweep (S1 at c=1,2,4,8,16,32,64,128,256,512
@@ -179,11 +179,18 @@ from them.
   cold start and the M7 size row. A row's cell is (scenario, concurrency, kind, variant), where the
   variant is `steady`, `m2c`, `sweep` or `primary` from its settings, and a duplicate of one cell is
   resolved by most measured requests, then a stamped row, then file name. It fails closed on mixed
-  commits, a dirty row, a missing required cell or a P0/P1 parity row without an accepted goal. With
+  commits, a dirty row, a missing required cell, an M2(c)/M3 row whose `settings.targets` lacks
+  `node` or `bun`, or a P0/P1 parity row without an accepted goal. The reproduction command of every
+  row is rebuilt from that row's own settings (targets, queue concurrency, inter-event, steady
+  seconds, runtime-stats, trace-gc, label, cold-start phases). With
   invariant formatting, no timestamps and no host paths, two renders are byte-identical. It renders
   the selected set and machine fingerprint (RID, host, OS, cores, .NET, Node, Bun, JSON fingerprints),
   the exact reproduction command per row, the owner targets (D22/D23/D24), headline M1/M2 ratios with
-  intervals, Measured vs predicted M1-M7, per-target macro cells with a bootstrap CI or an explicit n/a
+  intervals (a floor-limited cell prints `>= Xx (floor-limited)` and its resolution floor, never a
+  point estimate), ghcp's own measured overhead deltas beside its n/a baseline ratio, the recorded
+  host condition (affinity, PATH isolation, the sweep's direct baseline; the harness has no load
+  probe, so no quiet host is asserted), Measured vs predicted M1-M7, per-target macro cells with a
+  bootstrap CI or an explicit n/a
   reason, the M3 sweep table (sustained req/s, error rate, req/s per proxy CPU-second, max sustained
   cell under the 0.1 % error rate), the M5 steady table (`rss.steady_bytes` with the ghcp/runtime
   ratio, never the final snapshot), the overhead comparison intervals with their resolution floor,

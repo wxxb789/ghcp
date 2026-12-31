@@ -687,6 +687,7 @@ module SelfTest =
                       @ harnessCompileCases root @ benchCases root @ egressReportCases root)
                   yield true, SelfTestEvidence.trackedDependencyCases locTree @ NativeInteropGuardCases.cases root locTree
                   yield false, withoutRules SelfTestBench.cases
+                  yield false, withoutRules (SelfTestBenchReport.extraCases root)
                   yield false, withoutRules (SelfTestDeprecated.cases initTempGitTree root)
                   yield false, withoutRules (SelfTestTrx.cases () |> List.map (fun (name, passed, detail) -> name, lazy (passed, detail)))
                   yield false, withoutRules (TrxCounters.proofs locTree.Value |> List.map (fun (name, passed, detail) -> name, lazy (passed, detail)))

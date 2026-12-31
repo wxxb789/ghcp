@@ -141,6 +141,7 @@
 #load "SelfTestDeprecatedExtra.fs"
 #load "SelfTestDeprecated.fs"
 #load "SelfTestBench.fs"
+#load "SelfTestBenchReport.fs"
 #load "SelfTestTrx.fs"
 #load "SelfTestParsersOnly.fs"
 #load "SelfTestReleaseAssets.fs"

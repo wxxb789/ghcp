@@ -46,13 +46,18 @@ module SelfTestBench =
             """{"p50":{"estimate":742.3,"lower":1.0,"upper":2.0},"ratio_p50":{"estimate":1.52,"lower":1.51,"upper":1.53},"floor_limited_p50":%s,"floor_limited_ratio_p50":0.02,"target_met":false,"samples_insufficient":true,"samples_reason":"insufficient samples (2 requests < 20)"}"""
             (if floorLimited then "true" else "false")
 
+    /// ghcp's own comparison: measured deltas against direct, no runtime ratio (it is the baseline). The TTFB
+    /// p50 upper bound sits above the 45236 us floor, so a fixture TTFB ratio is not floor-limited.
+    let private reportBaselineComparison : string =
+        """{"p50":{"estimate":452.0,"lower":451.0,"upper":460.0},"p99":{"estimate":900.0,"lower":880.0,"upper":950.0},"ttfb_p50":{"estimate":50000.0,"lower":49000.0,"upper":52000.0},"event_p99":{"estimate":700.0,"lower":650.0,"upper":750.0}}"""
+
     let private reportMacro (commit: string) (scenario: string) (concurrency: int) (dirty: bool) (variant: string) : string =
         let queue = if variant = "sweep" then 512 else 32
         let interEvent = if variant = "m2c" then 5 else 0
         let steady = if variant = "steady" then ",\"steady\":{\"seconds\":60,\"requests\":300,\"errors\":0}" else ""
 
         sprintf
-            """{"schema_version":2,"kind":"macro","source":{"commit":"%s","dirty":%s},"scenario":"%s","concurrency":%d,"duration_seconds":1,"warmup_seconds":0,"repetitions":2,"inter_event_ms":%d,"stamp_events":true,"runtime_stats":true,"trace_gc":true,"runtime_identifier":"win-x64","machine":"quiet-host","os":"Linux","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","mode":"stream","floor_us":45236.0,"runtimes":{"node":"v26.15.1","bun":"1.5.0"},"settings":{"targets":["direct","ghcp","node","bun"],"upstream_queue_concurrency":%d},"targets":{"direct":%s,"ghcp":%s,"node":%s,"bun":%s},"comparisons":{"node":%s,"bun":%s}%s}"""
+            """{"schema_version":2,"kind":"macro","source":{"commit":"%s","dirty":%s},"scenario":"%s","concurrency":%d,"duration_seconds":1,"warmup_seconds":0,"repetitions":2,"inter_event_ms":%d,"stamp_events":true,"runtime_stats":true,"trace_gc":true,"runtime_identifier":"win-x64","machine":"quiet-host","os":"Linux","logical_cores":8,"dotnet_version":"10.0","fingerprint":"fp","mode":"stream","floor_us":45236.0,"runtimes":{"node":"v26.15.1","bun":"1.5.0"},"settings":{"targets":["direct","ghcp","node","bun"],"upstream_queue_concurrency":%d},"targets":{"direct":%s,"ghcp":%s,"node":%s,"bun":%s},"comparisons":{"ghcp":%s,"node":%s,"bun":%s}%s}"""
             commit
             (if dirty then "true" else "false")
             scenario
@@ -63,6 +68,7 @@ module SelfTestBench =
             (reportTarget (variant = "steady") "2.0,2.1,2.2")
             (reportTarget (variant = "steady") "3.0,3.1,3.2")
             (reportTarget (variant = "steady") "4.0,4.1,4.2")
+            reportBaselineComparison
             (reportComparison true)
             (reportComparison false)
             steady
@@ -621,10 +627,20 @@ module SelfTestBench =
               let outside =
                   BenchHeadline.compare cells (cells |> List.map (fun cell -> { cell with Estimate = cell.Lower - 1.0 }))
 
+              let limited = inside |> List.filter (fun verdict -> verdict.FloorLimited)
+
+              let comparable (verdict: BenchHeadline.RerunVerdict) =
+                  not verdict.FloorLimited
+                  && not (Double.IsNaN verdict.Estimate)
+                  && not (Double.IsNaN verdict.Lower)
+                  && not (Double.IsNaN verdict.Upper)
+
               (not cells.IsEmpty
-               && inside |> List.forall (fun verdict -> verdict.Inside)
-               && outside |> List.forall (fun verdict -> not verdict.Inside)),
-              sprintf "cells=%d inside=%d outside=%d" cells.Length inside.Length outside.Length)
+               && not limited.IsEmpty
+               && limited |> List.forall (fun verdict -> not verdict.Inside)
+               && inside |> List.filter comparable |> List.forall (fun verdict -> verdict.Inside)
+               && outside |> List.filter comparable |> List.forall (fun verdict -> not verdict.Inside)),
+              sprintf "cells=%d inside=%d outside=%d floor-limited=%d" cells.Length inside.Length outside.Length limited.Length)
           "bench.macro-summary", lazy (
               use stream = new MemoryStream()
               do

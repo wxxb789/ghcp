@@ -25,8 +25,9 @@ module BenchReportProse =
           "| T2 | small-request S1 added overhead p50 <= 250 us | accepted unreachable (D23) | 446.6 us on the quietest D23 window against Bun's own 418.8 us for the same hop |"
           "| T3 | cold start to first served request <= 200 ms p50 | accepted unreachable (D23) | 207.05 ms p50 in the D23 window, bound by the remote editor-version probe |"
           ""
-          "The measurements above are the ones the owner decisions accepted; the M1/M2 headline cells, M6 cold"
-          "start and M7 size rows below are this result set's own measurement of the same targets." ]
+          "The `decision-record measurement` column is the accepted record. This result set's own measurement of"
+          "the same targets is the M1/M2 headline table, the S1 c=1 ghcp added overhead quoted in the overhead"
+          "section (the T2 quantity), and the M6 cold start and M7 size rows below." ]
 
     let coverage (rid: string) (os: string) (machine: string) (node: string) (bun: string) : string list =
         [ "## Measured host coverage"
@@ -58,12 +59,15 @@ module BenchReportProse =
     let rerunRule : string list =
         [ "## Operator re-run"
           ""
-          "Headline ratios are fixed by construction, so the re-run has something exact to reproduce:"
+          "Headline ratios are fixed by construction, so the 14 primary cells have something exact to reproduce."
+          "The main set and the re-run set are selected by their own commits: `--commit <rc>` picks the 32-row"
+          "main set, `--rerun-commit <rerun>` picks the 14 primary cells the operator re-ran at that clean"
+          "commit. Rendering without `--rerun-commit` does not include the re-run comparison."
           ""
           "```text"
           "dotnet fsi build.fsx -- bench macro --scenario all --target direct,ghcp,node,bun --concurrency 1,32 \\"
           "    --duration 30 --warmup-seconds 10 --repetitions 5 --stamp-events --runtime-stats --trace-gc --no-publish"
-          "dotnet fsi build.fsx -- bench report --commit $(git rev-parse HEAD)"
+          "dotnet fsi build.fsx -- bench report --commit <rc> --rerun-commit <rerun>"
           "```"
           ""
           "- M1 (non-stream cells): the overhead p50 ratio of each runtime against ghcp, i.e."
@@ -71,5 +75,9 @@ module BenchReportProse =
           "- M2 (SSE cells): the same construction on completion p50, plus the TTFB p50 ratio the writer emits"
           "  (`comparisons.<runtime>.ttfb_ratio_p50`)."
           "- The operator re-run is compared cell by cell against the intervals in this report: a re-run"
-          "  estimate inside the interval confirms the number; one outside it is reported with both values and"
-          "  opened as a follow-up goal. Numbers are never hand-edited." ]
+          "  estimate inside the interval confirms the number; one outside it is reported with both values."
+          "- A floor-limited cell has only a lower-bound ratio because the direct path was saturated; it is"
+          "  neither inside nor outside and is counted apart."
+          "- The divergence is an open item in the PR that adds this report. Goal 0025's closing re-run"
+          "  re-measures the same cells on the tuned code and updates this section; opening a separate"
+          "  follow-up goal for it is the owner's decision, and no such goal exists yet." ]
