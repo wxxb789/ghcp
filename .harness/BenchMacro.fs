@@ -197,21 +197,84 @@ module BenchMacro =
     let private writeNumberOrNull (writer: Utf8JsonWriter) (name: string) (value: float) : unit =
         if finite value then writer.WriteNumber(name, round3 value) else writer.WriteNull name
 
-    let private writeInterval (writer: Utf8JsonWriter) (name: string) (interval: BenchStatistics.Interval) : unit =
-        writer.WriteStartObject name
+    let private writeIntervalBody (writer: Utf8JsonWriter) (interval: BenchStatistics.Interval) : unit =
         if finite interval.Estimate then writer.WriteNumber("estimate", round3 interval.Estimate) else writer.WriteNull "estimate"
         if finite interval.Lower then writer.WriteNumber("lower", round3 interval.Lower) else writer.WriteNull "lower"
         if finite interval.Upper then writer.WriteNumber("upper", round3 interval.Upper) else writer.WriteNull "upper"
+
+    let private writeInterval (writer: Utf8JsonWriter) (name: string) (interval: BenchStatistics.Interval) : unit =
+        writer.WriteStartObject name
+        writeIntervalBody writer interval
         writer.WriteEndObject()
 
-    let private writeFloatArrays (writer: Utf8JsonWriter) (name: string) (values: ResizeArray<float[]>) : unit =
-        writer.WriteStartArray name
-        for repetition in values do
-            writer.WriteStartArray()
-            for value in repetition do
-                writer.WriteNumberValue(round3 value)
-            writer.WriteEndArray()
-        writer.WriteEndArray()
+    /// 95% CIs of p50 and p99 over the per-repetition samples, stratified by repetition, with the writer's
+    /// resample count and seed: the interval a summary row carries instead of the raw samples.
+    let summaryIntervals (values: ResizeArray<float[]>) : BenchStatistics.Interval[] option =
+        if values.Count = 0 || values |> Seq.exists (fun samples -> samples.Length = 0) then
+            None
+        else
+            Some(BenchStatistics.sampleIntervals [| 0.5; 0.99 |] Resamples Seed (Array.ofSeq values))
+
+    /// SHA-256 over every per-repetition sample of all three channels at fixed three decimals, so a committed
+    /// summary row can be audited against its raw capture without carrying the samples.
+    let sampleDigest
+        (latency: ResizeArray<float[]>)
+        (ttfb: ResizeArray<float[]>)
+        (events: ResizeArray<float[]>)
+        : string =
+        let builder = StringBuilder()
+        builder.Append("samples-v1") |> ignore
+
+        let append (name: string) (values: ResizeArray<float[]>) =
+            builder.Append('|').Append(name).Append(':').Append(values.Count) |> ignore
+
+            for samples in values do
+                builder.Append('[').Append(samples.Length).Append(':') |> ignore
+
+                for sample in samples do
+                    builder.Append((round3 sample).ToString("F3", invariant)).Append(',') |> ignore
+
+                builder.Append(']') |> ignore
+
+        append "latency" latency
+        append "ttfb" ttfb
+        append "event" events
+        SHA256.HashData(Encoding.UTF8.GetBytes(builder.ToString())) |> Convert.ToHexStringLower
+
+    /// The summary block a schema v3 row carries instead of the raw repetition arrays: per-channel intervals,
+    /// per-channel sample counts and one deterministic digest.
+    let writeSampleSummary
+        (writer: Utf8JsonWriter)
+        (latency: ResizeArray<float[]>)
+        (ttfb: ResizeArray<float[]>)
+        (events: ResizeArray<float[]>)
+        : unit =
+        let latencyIntervals = summaryIntervals latency
+        let ttfbIntervals = summaryIntervals ttfb
+        let eventIntervals = summaryIntervals events
+
+        if latencyIntervals.IsSome || ttfbIntervals.IsSome || eventIntervals.IsSome then
+            writer.WriteStartObject "intervals"
+
+            for name, intervals in
+                [ "latency", latencyIntervals
+                  "ttfb", ttfbIntervals
+                  "event", eventIntervals ] do
+                match intervals with
+                | Some values ->
+                    writeInterval writer (name + "_p50") values[0]
+                    writeInterval writer (name + "_p99") values[1]
+                | None -> ()
+
+            writer.WriteEndObject()
+
+        writer.WriteStartObject "samples"
+        writer.WriteNumber("latency", latency |> Seq.sumBy Array.length)
+        writer.WriteNumber("ttfb", ttfb |> Seq.sumBy Array.length)
+        writer.WriteNumber("event", events |> Seq.sumBy Array.length)
+        writer.WriteNumber("repetitions", latency.Count)
+        writer.WriteString("digest", sampleDigest latency ttfb events)
+        writer.WriteEndObject()
 
     let private pooled (values: ResizeArray<float[]>) : float[] =
         let total = values |> Seq.sumBy Array.length
@@ -247,7 +310,7 @@ module BenchMacro =
         let text =
             String.Join(
                 "\n",
-                [ "schema=2"
+                [ "schema=3"
                   "kind=macro"
                   "scenario=" + scenario.Id
                   "concurrency=" + string concurrency
@@ -340,27 +403,7 @@ module BenchMacro =
             writer.WriteString("source", gc.Source)
             writer.WriteEndObject()
         | _ -> ()
-        writer.WriteStartArray "repetitions"
-        for samples in run.Samples do
-            writer.WriteStartArray()
-            for sample in samples do
-                writer.WriteNumberValue(round3 sample)
-            writer.WriteEndArray()
-        writer.WriteEndArray()
-        writer.WriteStartArray "ttfb_repetitions"
-        for samples in run.Ttfb do
-            writer.WriteStartArray()
-            for sample in samples do
-                writer.WriteNumberValue(round3 sample)
-            writer.WriteEndArray()
-        writer.WriteEndArray()
-        writer.WriteStartArray "event_repetitions"
-        for samples in run.EventsSamples do
-            writer.WriteStartArray()
-            for sample in samples do
-                writer.WriteNumberValue(round3 sample)
-            writer.WriteEndArray()
-        writer.WriteEndArray()
+        writeSampleSummary writer run.Samples run.Ttfb run.EventsSamples
         writer.WriteEndObject()
 
     let writeResult
@@ -400,7 +443,7 @@ module BenchMacro =
             writerOptions.Indented <- true
             use writer = new Utf8JsonWriter(stream, writerOptions)
             writer.WriteStartObject()
-            writer.WriteNumber("schema_version", 2)
+            writer.WriteNumber("schema_version", 3)
             writer.WriteString("kind", "macro")
             writer.WriteString("fingerprint", fingerprint root options scenario concurrency queueConcurrency stampEvents runtimes)
             writer.WriteStartObject "source"
@@ -495,6 +538,7 @@ module BenchMacro =
                 |> Option.map (fun run -> run.Documents |> Seq.sumBy (fun document -> totalInteger "measured_requests" [ document ]))
                 |> Option.defaultValue 0
             let directRequests = requestsFor "direct"
+            let runsByName = targetRuns |> List.map (fun run -> run.Name, run) |> Map.ofList
             writer.WriteStartObject "comparisons"
             for (name, latency, ttfb, eventLatency, otherLatency) in comparisons do
                 writer.WriteStartObject name
@@ -514,6 +558,28 @@ module BenchMacro =
                 | Some intervals ->
                     writeInterval writer "ttfb_p50" intervals[0]
                     writeInterval writer "ttfb_p99" intervals[1]
+                | None -> ()
+                let ttfbRatio =
+                    match Map.tryFind "direct" runsByName, Map.tryFind "ghcp" runsByName, Map.tryFind name runsByName with
+                    | Some directRun, Some ghcpRun, Some otherRun
+                        when directRun.Ttfb.Count > 0
+                             && directRun.Ttfb.Count = ghcpRun.Ttfb.Count
+                             && ghcpRun.Ttfb.Count = otherRun.Ttfb.Count
+                             && Seq.forall (fun (samples: float[]) -> samples.Length > 0) directRun.Ttfb
+                             && Seq.forall (fun (samples: float[]) -> samples.Length > 0) ghcpRun.Ttfb
+                             && Seq.forall (fun (samples: float[]) -> samples.Length > 0) otherRun.Ttfb ->
+                        Some(
+                            BenchStatistics.ratioIntervals
+                                [| 0.5 |]
+                                Resamples
+                                Seed
+                                (Array.ofSeq directRun.Ttfb)
+                                (Array.ofSeq ghcpRun.Ttfb)
+                                (Array.ofSeq otherRun.Ttfb)
+                        )
+                    | _ -> None
+                match ttfbRatio with
+                | Some values -> writeInterval writer "ttfb_ratio_p50" values[0]
                 | None -> ()
                 match eventLatency with
                 | Some intervals ->

@@ -2,7 +2,8 @@ namespace Ghcp.Harness
 
 /// Headline ratios of the release-candidate result set and the operator re-run comparison against them.
 /// M1 is a non-stream cell's overhead p50 ratio; M2 is a stream cell's completion p50 ratio plus the TTFB p50
-/// ratio, which the JSON does not carry as an interval, so it is bootstrapped here from the raw TTFB samples.
+/// ratio, which the writer emits as `comparisons.<runtime>.ttfb_ratio_p50` (schema v3) and a v2 row carries only
+/// as raw samples, bootstrapped here then.
 module BenchHeadline =
 
     open System
@@ -73,7 +74,7 @@ module BenchHeadline =
             | _ -> None
         | _ -> None
 
-    let private ttfbRatio (rows: JsonElement) (target: string) : Result<(float * float * float), string> =
+    let private ttfbRatioFromSamples (rows: JsonElement) (target: string) : Result<(float * float * float), string> =
         let direct = targetRepetitions rows "direct" "ttfb_repetitions"
         let ghcp = targetRepetitions rows "ghcp" "ttfb_repetitions"
         let other = targetRepetitions rows target "ttfb_repetitions"
@@ -89,6 +90,18 @@ module BenchHeadline =
                 Error "TTFB ratio interval is not finite"
         | Some _, Some _, Some _ -> Error "TTFB repetitions differ in count between targets"
         | _ -> Error "raw TTFB repetitions missing"
+
+    /// The writer emits the TTFB p50 ratio interval (schema v3); a v2 row without it is bootstrapped from its
+    /// committed raw TTFB samples.
+    let private ttfbRatio (rows: JsonElement) (target: string) : Result<(float * float * float), string> =
+        let emitted =
+            match BenchJson.tryChild (BenchJson.tryProperty "comparisons" rows) target with
+            | Some comparison -> interval (BenchJson.tryProperty "ttfb_ratio_p50" comparison)
+            | None -> None
+
+        match emitted with
+        | Some value -> Ok value
+        | None -> ttfbRatioFromSamples rows target
 
     /// Headline cells of one result set, sorted for deterministic rendering.
     let cells (documents: (string * string) list) : HeadlineCell list =

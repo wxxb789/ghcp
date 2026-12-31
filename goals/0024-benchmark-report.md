@@ -48,10 +48,13 @@ prediction appears only as history in the M1-M7 rows; it is not an acceptance ta
    for every selected row, reconstructed from that row's own settings. Rendering is deterministic: no
    timestamps, no host paths, byte-identical on re-render.
 3. **Interval or n/a, with the floor.** Every metric cell carries a 95 % CI `[lower, upper]` and its
-   resolution-floor label, or says n/a with the reason (no raw samples in the row, deterministic size
+   resolution-floor label, or says n/a with the reason (no interval for that metric in the row, deterministic size
    snapshot, single aggregate throughput window, single process-CPU sample, single RSS or GC counter
-   snapshot, pipe-buffered GC source, insufficient samples). Intervals the writer does not emit are
-   bootstrapped from the raw repetition samples; no point estimate is dressed as a CI. The M2(c) cells
+   snapshot, pipe-buffered GC source, insufficient samples). The writer emits every interval it
+   reports (per-target latency/TTFB/event p50 and p99 and the TTFB ratio, 10,000 stratified resamples,
+   seed 20260102) and the report reads those emitted intervals; it never bootstraps from raw arrays a
+   schema v3 row does not carry, and a schema v2 row is read from its committed raw samples as before.
+   No point estimate is dressed as a CI. The M2(c) cells
    render their event p99 intervals, the M3 table states each sweep cell's sustained requests per
    second with its error rate and requests per proxy CPU-second plus the max sustained cell under the
    0.1 % error rate, and the M5 table uses `rss.steady_bytes` (never the final snapshot) with the

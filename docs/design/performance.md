@@ -130,18 +130,20 @@ from them.
   drawn direct samples across repetitions and the drawn proxied samples across repetitions, and
   takes `Q(pooled_proxied) - Q(pooled_direct)`. Repetitions are never mixed inside a draw
   (stratified). The point estimate is the same formula on the raw samples.
-- `bench macro --repetitions N` is the producer: it runs the measured window N times per target and
-  writes each window's `LoadClient` `samples_us` array into `targets.<t>.repetitions`, so a macro
-  result file is a valid `bench compare` input without post-processing. The summary fields
-  (`latency_us`, `measured_requests`) come from the first window; every window must still meet the
-  measured-request and zero-error thresholds. Each window arrives through the load client's
-  `--result-file` path, because raw samples for a 200,000-request window exceed the harness's 1 MiB
-  capture limit; stdout carries only the diagnostics line.
+- `bench macro --repetitions N` is the producer: it runs the measured window N times per target, keeps
+  the `LoadClient` `samples_us` arrays in memory, and writes each target's summary (schema v3 below):
+  the p50/p99 interval of every channel, its sample counts and a digest. A macro row is a valid
+  `bench compare` input unchanged, because the summary carries `comparisons.ghcp.p50`/`p99` (the
+  overhead interval) and `floor_us`. The summary fields (`latency_us`, `measured_requests`) come from
+  the first window; every window must still meet the measured-request and zero-error thresholds. Each
+  window arrives through the load client's `--result-file` path, because raw samples for a
+  200,000-request window exceed the harness's 1 MiB capture limit; stdout carries only the diagnostics
+  line.
 - The p50 verdict decides the exit code and follows the regression threshold above; p99 is reported
-  with the same rule. The floor is `3 x` the direct p50's inter-repetition spread of the after file;
-  when the after overhead's interval upper bound is below it, the ratio is printed in the
-  floor-limited form. A zero GC count prints `0 GCs in N requests; ratio >= X (floor-limited)` and
-  never divides by zero.
+  with the same rule. The floor is `3 x` the direct p50's inter-repetition spread of the after file,
+  or that file's recorded `floor_us` when it is a schema v3 summary row; when the after overhead's
+  interval upper bound is below it, the ratio is printed in the floor-limited form. A zero GC count
+  prints `0 GCs in N requests; ratio >= X (floor-limited)` and never divides by zero.
 - The pools are sorted once per file; each resample reads order statistics through per-value draw
   counts instead of copying and sorting the samples again, which is what makes a 5 x 30 s window
   (5 x 20,000 samples per target) compare in seconds rather than tens of minutes.
@@ -152,14 +154,21 @@ from them.
 - The same 10,000-resample bootstrap produces the ratio CI for each runtime in a macro result:
   `(Q(node) - Q(direct)) / (Q(ghcp) - Q(direct))` (and likewise Bun), stratified by repetition and
   seeded `20260102`; the lower CI bound decides the >=100x target and floor-limited labels use the
-  direct p50 spread as above. `bench macro` writes schema_version 2 `kind: "macro"` results with a
-  deterministic `fingerprint` (source commit/dirty, scenario request SHA-256, pinned settings,
-  runtimes), `source`, `isolation`, `settings`, `mock`, per-target `repetitions` /
-  `ttfb_repetitions` / `event_repetitions`, first-window summary fields, `cpu`, `rss`, optional
-  `gc`, `comparisons`, `floor_us`, top-level `overhead_us` and `baseline_overhead_us` (so `bench
-  compare` accepts it unchanged), and `gc {count, requests}` when M4 ran. Cold-start and size
-  results use the same schema_version 2 with `kind: "cold-start"` / `"size"`; no result carries a
-  timestamp, temp path or host-absolute path.
+  direct p50 spread as above. `bench macro` writes schema_version 3 `kind: "macro"` summary rows with
+  a deterministic `fingerprint` (source commit/dirty, scenario request SHA-256, pinned settings,
+  runtimes), `source`, `isolation`, `settings`, `mock`, first-window summary fields, `cpu`, `rss`,
+  optional `gc`, `comparisons` (overhead `p50`/`p99`, `ttfb_p50`/`p99`, `event_p50`/`p99`,
+  `ratio_p50`/`p99` and the TTFB `ttfb_ratio_p50`), `floor_us`, top-level `overhead_us` and
+  `baseline_overhead_us`, and `gc {count, requests}` when M4 ran. Each target carries
+  `intervals.latency_p50`/`latency_p99`, `intervals.ttfb_p50`/`ttfb_p99`,
+  `intervals.event_p50`/`event_p99` (10,000 stratified resamples, seed `20260102`, the same scheme as
+  the report) and a `samples` block with per-channel counts, the repetition count and one SHA-256
+  digest over the raw samples; the raw arrays are not written, so a row stays well under 1 MB. A
+  committed row's digest is reproducible from its raw capture, which stays a CI artifact. Schema v2
+  rows (previous releases and fixtures) remain readable by `bench report`, `bench headline` and
+  `bench compare`, which bootstrap their committed raw samples exactly as before. Cold-start and size
+  results keep schema_version 2 with `kind: "cold-start"` / `"size"`; no result carries a timestamp,
+  temp path or host-absolute path.
 - `bench report [--commit <sha>] [--input <file>]... [--rerun-commit <sha> | --rerun <file>]...`
   renders `docs/perf/report.md` from one clean release-candidate result set: rows with
   `source.commit` matching `--commit` (or the single clean commit present when the flag is omitted)
@@ -180,11 +189,11 @@ from them.
   ratio, never the final snapshot), the overhead comparison intervals with their resolution floor,
   cold start with CIs, deterministic size rows (n/a interval), the generated P0/P1 parity-completeness
   table, the operator re-run comparison (inside/outside each main interval) and the measured host
-  coverage, which says macOS is not covered while the tier-1 `osx-arm64` leg stays paused. Where the
-  writer emits no interval (per-target quantiles, the TTFB ratio), the report bootstraps it from the
-  raw repetition samples at 400 resamples with the same seed and stratification; a single aggregate
-  window, process-CPU sample, RSS or GC snapshot says n/a with that reason. Numbers are never
-  hand-edited.
+  coverage, which says macOS is not covered while the tier-1 `osx-arm64` leg stays paused. The
+  report reads every per-target and TTFB interval the schema v3 writer emits; only a schema v2 row is
+  bootstrapped from its committed raw samples at 400 resamples with the same seed and stratification,
+  and no interval is invented for a row that carries neither. A single aggregate window,
+  process-CPU sample, RSS or GC snapshot says n/a with that reason. Numbers are never hand-edited.
 
 `bench micro` drives `bench/Ghcp.Benchmarks` through BenchmarkDotNet. That project targets
 **net10.0** and compiles the product sources each row drives directly. The shared source set
@@ -839,7 +848,8 @@ The 0001 rows already under `bench/results/` keep `run_kind: "ghcp-only"`, `stag
 `run_kind`/`stage` provenance and `targets.<t>.repetitions`. `bench report` selects one clean
 release-candidate commit and excludes them, so a legacy row never enters the report and no ghc-proxy
 ratio is ever computed from one; the files stay on disk as history. Since Goal 0022, `bench macro` writes
-schema_version 2 `kind: "macro"` rows only; no new pre-parity row is produced.
+`kind: "macro"` rows only (schema_version 2 until Goal 0024, schema_version 3 summary rows after it);
+no new pre-parity row is produced.
 The 0001 build set the minimum log level to `Warning` in ghcp and the mock, filtering out
 `Information` logs from ASP.NET Core request logging and `HttpClient` to keep host-level logging
 noise out of the measured overhead. Goal 0023 phase A measured that default path: a successful

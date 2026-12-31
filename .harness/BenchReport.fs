@@ -227,11 +227,39 @@ module BenchReport =
         else
             sprintf "%s [%s, %s]" (interval.Estimate.ToString("F2", invariant)) (interval.Lower.ToString("F2", invariant)) (interval.Upper.ToString("F2", invariant))
 
-    /// A per-target interval from the raw repetition samples the JSON carries; a target without them is n/a.
+    let private quantileSuffix (quantile: float) : string =
+        sprintf "p%.0f" (quantile * 100.0)
+
+    let private channelOf (field: string) : string =
+        match field with
+        | "repetitions" -> "latency"
+        | "ttfb_repetitions" -> "ttfb"
+        | "event_repetitions" -> "event"
+        | other -> other
+
+    /// The interval a schema v3 summary row carries for one channel and quantile, e.g. `intervals.latency_p50`.
+    let private emittedInterval (name: string) (target: JsonElement) : BenchStatistics.Interval option =
+        match tryChild (tryProperty "intervals" target) name with
+        | Some value when value.ValueKind = JsonValueKind.Object ->
+            let read (field: string) =
+                match tryProperty field value with
+                | Some number when number.ValueKind = JsonValueKind.Number -> Some(number.GetDouble())
+                | _ -> None
+
+            match read "estimate", read "lower", read "upper" with
+            | Some estimate, Some lower, Some upper -> Some { Estimate = estimate; Lower = lower; Upper = upper }
+            | _ -> None
+        | _ -> None
+
+    /// A per-target interval: the writer's emitted interval in a schema v3 summary row, else the raw repetition
+    /// samples a v2 row carries; a target with neither is n/a with the reason.
     let sampleCell (quantile: float) (field: string) (target: JsonElement) : string =
-        match repetitionArrays (tryProperty field target) with
-        | Some samples -> intervalText (BenchStatistics.sampleIntervals [| quantile |] BenchHeadline.Resamples BenchHeadline.Seed samples)
-        | None -> "n/a (no samples in this row)"
+        match emittedInterval (channelOf field + "_" + quantileSuffix quantile) target with
+        | Some interval -> intervalText [| interval |]
+        | None ->
+            match repetitionArrays (tryProperty field target) with
+            | Some samples -> intervalText (BenchStatistics.sampleIntervals [| quantile |] BenchHeadline.Resamples BenchHeadline.Seed samples)
+            | None -> "n/a (no interval or samples in this row)"
 
     /// The same interval over a flat sample array (cold-start `samples_ms`), read as one stratum.
     let sampleFlatCell (quantile: float) (field: string) (target: JsonElement) : string =

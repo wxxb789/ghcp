@@ -3,7 +3,9 @@ namespace Ghcp.Harness
 module SelfTestBench =
 
     open System
+    open System.Globalization
     open System.IO
+    open System.Text.Json
 
     let private s1 = "Ghcp.Benchmarks.JsonStreamRewriterBenchmarks.S1RequestThroughFullPlan"
     let private s2 = "Ghcp.Benchmarks.JsonStreamRewriterBenchmarks.S2ChunkProjection"
@@ -623,4 +625,124 @@ module SelfTestBench =
                && inside |> List.forall (fun verdict -> verdict.Inside)
                && outside |> List.forall (fun verdict -> not verdict.Inside)),
               sprintf "cells=%d inside=%d outside=%d" cells.Length inside.Length outside.Length)
+          "bench.macro-summary", lazy (
+              use stream = new MemoryStream()
+              do
+                  use writer = new Utf8JsonWriter(stream)
+                  writer.WriteStartObject()
+                  let latency = ResizeArray<float[]>([| [| 10.0; 20.0; 30.0 |]; [| 12.0; 22.0; 32.0 |] |])
+                  BenchMacro.writeSampleSummary writer latency (ResizeArray<float[]>()) (ResizeArray<float[]>())
+                  writer.WriteEndObject()
+              use document = JsonDocument.Parse(stream.ToArray())
+              let root = document.RootElement
+              let p50 = root.GetProperty("intervals").GetProperty("latency_p50")
+              let mutable mutableView = Unchecked.defaultof<JsonElement>
+
+              (not (root.TryGetProperty("repetitions", &mutableView))
+               && not (root.GetProperty("intervals").TryGetProperty("ttfb_p50", &mutableView))
+               && root.GetProperty("samples").GetProperty("latency").GetInt32() = 6
+               && p50.GetProperty("lower").GetDouble() <= p50.GetProperty("estimate").GetDouble()
+               && p50.GetProperty("estimate").GetDouble() <= p50.GetProperty("upper").GetDouble()),
+              sprintf "digest=%s" (root.GetProperty("samples").GetProperty("digest").GetString()))
+          "bench.macro-digest", lazy (
+              let latency = ResizeArray<float[]>([| [| 1.0; 2.5 |]; [| 3.0 |] |])
+              let first = BenchMacro.sampleDigest latency (ResizeArray<float[]>()) (ResizeArray<float[]>())
+              let again = BenchMacro.sampleDigest latency (ResizeArray<float[]>()) (ResizeArray<float[]>())
+              let changed =
+                  BenchMacro.sampleDigest (ResizeArray<float[]>([| [| 1.0; 2.501 |]; [| 3.0 |] |])) (ResizeArray<float[]>()) (ResizeArray<float[]>())
+
+              (first = again && first <> changed && first.Length = 64), first)
+          "bench.report-v3-interval", lazy (
+              use document =
+                  JsonDocument.Parse """{"intervals":{"latency_p50":{"estimate":123.456,"lower":100.0,"upper":150.0}}}"""
+
+              let cell = BenchReport.sampleCell 0.5 "repetitions" document.RootElement
+              (cell = "123.46 [100.00, 150.00]"), cell)
+          "bench.headline-v3-ttfb", lazy (
+              let json =
+                  """{"kind":"macro","scenario":"S2","concurrency":1,"mode":"stream","comparisons":{"node":{"ratio_p50":{"estimate":2.0,"lower":1.5,"upper":2.5},"ttfb_ratio_p50":{"estimate":5.5,"lower":5.0,"upper":6.0}}}}"""
+
+              let cell =
+                  BenchHeadline.cells [ ("S2-c1.json", json) ]
+                  |> List.tryFind (fun candidate -> candidate.Metric = "TTFB p50" && candidate.Runtime = "node")
+
+              match cell with
+              | Some value -> value.Estimate = 5.5 && value.Lower = 5.0 && value.Upper = 6.0, sprintf "%A" value
+              | None -> false, "no TTFB cell")
+          "bench.compare-summary-equivalence", lazy (
+              // A schema v3 summary row carries the same overhead intervals the v2 bootstrap recomputes, so the
+              // rendered comparison must be identical for raw, summary and mixed input pairs.
+              let directory = Path.Combine(root, "bench", "fixtures", "compare")
+              let compare (before: string) (after: string) = BenchCompare.run (Path.Combine(directory, before)) (Path.Combine(directory, after))
+              let lastLine (lines: string list) = if lines.IsEmpty then "" else List.last lines
+              let temporary = Path.Combine(Path.GetTempPath(), "ghcp-compare-v3-" + Guid.NewGuid().ToString("N"))
+
+              try
+                  Directory.CreateDirectory temporary |> ignore
+
+                  let summarize (source: string) (target: string) : string =
+                      use document = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, source)))
+                      let summary = document.RootElement
+                      let property (element: JsonElement) (name: string) = element.GetProperty(name)
+
+                      let arrays (name: string) : float[][] =
+                          property (property summary "targets") name
+                          |> fun element -> property element "repetitions"
+                          |> fun element ->
+                              element.EnumerateArray()
+                              |> Seq.map (fun repetition ->
+                                  repetition.EnumerateArray() |> Seq.map (fun sample -> sample.GetDouble()) |> Array.ofSeq)
+                              |> Seq.toArray
+
+                      let direct = arrays "direct"
+                      let proxied = arrays "ghcp"
+                      let intervals = BenchStatistics.overheadIntervals [| 0.5; 0.99 |] 10000 20260102 direct proxied
+
+                      let number (value: float) : string =
+                          if Double.IsFinite value then value.ToString("R", CultureInfo.InvariantCulture) else "null"
+
+                      let interval (value: BenchStatistics.Interval) : string =
+                          sprintf """{"estimate":%s,"lower":%s,"upper":%s}""" (number value.Estimate) (number value.Lower) (number value.Upper)
+
+                      let gc =
+                          match BenchJson.tryProperty "gc" summary with
+                          | Some value ->
+                              sprintf
+                                  """"gc":{"count":%s,"requests":%s},"""
+                                  (value.GetProperty("count").GetRawText())
+                                  (value.GetProperty("requests").GetRawText())
+                          | None -> ""
+
+                      let text =
+                          sprintf
+                              """{"schema_version":3,"kind":"macro","comparisons":{"ghcp":{"p50":%s,"p99":%s}},"floor_us":%s,%s"baseline_overhead_us":{"p50":%s},"targets":{}}"""
+                              (interval intervals[0])
+                              (interval intervals[1])
+                              (number (BenchStatistics.resolutionFloor direct))
+                              gc
+                              (match BenchJson.tryProperty "baseline_overhead_us" summary with
+                               | Some value -> value.GetProperty("p50").GetRawText()
+                               | None -> "null")
+
+                      let path = Path.Combine(temporary, target)
+                      File.WriteAllText(path, text)
+                      path
+
+                  let raw = compare "before-regression.json" "after-regression.json"
+                  let summary = compare (summarize "before-regression.json" "before-summary.json") (summarize "after-regression.json" "after-summary.json")
+                  let mixed = compare (summarize "before-regression.json" "before-mixed.json") "after-regression.json"
+                  let stableRaw = compare "before-stable.json" "after-stable.json"
+                  let stableSummary = compare (summarize "before-stable.json" "before-stable-summary.json") (summarize "after-stable.json" "after-stable-summary.json")
+
+                  (raw.Lines = summary.Lines
+                   && raw.Lines = mixed.Lines
+                   && raw.Regression = summary.Regression
+                   && stableRaw.Lines = stableSummary.Lines
+                   && stableRaw.Regression = stableSummary.Regression),
+                  sprintf "raw=%s summary=%s mixed=%s stable=%s" (lastLine raw.Lines) (lastLine summary.Lines) (lastLine mixed.Lines) (lastLine stableSummary.Lines)
+              finally
+                  try
+                      Directory.Delete(temporary, recursive = true)
+                  with _ ->
+                      ())
         ]
