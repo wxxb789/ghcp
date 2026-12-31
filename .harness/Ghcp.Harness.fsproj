@@ -152,6 +152,7 @@
     <Compile Include="SelfTestDeprecatedExtra.fs" />
     <Compile Include="SelfTestDeprecated.fs" />
     <Compile Include="SelfTestBench.fs" />
+    <Compile Include="SelfTestBenchReport.fs" />
     <Compile Include="SelfTestTrx.fs" />
     <Compile Include="SelfTestParsersOnly.fs" />
     <Compile Include="SelfTestReleaseAssets.fs" />

@@ -23,6 +23,11 @@ module SelfTestBenchReport =
     let private coldPhasesRow =
         """{"schema_version":2,"kind":"cold-start","source":{"commit":"abc123","dirty":false},"runs":5,"runtime_identifier":"win-x64","settings":{"timeout_seconds":30,"phases":true},"targets":{"ghcp":{"runs":5}}}"""
 
+    /// One sweep cell that carries only the two-path target set: the report must reject it instead of rendering
+    /// a reduced M3 measurement.
+    let private twoTargetSweepRow =
+        """{"schema_version":3,"kind":"macro","source":{"commit":"abc123","dirty":false},"scenario":"S1","concurrency":2,"duration_seconds":30,"warmup_seconds":10,"repetitions":5,"inter_event_ms":0,"stamp_events":false,"runtime_identifier":"win-x64","settings":{"targets":["direct","ghcp"],"upstream_queue_concurrency":512,"runtime_stats":true,"trace_gc":false},"targets":{"direct":{"measured_requests":3},"ghcp":{"measured_requests":3}},"comparisons":{}}"""
+
     let extraCases (root: string) : (string * Lazy<bool * string>) list =
         [ "bench.command-reconstructs-v3", lazy (
               let command = BenchReport.commandFor (BenchReport.parseRow "steady.json" v3SteadyRow)
@@ -85,7 +90,7 @@ module SelfTestBenchReport =
                   SelfTestBench.reportDocuments "abc123"
                   |> List.map (fun (name, json) ->
                       if name = "S1-c2-sweep.json" then
-                          name, json.Replace("\"targets\":[\"direct\",\"ghcp\",\"node\",\"bun\"]", "\"targets\":[\"direct\",\"ghcp\"]")
+                          name, twoTargetSweepRow
                       else
                           name, json)
 

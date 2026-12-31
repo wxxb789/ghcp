@@ -807,7 +807,7 @@ module BenchReport =
                 let label = value.GetString()
 
                 if not (String.IsNullOrWhiteSpace label) then
-                    flags.Add("--label \"" + label.Replace("\"", "\\\"") + "\"")
+                    flags.Add(sprintf "--label \"%s\"" label)
             | _ -> ()
             flags.Add "--no-publish"
             String.Join(" ", flags)
