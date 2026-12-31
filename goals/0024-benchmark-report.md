@@ -115,11 +115,13 @@ dotnet fsi build.fsx -- bench parity-completeness --check
 dotnet fsi build.fsx -- bench report --commit <rc>
 ```
 
-`bench macro --scenario all --sweep` covers 14 cells at 30 s + 10 s warmup × 5 repetitions × 4
-targets interleaved: roughly 60-75 minutes for the matrix, the cold start about 3-5 minutes, the size
-row under a minute, and the report render about a minute including its bootstrap intervals. The
-operator re-run repeats the macro matrix once (about another 60-75 minutes) and renders with
-`--rerun-commit <rerun-sha>`.
+`bench macro --scenario all --target direct,ghcp,node,bun --concurrency 1,32` covers 14 cells at 30 s
+measured + 10 s warmup × 5 repetitions × 4 targets interleaved: one repetition is 160 s, one cell
+13.3 min, so roughly 3.1 hours for the matrix. The cold start adds about 3-5 minutes, the size row
+under a minute, and the report render 1-3 minutes including its bootstrap intervals (plus about 2
+minutes of FSI startup). The operator re-run repeats the macro matrix once (about another 3.1 hours)
+and renders with `--rerun-commit <rerun-sha>`. A reduced 10 s / 5 s / 2-repetition pass is about 28
+minutes and useful only to prove cell completeness before the headline run.
 
 Pass conditions: the report contains no cell without an interval or an explicit n/a reason; the
 selected set is one clean commit with every required cell; the parity table lists every P0/P1 row with
