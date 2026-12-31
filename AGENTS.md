@@ -113,3 +113,11 @@ Conventional commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, 
 branches, squash-merged PRs; do not bypass hooks. Scratch files go to the OS temp dir.
 A goal PR's squash title is `<type>: Goal NNNN <title> (#N)` (binding; `evidence-guard` reads it).
 Only the PR that delivers goal NNNN uses `Goal NNNN` after the type; other PRs refer to goals in lower case (`docs: revise goal 0004 ...`). `NNNN` includes a letter suffix (`0002b`, `0019a`).
+
+- Pre-merge review (owner, 2026-12-29): one independent Claude Opus 5.5 review per PR, with no
+  re-review rounds. Fix every P0/P1 finding with a test that fails without the fix, get CI green,
+  then merge.
+- Exception for work started from the ghcp rewrite chat (owner, 2026-12-31): Sonnet workers
+  implement, an Opus 5.5 high reviewer reviews, at most 2 review rounds, then escalate to the owner.
+  For that work this replaces the single-review, no-re-review limit above; the P0/P1 test and
+  green-CI requirements still apply.
