@@ -17,34 +17,37 @@ Re-attempt the targets Goal 0023 missed. The inspected candidates are estimated 
 ## One goal, several PRs (owner exception)
 
 The owner opened one goal for the whole round (D25). This is an explicit exception to "one goal = one
-PR": Lane 0 and every candidate land as their own PR, and one closing PR delivers the goal.
+PR": Lane 0 and every implementation lane land as their own PR, and one closing PR delivers the goal.
+The lanes are Lane 0, C1, C4 with M1 (one PR, as the owner ordered it), C3, C2, C5 and C6.
 
 - Lane and candidate PRs write `goal 0025` in lower case after the type
   (for example `perf: goal 0025 messages validator valid path (#N)`).
 - Only the closing PR uses `Goal 0025`, sets `Status:` and the goal-table cell to `Done`, and appends
   the stem to `.harness/evidence-frozen.txt`.
-- One PR per independent change. At most 5 lanes run in parallel.
+- One PR per lane. At most 5 lanes run in parallel.
 - Each PR gets an independent Opus review at high effort, at most 2 rounds, and merges only with CI
   green and 0 open P0/P1.
 
 ## Baseline and sequencing (binding)
 
-1. **Before baseline.** The Goal 0024 matrix that was running on 2027-01-01. The commit named in its
-   results is the baseline commit `<base>`. While it runs, no local build, test, benchmark, gate,
-   publish or other CPU-heavy process runs on the benchmark host.
+1. **Before baseline.** The Goal 0024 matrix that was running on 2027-01-01, called the
+   **before-baseline** below. `<base>` is the commit named in its results. While it runs, no local
+   build, test, benchmark, gate, publish or other CPU-heavy process runs on the benchmark host.
 2. **Lane 0** runs first and merges first. No product code is changed before its report.
 3. **Implementation**, in this merge order: C1, then C4 with M1, then C3 (after its S7 profile), then
    C2 (riskiest, last of the implementation lanes). Lanes may be developed in parallel; a lane that
    shares a benchmark row or a kernel file with an earlier one rebases on it and re-measures.
-4. **C5** runs after C2 has merged or been dropped, outside the commit any Goal 0024 run measures.
-5. **C6** changes no product code and may run at any point after the baseline matrix.
+4. **C5** runs after C2 has merged or been dropped. It is not part of `<base>`, so the before-baseline
+   stays free of it.
+5. **C6** changes no product code and may run at any point after the before-baseline.
 6. **Report refresh.** After the last tuning PR merges, the Goal 0024 matrix is run again on the final
-   code, so the published report reflects the final code. Goal 0024's owner gate is unchanged.
+   code (C5 included if kept), so the published report reflects the final code. Goal 0024's owner gate
+   is unchanged.
 
 ## Targets
 
 Reference values come from a 2026-12-31 window of unknown host load on product code identical to the
-contract base `b144be33`. They rank the work; they are not the before baseline. "Ratio" is Node's added
+contract base `b144be33`. They rank the work; they are not the before-baseline. "Ratio" is Node's added
 overhead p50 over `direct` divided by ghcp's (> 1 = ghcp faster).
 
 Primary condition for every scenario: **ghcp end-to-end p50 <= same-run Node p50**, c=1, quiet host.
@@ -55,9 +58,13 @@ Primary condition for every scenario: **ghcp end-to-end p50 <= same-run Node p50
 | S2 | 3.049 | 25 KB | ghcp p50 <= Node p50 | none | C5 |
 | S3 | 0.861 (ghcp 3,976.8 us, Node 3,568.6 us) | 476 KB | ghcp p50 <= Node p50 (Goal 0023 missed by 7-11 %) | none | C1, C4, M1, C5 |
 | S4 | 1.435 | 486-487 KB | ghcp p50 <= Node p50 | none | C1, C4, M1 |
-| S5 | 4.79 | 977,633 B; 110 gen2 per 1k | ghcp p50 <= Node p50 | <= 600,000 B per request; gen2 per 1k at most half of baseline | C1, C2 |
-| S6 | 0.976 | 673 KB; 59 gen2 per 1k | ghcp p50 <= Node p50 | <= 500,000 B per request; gen2 per 1k below baseline | C1, C2 |
-| S7 | 1.162 | 462,752 B for a 20 KB request | ghcp p50 <= Node p50 | <= 300,000 B per request | C3, C4 |
+| S5 | 4.79 | 977,633 B; 110 gen2 per 1k | ghcp p50 <= Node p50 | <= 600,000 B per request; gen2 per 1k at least 35 % below the before-baseline | C1, C2, C4, M1 |
+| S6 | 0.976 | 673 KB; 59 gen2 per 1k | ghcp p50 <= Node p50 | <= 500,000 B per request; gen2 per 1k at least 35 % below the before-baseline | C1, C2, C4, M1 |
+| S7 | 1.162 | 462,752 B for a 20 KB request | ghcp p50 <= Node p50 | <= 300,000 B per request | C3, C4, M1 |
+
+The gen2 targets compare with the before-baseline c=1 cells of the same scenario; if that result has no
+gen2 count, with the Lane 0 profile of `<base>`. The S6 allocation limit has little margin (C2's
+estimated 206 KB leaves about 467 KB). The S7 limit depends on C3: if C3 is dropped, expect it unmet.
 
 Overall targets:
 
@@ -71,7 +78,7 @@ and an unmet target is not reclassified without an owner decision.
 
 ## Scope
 
-Lane 0, candidates C1-C6 and M1 below, and the closing PR.
+Lane 0, candidates C1-C6 and M1 below, and the closing PR. M1 ships inside the C4 lane.
 
 Non-goals:
 
@@ -85,29 +92,46 @@ Non-goals:
 ## Common rules for every candidate
 
 **Quiet host.** Before each end-to-end or BenchmarkDotNet window, a bounded probe (10 s per-process
-CPU-time deltas) shows total CPU at most 5 % and no compiler, build, test or benchmark process. The PR
-body records the probe result.
+CPU-time deltas) shows total CPU at most 5 %, no other process above 30 % of one core, and no compiler,
+build, test or benchmark process. The PR body records the probe result.
 
-**Keep-or-drop.** Every row is measured in one session as base (B1), branch (A), base again (B2), with
-`[MemoryDiagnoser]` time and allocated bytes. A gain is measured when either:
+**Base, branch, base.** Every benchmark row, `bench profile` scenario and cold-start figure is measured
+in one session as base (B1), branch (A), base again (B2). The base is a detached worktree at the lane's
+base head. A benchmark row that does not exist there is measured in that worktree carrying the same
+benchmark file as the branch (the performance.md phase B procedure).
 
-- allocation: A <= min(B1, B2) - 5 %, or
+**Keep-or-drop.** Rows carry `[MemoryDiagnoser]` time and allocated bytes. A gain is measured when
+either:
+
+- allocation: A <= min(B1, B2) x 0.95, or
 - time: A <= min(B1, B2) x 0.95 and min(B1, B2) - A > |B1 - B2|.
 
 A change without a measured gain is dropped, and the PR records the numbers instead of the change.
-No other row or scenario may regress by both more than 5 % and more than |B1 - B2|.
 
-**Base-red threshold.** Where a candidate names an allocation test, its limit is at least 20 % below the
-value measured at the candidate's base head (10 % for C4). The test fails on the base head and passes
-on the branch; the PR body records both values.
+**Regression.** For every other row, and for each scenario's ghcp p50 and CPU per request (and cold
+start where measured), a regression is A > max(B1, B2) x 1.05 and A - max(B1, B2) > |B1 - B2|. A lane
+with a regression does not merge.
 
-**Native AOT.** `bench micro --aot` fails before the run with `NU1004` (Goal 0023), so AOT evidence
-comes from `bench profile` on the published AOT binaries. BenchmarkDotNet rows are JIT.
+**Allocation must-fail.** Where a candidate names an allocation test, let `base` and `branch` be the
+values that test measures. Its limit is `min((base + branch) / 2, base x 0.95)` and must be at least
+`branch`, so it follows the measured reduction instead of a fixed margin. The limit holds under both
+`test` (JIT) and `test --aot`: it is below the base value and at or above the branch value in each. The
+test fails on the base head and passes on the branch; the PR body records all values. A change kept for
+a time gain alone (allocation reduced by less than 5 %) has no allocation test; its must-fail is the
+keep-or-drop record itself: B2 judged against B1 with the same time rule reports no gain, A does.
+
+**Native AOT.** `bench micro --aot` fails before the run with `NU1004` (Goal 0023), so AOT benchmark
+evidence comes from `bench profile` on the published AOT binaries. BenchmarkDotNet rows are JIT.
 
 **Files.** Temporary files and result JSON go under `$TEMP` (on a Dev Drive where the host has one).
-No sleeps in tests or harness code. No benchmark-specific product path, no committed result dumps.
+`bench cold-start` and `bench size` have no `--json` option and always write a tracked
+`bench/results/*.json`; delete those files and never commit them. No sleeps in tests or harness code.
+No benchmark-specific product path, no committed result dumps.
 
-**Verification commands** (every product PR; to be run after the baseline matrix finishes):
+**Filtered tests.** A `test --filter` named by a candidate runs at least as many tests as at the base
+head; the PR body states both counts.
+
+**Verification commands** (every product PR; to be run after the before-baseline finishes):
 
 ```text
 dotnet fsi build.fsx -- test                       # exit 0
@@ -115,8 +139,9 @@ dotnet fsi build.fsx -- test --aot                 # exit 0; total and passed eq
 dotnet fsi build.fsx -- publish                    # exit 0; 0 IL2xxx/IL3xxx warnings
 dotnet fsi build.fsx -- bench equivalence --scenario all        # PASS for S1-S7
 dotnet fsi build.fsx -- bench micro --filter "<candidate rows>" --job default   # B1, A, B2
+# B1 in the base worktree, A on the branch, B2 in the base worktree again (B2 may add --no-publish)
 dotnet fsi build.fsx -- bench profile --scenario all --target direct,ghcp,node,bun --concurrency 1 \
-    --duration 10 --warmup-seconds 5 --repetitions 2 --label "goal 0025 <candidate>" \
+    --duration 10 --warmup-seconds 5 --repetitions 2 --label "goal 0025 <candidate> <B1|A|B2>" \
     --json "<path under TEMP>"                     # "BENCH-PROFILE: PASS", no cell errors
 dotnet fsi build.fsx -- gate --group all           # exit 0
 ```
@@ -125,12 +150,23 @@ dotnet fsi build.fsx -- gate --group all           # exit 0
 
 Contents:
 
-1. Benchmark rows in `bench/Ghcp.Benchmarks`: `S3RequestParse` (the syntax parse alone) and
-   `S3SchemaValidate` (`ValidateSchema` on a tree parsed in global setup). Setup throws when the parse
-   or the validation of the fixture fails.
-2. Fresh S3 and S7 CPU and allocation profiles on the before baseline: `bench profile` on the AOT
-   binaries, plus method-level CPU and allocation attribution by the procedure in performance.md
-   "Profiling pass". Unattributed time and bytes are reported as residual.
+1. Every new benchmark row the round needs, in `bench/Ghcp.Benchmarks`, so that later lanes find it on
+   their base head:
+   - `S3RequestParse` (the syntax parse alone) and `S3SchemaValidate` (`ValidateSchema` on a tree
+     parsed in global setup). Setup throws when the parse or the validation of the fixture fails, and
+     checks that validation leaves the tree unchanged. If it does not, the row parses per operation,
+     the walk is reported as that row minus `S3RequestParse`, and the 5 % check below is not evidence.
+   - S7 stage rows `S7RequestValidate`, `S7RequestScan`, `S7RequestPlan` and `S7RequestRewrite`.
+   - `RequestLeaseRead200KB` (`RequestBufferLease.ReadAsync` of a 200 KB body).
+2. Profiles of `<base>`: `bench profile --scenario all` on the AOT binaries (S5 and S6 allocation and
+   gen2 included), and for S3 and S7 method-level attribution:
+   - CPU: the sampling procedure in performance.md "Profiling pass";
+   - allocation: an EventPipe session on the framework-dependent JIT build with provider
+     `Microsoft-Windows-DotNETRuntime`, keyword GC (`0x1`), level Verbose, collecting
+     `GC/AllocationTick` events with stacks, bytes attributed to the first `Ghcp.*` frame, shares
+     scaled to the AOT allocated bytes per request from `bench profile`; stage rows are the cross-check.
+
+   Unattributed time and bytes are reported as residual.
 
 Done when:
 
@@ -140,9 +176,11 @@ dotnet fsi build.fsx -- bench micro --filter "*S3RequestParse*" --job default   
 dotnet fsi build.fsx -- bench micro --filter "*S3SchemaValidate*" --job default    # BENCH-MICRO: PASS
 dotnet fsi build.fsx -- bench micro --filter "*S3RequestValidate*" --job default   # BENCH-MICRO: PASS
 # allocated(S3RequestParse) + allocated(S3SchemaValidate) is within 5 % of allocated(S3RequestValidate)
-dotnet fsi build.fsx -- bench profile --scenario S3 --target direct,ghcp,node,bun --concurrency 1 \
-    --duration 10 --warmup-seconds 5 --repetitions 2 --label "goal 0025 baseline S3" --json "<path under TEMP>"
-# the same command with --scenario S7; both print "BENCH-PROFILE: PASS"
+dotnet fsi build.fsx -- bench micro --filter "*S7Request*" --job default           # BENCH-MICRO: PASS, 4 rows
+dotnet fsi build.fsx -- bench micro --filter "*RequestLeaseRead200KB*" --job default   # BENCH-MICRO: PASS
+dotnet fsi build.fsx -- bench profile --scenario all --target direct,ghcp,node,bun --concurrency 1 \
+    --duration 10 --warmup-seconds 5 --repetitions 2 --label "goal 0025 before-baseline" --json "<path under TEMP>"
+# "BENCH-PROFILE: PASS"
 ```
 
 The PR body holds, for S3 and S7, ranked CPU and allocation tables with code locations, the parse/walk
@@ -167,17 +205,18 @@ Done when (plus the common commands):
   `CountTokens` modes and with `acceptToolReference` on and off, and every rejected input yields the
   same error bytes. Its case count is stated and is greater than 0 for each of accept and reject.
 - A schema-walk allocation test on a valid multi-turn request with `tool_use`, `tool_result` and
-  `thinking` blocks, under the base-red threshold.
+  `thinking` blocks, with the allocation must-fail limit.
 - `S3SchemaValidate` and `S3RequestValidate` show a measured gain.
 - `test --filter "/*/*/AnthropicMessagesRequestValidator*/*"` and
   `test --filter "/*/*/ValidatorBoundary*/*"` exit 0.
 
-Must-fail: the allocation test fails at the base head. Control: planting a probe that accepts one
+Must-fail: the common allocation rule. Control: planting a probe that accepts one
 invalid branch (for example skipping the `tool_choice.name` check) turns the differential test red.
 
-## C4 - JSON DOM parser allocations; M1 - request buffer pre-size (all JSON requests)
+## C4 with M1 - JSON DOM parser allocations and request buffer pre-size (all JSON requests)
 
-C4 and M1 share a slot in the merge order but are independent changes: two PRs.
+One lane, one PR. C4 and M1 are judged separately: each has its own rows, keep-or-drop verdict and
+must-fail, and the one without a measured gain is removed from the PR.
 
 **C4 contents:** in `JsonRewriteParser`, resolve common protocol property names from a fixed table
 (unknown names still allocate; no unbounded interning), replace the per-object duplicate set with a
@@ -186,29 +225,34 @@ unchanged.
 
 C4 Done when (plus the common commands):
 
-- `S3RequestParse` and `S3RequestValidate` show a measured gain; `S1RequestThroughFullPlan` stays
-  within its 4,096 B limit.
-- A parse allocation test on the S3 fixture, under the base-red threshold.
+- `S3RequestParse` or `S3RequestValidate` shows a measured gain and neither regresses;
+  `S1RequestThroughFullPlan` stays within its 4,096 B limit.
+- A parse allocation test on the S3 fixture, with the allocation must-fail limit.
 - Tests reject duplicate keys spelled literally and by escape (`a` and `\u0061`), both below and above
   the linear-scan size, and keep the decoded text of names that are escaped or not in the table.
 
-C4 must-fail: the allocation test fails at the base head. Control: planting a comparison of raw
-spelling instead of decoded names turns the escaped-duplicate test red.
+C4 must-fail: the common allocation rule. Control: planting a comparison of raw spelling instead of
+decoded names turns the escaped-duplicate test red.
 
-**M1 contents:** `RequestBufferLease.ReadAsync` pre-sizes from `Content-Length`: initial rent is the
-minimum of the declared length, the body limit and a fixed ceiling of at most 1 MiB, never below the
-current initial size. `clearArray: true` is preserved.
+**M1 contents:** `RequestBufferLease.ReadAsync` takes the declared `Content-Length` as a hint: initial
+rent is the minimum of the declared length, the body limit and a fixed ceiling of at most 1 MiB, never
+below the current initial size. Growth is unchanged, and `clearArray: true` is preserved. The reader
+does not know the length, so the 6 call sites (`GenerativePipelineRunner`, which passes `ReadAsync` as a
+delegate today, and the Decisions, Embeddings, Images, count-tokens and SystemOne handlers) pass it, or
+the PR says why one does not.
 
 M1 Done when (plus the common commands):
 
-- A test observes exactly one rental for a 200 KB body with a correct declared length (several at the
-  base head).
+- A test observes exactly one rental for a 200 KB body with a correct declared length, and more than
+  one without it. No seam for this exists: the lease rents from `ArrayPool<byte>.Shared`. The proposed
+  seam is an internal overload taking the `ArrayPool<byte>`, with a counting pool in the test; another
+  seam is acceptable if it counts rentals deterministically.
 - Tests: a huge declared length with a tiny body rents no more than the ceiling; a declared length
   smaller than the body, or none, still reads every byte; an over-limit body still answers 413.
-- A new lease-read benchmark row for a 200 KB body shows a measured gain.
+- `RequestLeaseRead200KB` shows a measured gain.
 
-M1 must-fail: the one-rental test fails at the base head. Control: removing the ceiling turns the
-huge-declared-length test red.
+M1 must-fail: the one-rental test fails when the hint is ignored, which is the base behavior. Control:
+removing the ceiling turns the huge-declared-length test red.
 
 ## C3 - Responses passthrough request amplification (S7)
 
@@ -221,15 +265,14 @@ rewrite output, and Responses validator accept/reject and error bytes are unchan
 
 Done when (plus the common commands):
 
-- S7 stage rows (validate, scan, plan, rewrite) exist before the change and are measured B1/A/B2; the
-  changed stage shows a measured gain.
-- An allocation test for the changed stage, under the base-red threshold.
+- The Lane 0 S7 stage rows are measured B1/A/B2; the changed stage shows a measured gain.
+- An allocation test for the changed stage, with the allocation must-fail limit.
 - A differential test for Responses validator accept/reject and error bytes, and a stream == DOM test
   over the S7 fixture and the tool normalization cases.
 - `test --filter "/*/*/OpenAiResponsesRequestValidator*/*"` and
   `test --filter "/*/*/JsonStreamRewriterTests/*"` exit 0.
 
-Must-fail: the allocation test fails at the base head. Control: planting a skipped normalization
+Must-fail: the common allocation rule. Control: planting a skipped normalization
 (a function tool with `strict: null` left unchanged) turns the stream == DOM or differential test red.
 If the profile names no removable cost, C3 is dropped with that profile as the record.
 
@@ -250,12 +293,12 @@ Done when (plus the common commands):
 - `ChatEncode` allocates at least 200,000 B less per operation than the base, and
   `S6RequestEncodeOnly` and `S6RequestEncodeOnlyMultiline` at least 150,000 B less, each with a
   measured gain under the keep-or-drop rule.
-- An encoder allocation test per wire, under the base-red threshold.
+- An encoder allocation test per wire, with the allocation must-fail limit.
 - Lifetime tests through the in-process mock, without sleeps, assert the exact upstream body bytes for:
   a send whose body is consumed after response headers, a retry, a fallback re-encode, `count_tokens`,
   the failed payload dump and the emulator effective input; and no buffer is returned twice.
 
-Must-fail: the allocation tests fail at the base head. Control: planting a buffer return right after
+Must-fail: the common allocation rule. Control: planting a buffer return right after
 dispatch returns, with the rented array overwritten, turns the delayed-consumption test red.
 
 ## C5 - `OptimizationPreference=Speed` (A/B only)
@@ -265,14 +308,16 @@ change binary size (M7) and cold start.
 
 Done when (plus the common commands):
 
-- Base, branch, base again on one head pair: `bench profile --scenario all`, `bench cold-start` and
-  `bench size`.
-- Keep only if at least one scenario's ghcp p50 or CPU per request meets the time gain rule, no
-  scenario or the cold start regresses under the common rule, and the owner-visible size change is
-  stated. Otherwise the PR records the numbers and ships no setting.
+- B1/A/B2 of `bench profile --scenario all`, `bench cold-start` and `bench size`.
+- Keep only if at least one scenario's ghcp p50 or CPU per request meets the time gain rule, nothing
+  regresses under the common rule, and the size change (M7) is stated. Otherwise the PR records the
+  numbers and ships no setting.
 
-Must-fail control: the two published binaries differ in size or hash. Identical binaries mean the
-setting was not applied, and the A/B is invalid.
+Must-fail control: publish both binaries from the **same commit**, toggling only
+`-p:OptimizationPreference=Speed` (binaries from different commits always differ, because the version
+embeds the commit). The ILC response file (`*.ilc.rsp` under the native intermediate output) of the
+Speed publish carries `--Ot` and that of the default publish does not. If it does not, the setting was
+not applied and the A/B is invalid.
 
 ## C6 - Cold start: wording correction and timing marks
 
@@ -287,7 +332,7 @@ Done when:
 ```text
 git diff --name-only <base-of-PR> HEAD             # documentation files only
 dotnet fsi build.fsx -- bench cold-start --target ghcp,node,bun --runs 20 --timeout 30 --phases
-# publishes and measures the unmarked tree
+# publishes and measures the unmarked tree; delete the bench/results/*.json it writes
 dotnet fsi build.fsx -- gate --group all           # exit 0
 ```
 
@@ -314,15 +359,19 @@ dotnet fsi build.fsx -- test --aot                            # exit 0
 dotnet fsi build.fsx -- gate --group all                      # exit 0
 ```
 
+`bench cold-start` writes a tracked `bench/results/*.json`; delete it.
+
 And:
 
 - Every item (Lane 0, C1, C2, C3, C4, M1, C5, C6) is recorded as merged (with PR number) or dropped
   (with numbers).
 - Every primary, secondary and overall target is reported met or unmet; the owner has recorded a
   decision on each unmet primary or overall target.
-- The Goal 0024 matrix has been re-run on the final product commit and its report states that commit.
+- The Goal 0024 matrix has been re-run on the final product commit. The closing PR records that commit,
+  the command and the result file names, and that they were handed to the Goal 0024 PR or report. This
+  goal edits no Goal 0024 file, and may close before Goal 0024 merges or the owner accepts its report.
 
-Must-fail: the Lane 0 and per-candidate base-red checks above. A closing report that omits a target
+Must-fail: the Lane 0 and per-candidate must-fail checks above. A closing report that omits a target
 row, or a scenario met in only one window but reported met, fails this Done-when.
 
 ## Stop and report
@@ -344,6 +393,6 @@ the item outcomes and the target table.
 
 ## Size
 
-Estimates per PR, each within the 12 h goal size limit: Lane 0 ~4 h, C1 ~8 h, C4 ~4 h, M1 ~2 h,
-C3 ~8 h, C2 ~10 h, C5 ~2 h, C6 ~3 h, closing ~3 h. The round as a whole exceeds 24 h; it is one
-contract by owner decision (D25).
+Estimates per PR, each within the 12 h goal size limit: Lane 0 ~5 h, C1 ~8 h, C4 with M1 ~6 h,
+C3 ~7 h, C2 ~10 h, C5 ~2 h, C6 ~3 h, closing ~3 h. The round as a whole is ~44 h, over the 24 h goal
+ceiling; it is one contract by owner decision (D25).
