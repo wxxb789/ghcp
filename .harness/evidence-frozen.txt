@@ -42,3 +42,4 @@
 0017b-dashboard-ui-requests-e2e
 0018-dashboard-ui-configure-views
 0020-m365-dashboard-panel
+0023-performance-tuning

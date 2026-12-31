@@ -1,16 +1,13 @@
 # 0023 - Profiling pass first, then tuning against the owner's measured targets
 
-Status: Ready (in progress; 2026-12-29 owner directive, decision item 78: phase A profiling merged in
-PR #69; phase B targets chosen by the owner below. Target 1 was measured on 2026-12-30 on a host
-confirmed quiet at each run's start (direct S1 p50 209.5 us and 219.3 us): six of seven scenarios are
-at or faster than same-run Node in the first window (S7 1.16x) and five of seven in the second, where
-S7 fails the literal condition (1,740.1 against 1,713.8 us, 0.981x [0.962, 0.998]) on a window whose
-own baseline moved, and S3 is slower in all five quiet windows measured (0.85-0.91x, 248-412 us of
-p50) even though ghcp now uses less total CPU per request than Node, so target 1 is unmet and the
-goal stays open pending the owner;
-targets 2 (S1 added overhead, below the fastest runtime's own floor on this host) and 3 (cold start,
-bound by the remote editor-version probe) were accepted by the owner as unreachable on 2026-12-30.
-The goal becomes Done only in the PR that delivers it)
+Status: Done (2026-12-31 owner decision, item 78, design.md D24: target 1 is accepted as missed at its
+measured gap - S3 missed all five quiet windows by 248-412 us (7-11 % of p50) and S7 missed window 2 at
+0.981x [0.962, 0.998] - while targets 2 (S1 added overhead, below the fastest runtime's own floor on
+this host) and 3 (cold start, bound by the remote editor-version probe) stay accepted unreachable per
+D23. Phase A (profiling, PR #69) and phase B parts 1-4 landed; the last Done-when cell, the S1 c=32
+throughput cell, re-ran on a probe-quiet host on 2026-12-31 at 3,774-3,907 requests/s against the
+phase-A cell's 2,155 with 471.9-479.1 us CPU per request against 468, still below the same host's c=1
+cells. Evidence frozen under 0023-performance-tuning)
 Activation: phase A (profiling) closed in PR #69. Phase B (tuning) is the contract in "Phase B
 contract" below; its targets were chosen by the owner on 2026-12-29.
 Prerequisite: 0022 accepted
@@ -383,10 +380,44 @@ Every request count is at or above the harness minimum (20 per cell): ghcp/Node 
 2,867-3,230 for S6 and 987-28,241 elsewhere in the full windows, 85,158 at most in any target once
 `direct` and Bun are counted, and no cell reported an error.
 `bench equivalence --scenario all --no-publish` stays PASS for S1-S7 against Node and Bun on the same
-tree. Of the other Phase B Done-when commands, the c=32 throughput cell and the cold-start command
-were not re-run for this record (no product change since part 4, and target 3's command is STUCK by
-D23): the c=32 cell stays an open Done-when for the delivering PR, and the activity-store micro row
-covers code this record does not touch.
+tree. The remaining Done-when cells close below: the c=32 throughput cell was re-run in the closing PR
+(2026-12-31) and the cold-start command stays STUCK by D23.
+
+**Closure (2026-12-31, owner decision item 78, design.md D24).** The owner chose Option A for target 1:
+accepted as missed, with the gap recorded rather than tuned further. Target 1 fails on S3 in all five
+quiet windows - 248-412 us, 7-11 % of p50 (ghcp p50 3,619.6-3,755.1 us against Node 3,278.4-3,449.1) -
+and on S7 in the second full window (1,740.1 against 1,713.75 us, 0.981x [0.962, 0.998], 26 us slower
+on a window whose own baseline moved); S7 passes the first window at 1.16x, and the other five
+scenarios pass both. ghcp's total process CPU per request is below Node's on S3 in every one of those
+windows, so what remains is the single-threaded p50 shape (92.6-96.9 % of its own CPU against Node's
+103.6-109.9 %), not untuned CPU volume: closing S3 would need roughly 250-410 us less request CPU, and
+the unshipped path for a later goal is the streaming validator (one parse instead of
+parse-then-validate). Targets 2 (S1 added overhead <= 250 us) and 3 (cold start <= 200 ms) stay
+accepted unreachable at their measured floors (D23). Nothing further is tuned for 0023.
+
+**c=32 Done-when cell (2026-12-31).** Ran the contracted command - `bench profile --scenario S1
+--target direct,ghcp --concurrency 32 --duration 10 --warmup-seconds 5 --repetitions 2 --label
+"phase B c=32"` - on `4747fdcf` with the published binary set (0 IL warnings); window 2 adds `node` to
+`--target` for the same-run baseline, window 3 is the literal command. Each run was gated by the
+bounded quiet probe (10 s per-process CPU-time deltas, no sleeps between rounds; qualifying windows at
+2.7-3.2 % total system CPU on 16 logical cores, no process above 30 % of a core, and no compiler,
+build or test process running). Two clean windows:
+
+| Window | ghcp requests | req/s | CPU/req | alloc/req | gen2/1k | ghcp p50 | direct p50 |
+|---|---|---|---|---|---|---|---|
+| 2 (with Node same-run) | 78,137 | 3,906.9 | 479.1 us | 26,442 B | 1 | 4,700.2 us | 771.8 us |
+| 3 | 75,487 | 3,774.4 | 471.9 us | 26,462 B | 1 | 4,766.5 us | 754.1 us |
+
+The phase-A c=32 cell (PR #69's report, 10 s) was 2,155 requests/s at 32 connections with 468 us CPU per
+request and `direct` at 5,434; the phase-B part 1 cell that backed the activity-store change (PR #73,
+5 s, Node 989 us in the same cell) was 2,457 requests/s at 445 us. The cell therefore improves on the
+throughput the Done-when names: +81.3 % and +75.1 % (+1,752 and +1,619 requests/s) over the phase-A cell
+in windows 2 and 3, and +59.0 % and +53.6 % (+1,450 and +1,317) over the post-store-change cell, with
+CPU per request +2.4 % and +0.8 % above phase A's 468 us (+7.7 % and +6.1 % above the post-store
+445 us) and still below the same host's c=1 cells (521.7 / 554.3 us on the 2026-12-30 quiet windows), so
+the shared-monitor convoy the activity-store change removed has not returned; same-run Node measured
+756.9 us CPU per request at 1,552.3 requests/s in window 2. A first window taken while the probe was
+still sampling the host is excluded from this record (3,432.1 requests/s, 504.9 us CPU per request).
 
 ## Phase B Done when
 
@@ -399,8 +430,9 @@ dotnet fsi build.fsx -- bench profile --scenario all --target direct,ghcp,node,b
 # RUN TWICE 2026-12-30 (labels "phase B quiet full window 1|2 (bb4678ae)"): S1, S2, S4, S5 and S6
 # pass in both windows; S7 passes in the first (1.16x) and fails the literal condition in the second
 # (0.981x [0.962, 0.998]) on a window whose own baseline moved; S3 fails in both full windows and in
-# all three S3-only ones (0.85x-0.91x, 248-412 us). The goal therefore stays In Progress; see the
-# quiet-window measurement above for the numbers and the floor.
+# all three S3-only ones (0.85x-0.91x, 248-412 us).
+# TARGET 1 ACCEPTED AS MISSED 2026-12-31 (owner decision, item 78, design.md D24) at that recorded
+# gap; see the quiet-window measurement and the closure above for the numbers and the floor.
 # STUCK 2026-12-30 (owner decision, item 78, design.md D23): "S1 overhead_p50 <= 250 us" is
 # accepted unreachable at its measured floor (446.6 us against Bun's own 418.8 us for the hop)
 # and is no longer a Done-when condition.
@@ -408,6 +440,10 @@ dotnet fsi build.fsx -- bench profile --scenario all --target direct,ghcp,node,b
 dotnet fsi build.fsx -- bench profile --scenario S1 --target direct,ghcp --concurrency 32 \
     --duration 10 --warmup-seconds 5 --repetitions 2 --label "phase B c=32" --no-publish
 # the c=32 throughput cell improves over the phase-A c=32 cell (activity-store contention)
+# RUN 2026-12-31 on a probe-quiet host: 3,906.9 and 3,774.4 requests/s against the phase-A cell's
+# 2,155 (+81.3 % and +75.1 %) and the post-store-change cell's 2,457 (+59.0 % and +53.6 %), 479.1
+# and 471.9 us CPU per request against phase A's 468 (+2.4 % and +0.8 %) and still below the same
+# host's c=1 cells at 521.7 / 554.3 us; full table in "c=32 Done-when cell" above.
 
 dotnet fsi build.fsx -- bench cold-start --target ghcp,node,bun --runs 20 --timeout 30 --phases --no-publish
 # STUCK 2026-12-30 (owner decision, item 78, design.md D23): "ghcp p50 spawn -> first 200 <= 200 ms"
@@ -419,9 +455,10 @@ dotnet fsi build.fsx -- bench micro --filter "*RequestActivityStoreBenchmarks*" 
 dotnet fsi build.fsx -- gate --group all                   # green
 ```
 
-Until every remaining target command meets its threshold, the goal stays `In Progress` and the PR
-says plainly which target is unmet and why. After D23 only target 1 (no scenario slower than Node)
-remains binding; targets 2 and 3 keep their measured floors as the record.
+Every remaining row is resolved: the throughput cell improved as measured above, `bench equivalence`
+stays PASS for S1-S7, the activity-store micro rows cover unchanged code, and `gate --group all` is
+green in the closing PR's CI. Target 1 is accepted as missed (D24) and targets 2 and 3 keep their
+measured floors as the record (D23), so the goal closes `Done`.
 
 ## Out of scope
 
