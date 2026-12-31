@@ -144,7 +144,7 @@ One macro cell is 5 repetitions × 4 targets × (10 s warmup + 30 s measured) = 
 the cold start 3-5 minutes, the size row under a minute, and the report render 1-3 minutes including
 its bootstrap intervals (plus about 2 minutes of FSI startup). The operator re-run repeats the 14-cell
 primary pass once (3.1 hours) and renders with `--rerun-commit <rerun-sha>`; the whole run is about
-10 hours on the host. A reduced 10 s / 5 s / 2-repetition pass over every variant is about 50 minutes
+10 hours on the host. A reduced 10 s / 5 s / 2-repetition pass over every variant is about an hour (30 macro cells)
 and useful only to prove cell completeness before the headline run.
 
 Pass conditions: the report contains no cell without an interval or an explicit n/a reason; the
