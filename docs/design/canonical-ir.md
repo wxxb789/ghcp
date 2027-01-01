@@ -507,6 +507,10 @@ No unnecessary encoding conversions (binding, design.md D27): data stays UTF-8 b
 socket on every tier, and becomes UTF-16 only where the destination truly requires it (an API with no
 byte overload, or error bodies and logs built off the success path).
 
+Recorded exceptions: these same-wire routes are outside Goal 0025 C8a-C8e and still build trees. The
+owner has not scheduled them (audit N8): `POST /responses/input_tokens` and the other Responses
+resource routes, Embeddings, Images, SystemOne and Decisions. The principle still applies to them.
+
 This is the required end state. Goal 0025 C8a-C8e deliver and test it; code that predates them still
 builds the tree on these paths. D26 does not by itself decide the same-wire requests that tier 3
 below sends through translation because they need state or reordering (the Responses emulator): a C8
