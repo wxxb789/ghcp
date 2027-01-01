@@ -9,7 +9,7 @@ public sealed class AnthropicMessagesRequestValidatorAllocationTests
 {
     private const int Turns = 16;
     private const int Iterations = 64;
-    private const long LimitBytes = 327348;
+    private const long LimitBytes = 323_316;
 
     [Test, Timeout(10_000)]
     public async Task ValidMultiTurnRequestStaysUnderTheAllocationLimit(CancellationToken ct)
