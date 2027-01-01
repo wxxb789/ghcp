@@ -9,10 +9,10 @@ namespace Ghcp.CodecTests;
 /// </summary>
 public sealed class MessagesRewriteBytesTests
 {
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task RewrittenRequestsMatchTheBaseHeadBytes(CancellationToken ct)
     {
-        string path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "RewriteBytes", "messages.json");
+        string path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "CopilotMessagesWire", "rewrite-bytes", "base-ddec11e0.json");
         using JsonDocument expected = JsonDocument.Parse(await File.ReadAllBytesAsync(path, ct));
         int count = 0;
         foreach ((string name, byte[] body) in MessagesRewriteByteCases.All(RepositoryRoot()))

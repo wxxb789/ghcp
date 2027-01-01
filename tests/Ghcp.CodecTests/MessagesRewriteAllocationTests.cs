@@ -10,7 +10,7 @@ public sealed class MessagesRewriteAllocationTests
 {
     private const long LimitBytes = 34_744;
 
-    [Test, NotInParallel, Timeout(30_000)]
+    [Test, NotInParallel, Timeout(10_000)]
     public async Task S3RequestRewriteStaysWithinItsAllocationLimit(CancellationToken ct)
     {
         string path = Path.Combine(RepositoryRoot(), "bench", "scenarios", "s3", "request.json");
