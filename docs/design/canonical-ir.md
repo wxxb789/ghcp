@@ -499,7 +499,9 @@ full `JsonRewriteNode` object tree built only to feed validation and facts. Its 
    only the patched ranges.
 
 The object tree may be built only lazily, to produce the 400 body of an invalid request. Accept/reject,
-400 bytes and duplicate-key behavior do not change.
+400 bytes and duplicate-key behavior do not change. One exclusion (owner, 2027-01-01): nodes that the
+existing rewrite engine materializes for a patched subtree stay until that engine is redesigned. A
+request with no patch builds zero trees.
 
 No unnecessary encoding conversions (binding, design.md D27): data stays UTF-8 bytes from socket to
 socket on every tier, and becomes UTF-16 only where the destination truly requires it (an API with no

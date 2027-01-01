@@ -25,7 +25,7 @@ C3 to cover the marker rewrite.
 The owner opened one goal for the whole round (D25). This is an explicit exception to "one goal = one
 PR": Lane 0 and every implementation lane land as their own PR, and one closing PR delivers the goal.
 The lanes are Lane 0, C1, C7, C4 with M1 (one PR, as the owner ordered it), C3, C2, C5, C6, C8a,
-C8b, C8c, C8d and C8e. The transcoding audit (TA) and guard (TG) below are one PR each.
+C8b, C8c, C8d, C8e, G1, N1 and N3. The transcoding audit (TA) is its own PR.
 
 - Lane and candidate PRs write `goal 0025` in lower case after the type
   (for example `perf: goal 0025 messages validator valid path (#N)`).
@@ -47,14 +47,18 @@ C8b, C8c, C8d and C8e. The transcoding audit (TA) and guard (TG) below are one P
    Lanes may be developed in parallel subject to shared files; only one benchmark measurement runs
    on the host at a time; a lane that shares a benchmark row or a kernel file with an earlier one
    rebases on it and re-measures.
-4. **C8** is split into five pieces, each its own PR. C8a goes first: it starts after C1, C7, C4 with
+4. **G1** is dispatched now as its own lane and merges before any C8 piece starts.
+5. **N1** is the first new candidate after G1. It should merge before C8a, because both change the
+   Messages facts and decoder; if C8a goes first, N1 rebases on it and re-measures.
+6. **C8** is split into five pieces, each its own PR. C8a goes first: it starts after C1, C7, C4 with
    M1, C3 and C2 have merged or been dropped, and it delivers the shared probe. Once C8a merges, C8b,
    C8c and C8e may run in parallel. C8d follows C8c. Each piece rebases on the earlier lanes and
    re-measures.
-5. **C5** runs after every C8 piece has merged or been dropped. It is not part of `<base>`, so the
+7. **N3** starts after every C8 piece has merged or been dropped.
+8. **C5** runs after every C8 piece has merged or been dropped. It is not part of `<base>`, so the
    before-baseline stays free of it.
-6. **C6** changes no product code and may run at any point after the before-baseline.
-7. **Report refresh.** After the last tuning PR merges, the Goal 0024 matrix procedure is run on the
+9. **C6** changes no product code and may run at any point after the before-baseline.
+10. **Report refresh.** After the last tuning PR merges, the Goal 0024 matrix procedure is run on the
    final code (C5 included if kept): full four-target main matrix, operator re-run, cold-start with
    `--phases`, and size. `docs/perf/report.md` is regenerated on that final code with
    `bench report --commit <final> --rerun-commit <B>` (never hand-edited), including its
@@ -99,8 +103,8 @@ and an unmet target is not reclassified without an owner decision.
 
 ## Scope
 
-Lane 0, candidates C1-C7, C8a-C8e and M1 below, the transcoding audit and guard (TA, TG), and the
-closing PR. M1 ships inside the C4 lane.
+Lane 0, candidates C1-C7, C8a-C8e, M1, N1 and N3 below, the transcoding audit and guard (TA, G1), and
+the closing PR. M1 ships inside the C4 lane. N5, N7 and N8 are recorded and not scheduled.
 
 Non-goals:
 
@@ -135,13 +139,13 @@ UTF-8 bytes to a UTF-16 `string`, UTF-16 back to UTF-8, and decoding JSON escape
 the destination truly requires UTF-16: an API that takes `string` and has no byte overload, or error
 bodies and logs built off the success path.
 
-**UTF-8 spans, no strings on hot paths (owner guidance).** Applies to C1, C3, C7 and C8a-C8e. The
-data is UTF-8: use `ReadOnlySpan<byte>`/`ReadOnlyMemory<byte>` slices of the request buffer (not
-`ReadOnlyMemory<char>`) instead of `string` objects on hot paths. Compare with `ValueTextEquals` or
-`SequenceEqual` against `u8` literals, search with `IndexOf` on bytes, and decode to `string` only
-where a string must leave the hot path (error bodies, logs). Property names, marker checks, model
-names and type discriminators must never allocate a string on the success path. Each affected lane's
-PR body shows the string allocation count per request before and after.
+**UTF-8 spans, no strings on hot paths (owner guidance).** Applies to C1, C3, C7, C8a-C8e, N1 and
+N3. The data is UTF-8: use `ReadOnlySpan<byte>`/`ReadOnlyMemory<byte>` slices of the request buffer
+(not `ReadOnlyMemory<char>`) instead of `string` objects on hot paths. Compare with
+`ValueTextEquals` or `SequenceEqual` against `u8` literals, search with `IndexOf` on bytes, and
+decode to `string` only where a string must leave the hot path (error bodies, logs). Property names,
+marker checks, model names and type discriminators must never allocate a string on the success path.
+Each affected lane's PR body shows the string allocation count per request before and after.
 
 **Quiet host.** Before each end-to-end or BenchmarkDotNet window, a bounded probe (10 s per-process
 CPU-time deltas) shows total CPU at most 5 %, no other process above 30 % of one core, and no compiler,
@@ -441,9 +445,10 @@ for every request to be the main cause of 8-23x allocation and of the GC share.
 - A-to-A no-intermediate-layer Done-when: a test drives the piece's successful same-wire paths through
   the in-process mock and observes zero full-document `JsonRewriteNode` trees and zero IR
   (`Kernel/Conversation`) constructions. The observation is deterministic (no sampled allocation
-  events), and a control request that does build them observes more than zero. Nodes that the
-  existing rewrite engine materializes for a patched subtree are finding 4 and are not counted; a
-  request with no patch constructs none at all.
+  events), and a control request that does build them observes more than zero. The owner confirmed
+  one exclusion: nodes that the existing rewrite engine materializes for a patched subtree are
+  finding 4 and are not counted. Nodes built for validation, facts or the whole document are counted.
+  A request with no patch constructs zero trees; C8c removes its rewrite pass.
 - Must-fail controls, each planted alone: building the tree or any IR type on a successful A-to-A path
   turns the A-to-A test red; altering one error byte, one accept/reject result, one duplicate-key
   decision or one output byte turns the differential or byte-equality test itself red (`bench
@@ -469,6 +474,10 @@ to produce a 400 body. The Messages request path adopts it, which replaces both 
 the separate validate and facts walks (`AnthropicMessagesRequestFacts`). Facts are still taken before
 the rewrite, and best-match union semantics are unchanged.
 
+Folded from the audit's N2 (rows 9, 13 and 14): the Messages facts and request decoder compare
+property names and discriminators with `ValueTextEquals` on the raw token, and build path strings only
+when an extension or loss is recorded. Translated upstream bytes are identical to the base.
+
 Targets:
 
 - `S3RequestParse` allocated bytes at least 35 % below the C8a base. On the branch the row measures
@@ -493,6 +502,10 @@ request builds the tree.
 
 Contents: the Responses request path and the guarded Chat path (with a request guard, which today
 validates a parsed tree) adopt the C8a probe and facts scanner.
+
+Folded from the audit's N2 (rows 43-45): Chat validator discriminators compare on the raw token, and
+the translated Chat and Responses request decoders keep borrowed tokens (`ConversationText.FromToken`)
+where they now decode to `string`. Translated upstream bytes are identical to the base.
 
 Done when (plus the C8 rules): facts and validator outputs are identical to the base; the A-to-A test
 covers successful Responses passthrough and guarded Chat passthrough requests; an allocation test per
@@ -531,6 +544,10 @@ needing a patch (model rewrite, marker, policy or different wire) turns it red.
 Contents: same-wire non-stream responses are checked with a byte-level probe, and the Chat SSE
 projection splices the original frame bytes instead of rebuilding them.
 
+Folded from the audit's N4 (rows 24-37): SSE decoders, frame scanners and stream encoders work on
+UTF-8 without a `string` per event (event names, types, ids and deltas), on translated streams too.
+Client and upstream bytes are identical to the base over the stream fixtures.
+
 Done when (plus the C8 rules): projected bodies and frames, response error bytes and stream
 termination behavior are identical to the base over the response fixtures; the A-to-A test covers
 successful same-wire non-stream responses and Chat streams; an allocation or time gain is measured on
@@ -543,12 +560,65 @@ Must-fail: the C8 rules, with response bytes as the output under test.
 Contents: Messages `count_tokens` counts from a byte scanner, with no IR, no Chat request body and no
 second parse.
 
+Folded from the audit's N6 (rows 53 and 54): `TokenCounter` counts from pooled `char` spans (the
+tokenizer takes `char`) instead of a `string` per text, call or schema.
+
 Done when (plus the C8 rules): token counts and error bodies are identical to the base over the
 `count_tokens` fixtures and the corpus, including built-in tools, images and unresolved models; the
 A-to-A test covers a successful `count_tokens` request, with an A-to-B generation request as its
 control; an allocation or time gain is measured on a `count_tokens` row added with this piece.
 
 Must-fail: the C8 rules; altering one token count turns the differential test red.
+
+## N1 - Messages marker and prefix probes on raw bytes
+
+Audit rows 1, 2 and 12 (`docs/perf/transcoding-audit.md`). A JSON escape anywhere in a text makes the
+whole text decode: `StartsWithCompactPrefix` (`AnthropicMessagesRequestFacts.cs:336`), `ApplyMarker`
+(`:524`, `:529`) and, if it shares the fix, `ReadPromptText`
+(`AnthropicMessagesRequestDecoder.cs:431-432`). The audit estimates about 0.5 MB per request for an
+escaped 128 KB system prompt; that is not measured, and today's S3-S6 fixtures have no escape there.
+
+Contents, in this order:
+
+1. Add a benchmark fixture and row with an escaped 128 KB system prompt, and measure it on the base
+   head before changing product code.
+2. Probe the raw token bytes: decode only the prefix that the compact-prompt check needs, and decode a
+   whole text only when the raw bytes can hold a marker (the existing `\u` rule).
+
+Done when (plus the common commands):
+
+- The base-head measurement is in the PR body. If it shows no removable cost, N1 is dropped with it.
+- The new row shows a measured gain, and an allocation test on that fixture uses the allocation
+  must-fail limit.
+- A differential test over the Messages fixtures, the corpus and escaped cases (escaped compact
+  prefix, `\u` spellings of the marker, lone surrogates, JS whitespace) gives identical facts,
+  decoder output, upstream bytes and error bytes.
+
+Must-fail: the common allocation rule. Control: a probe that misses a `\u`-escaped marker turns the
+differential test red.
+
+## N3 - translated encoders without UTF-16 round trips (after C8)
+
+Audit rows 15-19, 22, 23 and 46-50: JSON-in-string tool arguments and results, data URLs, reasoning
+carriers and translated non-stream response encoders splice UTF-8 instead of going through `string`.
+It needs a UTF-8 to JS-escaped writer.
+
+Done when (plus the common commands): translated request and response bytes are identical to the
+base over the translation fixtures, including lone surrogates and every JS escape spelling; an
+allocation or time gain is measured on rows added with this candidate, including one image request,
+with the allocation must-fail limit where allocation is reduced by at least 5 %.
+
+Must-fail: the common allocation rule or the time-only keep-or-drop record. Control: altering one
+escape in the new writer turns the byte-equality test red.
+
+## Audit findings not scheduled
+
+- **N5** (rows 51 and 52, the opt-in Responses emulator's `JsonNode` round trips) and **N8** (row 63,
+  secondary endpoints) are recorded and not scheduled.
+- **N7** (rows 56, 57 and 59, per-request header and model-id allocations) is scheduled only if a
+  measurement shows it.
+- Row 20 (`CopilotResponsesTranslatedScan` re-parses the encoded body on S6) has no owner candidate
+  yet; the owner decides.
 
 ## C5 - `OptimizationPreference=Speed` (A/B only)
 
@@ -592,39 +662,38 @@ Must-fail control: the marked phases sum to within 10 % of the marked probe tota
 build's cold-start p50 is within 10 % of the unmarked one. A split that fails either check is not
 reported as attribution. Any file outside documentation in the diff fails the lane.
 
-## Transcoding audit and hot-path string-allocation guard (report only + guard; no measurement)
+## Transcoding audit (TA) and hot-path allocation guard (G1)
 
-Enforces D27. Two separate deliverables, neither of which benchmarks anything.
+Enforces D27. Neither deliverable benchmarks anything.
 
-**TA - audit (report only, ~4 h).** A Sonnet worker reads the code, changes nothing under `src` or
-`tools`, runs no build, test or benchmark, and may therefore run at any time. The report,
-`docs/perf/transcoding-audit.md`, lists every transcoding site on the request and response paths:
-`GetString`, `Encoding.UTF8.GetString`/`GetBytes`, JSON escape decoding, string interpolation of
-values that come from bytes, `string`-based APIs fed from JSON, `ToString` on spans, and `string`
-keys of dictionaries looked up per request. Each site gives the path, the frequency per request, the
-bytes involved, the byte-level alternative and whether the destination truly needs UTF-16. Sites are
-ranked by estimated cost, with estimates marked as estimates. Findings feed C1, C3, C7 and C8a-C8e
-without holding back a lane already in flight; a finding outside them is listed as its own
-candidate, which the owner decides.
+**TA - audit (report only, ~4 h).** Delivered as `docs/perf/transcoding-audit.md` in PR #95: a static
+reading at `ddec11e0` with no build, run or measurement, so its costs are estimates. Its findings feed
+C1, C3, C7, C8a-C8e, N1 and N3.
 
-**TG - guard (~6 h).** A mechanical check that turns red when new transcoding reaches a hot path. It
-uses a Roslyn analyzer over resolved symbols or a real measurement, never regex or text matching.
-For example, an allocation test counts the string allocations per request for each of S1-S7 against a
-fixed committed budget and fails when a count rises. A runtime count must be deterministic (no
-sampled allocation events) under both `test` and `test --aot`. Budgets start at the counts of the TG
-base head; a lane that lowers a count lowers its budget, and raising a budget needs the destination
-that truly requires UTF-16 named in the PR body. TG starts after TA, and its build and test runs
-follow the host rules above. Dispatching it as a separate PR needs an owner decision.
+**G1 - guard (~6 h, approved by the owner on 2027-01-01 as the report's Guard proposal).** An
+allocation-budget test, `tests/Ghcp.CodecTests/TranscodingBudgetTests.cs`, with budgets in
+`tests/Ghcp.CodecTests/Fixtures/TranscodingBudget/budgets.json`.
 
-Done when:
+- Scenarios: S1-S7 requests, S2, S4, S5, S6 and S7 streams, `count_tokens` and one image request.
+- Synchronous CPU stages only, on one thread: after warm-up, allocated bytes are averaged over N
+  iterations with `GC.GetAllocatedBytesForCurrentThread`. No sleeps, sockets or host.
+- Each scenario runs with its fixture and with a variant whose text is 4x longer and escaped (`\n`,
+  `\"`, non-ASCII). The slope `(alloc_large - alloc_small) / added_utf8_bytes` must be at most `k`,
+  and the absolute bytes at most the budget. A failure prints scenario, stage, bytes and slope.
+- `budget = ceil(max(jit, aot) * 1.05)` and `k = measured_k + 0.25` per row, measured on the base
+  head `ddec11e0`.
+- Values only ratchet down. A lane that wins lowers its rows in the same PR; raising one needs a
+  stated reason in the PR body.
+- The report's optional analyzer ratchet is not part of G1. The guard does not see CPU-only
+  transcoding or pooled `char` buffers.
 
-- TA: the report is merged, and its PR's `git diff --name-only <base-of-PR> HEAD` lists documentation
-  files only.
-- TG (plus the common commands): the guard runs in `gate --group all` or `test`, covers the request
-  and response paths of S1-S7, and passes on its base head with the recorded budgets.
+Done when (plus the common commands): the test passes under `test` and `test --aot` with the committed
+budgets, and covers every scenario above. Its build and test runs never overlap another lane's
+measurement.
 
-Must-fail (TG): planting one needless `GetString` on a successful request path, and separately one on
-a response path, turns the guard red; the PR body records both outputs.
+Must-fail (G1): a test-only stage wrapper that adds `Encoding.UTF8.GetString` to the S3 stage exceeds
+both `k` and the budget, and the test asserts that the guard reports failure. The PR body also records
+one red run with the decode planted in product code.
 
 ## Mechanical Done-when
 
@@ -651,8 +720,9 @@ And:
 
 - Every item (Lane 0, C1, C2, C3, C4, M1, C5, C6, C7, C8a, C8b, C8c, C8d, C8e) is recorded as merged
   (with PR number) or dropped (with numbers).
-- TA is recorded as merged (with PR number). TG is recorded as merged (with PR number), or the owner
-  decision not to dispatch it is recorded.
+- TA and G1 are recorded as merged (with PR number). N1 and N3 are recorded as merged (with PR
+  number) or dropped (with numbers). N5, N7 and N8 are recorded as not scheduled, unless a measurement
+  scheduled N7.
 - Every primary, secondary and overall target is reported met or unmet; the owner has recorded a
   decision on each unmet primary or overall target.
 - The Goal 0024 matrix procedure has been run on the final product commit: full four-target main
@@ -677,7 +747,7 @@ Stop the lane and report to the coordinator when:
   C1, C4, M1 and C7 (the owner decides any new candidate);
 - a C8 piece cannot keep its A-to-A path free of a tree or IR without the finding 4 redesign, or it
   would have to change how same-wire requests that go through translation are classified;
-- a C8 piece is on course to exceed 24 h;
+- a C8 piece or a new candidate is on course to exceed 24 h;
 - no quiet window is available: report the loaded numbers as loaded, never as a target verdict;
 - a change needs a new package, an instruction-set change or a non-goal above.
 
@@ -693,11 +763,12 @@ C8c's holds the fast-path coverage counts.
 
 Estimates per PR, each within the 12 h goal size limit: Lane 0 ~5 h, C1 ~8 h, C7 ~8 h, C4 with M1
 ~6 h, C3 ~10 h (extended with the subagent-marker rewrite), C2 ~10 h, C5 ~2 h, C6 ~3 h, closing
-~4 h (including the final-code report refresh), TA ~4 h (report only, no measurement), TG ~6 h
-(dispatching it separately needs an owner decision). The extended C3 (~10 h) and C7 (~8 h) are each
-within the owner's 24 h check. The round as a whole is ~66 h (~56 h before TA and TG), over the 24 h
-goal ceiling; it is one contract by owner decision (D25).
+~4 h (including the final-code report refresh), TA ~4 h (done, PR #95), G1 ~6 h, N1 ~10-12 h and
+N3 ~10-12 h. The extended C3 (~10 h) and C7 (~8 h) are each within the owner's 24 h check. Without
+the C8 pieces the round is ~86-90 h, over the 24 h goal ceiling; it is one contract by owner decision
+(D25).
 
 The C8 pieces are on top of that: C8a ~10-12 h, C8b ~8-10 h, C8c ~10-12 h, C8d ~8-10 h and C8e
-~8-10 h, ~44-54 h together, for a round of ~110-120 h. No piece exceeds 12 h, and none may exceed
-24 h; the owner gave no size waiver for C8.
+~8-10 h, ~44-54 h together, for a round of ~130-144 h. The owner gave no size waiver for C8, and no
+piece or new candidate may exceed 24 h. The C8a, C8b, C8d and C8e estimates predate the folded N2, N4
+and N6 work and were not re-estimated; a piece that passes 12 h says so in its PR.
