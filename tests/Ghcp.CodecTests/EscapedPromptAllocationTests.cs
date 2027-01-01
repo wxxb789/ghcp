@@ -8,7 +8,7 @@ namespace Ghcp.CodecTests;
 public sealed class EscapedPromptAllocationTests
 {
     // Limit = min((base + branch) / 2, base x 0.95); base and branch values are in the PR body.
-    [Test, Timeout(60_000)]
+    [Test, Timeout(10_000)]
     public async Task ValidatingAnEscapedPromptDoesNotMaterializeIt(CancellationToken ct)
     {
         using RequestBufferLease lease = await EscapedPromptRequest.LeaseAsync(EscapedPromptRequest.Create(LargeContent()), ct);
@@ -18,7 +18,7 @@ public sealed class EscapedPromptAllocationTests
         await Assert.That(bytes).IsLessThanOrEqualTo(ValidateLimit).Because($"validation allocated {bytes} B/request");
     }
 
-    [Test, Timeout(60_000)]
+    [Test, Timeout(10_000)]
     public async Task DecodingAnEscapedPromptDoesNotMaterializeIt(CancellationToken ct)
     {
         using RequestBufferLease lease = await EscapedPromptRequest.LeaseAsync(EscapedPromptRequest.Create(LargeContent()), ct);

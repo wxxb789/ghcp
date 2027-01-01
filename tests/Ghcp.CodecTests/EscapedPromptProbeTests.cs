@@ -2,9 +2,9 @@ using System.IO.Pipelines;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.AnthropicMessagesProtocol;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsonRewrite;
-using Ghcp.Features.CopilotRequestHeaders;
 
 namespace Ghcp.CodecTests;
 
@@ -29,7 +29,7 @@ public sealed class EscapedPromptProbeTests
         "You\\u0020are a helpful AI assistant tasked with summarizing conversations",
     ];
 
-    [Test, Timeout(60_000)]
+    [Test, Timeout(10_000)]
     public async Task ProbesAgreeWithTheDecodedString(CancellationToken ct)
     {
         var random = new Random(25);
@@ -70,14 +70,17 @@ public sealed class EscapedPromptProbeTests
         await Assert.That(clear).IsGreaterThan(0);
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     [Arguments("C:\\\\users\\\\dev")]
     [Arguments("don\\u2019t\\u000a")]
     [Arguments("line\\n\\\"quoted\\\" é")]
-    public async Task EscapesThatCannotSpellTheMarkerKeepTheStringUndecoded(string content) =>
+    public async Task EscapesThatCannotSpellTheMarkerKeepTheStringUndecoded(string content, CancellationToken ct)
+    {
         await Assert.That(JsonStringProbe.MayContainMarker(Encoding.UTF8.GetBytes(content))).IsFalse();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
 
-    [Test, Timeout(60_000)]
+    [Test, Timeout(10_000)]
     public async Task FactsAndDecodedInstructionsMatchTheStringReference(CancellationToken ct)
     {
         var random = new Random(26);
