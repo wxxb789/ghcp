@@ -108,6 +108,30 @@ public sealed class AnthropicMessagesRequestValidatorProbeTests
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
+    [Test, Timeout(10_000)]
+    public async Task EscapedSpellingsReadTheSameFacts(CancellationToken ct)
+    {
+        const string body = """
+            {"model":"m","max_tokens":1,"thinking":{"type":"en\u0061bled","budget_tokens":2},"output_config":{"effort":"h\u0069gh"},
+             "system":"Y\u006fu are a helpful AI assistant tasked with summarizing conversations\nmore",
+             "messages":[
+              {"role":"\u0075ser","content":"__SUBAGENT_M\u0041RKER__{\"session_id\":\"s\",\"agent_id\":\"a\",\"agent_type\":\"t\"}"},
+              {"role":"\u0061ssistant","content":[{"type":"thinking","thinking":"a\nb","signature":"x\u0040y"},{"type":"thinking","thinking":"a\nb","signature":"c\u006d1#"},{"type":"thinking","thinking":"a\nb","signature":"a\/b"},{"type":"thinking","thinking":"Thinking\u002e..","signature":"s"}]},
+              {"role":"user","content":[{"type":"\u0069mage","source":{"type":"base64","media_type":"image/png","data":"x"}}]}]}
+            """;
+        AnthropicMessagesRequestFacts facts = AnthropicMessagesRequestValidator
+            .Validate(Encoding.UTF8.GetBytes(body), "application/json").Facts!;
+
+        await Assert.That(facts.ThinkingEnabled).IsTrue();
+        await Assert.That(facts.ThinkingBudgetTokens).IsEqualTo(2);
+        await Assert.That(facts.Effort).IsEqualTo("high");
+        await Assert.That(facts.CompactSystemPromptStart).IsTrue();
+        await Assert.That(facts.HasMarker).IsTrue();
+        await Assert.That(facts.ThinkingRemovedCount).IsEqualTo(3);
+        await Assert.That(facts.FallbackVision).IsTrue();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
     private static List<byte[]> Bodies()
     {
         string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");

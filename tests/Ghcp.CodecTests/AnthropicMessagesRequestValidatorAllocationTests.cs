@@ -9,7 +9,7 @@ public sealed class AnthropicMessagesRequestValidatorAllocationTests
 {
     private const int Turns = 16;
     private const int Iterations = 64;
-    private const long LimitBytes = 281_324;
+    private const long LimitBytes = 327348;
 
     [Test, Timeout(10_000)]
     public async Task ValidMultiTurnRequestStaysUnderTheAllocationLimit(CancellationToken ct)
@@ -40,17 +40,18 @@ public sealed class AnthropicMessagesRequestValidatorAllocationTests
 
     private static byte[] Request()
     {
-        var messages = new StringBuilder("""{"role":"user","content":"start"}""");
+        string text = string.Concat(Enumerable.Repeat("line\\n", 200));
+        var messages = new StringBuilder($$"""{"role":"user","content":"{{text}}"}""");
         for (int turn = 0; turn < Turns; turn++)
         {
             messages.Append($$$"""
-                ,{"role":"assistant","content":[{"type":"thinking","thinking":"plan","signature":"sig"},{"type":"text","text":"calling"},{"type":"tool_use","id":"call{{{turn}}}","name":"read","input":{"path":"a"}}]}
-                ,{"role":"user","content":[{"type":"tool_result","tool_use_id":"call{{{turn}}}","content":[{"type":"text","text":"ok"}],"is_error":false}]}
+                ,{"role":"assistant","content":[{"type":"thinking","thinking":"{{{text}}}","signature":"sig"},{"type":"text","text":"{{{text}}}"},{"type":"tool_use","id":"call{{{turn}}}","name":"read","input":{"path":"a"}}]}
+                ,{"role":"user","content":[{"type":"tool_result","tool_use_id":"call{{{turn}}}","content":[{"type":"text","text":"{{{text}}}"}],"is_error":false}]}
                 """);
         }
 
         return Encoding.UTF8.GetBytes($$$$"""
-            {"model":"claude-opus-5.5","max_tokens":16,"thinking":{"type":"enabled","budget_tokens":1024},"tools":[{"name":"read","description":"d","input_schema":{"type":"object"}}],"tool_choice":{"type":"tool","name":"read"},"messages":[{{{{messages}}}}]}
+            {"model":"claude-opus-5.5","max_tokens":16,"thinking":{"type":"enabled","budget_tokens":1024},"tools":[{"name":"read","description":"d","input_schema":{"type":"object"}}],"tool_choice":{"type":"tool","name":"read"},"system":"{{{{text}}}}","messages":[{{{{messages}}}}]}
             """);
     }
 }

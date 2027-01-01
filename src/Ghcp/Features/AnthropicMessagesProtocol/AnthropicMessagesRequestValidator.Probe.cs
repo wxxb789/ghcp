@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text;
 using Ghcp.Kernel.JsonRewrite;
 
 namespace Ghcp.Features.AnthropicMessagesProtocol;
@@ -68,6 +66,20 @@ public sealed partial class AnthropicMessagesRequestValidator
                 || legacyFormat.Kind == JsonRewriteNodeKind.Null
                 || IsValidOutputFormat(legacyFormat))
             && IsValidToolChoice(root, root.FindProperty("tool_choice"));
+    }
+
+    /// <summary>The effort as the schema's own literal, so reading it allocates nothing.</summary>
+    internal static string? ReadEffort(JsonRewriteNode? effort)
+    {
+        foreach (string value in EffortValues)
+        {
+            if (IsText(effort, value))
+            {
+                return value;
+            }
+        }
+
+        return null;
     }
 
     private static bool AreValidMessages(JsonRewriteNode? messages, bool acceptToolReference)
@@ -524,13 +536,8 @@ public sealed partial class AnthropicMessagesRequestValidator
     private static bool IsAbsentOrInRange(JsonRewriteNode? node, double minimum, double maximum) =>
         node is null || (TryProbeNumber(node, out double value) && value >= minimum && value <= maximum);
 
-    private static bool TryProbeNumber(JsonRewriteNode node, out double value)
-    {
-        value = 0;
-        return node.Kind == JsonRewriteNodeKind.Number
-            && double.TryParse(node.RawSpan().Span, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
-            && double.IsFinite(value);
-    }
+    private static bool TryProbeNumber(JsonRewriteNode node, out double value) =>
+        node.TryGetNumber(out value) && double.IsFinite(value);
 
     private static bool TryProbeInteger(JsonRewriteNode node, out double value) =>
         TryProbeNumber(node, out value)
@@ -550,22 +557,7 @@ public sealed partial class AnthropicMessagesRequestValidator
         return false;
     }
 
-    /// <summary>Compares a string node with an ASCII literal; only an escaped spelling is decoded.</summary>
-    private static bool IsText(JsonRewriteNode? node, string expected)
-    {
-        if (!IsString(node))
-        {
-            return false;
-        }
-
-        ReadOnlySpan<byte> raw = node!.RawSpan().Span;
-        if (!raw.Contains((byte)'\\'))
-        {
-            return Ascii.Equals(raw[1..^1], expected);
-        }
-
-        return node.TryGetString(out string? text) && string.Equals(text, expected, StringComparison.Ordinal);
-    }
+    private static bool IsText(JsonRewriteNode? node, string expected) => node?.TextEquals(expected) == true;
 
     private static bool AreSameText(JsonRewriteNode left, JsonRewriteNode right)
     {
