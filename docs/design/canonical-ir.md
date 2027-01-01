@@ -501,6 +501,10 @@ full `JsonRewriteNode` object tree built only to feed validation and facts. Its 
 The object tree may be built only lazily, to produce the 400 body of an invalid request. Accept/reject,
 400 bytes and duplicate-key behavior do not change.
 
+No unnecessary encoding conversions (binding, design.md D27): data stays UTF-8 bytes from socket to
+socket on every tier, and becomes UTF-16 only where the destination truly requires it (an API with no
+byte overload, or error bodies and logs built off the success path).
+
 This is the required end state. Goal 0025 C8 delivers and tests it; code that predates C8 still
 builds the tree on these paths. D26 does not by itself decide the same-wire requests that tier 3
 below sends through translation because they need state or reordering (the Responses emulator): C8

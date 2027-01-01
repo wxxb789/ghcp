@@ -9,7 +9,7 @@ Its closing report refresh uses Goal 0024's report harness (PR #89): that harnes
 carried by the closing PR, and Goal 0024's owner gate is unchanged.
 Design: [performance](../docs/design/performance.md) (binding: fairness rules, statistics, commands),
 [canonical-ir](../docs/design/canonical-ir.md), [parity-matrix](../docs/design/parity-matrix.md),
-[harness-and-ci](../docs/design/harness-and-ci.md), [design.md](../docs/design.md) D22-D26.
+[harness-and-ci](../docs/design/harness-and-ci.md), [design.md](../docs/design.md) D22-D27.
 
 ## Purpose
 
@@ -25,7 +25,7 @@ C3 to cover the marker rewrite.
 The owner opened one goal for the whole round (D25). This is an explicit exception to "one goal = one
 PR": Lane 0 and every implementation lane land as their own PR, and one closing PR delivers the goal.
 The lanes are Lane 0, C1, C7, C4 with M1 (one PR, as the owner ordered it), C3, C2, C5, C6, and C8
-if approved.
+if approved. The transcoding audit (TA) and guard (TG) below are one PR each.
 
 - Lane and candidate PRs write `goal 0025` in lower case after the type
   (for example `perf: goal 0025 messages validator valid path (#N)`).
@@ -97,7 +97,8 @@ and an unmet target is not reclassified without an owner decision.
 
 ## Scope
 
-Lane 0, candidates C1-C8 and M1 below, and the closing PR. M1 ships inside the C4 lane.
+Lane 0, candidates C1-C8 and M1 below, the transcoding audit and guard (TA, TG), and the closing PR.
+M1 ships inside the C4 lane.
 
 Non-goals:
 
@@ -124,6 +125,11 @@ original bytes, facts that decide which patches apply, and then either the origi
 unchanged or one splice pass that edits only the patched ranges. The object tree may be built only
 lazily, to produce the 400 body of an invalid request. C8 delivers and proves this; no candidate adds
 an intermediate layer to an A-to-A path.
+
+**UTF-8 bytes from socket to socket (owner decision, design.md D27).** Every transcoding is a cost:
+UTF-8 bytes to a UTF-16 `string`, UTF-16 back to UTF-8, and decoding JSON escapes. Convert only where
+the destination truly requires UTF-16: an API that takes `string` and has no byte overload, or error
+bodies and logs built off the success path.
 
 **UTF-8 spans, no strings on hot paths (owner guidance).** Applies to C1, C3, C7 and C8. The data is
 UTF-8: use `ReadOnlySpan<byte>`/`ReadOnlyMemory<byte>` slices of the request buffer (not
@@ -545,6 +551,40 @@ Must-fail control: the marked phases sum to within 10 % of the marked probe tota
 build's cold-start p50 is within 10 % of the unmarked one. A split that fails either check is not
 reported as attribution. Any file outside documentation in the diff fails the lane.
 
+## Transcoding audit and hot-path string-allocation guard (report only + guard; no measurement)
+
+Enforces D27. Two separate deliverables, neither of which benchmarks anything.
+
+**TA - audit (report only, ~4 h).** A Sonnet worker reads the code, changes nothing under `src` or
+`tools`, runs no build, test or benchmark, and may therefore run at any time. The report,
+`docs/perf/transcoding-audit.md`, lists every transcoding site on the request and response paths:
+`GetString`, `Encoding.UTF8.GetString`/`GetBytes`, JSON escape decoding, string interpolation of
+values that come from bytes, `string`-based APIs fed from JSON, `ToString` on spans, and `string`
+keys of dictionaries looked up per request. Each site gives the path, the frequency per request, the
+bytes involved, the byte-level alternative and whether the destination truly needs UTF-16. Sites are
+ranked by estimated cost, with estimates marked as estimates. Findings feed C1, C3, C7 and C8 without
+holding back a lane already in flight; a finding outside them is listed as its own candidate, which
+the owner decides.
+
+**TG - guard (~6 h).** A mechanical check that turns red when new transcoding reaches a hot path. It
+uses a Roslyn analyzer over resolved symbols or a real measurement, never regex or text matching.
+For example, an allocation test counts the string allocations per request for each of S1-S7 against a
+fixed committed budget and fails when a count rises. A runtime count must be deterministic (no
+sampled allocation events) under both `test` and `test --aot`. Budgets start at the counts of the TG
+base head; a lane that lowers a count lowers its budget, and raising a budget needs the destination
+that truly requires UTF-16 named in the PR body. TG starts after TA, and its build and test runs
+follow the host rules above. Dispatching it as a separate PR needs an owner decision.
+
+Done when:
+
+- TA: the report is merged, and its PR's `git diff --name-only <base-of-PR> HEAD` lists documentation
+  files only.
+- TG (plus the common commands): the guard runs in `gate --group all` or `test`, covers the request
+  and response paths of S1-S7, and passes on its base head with the recorded budgets.
+
+Must-fail (TG): planting one needless `GetString` on a successful request path, and separately one on
+a response path, turns the guard red; the PR body records both outputs.
+
 ## Mechanical Done-when
 
 The closing PR runs:
@@ -570,6 +610,8 @@ And:
 
 - Every item (Lane 0, C1, C2, C3, C4, M1, C5, C6, C7, C8) is recorded as merged (with PR number) or
   dropped (with numbers). If C8 was not approved, that owner decision is recorded instead.
+- TA is recorded as merged (with PR number). TG is recorded as merged (with PR number), or the owner
+  decision not to dispatch it is recorded.
 - Every primary, secondary and overall target is reported met or unmet; the owner has recorded a
   decision on each unmet primary or overall target.
 - The Goal 0024 matrix procedure has been run on the final product commit: full four-target main
@@ -606,11 +648,12 @@ the item outcomes and the target table.
 
 Estimates per PR, each within the 12 h goal size limit: Lane 0 ~5 h, C1 ~8 h, C7 ~8 h, C4 with M1
 ~6 h, C3 ~10 h (extended with the subagent-marker rewrite), C2 ~10 h, C5 ~2 h, C6 ~3 h, closing
-~4 h (including the final-code report refresh). The extended C3 (~10 h) and C7 (~8 h) are each
-within the owner's 24 h check. The round as a whole is ~56 h, over the 24 h goal ceiling; it is one
+~4 h (including the final-code report refresh), TA ~4 h (report only, no measurement), TG ~6 h
+(dispatching it separately needs an owner decision). The extended C3 (~10 h) and C7 (~8 h) are each
+within the owner's 24 h check. The round as a whole is ~66 h (~56 h before TA and TG), over the 24 h goal ceiling; it is one
 contract by owner decision (D25).
 
-C8 is ~32-40 h on top of that (~56 h plus C8 if approved): 72 files under `src` and 7 under `tests`
+C8 is ~32-40 h on top of that (~66 h plus C8 if approved): 72 files under `src` and 7 under `tests`
 referenced `JsonRewriteNode` when it was drafted, and it needs the consumer port, the differential,
 A-to-A, fast-path and AOT tests, and lock-serialized B1/A/B2 measurement. This is over the 12 h
 per-PR limit and the 24 h goal ceiling, so C8 is not dispatched without owner approval. Suggested
