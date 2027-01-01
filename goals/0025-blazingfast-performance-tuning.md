@@ -99,8 +99,8 @@ and an unmet target is not reclassified without an owner decision.
 
 ## Scope
 
-Lane 0, candidates C1-C7, C8a-C8e and M1 below, the transcoding audit and guard (TA, TG), and the closing PR.
-M1 ships inside the C4 lane.
+Lane 0, candidates C1-C7, C8a-C8e and M1 below, the transcoding audit and guard (TA, TG), and the
+closing PR. M1 ships inside the C4 lane.
 
 Non-goals:
 
@@ -135,8 +135,8 @@ UTF-8 bytes to a UTF-16 `string`, UTF-16 back to UTF-8, and decoding JSON escape
 the destination truly requires UTF-16: an API that takes `string` and has no byte overload, or error
 bodies and logs built off the success path.
 
-**UTF-8 spans, no strings on hot paths (owner guidance).** Applies to C1, C3, C7 and C8a-C8e. The data is
-UTF-8: use `ReadOnlySpan<byte>`/`ReadOnlyMemory<byte>` slices of the request buffer (not
+**UTF-8 spans, no strings on hot paths (owner guidance).** Applies to C1, C3, C7 and C8a-C8e. The
+data is UTF-8: use `ReadOnlySpan<byte>`/`ReadOnlyMemory<byte>` slices of the request buffer (not
 `ReadOnlyMemory<char>`) instead of `string` objects on hot paths. Compare with `ValueTextEquals` or
 `SequenceEqual` against `u8` literals, search with `IndexOf` on bytes, and decode to `string` only
 where a string must leave the hot path (error bodies, logs). Property names, marker checks, model
@@ -603,9 +603,9 @@ Enforces D27. Two separate deliverables, neither of which benchmarks anything.
 values that come from bytes, `string`-based APIs fed from JSON, `ToString` on spans, and `string`
 keys of dictionaries looked up per request. Each site gives the path, the frequency per request, the
 bytes involved, the byte-level alternative and whether the destination truly needs UTF-16. Sites are
-ranked by estimated cost, with estimates marked as estimates. Findings feed C1, C3, C7 and C8a-C8e without
-holding back a lane already in flight; a finding outside them is listed as its own candidate, which
-the owner decides.
+ranked by estimated cost, with estimates marked as estimates. Findings feed C1, C3, C7 and C8a-C8e
+without holding back a lane already in flight; a finding outside them is listed as its own
+candidate, which the owner decides.
 
 **TG - guard (~6 h).** A mechanical check that turns red when new transcoding reaches a hot path. It
 uses a Roslyn analyzer over resolved symbols or a real measurement, never regex or text matching.
