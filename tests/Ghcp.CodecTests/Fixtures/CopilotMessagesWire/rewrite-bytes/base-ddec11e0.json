@@ -119,6 +119,38 @@
     "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022tool_result\u0022,\u0022tool_use_id\u0022:\u0022t\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022__SUBAGENT_MARKER__{\\\u0022agent_id\\\u0022:\\\u0022agent-1\\\u0022,\\\u0022session_id\\\u0022:\\\u0022sess-1\\\u0022}\u0022}]}]}]}",
     "headers": "X-Initiator: agent\n"
   },
+  "thinking-placeholder": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022assistant\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022keep\u0022}]},{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Initiator: agent\n"
+  },
+  "thinking-escaped-names": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022assistant\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022keep\u0022}]},{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Initiator: agent\n"
+  },
+  "thinking-kept": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022assistant\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022thinking\u0022,\u0022thinking\u0022:\u0022real \\n \u00E9\u0022,\u0022signature\u0022:\u0022abc\\/def\u0022},{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022keep\u0022}]},{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Initiator: agent\n"
+  },
+  "thinking-empty": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022assistant\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022keep\u0022}]},{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Initiator: agent\n"
+  },
+  "thinking-no-signature": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022assistant\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022keep\u0022}]},{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Initiator: agent\n"
+  },
+  "thinking-signature-at": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022assistant\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022keep\u0022}]},{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Initiator: agent\n"
+  },
+  "thinking-signature-compaction": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022assistant\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022keep\u0022}]},{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Initiator: agent\n"
+  },
+  "thinking-lone-surrogate": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022assistant\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022thinking\u0022,\u0022thinking\u0022:\u0022\\ud800\u0022,\u0022signature\u0022:\u0022\\udc00\u0022},{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022keep\u0022}]},{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Initiator: agent\n"
+  },
   "thinking-and-marker": {
     "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022assistant\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022a\\nb\u0022,\u0022cache_control\u0022:{\u0022type\u0022:\u0022ephemeral\u0022}}]},{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
     "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"

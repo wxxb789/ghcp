@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Text.Json;
+using System.Text.Unicode;
 
 namespace Ghcp.Kernel.JsonRewrite;
 
@@ -26,12 +27,27 @@ internal sealed partial class JsonRewriteStream
             return false;
         }
 
-        // A JSON string never decodes to more UTF-16 code units than it has bytes.
-        char[] text = ArrayPool<char>.Shared.Rent(reader.ValueSpan.Length);
+        // Invalid UTF-8 never reaches here on the request path; the UTF-16 decode rejects it.
+        if (!Utf8.IsValid(reader.ValueSpan))
+        {
+            return TryRewriteLoneSurrogateMarkerString(current, ref reader, ref replacement);
+        }
+
+        // Unescaping never grows a JSON string, in UTF-8 bytes as in UTF-16 code units.
+        byte[] text = ArrayPool<byte>.Shared.Rent(reader.ValueSpan.Length);
         try
         {
-            int length = JsonWireString.Decode(ref reader, text);
-            if (!SubagentMarkerText.TryLocateRemoval(text.AsMemory(0, length), out _, out int beforeLength, out int afterStart))
+            int length;
+            try
+            {
+                length = reader.CopyString(text);
+            }
+            catch (InvalidOperationException) when (reader.ValueIsEscaped)
+            {
+                return TryRewriteLoneSurrogateMarkerString(current, ref reader, ref replacement);
+            }
+
+            if (!SubagentMarkerUtf8.TryLocateRemoval(text.AsMemory(0, length), out int beforeLength, out int afterStart))
             {
                 return false;
             }
@@ -40,22 +56,44 @@ internal sealed partial class JsonRewriteStream
             int kept = beforeLength;
             if (beforeLength > 0 && afterStart < length)
             {
-                text[kept++] = '\n';
+                text[kept++] = (byte)'\n';
             }
 
             text.AsSpan(afterStart, length - afterStart).CopyTo(text.AsSpan(kept));
             kept += length - afterStart;
 
             using var buffer = new JsonRewriteBuffer(kept + 64);
-            JsonWireString.Encode(text.AsSpan(0, kept), buffer);
+            using (var writer = new Utf8JsonWriter(buffer))
+            {
+                writer.WriteStringValue(text.AsSpan(0, kept));
+            }
+
             replacement = buffer.WrittenMemory.ToArray();
             _lastStripped = new StrippedMarker(current, replacement);
             return true;
         }
         finally
         {
-            ArrayPool<char>.Shared.Return(text, clearArray: false);
+            ArrayPool<byte>.Shared.Return(text, clearArray: false);
         }
+    }
+
+    // A lone surrogate has no UTF-8 form, so this text keeps its UTF-16 code units.
+    private bool TryRewriteLoneSurrogateMarkerString(
+        ReadOnlyMemory<byte> current,
+        ref Utf8JsonReader reader,
+        ref ReadOnlyMemory<byte> replacement)
+    {
+        string text = JsonWireString.Decode(ref reader);
+        string stripped = SubagentMarkerText.Strip(text, out _);
+        if (string.Equals(stripped, text, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        replacement = JsonWireString.Encode(stripped);
+        _lastStripped = new StrippedMarker(current, replacement);
+        return true;
     }
 
     private sealed record StrippedMarker(ReadOnlyMemory<byte> Source, ReadOnlyMemory<byte> Stripped);

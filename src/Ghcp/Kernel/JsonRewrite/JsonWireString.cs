@@ -47,24 +47,6 @@ internal static class JsonWireString
         }
     }
 
-    /// <summary>
-    /// <see cref="Decode(ref Utf8JsonReader)"/> into a caller-owned buffer of at least
-    /// <c>ValueSpan.Length</c> characters; returns the number written.
-    /// </summary>
-    public static int Decode(ref Utf8JsonReader reader, Span<char> destination)
-    {
-        try
-        {
-            return reader.CopyString(destination);
-        }
-        catch (InvalidOperationException) when (reader.ValueIsEscaped)
-        {
-            string decoded = Decode(ref reader);
-            decoded.CopyTo(destination);
-            return decoded.Length;
-        }
-    }
-
     public static string DecodeElement(JsonElement element)
     {
         try
@@ -82,23 +64,17 @@ internal static class JsonWireString
     public static byte[] Encode(string value)
     {
         var buffer = new ArrayBufferWriter<byte>(Math.Max(16, value.Length + 2));
-        Encode(value, buffer);
-        return buffer.WrittenSpan.ToArray();
-    }
-
-    public static void Encode(ReadOnlySpan<char> value, IBufferWriter<byte> buffer)
-    {
-        int unpaired = FindUnpairedSurrogate(value);
+        int unpaired = FindUnpairedSurrogate(value.AsSpan());
         if (unpaired < 0)
         {
             using var writer = new Utf8JsonWriter(buffer);
             writer.WriteStringValue(value);
             writer.Flush();
-            return;
+            return buffer.WrittenSpan.ToArray();
         }
 
         buffer.Write("\""u8);
-        ReadOnlySpan<char> remaining = value;
+        ReadOnlySpan<char> remaining = value.AsSpan();
         Span<byte> escape = stackalloc byte[6];
         "\\u"u8.CopyTo(escape);
         while (unpaired >= 0)
@@ -118,6 +94,7 @@ internal static class JsonWireString
 
         buffer.Write(JsonEncodedText.Encode(remaining).EncodedUtf8Bytes);
         buffer.Write("\""u8);
+        return buffer.WrittenSpan.ToArray();
     }
 
     public static int FindUnpairedSurrogate(ReadOnlySpan<char> value)
