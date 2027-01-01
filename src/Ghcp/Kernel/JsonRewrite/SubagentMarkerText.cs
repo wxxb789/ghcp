@@ -15,22 +15,58 @@ public static class SubagentMarkerText
 
     public static string Strip(string text, out SubagentMarkerPayload? marker)
     {
-        if (!TryFind(text, out marker, out int start, out int end))
+        ArgumentNullException.ThrowIfNull(text);
+        if (!TryLocateRemoval(text.AsMemory(), out marker, out int beforeLength, out int afterStart))
         {
-            marker = null;
             return text;
         }
 
-        (int removalStart, int removalEnd) = FindReminderRange(text, start, end);
-        string before = TrimEndJs(text[..removalStart]);
-        string after = TrimStartJs(text[removalEnd..]);
-        return before.Length > 0 && after.Length > 0 ? before + "\n" + after : before + after;
+        ReadOnlySpan<char> before = text.AsSpan(0, beforeLength);
+        ReadOnlySpan<char> after = text.AsSpan(afterStart);
+        return before.Length > 0 && after.Length > 0
+            ? string.Concat(before, "\n", after)
+            : string.Concat(before, after);
+    }
+
+    /// <summary>
+    /// Locates the marker and the text that survives its removal: <c>text[..beforeLength]</c> and
+    /// <c>text[afterStart..]</c>, already trimmed, joined by one newline when both are non-empty.
+    /// </summary>
+    internal static bool TryLocateRemoval(
+        ReadOnlyMemory<char> text,
+        out SubagentMarkerPayload? marker,
+        out int beforeLength,
+        out int afterStart)
+    {
+        beforeLength = 0;
+        afterStart = 0;
+        if (!TryFind(text, out marker, out int start, out int end))
+        {
+            marker = null;
+            return false;
+        }
+
+        ReadOnlySpan<char> span = text.Span;
+        (int removalStart, int removalEnd) = FindReminderRange(span, start, end);
+        beforeLength = removalStart;
+        while (beforeLength > 0 && IsJsWhitespace(span[beforeLength - 1]))
+        {
+            beforeLength--;
+        }
+
+        afterStart = removalEnd;
+        while (afterStart < span.Length && IsJsWhitespace(span[afterStart]))
+        {
+            afterStart++;
+        }
+
+        return true;
     }
 
     public static bool TryFind(string text, out SubagentMarkerPayload? marker)
     {
         marker = null;
-        return TryFind(text, out marker, out _, out _);
+        return TryFind(text.AsMemory(), out marker, out _, out _);
     }
 
     public static bool IsJsWhitespace(char value)
@@ -63,23 +99,26 @@ public static class SubagentMarkerText
         return text[start..];
     }
 
-    private static bool TryFind(string text, out SubagentMarkerPayload? marker, out int start, out int end)
+    private static bool TryFind(ReadOnlyMemory<char> memory, out SubagentMarkerPayload? marker, out int start, out int end)
     {
+        ReadOnlySpan<char> text = memory.Span;
         marker = null;
         start = -1;
         end = -1;
 
-        int markerIndex = text.IndexOf(Prefix, StringComparison.Ordinal);
+        int markerIndex = text.IndexOf(Prefix.AsSpan(), StringComparison.Ordinal);
         if (markerIndex < 0)
         {
             return false;
         }
 
-        int jsonStart = text.IndexOf('{', markerIndex + Prefix.Length);
+        int jsonStart = text[(markerIndex + Prefix.Length)..].IndexOf('{');
         if (jsonStart < 0)
         {
             return false;
         }
+
+        jsonStart += markerIndex + Prefix.Length;
 
         int jsonEnd = FindJsonObjectEnd(text, jsonStart);
         if (jsonEnd < 0)
@@ -89,7 +128,7 @@ public static class SubagentMarkerText
 
         try
         {
-            using JsonDocument? document = ParseMarker(text.AsMemory(jsonStart, jsonEnd - jsonStart));
+            using JsonDocument? document = ParseMarker(memory[jsonStart..jsonEnd]);
             if (document is null || document.RootElement.ValueKind != JsonValueKind.Object)
             {
                 return false;
@@ -119,21 +158,22 @@ public static class SubagentMarkerText
         }
     }
 
-    private static (int Start, int End) FindReminderRange(string text, int markerStart, int markerEnd)
+    private static (int Start, int End) FindReminderRange(ReadOnlySpan<char> text, int markerStart, int markerEnd)
     {
+        // The open tag must end at or before the marker's first character.
         int reminderStart = markerStart > 0
-            ? text.LastIndexOf(ReminderOpen, markerStart, StringComparison.Ordinal)
+            ? text[..(markerStart + 1)].LastIndexOf(ReminderOpen)
             : -1;
-        int reminderEnd = text.IndexOf(ReminderClose, markerEnd, StringComparison.Ordinal);
+        int reminderEnd = text[markerEnd..].IndexOf(ReminderClose);
         if (reminderStart >= 0 && reminderEnd >= 0)
         {
-            return (reminderStart, reminderEnd + ReminderClose.Length);
+            return (reminderStart, markerEnd + reminderEnd + ReminderClose.Length);
         }
 
         return (markerStart, markerEnd);
     }
 
-    private static int FindJsonObjectEnd(string text, int start)
+    private static int FindJsonObjectEnd(ReadOnlySpan<char> text, int start)
     {
         int depth = 0;
         bool inString = false;

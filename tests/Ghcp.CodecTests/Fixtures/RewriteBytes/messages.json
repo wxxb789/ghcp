@@ -1,0 +1,126 @@
+{
+  "s3": {
+    "body": "length=204502 sha256=d33343cf6db4bb122a84cd5a39c9b2034522486ea6be77afd06ff4732f8cb968",
+    "headers": "X-Agent-Task-Id: bench-agent\nX-Client-Session-Id: bench-session\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "s3-marker-absent": {
+    "body": "length=204507 sha256=c27a96daee40fd458ffb6a4a16bffca9f1e293389e3e6e53b759cb70b78cb815",
+    "headers": "X-Initiator: agent\n"
+  },
+  "s3-marker-repeated": {
+    "body": "length=204662 sha256=9822d89f3ca44c8dd4dcfd26c202c3c962d049a2e082f02b8a4ab4b65997951b",
+    "headers": "X-Agent-Task-Id: bench-agent\nX-Client-Session-Id: bench-session\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "s3-marker-escaped": {
+    "body": "length=204502 sha256=d33343cf6db4bb122a84cd5a39c9b2034522486ea6be77afd06ff4732f8cb968",
+    "headers": "X-Agent-Task-Id: bench-agent\nX-Client-Session-Id: bench-session\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "s3-marker-reminder-newlines": {
+    "body": "length=204528 sha256=4d565e8079a6c1fec94f45bce03e020985313dbf7e7800cb6dad01fd48ab2da7",
+    "headers": "X-Agent-Task-Id: bench-agent\nX-Client-Session-Id: bench-session\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "s3-surrogate-js-whitespace": {
+    "body": "length=204544 sha256=fde3240e6fbee3e10a91eea68fe96a3f9afcb9bfdc65e7acd62ce7064081e5da",
+    "headers": "X-Agent-Task-Id: bench-agent\nX-Client-Session-Id: bench-session\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "s3-marker-only-block": {
+    "body": "length=204502 sha256=d33343cf6db4bb122a84cd5a39c9b2034522486ea6be77afd06ff4732f8cb968",
+    "headers": "X-Agent-Task-Id: bench-agent\nX-Client-Session-Id: bench-session\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "absent": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022plain \\\u0022quoted\\\u0022 \\\\ \\/ \\b\\f\\n\\r\\t \\u0000 \u003Ctag\u003E \u002B \u00E9 \u4E2D \uD83D\uDE00 \\ud83d\\ude00\u0022}]}",
+    "headers": "X-Initiator: agent\n"
+  },
+  "present": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022before\\nafter\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "at-start": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022after\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "at-end": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022before\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "newline-collapse": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022before\\nafter\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "reminder": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022before\\nafter\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "reminder-unclosed": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022before \\u003Csystem-reminder\\u003E\\nafter\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "repeated": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022a\\nb __SUBAGENT_MARKER__{\\u0022agent_id\\u0022:\\u0022agent-1\\u0022,\\u0022session_id\\u0022:\\u0022sess-1\\u0022} c\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "escaped-spelling": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022x\\ny\u0022}]}",
+    "headers": "X-Agent-Task-Id: a\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "escaped-text": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022\\u0022q\\u0022 \\\\ / \\n \\u00E9 \\u4E2D \\uD83D\\uDE00 \\u003C\\u0026\\u0027\\u002B\\u003E \\u0001\\n\\u007F \\u2028 tail\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "lone-surrogates": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022\\ud800 before\\nafter \\udc00\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "lone-surrogate-in-payload": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022x\\ny\u0022}]}",
+    "headers": "X-Agent-Task-Id: \\ud800\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "js-whitespace": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022a\\nb\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "non-js-whitespace": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022a\\u0085\\u180E\\u200B\\n\\u200B\\u0085b\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "malformed": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022before __SUBAGENT_MARKER__{not json after\u0022}]}",
+    "headers": "X-Initiator: agent\n"
+  },
+  "unterminated": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022before __SUBAGENT_MARKER__{\\\u0022agent_id\\\u0022:\\\u0022a\\\u0022 after\u0022}]}",
+    "headers": "X-Initiator: agent\n"
+  },
+  "system-string": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022system\u0022:\u0022keep\u0022,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "system-string-emptied": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "system-blocks": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022system\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022keep\u0022}],\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "emptied-block": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022keep\u0022}]}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "emptied-message": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "repeated-across": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022system\u0022:\u0022s\u0022,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022one\u0022},{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022two\u0022},{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022two\u0022}]},{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022one\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  },
+  "tool-result": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022tool_result\u0022,\u0022tool_use_id\u0022:\u0022t\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022__SUBAGENT_MARKER__{\\\u0022agent_id\\\u0022:\\\u0022agent-1\\\u0022,\\\u0022session_id\\\u0022:\\\u0022sess-1\\\u0022}\u0022}]}]}]}",
+    "headers": "X-Initiator: agent\n"
+  },
+  "thinking-and-marker": {
+    "body": "{\u0022model\u0022:\u0022m\u0022,\u0022max_tokens\u0022:1,\u0022messages\u0022:[{\u0022role\u0022:\u0022assistant\u0022,\u0022content\u0022:[{\u0022type\u0022:\u0022text\u0022,\u0022text\u0022:\u0022a\\nb\u0022,\u0022cache_control\u0022:{\u0022type\u0022:\u0022ephemeral\u0022}}]},{\u0022role\u0022:\u0022user\u0022,\u0022content\u0022:\u0022hi\u0022}]}",
+    "headers": "X-Agent-Task-Id: agent-1\nX-Client-Session-Id: sess-1\nX-Initiator: agent\nX-Interaction-Type: conversation-subagent\n"
+  }
+}

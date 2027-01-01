@@ -247,32 +247,6 @@ internal sealed partial class JsonRewriteStream : IDisposable
         }
     }
 
-    private static bool TryRewriteMarkerString(ReadOnlyMemory<byte> current, out ReadOnlyMemory<byte> replacement)
-    {
-        replacement = current;
-        if (!MayContainSubagentMarker(current))
-        {
-            return false;
-        }
-
-        ReadOnlySpan<byte> span = current.Span;
-        var reader = new Utf8JsonReader(span, ReaderOptions);
-        if (!reader.Read() || reader.TokenType != JsonTokenType.String)
-        {
-            return false;
-        }
-
-        string text = JsonWireString.Decode(ref reader);
-        string stripped = SubagentMarkerText.Strip(text, out _);
-        if (string.Equals(stripped, text, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        replacement = JsonWireString.Encode(stripped);
-        return true;
-    }
-
     private static bool MayContainSubagentMarker(ReadOnlyMemory<byte> current)
         => MayContainMarker(current.Span);
 
