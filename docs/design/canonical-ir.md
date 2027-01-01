@@ -505,10 +505,10 @@ No unnecessary encoding conversions (binding, design.md D27): data stays UTF-8 b
 socket on every tier, and becomes UTF-16 only where the destination truly requires it (an API with no
 byte overload, or error bodies and logs built off the success path).
 
-This is the required end state. Goal 0025 C8 delivers and tests it; code that predates C8 still
+This is the required end state. Goal 0025 C8a-C8e deliver and test it; code that predates them still
 builds the tree on these paths. D26 does not by itself decide the same-wire requests that tier 3
-below sends through translation because they need state or reordering (the Responses emulator): C8
-stops and reports to the owner before changing that classification.
+below sends through translation because they need state or reordering (the Responses emulator): a C8
+piece stops and reports to the owner before changing that classification.
 
 **Patch operation vocabulary.** The list is closed: adding an op, a producer, a predicate or a
 transform is a design change.
