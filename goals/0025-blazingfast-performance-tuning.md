@@ -650,8 +650,8 @@ Estimates per PR, each within the 12 h goal size limit: Lane 0 ~5 h, C1 ~8 h, C7
 ~6 h, C3 ~10 h (extended with the subagent-marker rewrite), C2 ~10 h, C5 ~2 h, C6 ~3 h, closing
 ~4 h (including the final-code report refresh), TA ~4 h (report only, no measurement), TG ~6 h
 (dispatching it separately needs an owner decision). The extended C3 (~10 h) and C7 (~8 h) are each
-within the owner's 24 h check. The round as a whole is ~66 h (~56 h before TA and TG), over the 24 h goal ceiling; it is one
-contract by owner decision (D25).
+within the owner's 24 h check. The round as a whole is ~66 h (~56 h before TA and TG), over the 24 h
+goal ceiling; it is one contract by owner decision (D25).
 
 C8 is ~32-40 h on top of that (~66 h plus C8 if approved): 72 files under `src` and 7 under `tests`
 referenced `JsonRewriteNode` when it was drafted, and it needs the consumer port, the differential,
