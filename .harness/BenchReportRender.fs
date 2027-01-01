@@ -9,6 +9,7 @@ module BenchReportRender =
     open System.Text
     open System.Text.Json
     open Ghcp.Harness.BenchReport
+    open Ghcp.Harness.BenchReportCommands
 
     let private documents (source: Row list) : (string * string) list =
         source |> List.map (fun row -> row.File, row.Json.GetRawText())

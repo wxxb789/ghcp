@@ -30,7 +30,7 @@ module SelfTestBenchReport =
 
     let extraCases (root: string) : (string * Lazy<bool * string>) list =
         [ "bench.command-reconstructs-v3", lazy (
-              let command = BenchReport.commandFor (BenchReport.parseRow "steady.json" v3SteadyRow)
+              let command = BenchReportCommands.commandFor (BenchReport.parseRow "steady.json" v3SteadyRow)
 
               let checks =
                   [ BenchJson.containsOrdinal command "--target direct,ghcp,node,bun"
@@ -42,7 +42,7 @@ module SelfTestBenchReport =
 
               (checks |> List.forall id), command)
           "bench.command-v2-root-flags", lazy (
-              let command = BenchReport.commandFor (BenchReport.parseRow "v2.json" v2RootFlagsRow)
+              let command = BenchReportCommands.commandFor (BenchReport.parseRow "v2.json" v2RootFlagsRow)
 
               let checks =
                   [ BenchJson.containsOrdinal command "--runtime-stats"
@@ -52,7 +52,7 @@ module SelfTestBenchReport =
 
               (checks |> List.forall id), command)
           "bench.command-cold-start-phases", lazy (
-              let command = BenchReport.commandFor (BenchReport.parseRow "cold.json" coldPhasesRow)
+              let command = BenchReportCommands.commandFor (BenchReport.parseRow "cold.json" coldPhasesRow)
               (BenchJson.containsOrdinal command "--phases" && BenchJson.containsOrdinal command "--timeout 30"), command)
           "bench.report-floor-limited-headline", lazy (
               match render (SelfTestBench.reportDocuments "abc123") with

@@ -129,6 +129,7 @@
     <Compile Include="BenchHeadline.fs" />
     <Compile Include="BenchReportProse.fs" />
     <Compile Include="BenchReport.fs" />
+    <Compile Include="BenchReportCommands.fs" />
     <Compile Include="BenchReportRender.fs" />
     <Compile Include="CliCommand.fs" />
     <Compile Include="CliDispatch.fs" />

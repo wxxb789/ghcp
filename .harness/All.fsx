@@ -118,6 +118,7 @@
 #load "BenchHeadline.fs"
 #load "BenchReportProse.fs"
 #load "BenchReport.fs"
+#load "BenchReportCommands.fs"
 #load "BenchReportRender.fs"
 #load "CliCommand.fs"
 #load "CliDispatch.fs"
