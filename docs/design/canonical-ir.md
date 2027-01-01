@@ -487,6 +487,25 @@ Messages `metadata.user_id`.
 Goal 0016a also records the tier in the request activity as
 `path = forward-raw | passthrough-patched | translated`.
 
+### A-to-A carries no intermediate layer (binding, design.md D26)
+
+The canonical IR, and any other intermediate representation, exists only for A-to-B translation
+between different wire formats. An A-to-A request (same wire in and out) carries none: no IR, and no
+full `JsonRewriteNode` object tree built only to feed validation and facts. Its work is limited to:
+
+1. an allocation-free validation probe over the original bytes;
+2. the facts that decide which patches apply;
+3. either forwarding the original bytes unchanged (no patch applies) or one splice pass that edits
+   only the patched ranges.
+
+The object tree may be built only lazily, to produce the 400 body of an invalid request. Accept/reject,
+400 bytes and duplicate-key behavior do not change.
+
+This is the required end state. Goal 0025 C8 delivers and tests it; code that predates C8 still
+builds the tree on these paths. D26 does not by itself decide the same-wire requests that tier 3
+below sends through translation because they need state or reordering (the Responses emulator): C8
+stops and reports to the owner before changing that classification.
+
 **Patch operation vocabulary.** The list is closed: adding an op, a producer, a predicate or a
 transform is a design change.
 

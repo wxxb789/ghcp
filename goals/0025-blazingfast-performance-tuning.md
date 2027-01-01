@@ -9,7 +9,7 @@ Its closing report refresh uses Goal 0024's report harness (PR #89): that harnes
 carried by the closing PR, and Goal 0024's owner gate is unchanged.
 Design: [performance](../docs/design/performance.md) (binding: fairness rules, statistics, commands),
 [canonical-ir](../docs/design/canonical-ir.md), [parity-matrix](../docs/design/parity-matrix.md),
-[harness-and-ci](../docs/design/harness-and-ci.md), [design.md](../docs/design.md) D22-D25.
+[harness-and-ci](../docs/design/harness-and-ci.md), [design.md](../docs/design.md) D22-D26.
 
 ## Purpose
 
@@ -24,7 +24,8 @@ C3 to cover the marker rewrite.
 
 The owner opened one goal for the whole round (D25). This is an explicit exception to "one goal = one
 PR": Lane 0 and every implementation lane land as their own PR, and one closing PR delivers the goal.
-The lanes are Lane 0, C1, C7, C4 with M1 (one PR, as the owner ordered it), C3, C2, C5 and C6.
+The lanes are Lane 0, C1, C7, C4 with M1 (one PR, as the owner ordered it), C3, C2, C5, C6, and C8
+if approved.
 
 - Lane and candidate PRs write `goal 0025` in lower case after the type
   (for example `perf: goal 0025 messages validator valid path (#N)`).
@@ -46,10 +47,13 @@ The lanes are Lane 0, C1, C7, C4 with M1 (one PR, as the owner ordered it), C3, 
    Lanes may be developed in parallel subject to shared files; only one benchmark measurement runs
    on the host at a time; a lane that shares a benchmark row or a kernel file with an earlier one
    rebases on it and re-measures.
-4. **C5** runs after C2 has merged or been dropped. It is not part of `<base>`, so the before-baseline
-   stays free of it.
-5. **C6** changes no product code and may run at any point after the before-baseline.
-6. **Report refresh.** After the last tuning PR merges, the Goal 0024 matrix procedure is run on the
+4. **C8** is cross-cutting. It starts only after C1, C7, C4 with M1 and C2 have merged or been
+   dropped, rebases on them and re-measures. Its estimate exceeds the 24 h goal ceiling, so its
+   dispatch is blocked until the owner decides on the size.
+5. **C5** runs after C8 if C8 is approved, otherwise after C2 has merged or been dropped. It is not
+   part of `<base>`, so the before-baseline stays free of it.
+6. **C6** changes no product code and may run at any point after the before-baseline.
+7. **Report refresh.** After the last tuning PR merges, the Goal 0024 matrix procedure is run on the
    final code (C5 included if kept): full four-target main matrix, operator re-run, cold-start with
    `--phases`, and size. `docs/perf/report.md` is regenerated on that final code with
    `bench report --commit <final> --rerun-commit <B>` (never hand-edited), including its
@@ -67,7 +71,7 @@ Primary condition for every scenario: **ghcp end-to-end p50 <= same-run Node p50
 |---|---|---|---|---|---|
 | S1 | 1.308 | 26.5 KB | ghcp p50 <= Node p50 | none | C4, C5 |
 | S2 | 3.049 | 25 KB | ghcp p50 <= Node p50 | none | C5 |
-| S3 | 0.861 (ghcp 3,976.8 us, Node 3,568.6 us) | 476 KB | ghcp p50 <= Node p50 (Goal 0023 missed by 7-11 %) | none | C1, C4, M1, C5, C7 |
+| S3 | 0.861 (ghcp 3,976.8 us, Node 3,568.6 us) | 476 KB | ghcp p50 <= Node p50 (Goal 0023 missed by 7-11 %) | none | C1, C4, M1, C5, C7, C8 |
 | S4 | 1.435 | 486-487 KB | ghcp p50 <= Node p50 | none | C1, C4, M1, C7 |
 | S5 | 4.79 | 977,633 B; 110 gen2 per 1k | ghcp p50 <= Node p50 | <= 600,000 B per request; gen2 per 1k at least 35 % below the before-baseline | C1, C2, C4, M1, C7 |
 | S6 | 0.976 | 673 KB; 59 gen2 per 1k | ghcp p50 <= Node p50 | <= 500,000 B per request; gen2 per 1k at least 35 % below the before-baseline | C1, C2, C4, M1, C7 |
@@ -77,6 +81,9 @@ The gen2 targets compare with the before-baseline c=1 cells of the same scenario
 gen2 count, with the Lane 0 profile of `<base>`. The S6 allocation limit has little margin (C2's
 estimated 206 KB leaves about 467 KB). The S7 limit depends on the subagent-marker rewrite (C7 or
 C3): without it, expect S7 unmet.
+
+C8 is cross-cutting: the regression rule covers every JSON scenario for it, and its named targets
+are the S3 allocation and S3 p50 targets in its section.
 
 Overall targets:
 
@@ -90,13 +97,17 @@ and an unmet target is not reclassified without an owner decision.
 
 ## Scope
 
-Lane 0, candidates C1-C7 and M1 below, and the closing PR. M1 ships inside the C4 lane.
+Lane 0, candidates C1-C8 and M1 below, and the closing PR. M1 ships inside the C4 lane.
 
 Non-goals:
 
 - x86-64-v3 or any other instruction-set change. It needs explicit owner approval and is not in this
   round. No shipped build and no benchmark number uses `IlcInstructionSet=native`.
-- A streaming validator replacing parse-then-validate.
+- A streaming validator replacing parse-then-validate, except the A-to-A probe that D26 requires,
+  delivered by C8.
+- Inline patch execution in the translated encoders and a pooled translated body buffer beyond C2
+  (the review's finding 6); the owner is deciding separately.
+- Replacing System.Text.Json as the JSON library. No new package without owner approval.
 - Certificate validation changes, editor-version probe reordering (frozen Goal 0004b contract).
 - GC knobs, logging provider removal, `RequestActivity` changes, SSE flush batching.
 - Changes to Goal 0024 files other than the closing PR's final-code report refresh: the rerun result
@@ -105,6 +116,22 @@ Non-goals:
   final-code scope. Goal 0024's owner gate is unchanged.
 
 ## Common rules for every candidate
+
+**A-to-A carries no intermediate layer (owner decision, design.md D26).** The canonical IR and any
+other intermediate representation exist only for A-to-B translation between different wire formats.
+An A-to-A request (same wire in and out) does only this: an allocation-free validation probe over the
+original bytes, facts that decide which patches apply, and then either the original bytes forwarded
+unchanged or one splice pass that edits only the patched ranges. The object tree may be built only
+lazily, to produce the 400 body of an invalid request. C8 delivers and proves this; no candidate adds
+an intermediate layer to an A-to-A path.
+
+**UTF-8 spans, no strings on hot paths (owner guidance).** Applies to C1, C3, C7 and C8. The data is
+UTF-8: use `ReadOnlySpan<byte>`/`ReadOnlyMemory<byte>` slices of the request buffer (not
+`ReadOnlyMemory<char>`) instead of `string` objects on hot paths. Compare with `ValueTextEquals` or
+`SequenceEqual` against `u8` literals, search with `IndexOf` on bytes, and decode to `string` only
+where a string must leave the hot path (error bodies, logs). Property names, marker checks, model
+names and type discriminators must never allocate a string on the success path. Each affected lane's
+PR body shows the string allocation count per request before and after.
 
 **Quiet host.** Before each end-to-end or BenchmarkDotNet window, a bounded probe (10 s per-process
 CPU-time deltas) shows total CPU at most 5 %, no other process above 30 % of one core, and no compiler,
@@ -381,6 +408,101 @@ Done when (plus the common commands):
 Must-fail: the common allocation rule. Control: planting a buffer return right after
 dispatch returns, with the rented array overwritten, turns the delayed-consumption test red.
 
+## C8 - JSON representation: token tape or `JsonDocument`, fused validate/facts walk (S3 target)
+
+Cross-cutting over all JSON requests. Not dispatched without owner approval (see Size). Source: an
+independent Opus architecture review at `9507193f`, which found the heap `JsonRewriteNode` tree built
+for every request to be the main cause of 8-23x allocation and of the GC share.
+
+Contents:
+
+- Replace the heap object tree built by `JsonRewriteParser` (a `List` and a duplicate-key
+  `HashSet<string>` per object, a decoded name string and a `JsonRewriteProperty` per property, a
+  `JsonRewriteNode` per value, numbers and booleans included) with an index-based token tape (a
+  pooled or rented struct array of kind, start, end and parent), or with `JsonDocument` if research
+  and a measured comparison show that it costs less. Keep the one-parse model and the canonical IR
+  rule. Port every `JsonRewriteNode` consumer (validators, scanners, predicates, producers).
+- Fuse the validate and facts walks (`AnthropicMessagesRequestFacts` and its equivalents) where one
+  walk can serve both. Facts are still taken before the rewrite, and best-match union semantics are
+  unchanged.
+- A-to-A (D26): the fused walk reads the original bytes directly, without an allocation. It builds no
+  `JsonRewriteNode` tree, no IR, and no token tape or `JsonDocument`; pooled scratch for nesting and
+  duplicate-key bookkeeping is not a representation. The tape or `JsonDocument` serves A-to-B
+  requests and the other tree consumers. An invalid request may build it lazily for the 400 body.
+- No-op fast path: validation is never skipped. If the facts show that no patch applies (same wire,
+  no model rewrite, no marker, no policy), the original request bytes are forwarded unchanged with no
+  rewrite pass. The PR body enumerates the fast-path conditions.
+- UTF-8 spans: the common rule above applies.
+
+JSON guidance: stay on System.Text.Json; the review found no library that does byte-preserving edits
+better. For a byte-preserving rewrite, one `Utf8JsonReader` scan records the edit offsets
+(`TokenStartIndex`, `BytesConsumed`, `Skip`) and untouched spans are copied into a pooled
+`IBufferWriter<byte>`. Where a writer is needed on already validated input, use
+`JsonMarshal.GetRawUtf8Value` with `WriteRawValue(..., skipInputValidation: true)`. Use
+`ValueTextEquals` or `CopyString` instead of `GetString` on large strings, and reuse the SSE writer
+and buffers (.NET 11 `Reset`). Test whether `Utf8JsonReader` validates UTF-8 inside strings that it
+never decodes (consider `Utf8.IsValid` up front). Duplicate-key behavior stays identical (.NET 10 has
+`AllowDuplicateProperties = false`). A throwaway A/B of Evariops.Formats SimdJson on the parse and
+validate walk is optional; it returns the first value of a duplicate key, rejects numbers beyond
+`double` and needs input buffers of about 10x, so it cannot ship while those are unresolved.
+
+C8 is representation, validate/facts fusion and the fast path. It does not redesign the rewrite
+engine's materialize-and-reparse steps (the review's finding 4; the owner decides on that
+separately). If D26 cannot be met without that redesign, stop and report.
+
+Targets:
+
+- `S3RequestParse` allocated bytes at least 35 % below the C8 base.
+- `S3` end-to-end allocated bytes per request at least 20 % below the C8 base.
+- `S3` ghcp p50 <= same-run Node p50 in a quiet-host B1/A/B2 window, recorded as met or unmet at the
+  C8 head; the target is judged at closing, as for C7.
+
+C8 merges on a measured gain and no regression, not on the S3 p50 target.
+
+Done when (plus the common commands):
+
+- Differential tests over all JSON protocol fixtures, the request corpus and the boundary cases:
+  accept/reject is identical to the C8 base and every 400 body is byte-identical.
+- Duplicate-key differential cases (root, nested, escaped and unicode-equivalent keys, and conflicts
+  where first and last value differ) keep the base behavior exactly.
+- Rewritten stream == DOM, rewritten bytes byte-identical to the base for S1-S7 and all fixtures, and
+  facts and validator outputs identical.
+- An A-to-A no-intermediate-layer test, through the in-process mock, on successful Chat, Messages and
+  Responses passthrough requests, patched and unpatched: it observes zero `JsonRewriteNode`, IR
+  (`Kernel/Conversation`), token tape and `JsonDocument` constructions. The observation is
+  deterministic (no sampled allocation events), and an A-to-B request in the same test observes
+  more than zero, which shows that the observer is live.
+- Fast-path tests: a no-patch request reaches the mock with the original bytes and runs no rewrite
+  pass; a request needing a patch for each reason (model rewrite, marker, policy) and a
+  different-wire request do not take the fast path.
+- The PR body states the fast-path coverage (count per benchmark scenario and over the real request
+  corpus) and the string allocation count per request before and after.
+- A parse allocation test and S3 validator allocation tests, each with the allocation must-fail limit
+  (base, branch and limit recorded for JIT and AOT).
+- B1/A/B2 of `S3RequestParse`, `S3RequestValidate`, `S3RequestThroughFullPlan`, the affected JSON
+  protocol parse and validator rows, and `bench profile` S1-S7, under the regression rule.
+- These filters, and one for every other changed validator or scanner test class, exit 0 with the
+  common filtered-count rule:
+  `test --filter "/*/*/AnthropicMessagesRequestValidator*/*"`,
+  `test --filter "/*/*/OpenAiResponsesRequestValidator*/*"`,
+  `test --filter "/*/*/OpenAiChatRequestValidator*/*"`,
+  `test --filter "/*/*/ValidatorBoundary*/*"`,
+  `test --filter "/*/*/JsonStreamRewriterTests/*"` and
+  `test --filter "/*/*/JsonRewrite*/*"`.
+- The S3 targets are recorded with their numbers, met or unmet.
+
+Must-fail: the common allocation rule, and restoring the tree allocation turns the allocation test
+red. Controls, each planted alone:
+
+- altering one byte of a 400 body, one accept/reject result or one rewritten output byte turns the
+  differential or byte-equality test itself red (`bench equivalence` going red is not enough);
+- changing a duplicate-key decision (for example keeping the first value where the base keeps the
+  last) turns the duplicate-key differential red;
+- building the `JsonRewriteNode` tree or any IR type on a successful A-to-A request turns the A-to-A
+  test red;
+- a no-patch predicate that wrongly marks a request needing a patch (model rewrite, marker, policy or
+  different wire) turns the fast-path test red.
+
 ## C5 - `OptimizationPreference=Speed` (A/B only)
 
 Contents: set the property for the publish of `src/Ghcp`. Portable; no instruction-set change. It can
@@ -446,8 +568,8 @@ Goal 0024 requires; other lanes still delete them.
 
 And:
 
-- Every item (Lane 0, C1, C2, C3, C4, M1, C5, C6, C7) is recorded as merged (with PR number) or
-  dropped (with numbers).
+- Every item (Lane 0, C1, C2, C3, C4, M1, C5, C6, C7, C8) is recorded as merged (with PR number) or
+  dropped (with numbers). If C8 was not approved, that owner decision is recorded instead.
 - Every primary, secondary and overall target is reported met or unmet; the owner has recorded a
   decision on each unmet primary or overall target.
 - The Goal 0024 matrix procedure has been run on the final product commit: full four-target main
@@ -487,3 +609,10 @@ Estimates per PR, each within the 12 h goal size limit: Lane 0 ~5 h, C1 ~8 h, C7
 ~4 h (including the final-code report refresh). The extended C3 (~10 h) and C7 (~8 h) are each
 within the owner's 24 h check. The round as a whole is ~56 h, over the 24 h goal ceiling; it is one
 contract by owner decision (D25).
+
+C8 is ~32-40 h on top of that (~56 h plus C8 if approved): 72 files under `src` and 7 under `tests`
+referenced `JsonRewriteNode` when it was drafted, and it needs the consumer port, the differential,
+A-to-A, fast-path and AOT tests, and lock-serialized B1/A/B2 measurement. This is over the 12 h
+per-PR limit and the 24 h goal ceiling, so C8 is not dispatched without owner approval. Suggested
+split if approved: C8a (representation, consumer port, A-to-A probe and no-op fast path) and C8b
+(validate/facts fusion).
