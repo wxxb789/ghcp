@@ -328,14 +328,7 @@ public sealed class AnthropicMessagesRequestFacts
             return false;
         }
 
-        if (TryGetUnescapedContent(node, out ReadOnlySpan<byte> content))
-        {
-            return content.StartsWith(CompactSystemPromptPrefixUtf8);
-        }
-
-        return node.TryGetString(out string? text)
-            && text is not null
-            && text.StartsWith(CompactSystemPromptPrefix, StringComparison.Ordinal);
+        return JsonStringProbe.StartsWith(StringContent(node), CompactSystemPromptPrefixUtf8);
     }
 
     private static void ScanSystem(
@@ -512,11 +505,10 @@ public sealed class AnthropicMessagesRequestFacts
 
     private static bool ApplyMarker(JsonRewriteNode stringNode, ref SubagentMarkerPayload? marker)
     {
-        // Without escapes the decoded text is a one-to-one mapping of the raw bytes, so a marker that
-        // is not in the raw content cannot be in the text: skip materializing the string, which is the
-        // bulk of the request body.
-        if (TryGetUnescapedContent(stringNode, out ReadOnlySpan<byte> content)
-            && content.IndexOf(SubagentMarkerText.PrefixUtf8) < 0)
+        // Only a string that may hold the marker is materialized: the text is the bulk of the request
+        // body, and without a marker the strip leaves it unchanged.
+        ReadOnlySpan<byte> content = StringContent(stringNode);
+        if (!JsonStringProbe.MayContainMarker(content))
         {
             return !content.IsEmpty;
         }
@@ -531,22 +523,9 @@ public sealed class AnthropicMessagesRequestFacts
         return stripped.Length > 0;
     }
 
-    /// <summary>
-    /// The raw content bytes between a string token's quotes. False when the token has an escape (its
-    /// decoded text is not a byte-for-byte mapping) or was not parsed from source bytes.
-    /// </summary>
-    private static bool TryGetUnescapedContent(JsonRewriteNode node, out ReadOnlySpan<byte> content)
-    {
-        ReadOnlySpan<byte> raw = node.RawSpan().Span;
-        if (raw.Length < 2 || raw[0] != (byte)'"' || raw[^1] != (byte)'"')
-        {
-            content = default;
-            return false;
-        }
-
-        content = raw[1..^1];
-        return content.IndexOf((byte)'\\') < 0;
-    }
+    /// <summary>The raw content bytes between a string token's quotes, escapes included.</summary>
+    private static ReadOnlySpan<byte> StringContent(JsonRewriteNode stringNode) =>
+        stringNode.RawSpan().Span[1..^1];
 
     private static bool HasCacheControlExtraKeys(JsonRewriteNode node)
     {
