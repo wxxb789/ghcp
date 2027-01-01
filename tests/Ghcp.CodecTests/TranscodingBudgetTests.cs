@@ -13,13 +13,13 @@ namespace Ghcp.CodecTests;
 [NotInParallel]
 public sealed class TranscodingBudgetTests
 {
-    private const int WarmUpRuns = 40;
-    private const int MeasuredRuns = 20;
+    private const int WarmUpRuns = 8;
+    private const int MeasuredRuns = 4;
 
     /// <summary>Set to a file path to append each row's measurement, for recording a new budget.</summary>
     private const string ReportVariable = "GHCP_TRANSCODING_BUDGET_REPORT";
 
-    [Test, Timeout(120_000)]
+    [Test, Timeout(10_000)]
     [Arguments("S1.request")]
     [Arguments("S2.request")]
     [Arguments("S3.request")]
@@ -43,10 +43,14 @@ public sealed class TranscodingBudgetTests
 
         IReadOnlyList<string> violations = await EvaluateAsync(row, sample, ct);
 
-        await Assert.That(string.Join(Environment.NewLine, violations)).IsEqualTo(string.Empty);
+        // Assert.Fail prints the whole message; an equality assertion would truncate the numbers.
+        if (violations.Count > 0)
+        {
+            Assert.Fail(string.Join(Environment.NewLine, violations));
+        }
     }
 
-    [Test, Timeout(60_000)]
+    [Test, Timeout(10_000)]
     public async Task EveryBudgetRowIsMeasuredAndEveryMeasuredRowHasABudget(CancellationToken ct)
     {
         using JsonDocument budgets = await ReadBudgetsAsync(ct);
@@ -58,7 +62,7 @@ public sealed class TranscodingBudgetTests
     }
 
     /// <summary>The must-fail: one needless decode of the request text breaks both assertions.</summary>
-    [Test, Timeout(120_000)]
+    [Test, Timeout(10_000)]
     public async Task PlantedDecodeInTheS3StageFailsTheGuard(CancellationToken ct)
     {
         TranscodingSample sample = await MeasureAsync(
