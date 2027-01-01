@@ -54,15 +54,16 @@ dispatch the owner approved.
 6. **C8** is split into six pieces, each its own PR. C8a goes first: it starts after C1, C7, C4 with
    M1, C3 and C2 have merged or been dropped, and it delivers the shared probe. Once C8a merges,
    C8b, C8c and C8e may run in parallel. C8d1 follows C8c, and C8d2 follows C8d1. Each piece rebases
-   on the earlier lanes and re-measures. 7. **N3** starts after every C8 piece has merged or been
-   dropped. 8. **C5** runs after every C8 piece has merged or been dropped. It is not part of
-   `<base>`, so the before-baseline stays free of it. 9. **C6** changes no product code and may run
-   at any point after the before-baseline. 10. **Report refresh.** After the last tuning PR merges,
-   the Goal 0024 matrix procedure is run on the final code (C5 included if kept): full four-target
-   main matrix, operator re-run, cold-start with `--phases`, and size. `docs/perf/report.md` is
-   regenerated on that final code with `bench report --commit <final> --rerun-commit <B>` (never
-   hand-edited), including its measurement-scope statement, before this goal closes. Goal 0024's
-   owner gate is unchanged.
+   on the earlier lanes and re-measures.
+7. **N3** starts after every C8 piece has merged or been dropped.
+8. **C5** runs after every C8 piece has merged or been dropped. It is not part of `<base>`, so the
+   before-baseline stays free of it.
+9. **C6** changes no product code and may run at any point after the before-baseline.
+10. **Report refresh.** After the last tuning PR merges, the Goal 0024 matrix procedure is run on
+    the final code (C5 included if kept): full four-target main matrix, operator re-run, cold-start
+    with `--phases`, and size. `docs/perf/report.md` is regenerated on that final code with
+    `bench report --commit <final> --rerun-commit <B>` (never hand-edited), including its measurement-scope
+    statement, before this goal closes. Goal 0024's owner gate is unchanged.
 
 ## Targets
 
