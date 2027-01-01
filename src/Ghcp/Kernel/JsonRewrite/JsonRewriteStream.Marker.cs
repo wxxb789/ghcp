@@ -7,16 +7,16 @@ internal sealed partial class JsonRewriteStream
 {
     // The emptied-element predicates apply the earlier ops to decide, and the frame walk applies them
     // again to emit, so one marker token is stripped several times in a pass. Values are immutable for
-    // the life of the stream, so the same source slice always strips to the same bytes.
-    private ReadOnlyMemory<byte> _markerSource;
-    private ReadOnlyMemory<byte> _markerStripped;
+    // the life of the stream, so the same source slice always strips to the same bytes. One reference
+    // field, so a pass without a marker pays 8 bytes for it.
+    private StrippedMarker? _lastStripped;
 
     private bool TryRewriteMarkerString(ReadOnlyMemory<byte> current, out ReadOnlyMemory<byte> replacement)
     {
         replacement = current;
-        if (current.Equals(_markerSource))
+        if (_lastStripped is { } last && current.Equals(last.Source))
         {
-            replacement = _markerStripped;
+            replacement = last.Stripped;
             return true;
         }
 
@@ -49,8 +49,7 @@ internal sealed partial class JsonRewriteStream
             using var buffer = new JsonRewriteBuffer(kept + 64);
             JsonWireString.Encode(text.AsSpan(0, kept), buffer);
             replacement = buffer.WrittenMemory.ToArray();
-            _markerSource = current;
-            _markerStripped = replacement;
+            _lastStripped = new StrippedMarker(current, replacement);
             return true;
         }
         finally
@@ -58,4 +57,6 @@ internal sealed partial class JsonRewriteStream
             ArrayPool<char>.Shared.Return(text, clearArray: false);
         }
     }
+
+    private sealed record StrippedMarker(ReadOnlyMemory<byte> Source, ReadOnlyMemory<byte> Stripped);
 }

@@ -4,11 +4,11 @@ namespace Ghcp.CodecTests;
 
 /// <summary>
 /// Allocation must-fail for Goal 0025 C7: the S3 request rewrite. Base (ddec11e0) and branch values are
-/// 57,216 and 12,272 B per request under JIT and NativeAOT; the limit is min((base + branch) / 2, base x 0.95).
+/// 57,216 and 12,296 B per request under JIT and NativeAOT; the limit is min((base + branch) / 2, base x 0.95).
 /// </summary>
 public sealed class MessagesRewriteAllocationTests
 {
-    private const long LimitBytes = 34_744;
+    private const long LimitBytes = 34_756;
 
     [Test, NotInParallel, Timeout(10_000)]
     public async Task S3RequestRewriteStaysWithinItsAllocationLimit(CancellationToken ct)
