@@ -423,7 +423,11 @@ public static partial class AnthropicMessagesRequestDecoder
         private ConversationText ReadPromptText()
         {
             ConversationText text = ReadText();
-            if (!_reader.ValueIsEscaped && _reader.ValueSpan.IndexOf(SubagentMarkerText.PrefixUtf8) < 0)
+            // Without escapes only a literal spelling can be the marker: skip the second scan for one.
+            bool mayContainMarker = _reader.ValueIsEscaped
+                ? JsonStringProbe.MayContainMarker(_reader.ValueSpan)
+                : _reader.ValueSpan.IndexOf(SubagentMarkerText.PrefixUtf8) >= 0;
+            if (!mayContainMarker)
             {
                 return text;
             }
