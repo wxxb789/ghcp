@@ -487,6 +487,37 @@ Messages `metadata.user_id`.
 Goal 0016a also records the tier in the request activity as
 `path = forward-raw | passthrough-patched | translated`.
 
+### A-to-A carries no intermediate layer (binding, design.md D26)
+
+The canonical IR, and any other intermediate representation, exists only for A-to-B translation
+between different wire formats. An A-to-A request (same wire in and out) carries none: no IR, and no
+full `JsonRewriteNode` object tree built only to feed validation and facts. Its work is limited to:
+
+1. an allocation-free validation probe over the original bytes;
+2. the facts that decide which patches apply;
+3. either forwarding the original bytes unchanged (no patch applies) or one splice pass that edits
+   only the patched ranges.
+
+The object tree may be built only lazily, to produce the 400 body of an invalid request. Accept/reject,
+400 bytes and duplicate-key behavior do not change. One exclusion (owner, 2027-01-01), until the
+rewrite engine is redesigned: the sub-document parses that the engine runs for an op predicate or
+producer, including `TryApplyProducer` (`JsonRewriteStream.cs:348`) and the producer parses
+(`JsonRewriteMessagesProducers.cs:60-62`). A full-body parse or `RewriteDocument` is never excluded.
+A request with no patch makes no full-document parse, and from Goal 0025 C8c it builds no node at all.
+
+No unnecessary encoding conversions (binding, design.md D27): data stays UTF-8 bytes from socket to
+socket on every tier, and becomes UTF-16 only where the destination truly requires it (an API with no
+byte overload, or error bodies and logs built off the success path).
+
+Recorded exceptions: these same-wire routes are outside Goal 0025 C8a-C8e and still build trees. The
+owner has not scheduled them (audit N8): `POST /responses/input_tokens` and the other Responses
+resource routes, Embeddings, Images, SystemOne and Decisions. The principle still applies to them.
+
+This is the required end state. Goal 0025 C8a-C8e deliver and test it; code that predates them still
+builds the tree on these paths. D26 does not by itself decide the same-wire requests that tier 3
+below sends through translation because they need state or reordering (the Responses emulator): a C8
+piece stops and reports to the owner before changing that classification.
+
 **Patch operation vocabulary.** The list is closed: adding an op, a producer, a predicate or a
 transform is a design change.
 
