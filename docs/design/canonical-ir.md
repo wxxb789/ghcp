@@ -499,9 +499,11 @@ full `JsonRewriteNode` object tree built only to feed validation and facts. Its 
    only the patched ranges.
 
 The object tree may be built only lazily, to produce the 400 body of an invalid request. Accept/reject,
-400 bytes and duplicate-key behavior do not change. One exclusion (owner, 2027-01-01): nodes that the
-existing rewrite engine materializes for a patched subtree stay until that engine is redesigned. A
-request with no patch builds zero trees.
+400 bytes and duplicate-key behavior do not change. One exclusion (owner, 2027-01-01), until the
+rewrite engine is redesigned: the sub-document parses that the engine runs for an op predicate or
+producer, including `TryApplyProducer` (`JsonRewriteStream.cs:348`) and the producer parses
+(`JsonRewriteMessagesProducers.cs:60-62`). A full-body parse or `RewriteDocument` is never excluded.
+A request with no patch makes no full-document parse, and from Goal 0025 C8c it builds no node at all.
 
 No unnecessary encoding conversions (binding, design.md D27): data stays UTF-8 bytes from socket to
 socket on every tier, and becomes UTF-16 only where the destination truly requires it (an API with no

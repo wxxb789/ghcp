@@ -25,7 +25,7 @@ C3 to cover the marker rewrite.
 The owner opened one goal for the whole round (D25). This is an explicit exception to "one goal = one
 PR": Lane 0 and every implementation lane land as their own PR, and one closing PR delivers the goal.
 The lanes are Lane 0, C1, C7, C4 with M1 (one PR, as the owner ordered it), C3, C2, C5, C6, C8a,
-C8b, C8c, C8d, C8e, G1, N1 and N3. The transcoding audit (TA) is its own PR, and so is G1, whose
+C8b, C8c, C8d1, C8d2, C8e, G1, N1 and N3. The transcoding audit (TA) is its own PR, and so is G1, whose
 dispatch the owner approved.
 
 - Lane and candidate PRs write `goal 0025` in lower case after the type
@@ -51,19 +51,18 @@ dispatch the owner approved.
 4. **G1** is dispatched now as its own lane and merges before any C8 piece starts.
 5. **N1** is the first new candidate after G1. It should merge before C8a, because both change the
    Messages facts and decoder; if C8a goes first, N1 rebases on it and re-measures.
-6. **C8** is split into five pieces, each its own PR. C8a goes first: it starts after C1, C7, C4 with
-   M1, C3 and C2 have merged or been dropped, and it delivers the shared probe. Once C8a merges, C8b,
-   C8c and C8e may run in parallel. C8d follows C8c. Each piece rebases on the earlier lanes and
-   re-measures.
-7. **N3** starts after every C8 piece has merged or been dropped.
-8. **C5** runs after every C8 piece has merged or been dropped. It is not part of `<base>`, so the
-   before-baseline stays free of it.
-9. **C6** changes no product code and may run at any point after the before-baseline.
-10. **Report refresh.** After the last tuning PR merges, the Goal 0024 matrix procedure is run on the
-   final code (C5 included if kept): full four-target main matrix, operator re-run, cold-start with
-   `--phases`, and size. `docs/perf/report.md` is regenerated on that final code with
-   `bench report --commit <final> --rerun-commit <B>` (never hand-edited), including its
-   measurement-scope statement, before this goal closes. Goal 0024's owner gate is unchanged.
+6. **C8** is split into six pieces, each its own PR. C8a goes first: it starts after C1, C7, C4 with
+   M1, C3 and C2 have merged or been dropped, and it delivers the shared probe. Once C8a merges,
+   C8b, C8c and C8e may run in parallel. C8d1 follows C8c, and C8d2 follows C8d1. Each piece rebases
+   on the earlier lanes and re-measures. 7. **N3** starts after every C8 piece has merged or been
+   dropped. 8. **C5** runs after every C8 piece has merged or been dropped. It is not part of
+   `<base>`, so the before-baseline stays free of it. 9. **C6** changes no product code and may run
+   at any point after the before-baseline. 10. **Report refresh.** After the last tuning PR merges,
+   the Goal 0024 matrix procedure is run on the final code (C5 included if kept): full four-target
+   main matrix, operator re-run, cold-start with `--phases`, and size. `docs/perf/report.md` is
+   regenerated on that final code with `bench report --commit <final> --rerun-commit <B>` (never
+   hand-edited), including its measurement-scope statement, before this goal closes. Goal 0024's
+   owner gate is unchanged.
 
 ## Targets
 
@@ -108,8 +107,9 @@ and an unmet target is not reclassified without an owner decision.
 
 ## Scope
 
-Lane 0, candidates C1-C7, C8a-C8e, M1, N1 and N3 below, the transcoding audit and guard (TA, G1), and
-the closing PR. M1 ships inside the C4 lane. N5, N7 and N8 are recorded and not scheduled.
+Lane 0, candidates C1-C7, C8a-C8e (C8d as C8d1 and C8d2), M1, N1 and N3 below, the transcoding audit
+and guard (TA, G1), and the closing PR. M1 ships inside the C4 lane. N5, N7 and N8 are recorded and
+not scheduled.
 
 Non-goals:
 
@@ -436,9 +436,10 @@ Done when (plus the common commands):
 Must-fail: the common allocation rule. Control: planting a buffer return right after
 dispatch returns, with the rented array overwritten, turns the delayed-consumption test red.
 
-## C8 - byte-level A-to-A paths, in five pieces
+## C8 - byte-level A-to-A paths, in six pieces
 
-Owner decision 2027-01-01: no size waiver, so C8 is split into C8a-C8e, each its own PR. Source: an
+Owner decision 2027-01-01: no size waiver, so C8 is split into C8a, C8b, C8c, C8d1, C8d2 and C8e, each its
+own PR. Source: an
 independent Opus architecture review at `9507193f`, which found the heap `JsonRewriteNode` tree built
 for every request to be the main cause of 8-23x allocation and of the GC share.
 
@@ -466,14 +467,23 @@ for every request to be the main cause of 8-23x allocation and of the GC share.
   `IInboundConversationAdapter` and `IOutboundConversationWire`, are not IR. The observation is
   deterministic (no sampled allocation events), and a control request that does build them observes
   more than zero.
-- Rewrite exemption (confirmed by the owner, finding 4): only the sub-document parses that
-  `JsonRewriteStream` runs for an op predicate or producer, for example
-  `EvaluatePlaceholderThinkingDom`, `EvaluateMarkerEmptiedDom`, `CollectResponsesCallIds`,
-  `HasNestedOutputConfigFormat` and `IsMarkerEmptiedSystemRaw`. `RewriteDocument` and any full-body
-  parse are never exempt, including `OverloadFallbackModelDisclosure.RewriteJson` and
+- Rewrite exemption (confirmed by the owner, finding 4): only the sub-document parses that the rewrite
+  engine runs for an op predicate or producer. Examples are `EvaluatePlaceholderThinkingDom`,
+  `EvaluateMarkerEmptiedDom`, `CollectResponsesCallIds`, `HasNestedOutputConfigFormat`,
+  `IsMarkerEmptiedSystemRaw`, `TryApplyProducer` (`JsonRewriteStream.cs:348`) and the producer parses
+  (`JsonRewriteMessagesProducers.cs:60-62`). `RewriteDocument` and any full-body parse are never
+  exempt, including `OverloadFallbackModelDisclosure.RewriteJson` and
   `CopilotChatResponseShaper.TryShapeNonStream`.
-- A no-patch request makes zero full-document `JsonRewriteParser.Parse` calls and constructs zero
-  nodes of any size; C8c removes its rewrite pass.
+- A no-patch request makes zero full-document `JsonRewriteParser.Parse` calls on an adopted path. From
+  C8c onward it also constructs zero nodes of any size, because C8c removes its rewrite pass. Before
+  C8c it may run exempt sub-document parses only: for example, the placeholder-thinking op is always in
+  the Messages plan (`CopilotMessagesPatchPlan.cs:193`), so a thinking block reaches
+  `EvaluatePlaceholderThinkingDom`.
+- Counting seam: `JsonRewriteParser` is static and has no counter. C8a adds an observer whose calls are
+  compiled only under a test-build symbol (`[Conditional]`), so published and benchmark binaries carry
+  no production hook. It records full-document parses, exempt sub-document parses (the rewrite
+  engine's call sites use their own entry point, which only they may call), node constructions and the
+  decoder entry points that create IR.
 - Must-fail controls, each planted alone: building the tree or any IR type on a successful A-to-A path
   turns the A-to-A test red; altering one error byte, one accept/reject result, one duplicate-key
   decision or one output byte turns the differential or byte-equality test itself red (`bench
@@ -522,7 +532,7 @@ and no regression, and the closing PR reports each target.
 
 Done when (plus the C8 rules): facts and validator outputs are identical to the base; the A-to-A test
 covers successful Messages passthrough requests, patched and unpatched, with the request guard on and
-off; parse and S3 validator allocation tests record base, branch and limit for JIT and AOT; B1/A/B2 of
+off (zero full-document parses; exempt sub-document parses are still allowed until C8c); parse and S3 validator allocation tests record base, branch and limit for JIT and AOT; B1/A/B2 of
 `S3RequestParse`, `S3RequestValidate`, `S3RequestThroughFullPlan` and `bench profile` S1-S7; the S5 and
 S6 request rows and profile cells show no regression, because a lazily built tree must not make a
 translated request scan twice; `test --filter "/*/*/AnthropicMessagesRequestValidator*/*"` and
@@ -541,8 +551,9 @@ the translated Chat and Responses request decoders keep borrowed tokens (`Conver
 where they now decode to `string`. Translated upstream bytes are identical to the base.
 
 Done when (plus the C8 rules): facts and validator outputs are identical to the base; the A-to-A test
-covers successful Responses passthrough and guarded Chat passthrough requests; an allocation test per
-adopted path; B1/A/B2 of the S7 stage rows and `bench profile` S1-S7, with the S7 numbers stated;
+covers successful Responses passthrough and guarded Chat passthrough requests (zero full-document
+parses; exempt sub-document parses are still allowed until C8c), with unguarded Chat passthrough, which
+builds no tree on the base head, as a control; an allocation test per adopted path; B1/A/B2 of the S7 stage rows and `bench profile` S1-S7, with the S7 numbers stated;
 `test --filter "/*/*/OpenAiResponsesRequestValidator*/*"`,
 `test --filter "/*/*/OpenAiChatRequestValidator*/*"` and
 `test --filter "/*/*/ValidatorBoundary*/*"` exit 0. If C8c has already merged, C8b also proves C8c's
@@ -556,16 +567,20 @@ Contents: for the Chat, Messages and Responses request encodings, a no-patch req
 original bytes unchanged with no rewrite pass. Otherwise only the patched ranges are spliced. The
 rewrite engine's materialize-and-reparse steps stay (finding 4).
 
-**No-patch** means: the wire patch plan has no op that can change these bytes, as the facts prove. A
-plan may list ops that match nothing; only the facts may rule an op out. Header ops do not change
-bytes. Same wire is required. The byte-changing op families are:
+**No-patch** means: the wire patch plan has no op that can change these bytes, as the facts prove.
+Most ops are always in the plan, so the facts must prove that each of them changes nothing; C8c may
+leave an op out of a plan only on that proof. Header ops do not change bytes. Same wire is required.
+The byte-changing op families are:
 
 - all wires: legacy upgrade, model write-back, marker strip and emptied-element removal;
-- Chat: root allowlist and null removal, message and content-part projection, tool and
-  `response_format` normalization, `stream_options`, cache checkpoint, `max_completion_tokens`
-  default, reasoning effort; `CopilotChatPatchPlan` adds each only when the request needs it;
-- Responses: `store: false` (a body that does not already carry it is patched), tool normalization,
-  unresolvable input items and the configured input and parameter policies;
+- Chat: root allowlist, null removal, message and content-part projection and content normalization,
+  `tool_calls` projection, stop-to-array, tool and `tool_choice` normalization, `response_format`
+  projection, `stream_options` set or remove, cache checkpoint, `max_completion_tokens` default and
+  reasoning effort (`CopilotChatPatchPlan.cs:221-313`);
+- Responses: `store: false` (a body that does not already carry it is patched), phase strip (always in
+  the plan), `max_output_tokens` floor of 16, `stream: null` removal, `reasoning.effort` clamp,
+  `prompt_cache_retention` and `prompt` removal, tool normalization, unresolvable input items,
+  compaction slicing, context management and the configured input and parameter filters;
 - Messages: placeholder thinking, `cache_control` projection, citations, `search_result` flattening,
   thinking and `output_config` handling, `max_tokens` clamp and `top_p` removal.
 
@@ -576,6 +591,8 @@ Done when (plus the C8 rules):
 - The A-to-A test covers the bypass and the splice paths of every encoding whose request path has
   adopted the probe at C8c's base head (Messages always). The later of C8b and C8c to merge adds the
   Responses and guarded Chat cases.
+- The A-to-A test also covers unguarded Chat passthrough as a control, and asserts zero nodes of any
+  size for no-patch requests.
 - The PR body enumerates the fast-path conditions and states the coverage counts for each benchmark
   scenario and for the real request corpus. A zero count is stated as zero.
 - B1/A/B2 of `S3RequestThroughFullPlan`, the S7 stage rows and `bench profile` S1-S7, with the S7
@@ -585,7 +602,7 @@ Must-fail: the C8 rules, and the fast-path test: for each op family, planting a 
 marks one request needing that patch as no-patch turns it red, and so does treating a different-wire
 request as no-patch.
 
-### C8d - non-stream response probe and Chat SSE projection splicing
+### C8d1 - same-wire response probe and Chat SSE projection splicing
 
 Contents: same-wire non-stream responses are checked with a byte-level probe, and the Chat SSE
 projection splices the original frame bytes instead of rebuilding them. This includes every remaining
@@ -598,17 +615,27 @@ full-document tree on a same-wire success path:
 - the overload-fallback model disclosure (`OverloadFallbackModelDisclosure.cs:21-37`), on bodies and
   stream frames.
 
-Folded from the audit's N4 (rows 24-37): SSE decoders, frame scanners and stream encoders work on
-UTF-8 without a `string` per event (event names, types, ids and deltas), on translated streams too.
-Client and upstream bytes are identical to the base over the stream fixtures.
-
 Done when (plus the C8 rules): projected bodies and frames, response error bytes, terminal
 observations and stream termination behavior are identical to the base over the response fixtures; the
 A-to-A test covers successful same-wire non-stream responses of all three wires, Chat streams and an
 overload-fallback response; an allocation or time gain is measured on rows that cover non-stream and
-stream paths, added with this piece; `bench profile` S1-S7.
+Chat stream paths, added with this piece; `bench profile` S1-S7.
 
 Must-fail: the C8 rules, with response bytes as the output under test.
+
+### C8d2 - SSE without a string per event
+
+Contents, folded from the audit's N4 (rows 24-37): SSE readers, decoders, frame scanners and stream
+encoders work on UTF-8 without a `string` per event (event names, types, ids and deltas), on same-wire
+streams and on translated streams. Translated streams are A-to-B, so the no-IR rule does not apply to
+them.
+
+Done when (plus the C8 rules): client and upstream bytes and stream termination behavior are identical
+to the base over the same-wire and translated stream fixtures; the A-to-A test covers successful
+same-wire streams of all three wires; an allocation or time gain is measured on rows that cover a
+same-wire and a translated stream, added with this piece; `bench profile` S1-S7.
+
+Must-fail: the C8 rules, with stream bytes as the output under test.
 
 ### C8e - byte scanner for `count_tokens`
 
@@ -723,7 +750,7 @@ reported as attribution. Any file outside documentation in the diff fails the la
 
 Enforces D27. Neither deliverable benchmarks anything.
 
-**TA - audit (report only, ~4 h).** Delivered as `docs/perf/transcoding-audit.md` in PR #95: a static
+**TA - audit (report only, ~4 h).** Delivered and merged as `docs/perf/transcoding-audit.md` (PR #95): a static
 reading at `ddec11e0` with no build, run or measurement, so its costs are estimates. Its findings feed
 C1, C3, C7, C8a-C8e, N1 and N3.
 
@@ -775,7 +802,8 @@ Goal 0024 requires; other lanes still delete them.
 
 And:
 
-- Every item (Lane 0, C1, C2, C3, C4, M1, C5, C6, C7, C8a, C8b, C8c, C8d, C8e) is recorded as merged
+- Every item (Lane 0, C1, C2, C3, C4, M1, C5, C6, C7, C8a, C8b, C8c, C8d1, C8d2, C8e) is recorded
+  as merged
   (with PR number) or dropped (with numbers).
 - TA and G1 are recorded as merged (with PR number). N1 and N3 are recorded as merged (with PR
   number) or dropped (with numbers). N5, N7 and N8 are recorded as not scheduled, unless a measurement
@@ -826,7 +854,6 @@ the C8 pieces the round is ~86-90 h, over the 24 h goal ceiling; it is one contr
 (D25).
 
 The C8 pieces are on top of that, re-estimated with the folded audit work and the review's response
-sites: C8a ~14-16 h, C8b ~12-14 h, C8c ~12-14 h, C8d ~18-22 h and C8e ~10-12 h, ~66-78 h together, for
-a round of ~152-168 h (D28). The owner gave no size waiver for C8. No piece or new candidate may exceed
-24 h. C8a-C8d pass 12 h and say so in their PRs; C8d is close enough to 24 h that it is split at
-dispatch, or stops and reports, if its estimate grows.
+sites: C8a ~14-16 h, C8b ~12-14 h, C8c ~12-14 h, C8d1 ~10-12 h, C8d2 ~10-12 h and C8e ~10-12 h,
+~68-80 h together, for a round of ~154-170 h (D28). The owner gave no size waiver for C8. No piece or
+new candidate may exceed 24 h. C8a, C8b and C8c pass 12 h and say so in their PRs.
