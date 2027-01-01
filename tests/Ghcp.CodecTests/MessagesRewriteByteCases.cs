@@ -23,17 +23,17 @@ internal static class MessagesRewriteByteCases
             throw new InvalidOperationException("the S3 fixture no longer carries the expected marker");
         }
 
-        yield return S3("s3", s3);
-        yield return S3("s3-marker-absent", s3.Replace(S3Marker, "none", StringComparison.Ordinal));
-        yield return S3("s3-marker-repeated", s3.Replace(S3Marker, S3Marker + " and " + S3Marker, StringComparison.Ordinal));
-        yield return S3("s3-marker-escaped", s3.Replace("__SUBAGENT", """\u005f\u005fSUBAGENT""", StringComparison.Ordinal));
-        yield return S3(
+        yield return Small("s3", s3);
+        yield return Small("s3-marker-absent", s3.Replace(S3Marker, "none", StringComparison.Ordinal));
+        yield return Small("s3-marker-repeated", s3.Replace(S3Marker, S3Marker + " and " + S3Marker, StringComparison.Ordinal));
+        yield return Small("s3-marker-escaped", s3.Replace("__SUBAGENT", """\u005f\u005fSUBAGENT""", StringComparison.Ordinal));
+        yield return Small(
             "s3-marker-reminder-newlines",
             s3.Replace(S3Marker, $"""\n\n<system-reminder>\n{S3Marker}\n</system-reminder>\n\n tail \"q\" \\ \/ """, StringComparison.Ordinal));
-        yield return S3(
+        yield return Small(
             "s3-surrogate-js-whitespace",
             s3.Replace(S3Marker, $"""\ud800\u00a0\u2028\ufeff{S3Marker}\u3000\u2003\udc00 é 中 \ud83d\ude00""", StringComparison.Ordinal));
-        yield return S3("s3-marker-only-block", s3.Replace("User turn 2:", Marker + "\"},{\"type\":\"text\",\"text\":\"User turn 2:", StringComparison.Ordinal));
+        yield return Small("s3-marker-only-block", s3.Replace("User turn 2:", Marker + "\"},{\"type\":\"text\",\"text\":\"User turn 2:", StringComparison.Ordinal));
 
         yield return Content("absent", """plain \"quoted\" \\ \/ \b\f\n\r\t \u0000 <tag> + é 中 😀 \ud83d\ude00""");
         yield return Content("present", $"before {Marker} after");
@@ -61,8 +61,6 @@ internal static class MessagesRewriteByteCases
         yield return Small("tool-result", $$$"""{"model":"m","max_tokens":1,"messages":[{"role":"user","content":[{"type":"tool_result","tool_use_id":"t","content":[{"type":"text","text":"{{{Marker}}}"}]}]}]}""");
         yield return Small("thinking-and-marker", $$$"""{"model":"m","max_tokens":1,"messages":[{"role":"assistant","content":[{"type":"thinking","thinking":"Thinking...","signature":""},{"type":"text","text":"a {{{Marker}}} b","cache_control":{"type":"ephemeral","ttl":"1h"}}]},{"role":"user","content":"hi"}]}""");
     }
-
-    private static (string Name, byte[] Body) S3(string name, string json) => Small(name, json);
 
     private static (string Name, byte[] Body) Content(string name, string text) =>
         Small(name, $$"""{"model":"m","max_tokens":1,"messages":[{"role":"user","content":"{{text}}"}]}""");
