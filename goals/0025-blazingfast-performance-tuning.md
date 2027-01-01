@@ -113,7 +113,8 @@ Non-goals:
 - A streaming validator replacing parse-then-validate, except the A-to-A probe that D26 requires,
   delivered by C8a-C8e.
 - Inline patch execution in the translated encoders and a pooled translated body buffer beyond C2
-  (the review's finding 6); the owner is deciding separately.
+  (the review's finding 6). Owner decision (item 78): out of scope. The rule that one patch list runs
+  in one place stays, and the S6 gap of 2-3 % against Node is accepted for now.
 - Redesigning the rewrite engine's materialize-and-reparse steps (the review's finding 4); it is
   deferred and revisited with the C7 measurements.
 - Replacing System.Text.Json as the JSON library. No new package without owner approval.
