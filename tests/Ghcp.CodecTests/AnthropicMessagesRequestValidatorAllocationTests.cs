@@ -11,7 +11,7 @@ public sealed class AnthropicMessagesRequestValidatorAllocationTests
     private const int Iterations = 64;
     private const long LimitBytes = 281_324;
 
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task ValidMultiTurnRequestStaysUnderTheAllocationLimit(CancellationToken ct)
     {
         byte[] body = Request();

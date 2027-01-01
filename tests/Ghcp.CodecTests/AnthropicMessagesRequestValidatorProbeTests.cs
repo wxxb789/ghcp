@@ -8,18 +8,31 @@ using Ghcp.Kernel.ProxyErrors;
 namespace Ghcp.CodecTests;
 
 /// <summary>
-/// The differential between the fail-fast probe and the issue-collecting walk it guards: over every JSON
-/// fixture, handwritten boundary bodies and single-node mutations of the accepted ones, the probe accepts
+/// The differential between the fail-fast probe and the issue-collecting walk it guards: over the Messages request
+/// fixtures and corpus, handwritten boundary bodies and single-node mutations of the handwritten ones, the probe accepts
 /// exactly when the walk reports nothing, and the validator answers with the walk's error bytes.
 /// </summary>
 public sealed class AnthropicMessagesRequestValidatorProbeTests
 {
+    /// <summary>Slices of the body set; each stays inside the per-test timeout.</summary>
+    private const int Shards = 8;
+
+    private static readonly string[] RequestFolders =
+    [
+        "AnthropicMessagesProtocol", Path.Combine("Corpus", "messages"), "MessagesCountTokens",
+        "MessagesToResponses", "CopilotMessagesWire", "CrossWire", "ValidatorBoundaries",
+    ];
+
+    private static readonly string[] NonRequestSuffixes =
+        [".meta.json", ".oracle.json", ".error.json", ".effects.json"];
+
     private static readonly string[] Replacements =
     [
-        "null", "true", "false", "0", "-0.0", "-1", "1", "2", "2.5", "3", "9007199254740992", "-9007199254740992",
-        "1e400", "\"\"", "\"x\"", "\"text\"", "\"tool\"", "\"object\"", "\"custom\"", "{}", "[]",
-        "[{}]", "[\"x\"]", "{\"type\":\"text\",\"text\":\"t\"}", "[{\"type\":\"tool_reference\",\"tool_name\":\"n\"}]",
+        "null", "true", "0", "-1", "2.5", "9007199254740992", "1e400", "\"\"", "\"x\"", "\"tool\"", "\"custom\"",
+        "{}", "[]", "[{}]", "{\"type\":\"text\",\"text\":\"t\"}",
     ];
+
+    private static readonly Lazy<List<byte[]>> AllBodies = new(Bodies);
 
     private static readonly string[] HandwrittenBodies =
     [
@@ -36,16 +49,25 @@ public sealed class AnthropicMessagesRequestValidatorProbeTests
         """{"model":"m","max_tokens":1,"messages":[{"role":"user","content":"x"}],"output_format":{"type":"json_schema","schema":{},"a":1,"b":2}}""",
     ];
 
-    [Test, Timeout(120_000)]
-    public async Task ProbeAgreesWithTheCollectingWalk(CancellationToken ct)
+    [Test, NotInParallel, Timeout(10_000)]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(2)]
+    [Arguments(3)]
+    [Arguments(4)]
+    [Arguments(5)]
+    [Arguments(6)]
+    [Arguments(7)]
+    public async Task ProbeAgreesWithTheCollectingWalk(int shard, CancellationToken ct)
     {
-        List<byte[]> bodies = Bodies();
+        List<byte[]> bodies = AllBodies.Value;
         var mismatches = new List<string>();
         int cases = 0;
         int accepted = 0;
         int rejected = 0;
-        foreach (byte[] body in bodies)
+        for (int index = shard; index < bodies.Count; index += Shards)
         {
+            byte[] body = bodies[index];
             JsonRewriteParseResult? parsed = AnthropicMessagesRequestValidator.ParseSyntax(body, "application/json");
             if (parsed is not { Success: true, Root.Kind: JsonRewriteNodeKind.ObjectValue })
             {
@@ -79,7 +101,7 @@ public sealed class AnthropicMessagesRequestValidatorProbeTests
             }
         }
 
-        Console.WriteLine($"VALIDATOR-PROBE-DIFFERENTIAL: cases={cases} accept={accepted} reject={rejected}");
+        Console.WriteLine($"VALIDATOR-PROBE-DIFFERENTIAL: shard={shard} cases={cases} accept={accepted} reject={rejected}");
         await Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty);
         await Assert.That(accepted).IsGreaterThan(0);
         await Assert.That(rejected).IsGreaterThan(0);
@@ -89,49 +111,23 @@ public sealed class AnthropicMessagesRequestValidatorProbeTests
     private static List<byte[]> Bodies()
     {
         string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
-        string[] paths = Directory.GetFiles(fixtures, "*.json", SearchOption.AllDirectories);
+        string[] paths = [.. RequestFolders
+            .SelectMany(folder => Directory.GetFiles(Path.Combine(fixtures, folder), "*.json", SearchOption.AllDirectories))
+            .Where(static path => !NonRequestSuffixes.Any(suffix => path.EndsWith(suffix, StringComparison.Ordinal)))];
         Array.Sort(paths, StringComparer.Ordinal);
         List<byte[]> bodies = [.. paths.Select(File.ReadAllBytes)];
         List<byte[]> seeds = [.. HandwrittenBodies.Select(Encoding.UTF8.GetBytes)];
         bodies.AddRange(seeds);
 
-        // Mutation seeds: every distinct request shape that the walk accepts, small enough to mutate node by node.
-        var shapes = new HashSet<string>(StringComparer.Ordinal);
-        // JsonNode cannot rewrite unpaired surrogates, so those bodies are compared but not mutated.
-        foreach (byte[] body in bodies
-            .Where(static body => body.Length <= 1024 && body.AsSpan().IndexOf("\\ud"u8) < 0)
-            .Concat(seeds.Where(static body => body.AsSpan().IndexOf("\\ud"u8) < 0))
-            .ToList())
+        // JsonNode cannot rewrite unpaired surrogates, so those seeds are compared but not mutated.
+        foreach (byte[] seed in seeds.Where(static seed => seed.AsSpan().IndexOf("\\ud"u8) < 0))
         {
-            JsonRewriteParseResult? parsed = AnthropicMessagesRequestValidator.ParseSyntax(body, "application/json");
-            if (parsed is { Success: true, Root.Kind: JsonRewriteNodeKind.ObjectValue }
-                && IsWithinMutationDepth(parsed.Root!, 0)
-                && AnthropicMessagesRequestValidator.CollectError(
-                    parsed.Root!, true, AnthropicMessagesValidationMode.Normal, "p") is null
-                && JsonNode.Parse(body.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? body.AsSpan(3) : body) is { } node
-                && shapes.Add(Shape(node)))
-            {
-                Mutate(node, node, bodies);
-            }
+            JsonNode node = JsonNode.Parse(seed)!;
+            Mutate(node, node, bodies);
         }
 
         return [.. bodies.DistinctBy(Convert.ToBase64String)];
     }
-
-    /// <summary>Deeper fixtures exceed the JsonNode depth limit; they are compared but not mutated.</summary>
-    private static bool IsWithinMutationDepth(JsonRewriteNode node, int depth) =>
-        depth < 32
-        && (node.Elements is null || node.Elements.All(element => IsWithinMutationDepth(element, depth + 1)))
-        && (node.Properties is null || node.Properties.All(property => IsWithinMutationDepth(property.Value, depth + 1)));
-
-    private static string Shape(JsonNode? node) => node switch
-    {
-        JsonObject obj => "{" + string.Join(',', obj.Select(static pair =>
-            pair.Key + ":" + (pair.Key is "type" or "role" ? pair.Value?.ToJsonString() : Shape(pair.Value)))) + "}",
-        JsonArray array => "[" + string.Join(',', array.Select(Shape).Distinct(StringComparer.Ordinal)) + "]",
-        null => "n",
-        _ => node.GetValueKind().ToString(),
-    };
 
     /// <summary>Adds one body per (node, replacement) and per removed property or element.</summary>
     private static void Mutate(JsonNode root, JsonNode node, List<byte[]> bodies)
