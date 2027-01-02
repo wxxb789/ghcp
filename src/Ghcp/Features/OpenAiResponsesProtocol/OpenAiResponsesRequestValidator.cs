@@ -348,7 +348,7 @@ public sealed partial class OpenAiResponsesRequestValidator
         && !value.IsEmptyString();
 
     private static bool IsString(JsonRewriteNode? node, string expected) =>
-        node is not null && node.StringEquals(expected);
+        node is not null && node.TextEquals(expected);
 
     private static bool IsString(JsonRewriteNode node, string property, string expected) =>
         node.Kind == JsonRewriteNodeKind.ObjectValue && IsString(node.FindProperty(property), expected);

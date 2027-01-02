@@ -587,7 +587,7 @@ public static class OpenAiResponsesRequestScanner
     private static bool HasString(JsonRewriteNode? node, string property, string expected) =>
         node is { Kind: JsonRewriteNodeKind.ObjectValue }
         && node.FindProperty(property) is { } value
-        && value.StringEquals(expected);
+        && value.TextEquals(expected);
 
     private static bool IsType(JsonRewriteNode node, string type) => HasString(node, "type", type);
 

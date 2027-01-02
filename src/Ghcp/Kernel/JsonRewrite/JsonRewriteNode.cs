@@ -156,29 +156,6 @@ public sealed class JsonRewriteNode
         return false;
     }
 
-    /// <summary>
-    /// True when this is a string node whose decoded text is <paramref name="asciiText"/>. Only a
-    /// token with escapes is materialized to answer.
-    /// </summary>
-    public bool StringEquals(string asciiText)
-    {
-        if (Kind != JsonRewriteNodeKind.StringValue)
-        {
-            return false;
-        }
-
-        if (OwnedText is null)
-        {
-            ReadOnlySpan<byte> content = StringContent;
-            if (!content.Contains((byte)'\\'))
-            {
-                return Ascii.Equals(content, asciiText);
-            }
-        }
-
-        return TryGetString(out string? text) && string.Equals(text, asciiText, StringComparison.Ordinal);
-    }
-
     /// <summary>The bytes between a string token's quotes, escapes included.</summary>
     internal ReadOnlySpan<byte> StringContent => RawSpan().Span[1..^1];
 
@@ -190,8 +167,8 @@ public sealed class JsonRewriteNode
             return false;
         }
 
-        if (TryDecodeScalar(out string? text) && double.TryParse(
-                text,
+        if (double.TryParse(
+                RawSpan().Span,
                 System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture,
                 out double parsed))
@@ -201,6 +178,40 @@ public sealed class JsonRewriteNode
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Whether this node is a string whose decoded text equals <paramref name="expected"/>, which must be
+    /// ASCII. Never materializes the text.
+    /// </summary>
+    internal bool TextEquals(string expected)
+    {
+        if (Kind != JsonRewriteNodeKind.StringValue)
+        {
+            return false;
+        }
+
+        if (OwnedText is not null)
+        {
+            return string.Equals(OwnedText, expected, StringComparison.Ordinal);
+        }
+
+        ReadOnlySpan<byte> raw = RawSpan().Span;
+        if (!raw.Contains((byte)'\\'))
+        {
+            return Ascii.Equals(raw[1..^1], expected);
+        }
+
+        var reader = new Utf8JsonReader(raw);
+        try
+        {
+            return reader.Read() && reader.ValueTextEquals(expected);
+        }
+        catch (InvalidOperationException)
+        {
+            // An escaped unpaired surrogate cannot equal ASCII text.
+            return false;
+        }
     }
 
     public bool IsTruthy()

@@ -228,7 +228,7 @@ public sealed partial class OpenAiResponsesRequestValidator
         {
             foreach (string value in values)
             {
-                if (node.StringEquals(value))
+                if (node.TextEquals(value))
                 {
                     return;
                 }
@@ -267,7 +267,6 @@ public sealed partial class OpenAiResponsesRequestValidator
         {
             return;
         }
-
 
         AddIssue(
             issues,

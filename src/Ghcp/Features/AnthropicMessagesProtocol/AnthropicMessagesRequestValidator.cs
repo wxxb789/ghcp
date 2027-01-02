@@ -81,16 +81,28 @@ public sealed partial class AnthropicMessagesRequestValidator
                 param);
         }
 
-        var issues = new List<Issue>();
-        ValidateRoot(root, issues, acceptToolReference, mode);
-        if (issues.Count > 0)
+        if (!IsValidRoot(root, acceptToolReference, mode)
+            && CollectError(root, acceptToolReference, mode, param) is { } error)
         {
-            return AnthropicMessagesValidationResult.Failure(
-                ProxyError.Validation("Invalid request payload", param, FormatIssues(issues)));
+            return AnthropicMessagesValidationResult.Failure(error);
         }
 
         AnthropicMessagesRequestFacts facts = AnthropicMessagesRequestFacts.Create(body, root, parsed.HadBom);
         return AnthropicMessagesValidationResult.Success(facts);
+    }
+
+    /// <summary>The issue-collecting walk: the 400 for this object root, or null when it has no issue.</summary>
+    internal static ProxyError? CollectError(
+        JsonRewriteNode root,
+        bool acceptToolReference,
+        AnthropicMessagesValidationMode mode,
+        string param)
+    {
+        var issues = new List<Issue>();
+        ValidateRoot(root, issues, acceptToolReference, mode);
+        return issues.Count > 0
+            ? ProxyError.Validation("Invalid request payload", param, FormatIssues(issues))
+            : null;
     }
 
     public static bool IsJsonContentType(string? contentType)

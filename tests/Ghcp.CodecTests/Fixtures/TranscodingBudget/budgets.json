@@ -1,10 +1,10 @@
 {
   "S1.request": { "bytes": 4066, "k": 4.483 },
   "S2.request": { "bytes": 3125, "k": 4.463 },
-  "S3.request": { "bytes": 427586, "k": 0.326 },
-  "S4.request": { "bytes": 427586, "k": 0.326 },
-  "S5.request": { "bytes": 885125, "k": 2.304 },
-  "S6.request": { "bytes": 686045, "k": 1.324 },
+  "S3.request": { "bytes": 279124, "k": 0.326 },
+  "S4.request": { "bytes": 279124, "k": 0.326 },
+  "S5.request": { "bytes": 681022, "k": 2.304 },
+  "S6.request": { "bytes": 481892, "k": 1.324 },
   "S7.request": { "bytes": 97827, "k": 1.701 },
   "S1.response": { "bytes": 5410, "k": 0.25 },
   "S3.response": { "bytes": 2579, "k": 0.25 },
@@ -13,6 +13,6 @@
   "S5.stream": { "bytes": 124572, "k": 0.25 },
   "S6.stream": { "bytes": 4410, "k": 0.355 },
   "S7.stream": { "bytes": 4427, "k": 0.25 },
-  "count_tokens.request": { "bytes": 5662037, "k": 6.042 },
-  "image.request": { "bytes": 76096, "k": 5.483 }
+  "count_tokens.request": { "bytes": 5457934, "k": 6.042 },
+  "image.request": { "bytes": 71451, "k": 5.483 }
 }
