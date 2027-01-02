@@ -195,14 +195,9 @@ internal sealed partial class JsonRewriteStream
         int opIndex,
         ref bool changed)
     {
-        string? path = null;
-        bool useFacts = false;
-        if (_facts is not null && _facts.HasAnyArrayRemovalMarks)
-        {
-            path = BuildConcretePath();
-            useFacts = _facts.HasArrayRemovalMarks(path, predicate);
-        }
-        path ??= BuildConcretePath();
+        bool anyMarks = _facts is not null && _facts.HasAnyArrayRemovalMarks;
+        string path = anyMarks ? BuildConcretePath() : PredicatePath(predicate);
+        bool useFacts = anyMarks && _facts!.HasArrayRemovalMarks(path, predicate);
 
         int write = 0;
         HashSet<string>? callIds = !useFacts && predicate == JsonPatchPredicate.ResponsesUnresolvableItem
@@ -214,7 +209,7 @@ internal sealed partial class JsonRewriteStream
             bool remove;
             if (useFacts)
             {
-                remove = _facts!.IsArrayElementRemoved(path!, predicate, entry.OriginalIndex);
+                remove = _facts!.IsArrayElementRemoved(path, predicate, entry.OriginalIndex);
             }
             else
             {
@@ -257,6 +252,10 @@ internal sealed partial class JsonRewriteStream
         }
     }
 
+    // Only a facts-marked predicate reads the concrete path; building it for the others is wasted.
+    private string PredicatePath(JsonPatchPredicate predicate) =>
+        JsonRewritePredicates.IsFactsMarked(predicate) ? BuildConcretePath() : string.Empty;
+
     private void ApplyRemoveArrayElementsByPath(
         ArrayEntry[] entries,
         ref int count,
@@ -267,7 +266,7 @@ internal sealed partial class JsonRewriteStream
         int opIndex,
         ref bool changed)
     {
-        string arrayPath = BuildConcretePath();
+        string arrayPath = PredicatePath(predicate);
         int write = 0;
         for (int read = 0; read < count; read++)
         {
@@ -512,7 +511,7 @@ internal sealed partial class JsonRewriteStream
             JsonPatchPredicate.ChatDeltaRoleDropped => IsNullOrFalsyStringOrDeveloperRaw(current),
             JsonPatchPredicate.SubagentMarkerEmptied => EvaluateMarkerEmptiedDom(target, current),
             JsonPatchPredicate.ResponsesUnresolvableItem => EvaluateResponsesUnresolvableItem(current, callIds!),
-            JsonPatchPredicate.MessagesPlaceholderThinking => EvaluatePlaceholderThinkingDom(current),
+            JsonPatchPredicate.MessagesPlaceholderThinking => EvaluatePlaceholderThinking(current),
             _ when JsonRewritePredicates.IsFactsMarked(predicate) =>
                 JsonRewritePredicates.EvaluateFactsMarkedArrayElement(_facts, arrayPath, predicate, entry.OriginalIndex),
             _ => throw JsonRewritePredicates.Unsupported(predicate),
