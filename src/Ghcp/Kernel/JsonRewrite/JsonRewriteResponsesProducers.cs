@@ -7,7 +7,7 @@ internal static class JsonRewriteResponsesProducers
 {
     internal const string ApplyPatchEnabledFact = "responses.apply_patch_enabled";
 
-    private const string ApplyPatchToolJson =
+    internal const string ApplyPatchToolJson =
         """{"type":"function","name":"apply_patch","description":"Use the `apply_patch` tool to edit files","parameters":{"type":"object","properties":{"input":{"type":"string","description":"The entire contents of the apply_patch command"}},"required":["input"]},"strict":false}""";
 
     private static readonly HashSet<string> Annotations = new(StringComparer.Ordinal)

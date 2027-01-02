@@ -144,6 +144,8 @@ internal sealed partial class JsonRewriteStream
     private static bool MayContainToken(ReadOnlySpan<byte> span, ReadOnlySpan<byte> token) =>
         span.IndexOf(token) >= 0 || span.IndexOf("\\u"u8) >= 0;
 
+    // Conservative on containers: skipping or walking one decides whether its whitespace survives, so
+    // narrowing this would change forwarded bytes. String tokens use JsonStringProbe.MayContainMarker.
     private static bool MayContainMarker(ReadOnlySpan<byte> span) =>
         MayContainToken(span, SubagentMarkerText.PrefixUtf8);
 

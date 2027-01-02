@@ -44,6 +44,8 @@ internal sealed partial class JsonRewriteStream : IDisposable
     {
         ArrayPool<PathEntry>.Shared.Return(_path, clearArray: false);
         ArrayPool<byte>.Shared.Return(_objectKinds, clearArray: false);
+        _toolWriter?.Dispose();
+        _toolBuffer?.Dispose();
     }
 
     public bool Execute(JsonRewriteBuffer output, bool hadBom)
@@ -240,6 +242,12 @@ internal sealed partial class JsonRewriteStream : IDisposable
                 return TryClampNumber(op, current, out current);
 
             case JsonRewriteOpKind.ReplaceSubtree:
+                if (op.Producer == JsonSubtreeProducer.ResponsesToolNormalize
+                    && ResponsesToolNormalizer.CanHandle(current.Span))
+                {
+                    return NormalizeResponsesTool(ref current);
+                }
+
                 return TryApplyProducer(op.Producer, ref current, depth, parentAssistantWithToolCalls);
 
             default:
@@ -248,7 +256,7 @@ internal sealed partial class JsonRewriteStream : IDisposable
     }
 
     private static bool MayContainSubagentMarker(ReadOnlyMemory<byte> current)
-        => MayContainMarker(current.Span);
+        => JsonStringProbe.MayContainMarker(current.Span);
 
     private static bool TryClampNumber(
         JsonRewriteOp op,
