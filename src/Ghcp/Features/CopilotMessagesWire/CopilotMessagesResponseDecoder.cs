@@ -14,6 +14,7 @@ public static class CopilotMessagesResponseDecoder
 {
     public static ConversationResponse Decode(ReadOnlyMemory<byte> body, List<string> effects)
     {
+        JsonParseObserver.IrDecode();
         ArgumentNullException.ThrowIfNull(effects);
         ReadOnlyMemory<byte> payload = body.Span.StartsWith("\uFEFF"u8) ? body[3..] : body;
         JsonRewriteParseResult parsed;

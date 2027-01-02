@@ -24,6 +24,7 @@
     <Compile Include="../../src/Ghcp/Kernel/RequestBody/*.cs" />
     <Compile Include="../../src/Ghcp/Kernel/JsJson/*.cs" />
     <Compile Include="../../src/Ghcp/Kernel/JsonRewrite/*.cs" />
+    <Compile Include="../../src/Ghcp/Kernel/JsonProbe/*.cs" />
     <!-- ProxyErrorMapping is the host terminal exception mapper and reaches UpstreamDispatch and
          UpstreamCredentials; the measured slices need only the ProxyError model and body encoder. -->
     <Compile Include="../../src/Ghcp/Kernel/ProxyErrors/*.cs" Exclude="../../src/Ghcp/Kernel/ProxyErrors/ProxyErrorMapping.cs" />

@@ -158,7 +158,7 @@ public sealed class CopilotMessagesWireRequestTests
                 headers: null,
                 buffer);
             JsonRewriteResult dom = JsonStreamRewriter.RewriteDocument(
-                facts.Root,
+                JsonRewriteParser.Parse(requestBody, rejectDuplicateKeys: true).Root!,
                 requestBody,
                 facts.HadBom,
                 plan.RequestOps,

@@ -42,6 +42,7 @@ public static partial class OpenAiChatRequestDecoder
         CopilotRequestContext clientContext,
         UpstreamWire targetWire)
     {
+        JsonParseObserver.IrDecode();
         ArgumentNullException.ThrowIfNull(lease);
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(profile);

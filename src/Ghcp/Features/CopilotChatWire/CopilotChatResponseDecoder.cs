@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsJson;
+using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 using static Ghcp.Features.CopilotChatWire.CopilotChatResponseFields;
 
@@ -12,6 +13,7 @@ public static class CopilotChatResponseDecoder
 {
     public static ConversationResponse Decode(ReadOnlyMemory<byte> body, List<string> effects)
     {
+        JsonParseObserver.IrDecode();
         try
         {
             ReadOnlyMemory<byte> payload = body.Span.StartsWith("\uFEFF"u8) ? body[3..] : body;

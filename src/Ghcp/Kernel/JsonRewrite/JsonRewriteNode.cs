@@ -16,6 +16,7 @@ public sealed class JsonRewriteNode
         Start = start;
         End = end;
         OriginalIndex = -1;
+        JsonParseObserver.Node();
     }
 
     public JsonRewriteNodeKind Kind { get; }
@@ -38,7 +39,7 @@ public sealed class JsonRewriteNode
 
     public static JsonRewriteNode FromEncoded(ReadOnlyMemory<byte> encoded, bool modified = false)
     {
-        JsonRewriteParseResult result = JsonRewriteParser.Parse(encoded, rejectDuplicateKeys: false);
+        JsonRewriteParseResult result = JsonRewriteParser.ParseSubtree(encoded);
         if (!result.Success)
         {
             throw new InvalidOperationException("encoded JSON value is not valid: " + result.Error);

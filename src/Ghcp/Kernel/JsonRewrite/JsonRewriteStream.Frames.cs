@@ -449,7 +449,7 @@ internal sealed partial class JsonRewriteStream
 
     private static bool HasNestedOutputConfigFormat(ReadOnlyMemory<byte> value)
     {
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(value, rejectDuplicateKeys: false);
+        JsonRewriteParseResult parsed = JsonRewriteParser.ParseSubtree(value);
         if (!parsed.Success)
         {
             return false;
@@ -466,7 +466,7 @@ internal sealed partial class JsonRewriteStream
 
     private static bool IsMarkerEmptiedSystemRaw(ReadOnlyMemory<byte> value)
     {
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(value, rejectDuplicateKeys: false);
+        JsonRewriteParseResult parsed = JsonRewriteParser.ParseSubtree(value);
         return parsed.Success && JsonRewritePredicates.IsMarkerEmptiedSystemProperty(parsed.Root!);
     }
 

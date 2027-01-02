@@ -45,6 +45,7 @@ public static partial class OpenAiResponsesRequestDecoder
         string? effectiveEffort = null,
         OpenAiResponsesTranslationTarget target = OpenAiResponsesTranslationTarget.Chat)
     {
+        JsonParseObserver.IrDecode();
         ArgumentNullException.ThrowIfNull(lease);
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(profile);

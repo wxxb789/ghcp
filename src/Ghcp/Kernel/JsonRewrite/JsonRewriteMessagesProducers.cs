@@ -57,9 +57,8 @@ internal static class JsonRewriteMessagesProducers
             string? raw = facts.GetValue(string.Empty, OutputFormatFactName);
             if (raw is not null)
             {
-                JsonRewriteParseResult parsed = JsonRewriteParser.Parse(
-                    Encoding.UTF8.GetBytes(raw),
-                    rejectDuplicateKeys: false);
+                JsonRewriteParseResult parsed = JsonRewriteParser.ParseSubtree(
+                    Encoding.UTF8.GetBytes(raw));
                 if (parsed.Success)
                 {
                     legacy = parsed.Root;

@@ -23,6 +23,7 @@ public static partial class CopilotChatBridgeDecoder
         string? requestModel = null,
         TimeProvider? timeProvider = null)
     {
+        JsonParseObserver.IrDecode();
         ReadOnlyMemory<byte> payload = body.Span.StartsWith("\uFEFF"u8) ? body[3..] : body;
         payload = EnsureValidUtf8(payload);
         JsonRewriteParseResult parsed;

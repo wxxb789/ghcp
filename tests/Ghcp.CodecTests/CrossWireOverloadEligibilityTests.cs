@@ -6,6 +6,7 @@ using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.WireSelection;
+using Ghcp.Kernel.JsonProbe;
 using Ghcp.Kernel.JsonRewrite;
 
 namespace Ghcp.CodecTests;
@@ -36,11 +37,12 @@ public sealed class CrossWireOverloadEligibilityTests
                 && reach.GetBoolean());
         byte[] body = Encoding.UTF8.GetBytes(entry.GetProperty("request").GetRawText());
         JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: true);
+        using JsonProbeDocument probe = JsonProbeDocument.Probe(body);
         string protocol = entry.GetProperty("protocol").GetString()!;
         return protocol switch
         {
             "messages" => OverloadFallbackEligibility.Rejection(
-                AnthropicMessagesRequestFacts.Create(body, parsed.Root!, parsed.HadBom),
+                AnthropicMessagesRequestFacts.Create(body, probe.Root, probe.HadBom),
                 profile,
                 options),
             "responses" => OverloadFallbackEligibility.Rejection(

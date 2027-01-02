@@ -7,6 +7,7 @@ using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.WireSelection;
+using Ghcp.Kernel.JsonProbe;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Wire;
 
@@ -90,7 +91,8 @@ public sealed class OverloadFallbackEligibilityTests
         byte[] body = Encoding.UTF8.GetBytes(
             """{"model":"claude-sonnet-5","max_tokens":64,"messages":[{"role":"user","content":"hi"}]}""");
         JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: true);
-        AnthropicMessagesRequestFacts facts = AnthropicMessagesRequestFacts.Create(body, parsed.Root!, parsed.HadBom);
+        using JsonProbeDocument probe = JsonProbeDocument.Probe(body);
+        AnthropicMessagesRequestFacts facts = AnthropicMessagesRequestFacts.Create(body, probe.Root, probe.HadBom);
         var options = new WireSelectionOptions();
 
         await Assert.That(OverloadFallbackEligibility.Rejection(facts, Profile("chatOnly"), options))
@@ -111,10 +113,11 @@ public sealed class OverloadFallbackEligibilityTests
         }
 
         JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: true);
+        using JsonProbeDocument probe = JsonProbeDocument.Probe(body);
         return protocol switch
         {
             "messages" => OverloadFallbackEligibility.Rejection(
-                AnthropicMessagesRequestFacts.Create(body, parsed.Root!, parsed.HadBom),
+                AnthropicMessagesRequestFacts.Create(body, probe.Root, probe.HadBom),
                 profile,
                 new WireSelectionOptions()),
             "responses" => OverloadFallbackEligibility.Rejection(

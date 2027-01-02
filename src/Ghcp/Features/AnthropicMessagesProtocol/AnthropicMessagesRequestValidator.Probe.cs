@@ -1,12 +1,14 @@
+using System.Text;
+using Ghcp.Kernel.JsonProbe;
 using Ghcp.Kernel.JsonRewrite;
 
 namespace Ghcp.Features.AnthropicMessagesProtocol;
 
 /// <summary>
-/// The allocation-free, fail-fast twin of the issue-collecting walk: true exactly when that walk would
-/// report no issue. Only a rejected (or disputed) request pays for paths, messages and issue lists, so
-/// every error body still comes from the walk. A rule changed in the walk must change here too; the
-/// differential test compares the two verdicts.
+/// The allocation-free, fail-fast twin of the issue-collecting walk, on the request bytes: true exactly
+/// when that walk would report no issue. Only a rejected (or disputed) request builds the tree, paths,
+/// messages and issue lists, so every error body still comes from the walk. A rule changed in the walk
+/// must change here too; the differential test compares the two verdicts.
 /// </summary>
 public sealed partial class AnthropicMessagesRequestValidator
 {
@@ -18,95 +20,102 @@ public sealed partial class AnthropicMessagesRequestValidator
         ToolResult,
     }
 
+    private static readonly byte[][] ImageMediaTypesUtf8 = Utf8Of(ImageMediaTypes);
+
+    private static readonly byte[][] ServiceTierValuesUtf8 = Utf8Of(ServiceTierValues);
+
+    private static readonly byte[][] ServerToolResultTypesUtf8 = Utf8Of(ServerToolResultTypes);
+
+    private static readonly byte[][] EffortValuesUtf8 = Utf8Of(EffortValues);
+
     internal static bool IsValidRoot(
-        JsonRewriteNode root,
+        JsonProbeValue root,
         bool acceptToolReference,
         AnthropicMessagesValidationMode mode)
     {
-        if (!IsNonEmptyString(root.FindProperty("model"))
-            || !AreValidMessages(root.FindProperty("messages"), acceptToolReference))
+        if (!IsNonEmptyString(root.Property("model"u8))
+            || !AreValidMessages(root.Property("messages"u8), acceptToolReference))
         {
             return false;
         }
 
-        JsonRewriteNode? system = root.FindProperty("system");
-        if (system is not null && !IsString(system) && !AreTextBlocks(system, 0))
+        JsonProbeValue system = root.Property("system"u8);
+        if (system.Exists && !system.IsString && !AreTextBlocks(system, 0))
         {
             return false;
         }
 
-        JsonRewriteNode? metadata = root.FindProperty("metadata");
-        if (metadata is not null
-            && (!IsObject(metadata) || !IsAbsentOrString(metadata.FindProperty("user_id"))))
+        JsonProbeValue metadata = root.Property("metadata"u8);
+        if (metadata.Exists && (!metadata.IsObject || !IsAbsentOrString(metadata.Property("user_id"u8))))
         {
             return false;
         }
 
-        JsonRewriteNode? maxTokens = root.FindProperty("max_tokens");
-        if (maxTokens is null
+        JsonProbeValue maxTokens = root.Property("max_tokens"u8);
+        if (!maxTokens.Exists
                 ? mode == AnthropicMessagesValidationMode.Normal
                 : !TryProbeInteger(maxTokens, out double tokens) || tokens < 0)
         {
             return false;
         }
 
-        JsonRewriteNode? topK = root.FindProperty("top_k");
-        JsonRewriteNode? legacyFormat = root.FindProperty(LegacyOutputFormatKey);
-        JsonRewriteNode? serviceTier = root.FindProperty("service_tier");
-        return AreStopSequences(root.FindProperty("stop_sequences"))
-            && IsAbsentOrBoolean(root.FindProperty("stream"))
-            && IsAbsentOrInRange(root.FindProperty("temperature"), 0, 2)
-            && IsAbsentOrInRange(root.FindProperty("top_p"), 0, 1)
-            && (topK is null || (TryProbeInteger(topK, out double k) && k > 0))
-            && AreValidTools(root.FindProperty("tools"))
-            && IsValidThinking(root.FindProperty("thinking"))
-            && IsValidOutputConfig(root.FindProperty("output_config"))
-            && (serviceTier is null || IsOneOf(serviceTier, ServiceTierValues))
-            && (legacyFormat is null
-                || legacyFormat.Kind == JsonRewriteNodeKind.Null
+        JsonProbeValue topK = root.Property("top_k"u8);
+        JsonProbeValue legacyFormat = root.Property("output_format"u8);
+        JsonProbeValue serviceTier = root.Property("service_tier"u8);
+        return AreStopSequences(root.Property("stop_sequences"u8))
+            && IsAbsentOrBoolean(root.Property("stream"u8))
+            && IsAbsentOrInRange(root.Property("temperature"u8), 0, 2)
+            && IsAbsentOrInRange(root.Property("top_p"u8), 0, 1)
+            && (!topK.Exists || (TryProbeInteger(topK, out double k) && k > 0))
+            && AreValidTools(root.Property("tools"u8))
+            && IsValidThinking(root.Property("thinking"u8))
+            && IsValidOutputConfig(root.Property("output_config"u8))
+            && (!serviceTier.Exists || IsOneOf(serviceTier, ServiceTierValuesUtf8))
+            && (!legacyFormat.Exists
+                || legacyFormat.IsNull
                 || IsValidOutputFormat(legacyFormat))
-            && IsValidToolChoice(root, root.FindProperty("tool_choice"));
+            && IsValidToolChoice(root, root.Property("tool_choice"u8));
     }
 
     /// <summary>The effort as the schema's own literal, so reading it allocates nothing.</summary>
-    internal static string? ReadEffort(JsonRewriteNode? effort)
+    internal static string? ReadEffort(JsonProbeValue effort)
     {
-        foreach (string value in EffortValues)
+        for (int index = 0; index < EffortValues.Length; index++)
         {
-            if (IsText(effort, value))
+            if (effort.TextEquals(EffortValuesUtf8[index]))
             {
-                return value;
+                return EffortValues[index];
             }
         }
 
         return null;
     }
 
-    private static bool AreValidMessages(JsonRewriteNode? messages, bool acceptToolReference)
+    private static bool AreValidMessages(JsonProbeValue messages, bool acceptToolReference)
     {
-        if (messages is not { Kind: JsonRewriteNodeKind.Array } || messages.Elements!.Count == 0)
+        if (!messages.IsArray || messages.Count == 0)
         {
             return false;
         }
 
-        foreach (JsonRewriteNode message in messages.Elements)
+        foreach (JsonProbeValue message in messages.Elements())
         {
-            if (!IsObject(message))
+            if (!message.IsObject)
             {
                 return false;
             }
 
-            JsonRewriteNode? role = message.FindProperty("role");
+            JsonProbeValue role = message.Property("role"u8);
             ProbeContent kind;
-            if (IsText(role, "user"))
+            if (role.TextEquals("user"u8))
             {
                 kind = ProbeContent.User;
             }
-            else if (IsText(role, "assistant"))
+            else if (role.TextEquals("assistant"u8))
             {
                 kind = ProbeContent.Assistant;
             }
-            else if (IsText(role, "system"))
+            else if (role.TextEquals("system"u8))
             {
                 kind = ProbeContent.System;
             }
@@ -115,7 +124,7 @@ public sealed partial class AnthropicMessagesRequestValidator
                 return false;
             }
 
-            if (!IsValidContent(message.FindProperty("content"), kind, acceptToolReference))
+            if (!IsValidContent(message.Property("content"u8), kind, acceptToolReference))
             {
                 return false;
             }
@@ -124,19 +133,19 @@ public sealed partial class AnthropicMessagesRequestValidator
         return true;
     }
 
-    private static bool IsValidContent(JsonRewriteNode? content, ProbeContent kind, bool acceptToolReference)
+    private static bool IsValidContent(JsonProbeValue content, ProbeContent kind, bool acceptToolReference)
     {
-        if (IsString(content))
+        if (content.IsString)
         {
             return true;
         }
 
-        if (content is not { Kind: JsonRewriteNodeKind.Array })
+        if (!content.IsArray)
         {
             return false;
         }
 
-        foreach (JsonRewriteNode block in content.Elements!)
+        foreach (JsonProbeValue block in content.Elements())
         {
             if (!IsValidBlock(block, kind, acceptToolReference))
             {
@@ -147,17 +156,17 @@ public sealed partial class AnthropicMessagesRequestValidator
         return true;
     }
 
-    private static bool IsValidBlock(JsonRewriteNode block, ProbeContent kind, bool acceptToolReference)
+    private static bool IsValidBlock(JsonProbeValue block, ProbeContent kind, bool acceptToolReference)
     {
-        if (!IsObject(block))
+        if (!block.IsObject)
         {
             return false;
         }
 
-        JsonRewriteNode? type = block.FindProperty("type");
-        if (IsText(type, "text"))
+        JsonProbeValue type = block.Property("type"u8);
+        if (type.TextEquals("text"u8))
         {
-            return IsString(block.FindProperty("text"));
+            return block.Property("text"u8).IsString;
         }
 
         return kind switch
@@ -169,54 +178,54 @@ public sealed partial class AnthropicMessagesRequestValidator
         };
     }
 
-    private static bool IsValidUserBlock(JsonRewriteNode block, JsonRewriteNode? type, bool acceptToolReference)
+    private static bool IsValidUserBlock(JsonProbeValue block, JsonProbeValue type, bool acceptToolReference)
     {
-        if (IsText(type, "tool_result") || IsText(type, "mcp_tool_result"))
+        if (type.TextEquals("tool_result"u8) || type.TextEquals("mcp_tool_result"u8))
         {
             return IsValidToolResult(block, acceptToolReference);
         }
 
-        if (IsText(type, "image"))
+        if (type.TextEquals("image"u8))
         {
             return IsValidImage(block);
         }
 
-        if (IsText(type, "search_result"))
+        if (type.TextEquals("search_result"u8))
         {
             return IsValidSearchResult(block);
         }
 
-        if (IsText(type, "document"))
+        if (type.TextEquals("document"u8))
         {
-            return IsObject(block.FindProperty("source"));
+            return block.Property("source"u8).IsObject;
         }
 
         return IsValidServerToolResult(block, type);
     }
 
-    private static bool IsValidAssistantBlock(JsonRewriteNode block, JsonRewriteNode? type, bool acceptToolReference)
+    private static bool IsValidAssistantBlock(JsonProbeValue block, JsonProbeValue type, bool acceptToolReference)
     {
-        if (IsText(type, "thinking"))
+        if (type.TextEquals("thinking"u8))
         {
-            return IsString(block.FindProperty("thinking")) && IsAbsentOrString(block.FindProperty("signature"));
+            return block.Property("thinking"u8).IsString && IsAbsentOrString(block.Property("signature"u8));
         }
 
-        if (IsText(type, "redacted_thinking"))
+        if (type.TextEquals("redacted_thinking"u8))
         {
-            return IsString(block.FindProperty("data"));
+            return block.Property("data"u8).IsString;
         }
 
-        if (IsText(type, "tool_use") || IsText(type, "server_tool_use"))
+        if (type.TextEquals("tool_use"u8) || type.TextEquals("server_tool_use"u8))
         {
             return IsValidToolUse(block);
         }
 
-        if (IsText(type, "mcp_tool_use"))
+        if (type.TextEquals("mcp_tool_use"u8))
         {
-            return IsValidToolUse(block) && IsNonEmptyString(block.FindProperty("server_name"));
+            return IsValidToolUse(block) && IsNonEmptyString(block.Property("server_name"u8));
         }
 
-        if (IsText(type, "mcp_tool_result"))
+        if (type.TextEquals("mcp_tool_result"u8))
         {
             return IsValidToolResult(block, acceptToolReference);
         }
@@ -224,98 +233,97 @@ public sealed partial class AnthropicMessagesRequestValidator
         return IsValidServerToolResult(block, type);
     }
 
-    private static bool IsValidSystemBlock(JsonRewriteNode block, JsonRewriteNode? type)
+    private static bool IsValidSystemBlock(JsonProbeValue block, JsonProbeValue type)
     {
-        bool addition = IsText(type, "tool_addition");
-        if (!addition && !IsText(type, "tool_removal"))
+        bool addition = type.TextEquals("tool_addition"u8);
+        if (!addition && !type.TextEquals("tool_removal"u8))
         {
             return false;
         }
 
-        JsonRewriteNode? tool = block.FindProperty("tool");
-        if (!IsObject(tool)
-            || !IsNonEmptyString(tool!.FindProperty("type"))
-            || !IsAbsentOrNonEmptyString(tool.FindProperty("name"))
-            || !IsAbsentOrNonEmptyString(tool.FindProperty("server_name")))
+        JsonProbeValue tool = block.Property("tool"u8);
+        if (!tool.IsObject
+            || !IsNonEmptyString(tool.Property("type"u8))
+            || !IsAbsentOrNonEmptyString(tool.Property("name"u8))
+            || !IsAbsentOrNonEmptyString(tool.Property("server_name"u8)))
         {
             return false;
         }
 
-        JsonRewriteNode? definition = addition ? block.FindProperty("definition") : null;
-        return definition is null || IsObject(definition);
+        JsonProbeValue definition = addition ? block.Property("definition"u8) : default;
+        return !definition.Exists || definition.IsObject;
     }
 
     private static bool IsValidToolResultContentBlock(
-        JsonRewriteNode block,
-        JsonRewriteNode? type,
+        JsonProbeValue block,
+        JsonProbeValue type,
         bool acceptToolReference)
     {
-        if (IsText(type, "image"))
+        if (type.TextEquals("image"u8))
         {
             return IsValidImage(block);
         }
 
-        if (IsText(type, "search_result"))
+        if (type.TextEquals("search_result"u8))
         {
             return IsValidSearchResult(block);
         }
 
-        if (IsText(type, "document"))
+        if (type.TextEquals("document"u8))
         {
-            return IsObject(block.FindProperty("source"));
+            return block.Property("source"u8).IsObject;
         }
 
         return acceptToolReference
-            && IsText(type, "tool_reference")
-            && IsNonEmptyString(block.FindProperty("tool_name"));
+            && type.TextEquals("tool_reference"u8)
+            && IsNonEmptyString(block.Property("tool_name"u8));
     }
 
-    private static bool IsValidToolResult(JsonRewriteNode block, bool acceptToolReference) =>
-        IsNonEmptyString(block.FindProperty("tool_use_id"))
-        && IsValidContent(block.FindProperty("content"), ProbeContent.ToolResult, acceptToolReference)
-        && IsAbsentOrBoolean(block.FindProperty("is_error"));
+    private static bool IsValidToolResult(JsonProbeValue block, bool acceptToolReference) =>
+        IsNonEmptyString(block.Property("tool_use_id"u8))
+        && IsValidContent(block.Property("content"u8), ProbeContent.ToolResult, acceptToolReference)
+        && IsAbsentOrBoolean(block.Property("is_error"u8));
 
-    private static bool IsValidServerToolResult(JsonRewriteNode block, JsonRewriteNode? type) =>
-        IsOneOf(type, ServerToolResultTypes)
-        && IsNonEmptyString(block.FindProperty("tool_use_id"))
-        && block.FindProperty("content") is not null
-        && IsAbsentOrBoolean(block.FindProperty("is_error"));
+    private static bool IsValidServerToolResult(JsonProbeValue block, JsonProbeValue type) =>
+        IsOneOf(type, ServerToolResultTypesUtf8)
+        && IsNonEmptyString(block.Property("tool_use_id"u8))
+        && block.Property("content"u8).Exists
+        && IsAbsentOrBoolean(block.Property("is_error"u8));
 
-    private static bool IsValidToolUse(JsonRewriteNode block) =>
-        IsNonEmptyString(block.FindProperty("id"))
-        && IsNonEmptyString(block.FindProperty("name"))
-        && IsObject(block.FindProperty("input"));
+    private static bool IsValidToolUse(JsonProbeValue block) =>
+        IsNonEmptyString(block.Property("id"u8))
+        && IsNonEmptyString(block.Property("name"u8))
+        && block.Property("input"u8).IsObject;
 
-    private static bool IsValidImage(JsonRewriteNode block)
+    private static bool IsValidImage(JsonProbeValue block)
     {
-        JsonRewriteNode? source = block.FindProperty("source");
-        return IsObject(source)
-            && IsText(source!.FindProperty("type"), "base64")
-            && IsOneOf(source.FindProperty("media_type"), ImageMediaTypes)
-            && IsNonEmptyString(source.FindProperty("data"));
+        JsonProbeValue source = block.Property("source"u8);
+        return source.Property("type"u8).TextEquals("base64"u8)
+            && IsOneOf(source.Property("media_type"u8), ImageMediaTypesUtf8)
+            && IsNonEmptyString(source.Property("data"u8));
     }
 
-    private static bool IsValidSearchResult(JsonRewriteNode block)
+    private static bool IsValidSearchResult(JsonProbeValue block)
     {
-        JsonRewriteNode? content = block.FindProperty("content");
-        return IsNonEmptyString(block.FindProperty("source"))
-            && IsNonEmptyString(block.FindProperty("title"))
-            && content is not null
+        JsonProbeValue content = block.Property("content"u8);
+        return IsNonEmptyString(block.Property("source"u8))
+            && IsNonEmptyString(block.Property("title"u8))
+            && content.Exists
             && AreTextBlocks(content, 1);
     }
 
-    private static bool AreTextBlocks(JsonRewriteNode node, int minimumItems)
+    private static bool AreTextBlocks(JsonProbeValue node, int minimumItems)
     {
-        if (node.Kind != JsonRewriteNodeKind.Array || node.Elements!.Count < minimumItems)
+        if (!node.IsArray || node.Count < minimumItems)
         {
             return false;
         }
 
-        foreach (JsonRewriteNode block in node.Elements!)
+        foreach (JsonProbeValue block in node.Elements())
         {
-            if (!IsObject(block)
-                || !IsText(block.FindProperty("type"), "text")
-                || !IsString(block.FindProperty("text")))
+            if (!block.IsObject
+                || !block.Property("type"u8).TextEquals("text"u8)
+                || !block.Property("text"u8).IsString)
             {
                 return false;
             }
@@ -324,21 +332,21 @@ public sealed partial class AnthropicMessagesRequestValidator
         return true;
     }
 
-    private static bool AreStopSequences(JsonRewriteNode? node)
+    private static bool AreStopSequences(JsonProbeValue node)
     {
-        if (node is null)
+        if (!node.Exists)
         {
             return true;
         }
 
-        if (node.Kind != JsonRewriteNodeKind.Array)
+        if (!node.IsArray)
         {
             return false;
         }
 
-        foreach (JsonRewriteNode element in node.Elements!)
+        foreach (JsonProbeValue element in node.Elements())
         {
-            if (!IsString(element))
+            if (!element.IsString)
             {
                 return false;
             }
@@ -347,19 +355,19 @@ public sealed partial class AnthropicMessagesRequestValidator
         return true;
     }
 
-    private static bool AreValidTools(JsonRewriteNode? tools)
+    private static bool AreValidTools(JsonProbeValue tools)
     {
-        if (tools is null)
+        if (!tools.Exists)
         {
             return true;
         }
 
-        if (tools.Kind != JsonRewriteNodeKind.Array)
+        if (!tools.IsArray)
         {
             return false;
         }
 
-        foreach (JsonRewriteNode tool in tools.Elements!)
+        foreach (JsonProbeValue tool in tools.Elements())
         {
             if (!IsValidTool(tool))
             {
@@ -370,75 +378,68 @@ public sealed partial class AnthropicMessagesRequestValidator
         return true;
     }
 
-    private static bool IsValidTool(JsonRewriteNode tool)
+    private static bool IsValidTool(JsonProbeValue tool)
     {
-        if (!IsObject(tool))
+        if (!tool.IsObject)
         {
             return false;
         }
 
-        JsonRewriteNode? type = tool.FindProperty("type");
-        JsonRewriteNode? name = tool.FindProperty("name");
-        JsonRewriteNode? inputSchema = tool.FindProperty("input_schema");
-        if ((type is not null && type.Kind != JsonRewriteNodeKind.Null && !IsNonEmptyString(type))
+        JsonProbeValue type = tool.Property("type"u8);
+        JsonProbeValue name = tool.Property("name"u8);
+        JsonProbeValue inputSchema = tool.Property("input_schema"u8);
+        if ((type.Exists && !type.IsNull && !IsNonEmptyString(type))
             || !IsAbsentOrNonEmptyString(name)
-            || !IsAbsentOrString(tool.FindProperty("description")))
+            || !IsAbsentOrString(tool.Property("description"u8)))
         {
             return false;
         }
 
-        if (inputSchema is not null)
+        if (inputSchema.Exists)
         {
-            if (!IsObject(inputSchema))
+            if (!inputSchema.IsObject)
             {
                 return false;
             }
 
-            JsonRewriteNode? schemaType = inputSchema.FindProperty("type");
-            if (schemaType is not null && !IsText(schemaType, "object"))
+            JsonProbeValue schemaType = inputSchema.Property("type"u8);
+            if (schemaType.Exists && !schemaType.TextEquals("object"u8))
             {
                 return false;
             }
         }
 
-        bool isBuiltin = IsString(type) && !IsText(type, "custom");
-        return isBuiltin || (inputSchema is not null && name is not null);
+        bool isBuiltin = type.IsString && !type.TextEquals("custom"u8);
+        return isBuiltin || (inputSchema.Exists && name.Exists);
     }
 
-    private static bool IsValidToolChoice(JsonRewriteNode root, JsonRewriteNode? choice)
+    private static bool IsValidToolChoice(JsonProbeValue root, JsonProbeValue choice)
     {
-        if (choice is null)
+        if (!choice.Exists)
         {
             return true;
         }
 
-        if (!IsObject(choice))
+        if (!choice.IsObject)
         {
             return false;
         }
 
-        JsonRewriteNode? type = choice.FindProperty("type");
-        if (IsText(type, "auto") || IsText(type, "any") || IsText(type, "none"))
+        JsonProbeValue type = choice.Property("type"u8);
+        if (type.TextEquals("auto"u8) || type.TextEquals("any"u8) || type.TextEquals("none"u8))
         {
             return true;
         }
 
-        JsonRewriteNode? name = choice.FindProperty("name");
-        return IsText(type, "tool") && IsNonEmptyString(name) && IsDeclaredTool(root, name!);
+        JsonProbeValue name = choice.Property("name"u8);
+        return type.TextEquals("tool"u8) && IsNonEmptyString(name) && IsDeclaredTool(root, name);
     }
 
-    private static bool IsDeclaredTool(JsonRewriteNode root, JsonRewriteNode name)
+    private static bool IsDeclaredTool(JsonProbeValue root, JsonProbeValue name)
     {
-        if (root.FindProperty("tools") is not { Kind: JsonRewriteNodeKind.Array } tools)
+        foreach (JsonProbeValue tool in root.Property("tools"u8).Elements())
         {
-            return false;
-        }
-
-        foreach (JsonRewriteNode tool in tools.Elements!)
-        {
-            if (IsObject(tool)
-                && tool.FindProperty("name") is { Kind: JsonRewriteNodeKind.StringValue } declared
-                && AreSameText(declared, name))
+            if (tool.Property("name"u8).SameText(name))
             {
                 return true;
             }
@@ -447,70 +448,71 @@ public sealed partial class AnthropicMessagesRequestValidator
         return false;
     }
 
-    private static bool IsValidThinking(JsonRewriteNode? thinking)
+    private static bool IsValidThinking(JsonProbeValue thinking)
     {
-        if (thinking is null)
+        if (!thinking.Exists)
         {
             return true;
         }
 
-        if (!IsObject(thinking))
+        if (!thinking.IsObject)
         {
             return false;
         }
 
-        JsonRewriteNode? type = thinking.FindProperty("type");
-        if (IsText(type, "disabled") || IsText(type, "adaptive"))
+        JsonProbeValue type = thinking.Property("type"u8);
+        if (type.TextEquals("disabled"u8) || type.TextEquals("adaptive"u8))
         {
             return true;
         }
 
-        return IsText(type, "enabled")
-            && thinking.FindProperty("budget_tokens") is { } budget
-            && TryProbeInteger(budget, out double tokens)
+        return type.TextEquals("enabled"u8)
+            && TryProbeInteger(thinking.Property("budget_tokens"u8), out double tokens)
             && tokens > 0;
     }
 
-    private static bool IsValidOutputConfig(JsonRewriteNode? config)
+    private static bool IsValidOutputConfig(JsonProbeValue config)
     {
-        if (config is null)
+        if (!config.Exists)
         {
             return true;
         }
 
-        if (!IsObject(config))
+        if (!config.IsObject)
         {
             return false;
         }
 
-        JsonRewriteNode? effort = config.FindProperty("effort");
-        JsonRewriteNode? format = config.FindProperty("format");
-        return (effort is null || effort.Kind == JsonRewriteNodeKind.Null || IsOneOf(effort, EffortValues))
-            && (format is null || IsValidOutputFormat(format));
+        JsonProbeValue effort = config.Property("effort"u8);
+        JsonProbeValue format = config.Property("format"u8);
+        return (!effort.Exists || effort.IsNull || IsOneOf(effort, EffortValuesUtf8))
+            && (!format.Exists || IsValidOutputFormat(format));
     }
 
-    private static bool IsValidOutputFormat(JsonRewriteNode format)
+    private static bool IsValidOutputFormat(JsonProbeValue format)
     {
-        if (!IsObject(format)
-            || !IsText(format.FindProperty("type"), "json_schema")
-            || !IsObject(format.FindProperty("schema"))
-            || !IsAbsentOrNonEmptyString(format.FindProperty("name"))
-            || !IsAbsentOrBoolean(format.FindProperty("strict")))
+        if (!format.IsObject
+            || !format.Property("type"u8).TextEquals("json_schema"u8)
+            || !format.Property("schema"u8).IsObject
+            || !IsAbsentOrNonEmptyString(format.Property("name"u8))
+            || !IsAbsentOrBoolean(format.Property("strict"u8)))
         {
             return false;
         }
 
-        JsonRewriteNode? description = format.FindProperty("description");
-        if (description is not null
-            && description.Kind != JsonRewriteNodeKind.Null
-            && !IsString(description))
+        JsonProbeValue description = format.Property("description"u8);
+        if (description.Exists && !description.IsNull && !description.IsString)
         {
             return false;
         }
 
-        foreach (JsonRewriteProperty property in format.Properties!)
+        foreach (JsonProbeProperty property in format.Properties())
         {
-            if (property.Name is not ("type" or "schema" or "name" or "description" or "strict"))
+            if (!property.NameIs("type"u8)
+                && !property.NameIs("schema"u8)
+                && !property.NameIs("name"u8)
+                && !property.NameIs("description"u8)
+                && !property.NameIs("strict"u8))
             {
                 return false;
             }
@@ -519,36 +521,30 @@ public sealed partial class AnthropicMessagesRequestValidator
         return true;
     }
 
-    private static bool IsObject(JsonRewriteNode? node) => node is { Kind: JsonRewriteNodeKind.ObjectValue };
+    private static bool IsNonEmptyString(JsonProbeValue node) => node.IsNonEmptyString;
 
-    private static bool IsString(JsonRewriteNode? node) => node is { Kind: JsonRewriteNodeKind.StringValue };
+    private static bool IsAbsentOrString(JsonProbeValue node) => !node.Exists || node.IsString;
 
-    private static bool IsNonEmptyString(JsonRewriteNode? node) =>
-        IsString(node) && !node!.RawSpan().Span.SequenceEqual("\"\""u8);
+    private static bool IsAbsentOrNonEmptyString(JsonProbeValue node) => !node.Exists || node.IsNonEmptyString;
 
-    private static bool IsAbsentOrString(JsonRewriteNode? node) => node is null || IsString(node);
+    private static bool IsAbsentOrBoolean(JsonProbeValue node) => !node.Exists || node.IsBoolean;
 
-    private static bool IsAbsentOrNonEmptyString(JsonRewriteNode? node) => node is null || IsNonEmptyString(node);
+    private static bool IsAbsentOrInRange(JsonProbeValue node, double minimum, double maximum) =>
+        !node.Exists || (TryProbeNumber(node, out double value) && value >= minimum && value <= maximum);
 
-    private static bool IsAbsentOrBoolean(JsonRewriteNode? node) =>
-        node is null or { Kind: JsonRewriteNodeKind.True or JsonRewriteNodeKind.False };
-
-    private static bool IsAbsentOrInRange(JsonRewriteNode? node, double minimum, double maximum) =>
-        node is null || (TryProbeNumber(node, out double value) && value >= minimum && value <= maximum);
-
-    private static bool TryProbeNumber(JsonRewriteNode node, out double value) =>
+    private static bool TryProbeNumber(JsonProbeValue node, out double value) =>
         node.TryGetNumber(out value) && double.IsFinite(value);
 
-    private static bool TryProbeInteger(JsonRewriteNode node, out double value) =>
+    private static bool TryProbeInteger(JsonProbeValue node, out double value) =>
         TryProbeNumber(node, out value)
         && value == Math.Truncate(value)
         && Math.Abs(value) <= MaximumSafeInteger;
 
-    private static bool IsOneOf(JsonRewriteNode? node, string[] values)
+    private static bool IsOneOf(JsonProbeValue node, byte[][] values)
     {
-        foreach (string value in values)
+        foreach (byte[] value in values)
         {
-            if (IsText(node, value))
+            if (node.TextEquals(value))
             {
                 return true;
             }
@@ -557,19 +553,5 @@ public sealed partial class AnthropicMessagesRequestValidator
         return false;
     }
 
-    private static bool IsText(JsonRewriteNode? node, string expected) => node?.TextEquals(expected) == true;
-
-    private static bool AreSameText(JsonRewriteNode left, JsonRewriteNode right)
-    {
-        ReadOnlySpan<byte> leftRaw = left.RawSpan().Span;
-        ReadOnlySpan<byte> rightRaw = right.RawSpan().Span;
-        if (!leftRaw.Contains((byte)'\\') && !rightRaw.Contains((byte)'\\'))
-        {
-            return leftRaw.SequenceEqual(rightRaw);
-        }
-
-        return left.TryGetString(out string? leftText)
-            && right.TryGetString(out string? rightText)
-            && string.Equals(leftText, rightText, StringComparison.Ordinal);
-    }
+    private static byte[][] Utf8Of(string[] values) => Array.ConvertAll(values, Encoding.UTF8.GetBytes);
 }

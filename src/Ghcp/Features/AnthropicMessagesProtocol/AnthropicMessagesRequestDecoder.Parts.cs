@@ -10,7 +10,7 @@ public static partial class AnthropicMessagesRequestDecoder
 {
     private ref partial struct MessagesRequestReader
     {
-        private ConversationPart[] ReadPartSequence(JsonRewriteNode validated, string path, bool stripMarkers)
+        private ConversationPart[] ReadPartSequence(string path, bool stripMarkers)
         {
             if (_reader.TokenType == JsonTokenType.String)
             {
@@ -18,12 +18,10 @@ public static partial class AnthropicMessagesRequestDecoder
                 return stripMarkers && text.IsEmpty ? [] : [new ConversationPart.TextPart(text)];
             }
 
-            List<JsonRewriteNode> nodes = validated.Elements!;
-            var parts = new List<ConversationPart>(nodes.Count);
-            int index = 0;
+            var parts = new List<ConversationPart>();
             while (_reader.Read() && _reader.TokenType != JsonTokenType.EndArray)
             {
-                ConversationPart? part = ReadPart(nodes[index++], path, stripMarkers);
+                ConversationPart? part = ReadPart(path, stripMarkers);
                 if (part is not null)
                 {
                     parts.Add(part);
@@ -33,12 +31,12 @@ public static partial class AnthropicMessagesRequestDecoder
             return parts.ToArray();
         }
 
-        private ConversationPart? ReadPart(JsonRewriteNode validated, string path, bool stripMarkers)
+        private ConversationPart? ReadPart(string path, bool stripMarkers)
         {
             // Look up only the already-validated discriminator. `content` may precede `type`:
             // regular tool results have typed parts but server results are opaque JSON, so the
             // reader must know which grammar to use before reaching the value, without rewinding.
-            string type = ValidatedType(validated);
+            string type = PeekType();
             if (type == "text")
             {
                 ConversationText text = ReadTextBlock(path, stripMarkers, out ConversationJson? cache, out ConversationJson? citations);
@@ -117,8 +115,7 @@ public static partial class AnthropicMessagesRequestDecoder
                         }
                         else
                         {
-                            resultParts = ReadPartSequence(
-                                validated.FindProperty("content")!, path + ".content[*]", stripMarkers: false);
+                            resultParts = ReadPartSequence(ContentPath(path), stripMarkers: false);
                         }
 
                         break;
@@ -204,6 +201,18 @@ public static partial class AnthropicMessagesRequestDecoder
 
             return cacheHint is null ? part : part with { CacheHint = cacheHint };
         }
+
+        /// <summary>
+        /// The path of a block's content items. Every depth the schema allows is a literal, so a path is
+        /// only built when an extension is recorded under it.
+        /// </summary>
+        private static string ContentPath(string path) => path switch
+        {
+            "system[*]" => "system[*].content[*]",
+            "messages[*].content[*]" => "messages[*].content[*].content[*]",
+            "messages[*].content[*].content[*]" => "messages[*].content[*].content[*].content[*]",
+            _ => path + ".content[*]",
+        };
 
         private ConversationText ReadTextBlock(
             string path,
@@ -334,7 +343,7 @@ public static partial class AnthropicMessagesRequestDecoder
             bool found = false;
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
-                found |= JsonWireString.Decode(ref reader) == "__proto__";
+                found |= TokenEquals(ref reader, "__proto__"u8);
                 reader.Read();
                 reader.Skip();
             }
@@ -352,7 +361,7 @@ public static partial class AnthropicMessagesRequestDecoder
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
                 int nameStart = checked((int)reader.TokenStartIndex);
-                bool skip = JsonWireString.Decode(ref reader) == "__proto__";
+                bool skip = TokenEquals(ref reader, "__proto__"u8);
                 int nameEnd = JsonStringEnd(span, nameStart);
                 reader.Read();
                 int valueStart = checked((int)reader.TokenStartIndex);
@@ -448,7 +457,7 @@ public static partial class AnthropicMessagesRequestDecoder
         private ConversationText[] ReadSearchContent(string path)
         {
             var values = new List<ConversationText>();
-            string contentPath = path + ".content[*]";
+            string contentPath = ContentPath(path);
             while (_reader.Read() && _reader.TokenType != JsonTokenType.EndArray)
             {
                 ConversationText value = ReadTextBlock(

@@ -222,6 +222,9 @@ module DotNet =
             String.Equals(fingerprint, treeFingerprint root, StringComparison.Ordinal)
         | _ -> false
 
+    /// Compiles the product's test-only observer calls (Goal 0025 C8a); never passed to a publish of the product.
+    let private testSeams = "-p:GhcpTestSeams=true"
+
     let build (root: string) (configuration: string) : Proc.ProcessResult =
         // Only a Release build writes the outputs the stamp attests, and it drops the old stamp first.
         let attests = configuration = "Release"
@@ -234,7 +237,7 @@ module DotNet =
 
         let result =
             runWithRestore root environment (TimeSpan.FromMinutes 15.0) Repo.SolutionFileName configuration
-                [ "build"; Repo.SolutionFileName; "-c"; configuration; "-warnaserror" ]
+                [ "build"; Repo.SolutionFileName; "-c"; configuration; "-warnaserror"; testSeams ]
 
         if attests then
             if result.ExitCode = 0 && String.Equals(treeFingerprint root, before, StringComparison.Ordinal) then
@@ -283,6 +286,7 @@ module DotNet =
               project
               "-c"
               "Release"
+              testSeams
               "--results-directory"
               reportDirectory
               "--no-artifact-post-processing" ] @ buildSwitches @ [ "--" ]
@@ -348,6 +352,7 @@ module DotNet =
               "-r"
               rid
               "--self-contained"
+              testSeams
               "-warnaserror"
               "--no-restore"
               "-p:PublishAot=true"

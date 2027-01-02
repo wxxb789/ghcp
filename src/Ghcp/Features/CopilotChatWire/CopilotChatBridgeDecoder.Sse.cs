@@ -19,6 +19,7 @@ public static partial class CopilotChatBridgeDecoder
         string? requestModel = null,
         TimeProvider? timeProvider = null)
     {
+        JsonParseObserver.IrDecode();
         var reader = new BridgeSseState(emit, addEffect, maxOutputChars, requestModel, timeProvider);
         using var frames = new SseFrameReader(SseFieldRule.FetchEventStream);
         var sequence = new SequenceReader<byte>(new ReadOnlySequence<byte>(upstreamSse));
@@ -45,6 +46,7 @@ public static partial class CopilotChatBridgeDecoder
         string? requestModel = null,
         TimeProvider? timeProvider = null)
     {
+        JsonParseObserver.IrDecode();
         var reader = new BridgeSseState(emit, addEffect, maxOutputChars, requestModel, timeProvider);
         Stream upstream;
         try

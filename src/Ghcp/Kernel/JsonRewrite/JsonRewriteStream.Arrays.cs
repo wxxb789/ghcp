@@ -642,7 +642,7 @@ internal sealed partial class JsonRewriteStream
 
     private static bool EvaluateMarkerEmptiedDom(ArrayTarget target, ReadOnlyMemory<byte> value)
     {
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(value, rejectDuplicateKeys: false);
+        JsonRewriteParseResult parsed = JsonRewriteParser.ParseSubtree(value);
         if (!parsed.Success)
         {
             return false;
@@ -663,7 +663,7 @@ internal sealed partial class JsonRewriteStream
         var items = new List<JsonRewriteNode>(count);
         for (int index = 0; index < count; index++)
         {
-            JsonRewriteParseResult parsed = JsonRewriteParser.Parse(entries[index].Value, rejectDuplicateKeys: false);
+            JsonRewriteParseResult parsed = JsonRewriteParser.ParseSubtree(entries[index].Value);
             if (parsed.Success)
             {
                 items.Add(parsed.Root!);
@@ -677,13 +677,13 @@ internal sealed partial class JsonRewriteStream
         ReadOnlyMemory<byte> value,
         HashSet<string> callIds)
     {
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(value, rejectDuplicateKeys: false);
+        JsonRewriteParseResult parsed = JsonRewriteParser.ParseSubtree(value);
         return parsed.Success && JsonRewritePredicates.IsUnresolvableResponsesItem(parsed.Root!, callIds);
     }
 
     private static bool EvaluatePlaceholderThinkingDom(ReadOnlyMemory<byte> value)
     {
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(value, rejectDuplicateKeys: false);
+        JsonRewriteParseResult parsed = JsonRewriteParser.ParseSubtree(value);
         return parsed.Success && JsonRewriteMessagesPredicates.IsPlaceholderThinking(parsed.Root!);
     }
 

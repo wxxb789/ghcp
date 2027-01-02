@@ -1,6 +1,6 @@
 using System.Text;
 using Ghcp.Features.AnthropicMessagesProtocol;
-using Ghcp.Kernel.JsonRewrite;
+using Ghcp.Kernel.JsonProbe;
 
 namespace Ghcp.CodecTests;
 
@@ -15,10 +15,10 @@ public sealed class AnthropicMessagesRequestValidatorAllocationTests
     public async Task ValidMultiTurnRequestStaysUnderTheAllocationLimit(CancellationToken ct)
     {
         byte[] body = Request();
-        JsonRewriteParseResult parsed = AnthropicMessagesRequestValidator.ParseSyntax(body, "application/json")!;
-        int failures = Run(body, parsed);
+        using JsonProbeDocument probe = AnthropicMessagesRequestValidator.ProbeSyntax(body, "application/json")!;
+        int failures = Run(body, probe);
         long before = GC.GetAllocatedBytesForCurrentThread();
-        failures += Run(body, parsed);
+        failures += Run(body, probe);
         long bytes = (GC.GetAllocatedBytesForCurrentThread() - before) / Iterations;
 
         Console.WriteLine($"VALIDATOR-ALLOCATION: bytes={bytes}");
@@ -27,12 +27,12 @@ public sealed class AnthropicMessagesRequestValidatorAllocationTests
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
-    private static int Run(byte[] body, JsonRewriteParseResult parsed)
+    private static int Run(byte[] body, JsonProbeDocument probe)
     {
         int failures = 0;
         for (int index = 0; index < Iterations; index++)
         {
-            failures += AnthropicMessagesRequestValidator.ValidateSchema(body, "application/json", parsed).Error is null ? 0 : 1;
+            failures += AnthropicMessagesRequestValidator.ValidateSchema(body, "application/json", probe).Error is null ? 0 : 1;
         }
 
         return failures;
