@@ -11,6 +11,22 @@ public static class JsonRewriteParser
 
     public static JsonRewriteParseResult Parse(ReadOnlyMemory<byte> body, bool rejectDuplicateKeys)
     {
+        JsonParseObserver.FullDocument();
+        return ParseDocument(body, rejectDuplicateKeys);
+    }
+
+    /// <summary>
+    /// A parse of one value for a rewrite-engine predicate or producer, the only callers (exempt from the
+    /// A-to-A rule until Goal 0025 C8c). A whole request or response body goes through <see cref="Parse"/>.
+    /// </summary>
+    internal static JsonRewriteParseResult ParseSubtree(ReadOnlyMemory<byte> value)
+    {
+        JsonParseObserver.SubDocument();
+        return ParseDocument(value, rejectDuplicateKeys: false);
+    }
+
+    private static JsonRewriteParseResult ParseDocument(ReadOnlyMemory<byte> body, bool rejectDuplicateKeys)
+    {
         ReadOnlySpan<byte> span = body.Span;
         bool hadBom = span.Length >= 3 && span[0] == 0xEF && span[1] == 0xBB && span[2] == 0xBF;
         ReadOnlyMemory<byte> slice = hadBom ? body[3..] : body;

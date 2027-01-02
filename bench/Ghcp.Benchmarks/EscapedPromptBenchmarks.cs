@@ -3,7 +3,7 @@ using BenchmarkDotNet.Attributes;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Kernel.Conversation;
-using Ghcp.Kernel.JsonRewrite;
+using Ghcp.Kernel.JsonProbe;
 
 namespace Ghcp.Benchmarks;
 
@@ -23,7 +23,7 @@ public class EscapedPromptBenchmarks : IDisposable
     private readonly CopilotRequestContext _context = new();
     private byte[] _body = [];
     private RequestBufferLease _lease = null!;
-    private JsonRewriteParseResult _parsed = null!;
+    private JsonProbeDocument _probe = null!;
     private AnthropicMessagesRequestFacts _facts = null!;
 
     [GlobalSetup]
@@ -34,8 +34,8 @@ public class EscapedPromptBenchmarks : IDisposable
         var pipe = System.IO.Pipelines.PipeReader.Create(stream);
         _lease = await RequestBufferLease.ReadAsync(pipe).ConfigureAwait(false);
         await pipe.CompleteAsync().ConfigureAwait(false);
-        _parsed = AnthropicMessagesRequestValidator.ParseSyntax(_lease.Memory, ContentType) is { Success: true } parsed
-            ? parsed
+        _probe = AnthropicMessagesRequestValidator.ProbeSyntax(_lease.Memory, ContentType) is { Success: true } probe
+            ? probe
             : throw new InvalidOperationException("The escaped S3 request does not parse.");
         _facts = AnthropicMessagesRequestValidator.Validate(_lease.Memory, ContentType).Facts
             ?? throw new InvalidOperationException("The escaped S3 request does not validate.");
@@ -48,6 +48,7 @@ public class EscapedPromptBenchmarks : IDisposable
     [GlobalCleanup]
     public void Dispose()
     {
+        _probe?.Dispose();
         _lease?.Dispose();
         GC.SuppressFinalize(this);
     }
@@ -59,7 +60,7 @@ public class EscapedPromptBenchmarks : IDisposable
     // Schema walk plus facts (the prefix and marker probes) on a tree parsed in setup.
     [Benchmark]
     public bool S3EscapedSchemaValidate() =>
-        AnthropicMessagesRequestValidator.ValidateSchema(_lease.Memory, ContentType, _parsed).Error is null;
+        AnthropicMessagesRequestValidator.ValidateSchema(_lease.Memory, ContentType, _probe).Error is null;
 
     [Benchmark]
     public ConversationRequest S3EscapedAnthropicDecode() =>

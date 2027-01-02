@@ -18,6 +18,7 @@ using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.ErrorDialect;
 using Ghcp.Kernel.InboundGuard;
+using Ghcp.Kernel.JsonProbe;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.UpstreamCredentials;
@@ -159,10 +160,13 @@ public sealed partial class GenerativePipelineRunner
         ReadOnlyMemory<byte> requestBody = lease.Memory;
         string? contentType = context.Request.ContentType;
         JsonRewriteParseResult? parsed = null;
+        using JsonProbeDocument? probe = active.Guard is not null && clientProtocol == ClientProtocol.AnthropicMessages
+            ? AnthropicMessagesRequestValidator.ProbeSyntax(requestBody, contentType)
+            : null;
         if (active.Guard is not null)
         {
             parsed = ParseSyntax(clientProtocol, requestBody, contentType);
-            if (parsed is { Success: false })
+            if (parsed is { Success: false } || probe is { Success: false })
             {
                 throw new ProxyErrorException(ProxyError.InvalidRequest(400, "Bad Request"));
             }
@@ -181,12 +185,14 @@ public sealed partial class GenerativePipelineRunner
             requestBody,
             contentType,
             parsed,
+            probe,
             active.Guard,
             active.ModelResolver,
             active.Account,
             anthropicBeta,
             active.Account.ResponsesEmulator,
             out ModelResolutionResult? resolvedSource);
+        probe?.Dispose(); // The facts keep nothing of it: do not hold its tokens for the exchange.
         ModelResolutionResult source = resolvedSource ?? active.ModelResolver.Resolve(request.Model, request.ResolutionScope);
         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
         GenerationPlan plan = Prepare(request, source, context, clientContext, lease);

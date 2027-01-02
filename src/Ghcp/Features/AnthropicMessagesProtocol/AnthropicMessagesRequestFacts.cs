@@ -1,4 +1,5 @@
 using System.Text;
+using Ghcp.Kernel.JsonProbe;
 using Ghcp.Kernel.JsonRewrite;
 
 namespace Ghcp.Features.AnthropicMessagesProtocol;
@@ -17,7 +18,6 @@ public sealed class AnthropicMessagesRequestFacts
 
     private AnthropicMessagesRequestFacts(
         ReadOnlyMemory<byte> body,
-        JsonRewriteNode root,
         string model,
         bool hadBom,
         RequestFacts genericFacts,
@@ -48,7 +48,6 @@ public sealed class AnthropicMessagesRequestFacts
         int searchResultFlattenedCount)
     {
         Body = body;
-        Root = root;
         Model = model;
         HadBom = hadBom;
         GenericFacts = genericFacts;
@@ -80,8 +79,6 @@ public sealed class AnthropicMessagesRequestFacts
     }
 
     public ReadOnlyMemory<byte> Body { get; }
-
-    internal JsonRewriteNode Root { get; }
 
     public string Model { get; }
 
@@ -153,78 +150,72 @@ public sealed class AnthropicMessagesRequestFacts
 
     public int SearchResultFlattenedCount { get; }
 
-    internal static RequestFacts ReadSelectionFacts(JsonRewriteNode root)
+    private static RequestFacts ReadSelectionFacts(JsonProbeValue root)
     {
-        JsonRewriteNode? format = ReadEffectiveFormat(
-            root.FindProperty(AnthropicMessagesRequestValidator.LegacyOutputFormatKey),
-            root.FindProperty("output_config")?.FindProperty("format"));
+        JsonProbeValue format = ReadEffectiveFormat(
+            root.Property("output_format"u8),
+            root.Property("output_config"u8).Property("format"u8));
         return new RequestFacts
         {
-            OutputConfigFormat = format switch
-            {
-                null => OutputConfigFormatState.Absent,
-                { Kind: JsonRewriteNodeKind.Null } => OutputConfigFormatState.Null,
-                _ => OutputConfigFormatState.Present,
-            },
-            OutputConfigFormatStrict = format?.FindProperty("strict") is not null,
-            OutputConfigFormatDescription = format?.FindProperty("description") is not null,
+            OutputConfigFormat = !format.Exists ? OutputConfigFormatState.Absent
+                : format.IsNull ? OutputConfigFormatState.Null
+                : OutputConfigFormatState.Present,
+            OutputConfigFormatStrict = format.Property("strict"u8).Exists,
+            OutputConfigFormatDescription = format.Property("description"u8).Exists,
         };
     }
 
-    private static JsonRewriteNode? ReadEffectiveFormat(JsonRewriteNode? legacy, JsonRewriteNode? current) =>
-        current is { Kind: not JsonRewriteNodeKind.Null } ? current
-        : legacy is { Kind: not JsonRewriteNodeKind.Null } ? legacy
+    private static JsonProbeValue ReadEffectiveFormat(JsonProbeValue legacy, JsonProbeValue current) =>
+        current.Exists && !current.IsNull ? current
+        : legacy.Exists && !legacy.IsNull ? legacy
         : current;
 
     internal static AnthropicMessagesRequestFacts Create(
         ReadOnlyMemory<byte> body,
-        JsonRewriteNode root,
+        JsonProbeValue root,
         bool hadBom)
     {
         RequestFacts genericFacts = ReadSelectionFacts(root);
-        string model = GetString(root, "model") ?? string.Empty;
-        bool streamTrue = root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.True };
+        string model = root.Property("model"u8).Decode() ?? string.Empty;
+        bool streamTrue = root.Property("stream"u8).IsTrue;
 
-        JsonRewriteNode? legacy = root.FindProperty(AnthropicMessagesRequestValidator.LegacyOutputFormatKey);
-        bool legacyPresent = legacy is not null;
-        bool legacyNull = legacy is { Kind: JsonRewriteNodeKind.Null };
+        JsonProbeValue legacy = root.Property("output_format"u8);
+        bool legacyPresent = legacy.Exists;
+        bool legacyNull = legacy.IsNull;
         bool legacyNonNull = legacyPresent && !legacyNull;
 
-        JsonRewriteNode? config = root.FindProperty("output_config");
-        bool configPresent = config is { Kind: JsonRewriteNodeKind.ObjectValue };
-        JsonRewriteNode? configFormat = configPresent ? config!.FindProperty("format") : null;
-        bool configFormatPresent = configFormat is not null && configFormat.Kind != JsonRewriteNodeKind.Null;
+        JsonProbeValue config = root.Property("output_config"u8);
+        bool configPresent = config.IsObject;
+        JsonProbeValue configFormat = config.Property("format"u8);
+        bool configFormatPresent = configFormat.Exists && !configFormat.IsNull;
 
-        bool namePresent = ReadEffectiveFormat(legacy, configFormat)?.FindProperty("name") is not null;
+        bool namePresent = ReadEffectiveFormat(legacy, configFormat).Property("name"u8).Exists;
         bool effectiveConfigPresent = legacyNonNull || configPresent;
-        JsonRewriteNode? effortNode = configPresent ? config!.FindProperty("effort") : null;
+        JsonProbeValue effort = config.Property("effort"u8);
 
-        JsonRewriteNode? thinking = root.FindProperty("thinking");
-        string? thinkingType = thinking is not null ? GetString(thinking, "type") : null;
-        bool thinkingEnabled = thinkingType == "enabled";
-        double thinkingBudget = 0;
-        if (thinkingEnabled
-            && thinking!.FindProperty("budget_tokens") is { Kind: JsonRewriteNodeKind.Number } budget
-            && budget.TryGetNumber(out double budgetValue))
-        {
-            thinkingBudget = budgetValue;
-        }
+        JsonProbeValue thinking = root.Property("thinking"u8);
+        JsonProbeValue thinkingType = thinking.Property("type"u8);
+        bool thinkingEnabled = thinkingType.TextEquals("enabled"u8);
+        double thinkingBudget = thinkingEnabled ? ReadNumber(thinking.Property("budget_tokens"u8)) : 0;
 
-        bool temperaturePresent = root.FindProperty("temperature") is not null;
-        double temperature = TryGetNumber(root.FindProperty("temperature"));
-        bool topPPresent = root.FindProperty("top_p") is not null;
-        double topP = TryGetNumber(root.FindProperty("top_p"));
-        double maxTokens = TryGetNumber(root.FindProperty("max_tokens"));
-        bool citationsPresent = root.FindProperty("citations") is not null;
+        JsonProbeValue temperatureValue = root.Property("temperature"u8);
+        JsonProbeValue topPValue = root.Property("top_p"u8);
+        bool temperaturePresent = temperatureValue.Exists;
+        double temperature = ReadNumber(temperatureValue);
+        bool topPPresent = topPValue.Exists;
+        double topP = ReadNumber(topPValue);
+        double maxTokens = ReadNumber(root.Property("max_tokens"u8));
+        bool citationsPresent = root.Property("citations"u8).Exists;
 
         int cacheSanitized = 0;
         int thinkingRemoved = 0;
         int searchFlattened = 0;
         SubagentMarkerPayload? marker = null;
 
-        JsonRewriteNode? messages = root.FindProperty("messages");
-        JsonRewriteNode? tools = root.FindProperty("tools");
-        ScanSystem(root.FindProperty("system"), ref marker, ref cacheSanitized);
+        JsonProbeValue messages = root.Property("messages"u8);
+        JsonProbeValue tools = root.Property("tools"u8);
+        JsonProbeValue system = root.Property("system"u8);
+        ScanSystem(system, ref marker, ref cacheSanitized);
         ScanMessages(
             messages,
             ref marker,
@@ -238,7 +229,7 @@ public sealed class AnthropicMessagesRequestFacts
             genericFacts.SetValue(
                 string.Empty,
                 JsonRewriteMessagesProducers.OutputFormatFactName,
-                Encoding.UTF8.GetString(legacy!.RawSpan().Span));
+                Encoding.UTF8.GetString(legacy.Raw));
         }
 
         if (configPresent)
@@ -251,7 +242,6 @@ public sealed class AnthropicMessagesRequestFacts
 
         return new AnthropicMessagesRequestFacts(
             body,
-            root,
             model,
             hadBom,
             genericFacts,
@@ -266,11 +256,9 @@ public sealed class AnthropicMessagesRequestFacts
             genericFacts.OutputConfigFormatDescription,
             namePresent,
             effectiveConfigPresent,
-            effortNode is not null,
-            effortNode is { Kind: JsonRewriteNodeKind.Null },
-            effortNode is { Kind: JsonRewriteNodeKind.StringValue } && effortNode.TryGetString(out string? effortValue)
-                ? effortValue
-                : null,
+            effort.Exists,
+            effort.IsNull,
+            AnthropicMessagesRequestValidator.ReadEffort(effort),
             thinkingEnabled,
             thinkingBudget,
             temperaturePresent,
@@ -283,36 +271,24 @@ public sealed class AnthropicMessagesRequestFacts
             cacheSanitized,
             searchFlattened)
         {
-            ThinkingAdaptive = thinkingType == "adaptive",
-            HasTools = tools is { Kind: JsonRewriteNodeKind.Array, Elements.Count: > 0 },
+            ThinkingAdaptive = thinkingType.TextEquals("adaptive"u8),
+            HasTools = tools.IsArray && tools.Count > 0,
             FallbackVision = JsonVisionContent.Contains(messages),
-            CompactSystemPromptStart = IsCompactSystemPromptStart(root.FindProperty("system")),
-            ThinkingPresent = thinking is { Kind: not JsonRewriteNodeKind.Null },
+            CompactSystemPromptStart = IsCompactSystemPromptStart(system),
+            ThinkingPresent = thinking.Exists && !thinking.IsNull,
         };
     }
 
-    private static bool IsCompactSystemPromptStart(JsonRewriteNode? system)
+    private static bool IsCompactSystemPromptStart(JsonProbeValue system)
     {
-        if (system is null)
-        {
-            return false;
-        }
-
-        if (system.Kind == JsonRewriteNodeKind.StringValue)
+        if (system.IsString)
         {
             return StartsWithCompactPrefix(system);
         }
 
-        if (system.Kind != JsonRewriteNodeKind.Array)
+        foreach (JsonProbeValue block in system.Elements())
         {
-            return false;
-        }
-
-        foreach (JsonRewriteNode block in system.Elements!)
-        {
-            if (block.Kind == JsonRewriteNodeKind.ObjectValue
-                && block.FindProperty("text") is { } text
-                && StartsWithCompactPrefix(text))
+            if (StartsWithCompactPrefix(block.Property("text"u8)))
             {
                 return true;
             }
@@ -321,180 +297,98 @@ public sealed class AnthropicMessagesRequestFacts
         return false;
     }
 
-    private static bool StartsWithCompactPrefix(JsonRewriteNode node)
-    {
-        if (node.Kind != JsonRewriteNodeKind.StringValue)
-        {
-            return false;
-        }
-
-        return JsonStringProbe.StartsWith(StringContent(node), CompactSystemPromptPrefixUtf8);
-    }
+    private static bool StartsWithCompactPrefix(JsonProbeValue text) =>
+        text.IsString && JsonStringProbe.StartsWith(text.Content, CompactSystemPromptPrefixUtf8);
 
     private static void ScanSystem(
-        JsonRewriteNode? system,
+        JsonProbeValue system,
         ref SubagentMarkerPayload? marker,
         ref int cacheSanitized)
     {
-        if (system is null)
-        {
-            return;
-        }
-
-        if (system.Kind == JsonRewriteNodeKind.StringValue)
+        if (system.IsString)
         {
             _ = ApplyMarker(system, ref marker);
             return;
         }
 
-        if (system.Kind != JsonRewriteNodeKind.Array)
+        foreach (JsonProbeValue block in system.Elements())
         {
-            return;
-        }
-
-        var surviving = new List<JsonRewriteNode>();
-        foreach (JsonRewriteNode block in system.Elements!)
-        {
-            if (block.Kind == JsonRewriteNodeKind.ObjectValue
-                && GetString(block, "type") == "text"
-                && block.FindProperty("text") is { Kind: JsonRewriteNodeKind.StringValue } textNode)
-            {
-                if (!ApplyMarker(textNode, ref marker))
-                {
-                    continue;
-                }
-            }
-
-            surviving.Add(block);
-        }
-
-        if (surviving.Count == 0)
-        {
-            return;
-        }
-
-        foreach (JsonRewriteNode block in surviving)
-        {
-            if (HasCacheControlExtraKeys(block))
+            if (SurvivesMarkerStrip(block, ref marker) && HasCacheControlExtraKeys(block))
             {
                 cacheSanitized++;
             }
         }
     }
 
+    private static bool SurvivesMarkerStrip(JsonProbeValue block, ref SubagentMarkerPayload? marker)
+    {
+        JsonProbeValue text = block.Property("text"u8);
+        return !(text.IsString && block.Property("type"u8).TextEquals("text"u8)) || ApplyMarker(text, ref marker);
+    }
+
     private static void ScanMessages(
-        JsonRewriteNode? messages,
+        JsonProbeValue messages,
         ref SubagentMarkerPayload? marker,
         ref int cacheSanitized,
         ref int thinkingRemoved,
         ref int searchFlattened)
     {
-        if (messages is not { Kind: JsonRewriteNodeKind.Array })
+        foreach (JsonProbeValue message in messages.Elements())
         {
-            return;
-        }
-
-        foreach (JsonRewriteNode message in messages.Elements!)
-        {
-            if (message.Kind != JsonRewriteNodeKind.ObjectValue)
+            if (!message.IsObject)
             {
                 continue;
             }
 
-            string? role = GetString(message, "role");
-            JsonRewriteNode? content = message.FindProperty("content");
-            bool survives;
-            List<JsonRewriteNode>? survivingBlocks = null;
+            JsonProbeValue role = message.Property("role"u8);
+            bool assistant = role.TextEquals("assistant"u8);
+            bool toolResults = assistant || role.TextEquals("user"u8);
+            JsonProbeValue content = message.Property("content"u8);
+            bool survives = true;
 
-            if (content is { Kind: JsonRewriteNodeKind.StringValue })
+            if (content.IsString)
             {
                 survives = ApplyMarker(content, ref marker);
             }
-            else if (content is { Kind: JsonRewriteNodeKind.Array })
+            else if (content.IsArray)
             {
-                survivingBlocks = [];
-                foreach (JsonRewriteNode block in content.Elements!)
+                survives = false;
+                foreach (JsonProbeValue block in content.Elements())
                 {
-                    if (block.Kind == JsonRewriteNodeKind.ObjectValue
-                        && GetString(block, "type") == "text"
-                        && block.FindProperty("text") is { Kind: JsonRewriteNodeKind.StringValue } textNode)
+                    if (!SurvivesMarkerStrip(block, ref marker))
                     {
-                        if (!ApplyMarker(textNode, ref marker))
-                        {
-                            continue;
-                        }
+                        continue;
                     }
 
-                    survivingBlocks.Add(block);
-                }
-
-                survives = survivingBlocks.Count > 0;
-                if (survives
-                    && string.Equals(role, "assistant", StringComparison.Ordinal))
-                {
-                    var filtered = new List<JsonRewriteNode>(survivingBlocks.Count);
-                    foreach (JsonRewriteNode block in survivingBlocks)
+                    survives = true;
+                    if (assistant && IsPlaceholderThinking(block))
                     {
-                        if (IsPlaceholderThinking(block))
-                        {
-                            thinkingRemoved++;
-                            continue;
-                        }
-
-                        filtered.Add(block);
+                        thinkingRemoved++;
+                        continue;
                     }
 
-                    survivingBlocks = filtered;
+                    if (HasCacheControlExtraKeys(block))
+                    {
+                        cacheSanitized++;
+                    }
+
+                    if (toolResults && IsMixedSearchToolResult(block))
+                    {
+                        searchFlattened++;
+                    }
                 }
             }
-            else
-            {
-                survives = true;
-            }
 
-            if (!survives)
-            {
-                continue;
-            }
-
-            if (HasCacheControlExtraKeys(message))
+            if (survives && HasCacheControlExtraKeys(message))
             {
                 cacheSanitized++;
-            }
-
-            if (survivingBlocks is null)
-            {
-                continue;
-            }
-
-            foreach (JsonRewriteNode block in survivingBlocks)
-            {
-                if (HasCacheControlExtraKeys(block))
-                {
-                    cacheSanitized++;
-                }
-
-                if ((string.Equals(role, "user", StringComparison.Ordinal)
-                        || string.Equals(role, "assistant", StringComparison.Ordinal))
-                    && block.Kind == JsonRewriteNodeKind.ObjectValue
-                    && GetString(block, "type") is "tool_result" or "mcp_tool_result"
-                    && block.FindProperty("content") is { Kind: JsonRewriteNodeKind.Array } resultContent
-                    && IsMixedSearchResultContent(resultContent.Elements!))
-                {
-                    searchFlattened++;
-                }
             }
         }
     }
 
-    private static void ScanTools(JsonRewriteNode? tools, ref int cacheSanitized)
+    private static void ScanTools(JsonProbeValue tools, ref int cacheSanitized)
     {
-        if (tools is not { Kind: JsonRewriteNodeKind.Array })
-        {
-            return;
-        }
-
-        foreach (JsonRewriteNode tool in tools.Elements!)
+        foreach (JsonProbeValue tool in tools.Elements())
         {
             if (HasCacheControlExtraKeys(tool))
             {
@@ -503,65 +397,73 @@ public sealed class AnthropicMessagesRequestFacts
         }
     }
 
-    private static bool ApplyMarker(JsonRewriteNode stringNode, ref SubagentMarkerPayload? marker)
+    private static bool ApplyMarker(JsonProbeValue text, ref SubagentMarkerPayload? marker)
     {
         // Only a string that may hold the marker is materialized: the text is the bulk of the request
         // body, and without a marker the strip leaves it unchanged.
-        ReadOnlySpan<byte> content = StringContent(stringNode);
+        ReadOnlySpan<byte> content = text.Content;
         if (!JsonStringProbe.MayContainMarker(content))
         {
             return !content.IsEmpty;
         }
 
-        if (!stringNode.TryGetString(out string? text) || text is null)
-        {
-            return false;
-        }
-
-        string stripped = SubagentMarkerText.Strip(text, out SubagentMarkerPayload? found);
+        string stripped = SubagentMarkerText.Strip(text.Decode()!, out SubagentMarkerPayload? found);
         marker ??= found;
         return stripped.Length > 0;
     }
 
-    /// <summary>The raw content bytes between a string token's quotes, escapes included.</summary>
-    private static ReadOnlySpan<byte> StringContent(JsonRewriteNode stringNode) =>
-        stringNode.RawSpan().Span[1..^1];
-
-    private static bool HasCacheControlExtraKeys(JsonRewriteNode node)
+    private static bool HasCacheControlExtraKeys(JsonProbeValue node)
     {
-        if (node.Kind != JsonRewriteNodeKind.ObjectValue
-            || node.FindProperty("cache_control") is not { } cacheControl)
+        JsonProbeValue cacheControl = node.Property("cache_control"u8);
+        if (cacheControl.IsArray)
         {
-            return false;
+            return cacheControl.Count > 0;
         }
 
-        return JsonRewriteMessagesPredicates.HasCacheControlExtraKeys(cacheControl);
+        foreach (JsonProbeProperty property in cacheControl.Properties())
+        {
+            if (!property.NameIs("type"u8))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    private static bool IsPlaceholderThinking(JsonRewriteNode block)
+    /// <summary>
+    /// Keeps a thinking block only with a non-empty, non-placeholder `thinking` and a non-empty `signature`
+    /// without '@' that does not start with "cm1#". Decided on the raw bytes: neither string is decoded.
+    /// </summary>
+    private static bool IsPlaceholderThinking(JsonProbeValue block)
     {
-        if (block.Kind != JsonRewriteNodeKind.ObjectValue
-            || GetString(block, "type") != "thinking")
+        if (!block.Property("type"u8).TextEquals("thinking"u8))
         {
             return false;
         }
 
-        bool validThinking = GetString(block, "thinking") is { Length: > 0 } thinking
-            && thinking != "Thinking...";
-        string? signature = GetString(block, "signature");
-        bool validSignature = signature is { Length: > 0 }
-            && !signature.Contains('@', StringComparison.Ordinal)
-            && !signature.StartsWith("cm1#", StringComparison.Ordinal);
+        JsonProbeValue thinking = block.Property("thinking"u8);
+        JsonProbeValue signature = block.Property("signature"u8);
+        bool validThinking = thinking.IsNonEmptyString && !thinking.TextEquals("Thinking..."u8);
+        bool validSignature = signature.IsNonEmptyString
+            && !JsonStringProbe.Contains(signature.Content, (byte)'@')
+            && !JsonStringProbe.StartsWith(signature.Content, "cm1#"u8);
         return !(validThinking && validSignature);
     }
 
-    private static bool IsMixedSearchResultContent(List<JsonRewriteNode> content)
+    private static bool IsMixedSearchToolResult(JsonProbeValue block)
     {
+        JsonProbeValue type = block.Property("type"u8);
+        if (!type.TextEquals("tool_result"u8) && !type.TextEquals("mcp_tool_result"u8))
+        {
+            return false;
+        }
+
         bool hasSearch = false;
         bool hasOther = false;
-        foreach (JsonRewriteNode block in content)
+        foreach (JsonProbeValue item in block.Property("content"u8).Elements())
         {
-            if (block.Kind == JsonRewriteNodeKind.ObjectValue && GetString(block, "type") == "search_result")
+            if (item.Property("type"u8).TextEquals("search_result"u8))
             {
                 hasSearch = true;
             }
@@ -574,12 +476,5 @@ public sealed class AnthropicMessagesRequestFacts
         return hasSearch && hasOther;
     }
 
-    private static string? GetString(JsonRewriteNode node, string property) =>
-        node.FindProperty(property) is { Kind: JsonRewriteNodeKind.StringValue } value
-        && value.TryGetString(out string? text)
-            ? text
-            : null;
-
-    private static double TryGetNumber(JsonRewriteNode? node) =>
-        node is { Kind: JsonRewriteNodeKind.Number } && node.TryGetNumber(out double value) ? value : 0;
+    private static double ReadNumber(JsonProbeValue value) => value.TryGetNumber(out double number) ? number : 0;
 }

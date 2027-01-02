@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.ProxyErrors;
 using static Ghcp.Features.CopilotChatWire.CopilotChatResponseFields;
@@ -36,6 +37,7 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
     /// <summary>Consumes a single borrowed frame. False means no further frames are wanted.</summary>
     public bool DecodeFrame(ReadOnlyMemory<byte> data, Action<ConversationStreamEvent> emit)
     {
+        JsonParseObserver.IrDecode();
         if (_terminal || data.IsEmpty)
         {
             return !_terminal;

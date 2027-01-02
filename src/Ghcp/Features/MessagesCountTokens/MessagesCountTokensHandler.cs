@@ -11,7 +11,7 @@ using Ghcp.Features.RequestActivity;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.ErrorDialect;
 using Ghcp.Kernel.InboundGuard;
-using Ghcp.Kernel.JsonRewrite;
+using Ghcp.Kernel.JsonProbe;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.Wire;
 
@@ -117,8 +117,8 @@ public sealed class MessagesCountTokensHandler
         string? contentType = context.Request.ContentType;
 
         // A body that never reaches the validator must not spend a guard slot (0012's rule).
-        JsonRewriteParseResult? parsed = AnthropicMessagesRequestValidator.ParseSyntax(body, contentType);
-        if (parsed is { Success: false })
+        using JsonProbeDocument? probe = AnthropicMessagesRequestValidator.ProbeSyntax(body, contentType);
+        if (probe is { Success: false })
         {
             throw new ProxyErrorException(ProxyError.InvalidRequest(400, "Bad Request"));
         }
@@ -131,7 +131,7 @@ public sealed class MessagesCountTokensHandler
         AnthropicMessagesValidationResult validation = AnthropicMessagesRequestValidator.ValidateSchema(
             body,
             contentType,
-            parsed,
+            probe,
             acceptToolReference: _requestPolicies.AcceptToolReference,
             AnthropicMessagesValidationMode.CountTokens);
         if (validation.Error is { } invalid)

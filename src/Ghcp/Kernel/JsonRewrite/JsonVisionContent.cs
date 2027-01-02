@@ -1,3 +1,5 @@
+using Ghcp.Kernel.JsonProbe;
+
 namespace Ghcp.Kernel.JsonRewrite;
 
 internal static class JsonVisionContent
@@ -22,6 +24,28 @@ internal static class JsonVisionContent
         }
 
         return false;
+    }
+
+    public static bool Contains(JsonProbeValue value)
+    {
+        foreach (JsonProbeValue element in value.Elements())
+        {
+            if (Contains(element))
+            {
+                return true;
+            }
+        }
+
+        if (!value.IsObject)
+        {
+            return false;
+        }
+
+        JsonProbeValue type = value.Property("type"u8);
+        return type.TextEquals("image"u8)
+            || type.TextEquals("image_url"u8)
+            || type.TextEquals("input_image"u8)
+            || Contains(value.Property("content"u8));
     }
 
     public static bool IsVisionType(string? tag) => tag is "image" or "image_url" or "input_image";

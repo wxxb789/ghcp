@@ -319,7 +319,7 @@ internal sealed partial class JsonRewriteStream : IDisposable
                 return false;
         }
 
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(current, rejectDuplicateKeys: false);
+        JsonRewriteParseResult parsed = JsonRewriteParser.ParseSubtree(current);
         if (!parsed.Success)
         {
             return false;

@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.WireSelection;
@@ -41,6 +42,7 @@ public static partial class AnthropicMessagesRequestDecoder
         string resolvedModel,
         CopilotRequestContext context)
     {
+        JsonParseObserver.IrDecode();
         ConversationJson source = lease.Borrow();
         if (facts.HadBom)
         {
@@ -50,6 +52,24 @@ public static partial class AnthropicMessagesRequestDecoder
         var decoder = new MessagesRequestReader(source);
         return decoder.ReadRequest(facts, resolvedModel, SubagentMarker.Apply(context, facts.Marker));
     }
+
+    // Every property name and discriminator the reader switches on, most frequent first.
+    private static readonly (byte[] Utf8, string Text)[] KnownTexts = Array.ConvertAll<string, (byte[], string)>(
+    [
+        "type", "text", "role", "content", "user", "assistant", "name", "input", "id", "tool_use_id", "tool_use",
+        "tool_result", "cache_control", "thinking", "signature", "description", "input_schema", "is_error",
+        "source", "data", "media_type", "image", "model", "messages", "system", "tools", "tool_choice",
+        "max_tokens", "metadata", "user_id", "stream", "temperature", "top_p", "top_k", "stop_sequences",
+        "output_config", "output_format", "effort", "format", "schema", "strict", "context_management",
+        "service_tier", "budget_tokens", "disable_parallel_tool_use", "enabled", "disabled", "adaptive", "auto",
+        "any", "none", "tool", "redacted_thinking", "server_tool_use", "mcp_tool_use", "mcp_tool_result",
+        "server_tool_result", "advisor_tool_result", "web_search_tool_result", "web_fetch_tool_result",
+        "code_execution_tool_result", "bash_code_execution_tool_result",
+        "text_editor_code_execution_tool_result", "tool_search_tool_result", "document", "search_result",
+        "title", "citations", "tool_reference", "tool_name", "tool_addition", "tool_removal", "definition",
+        "server_name", "url", "file_id", "__proto__",
+    ],
+    static text => (Encoding.UTF8.GetBytes(text), text));
 
     private ref partial struct MessagesRequestReader
     {
@@ -93,19 +113,19 @@ public static partial class AnthropicMessagesRequestDecoder
                     case "model":
                         break; // The initial facts already have this exact string.
                     case "messages":
-                        turns = ReadTurns(facts.Root.FindProperty("messages")!.Elements!);
+                        turns = ReadTurns();
                         break;
                     case "system":
-                        instructions = ReadPartSequence(facts.Root.FindProperty("system")!, "system[*]", stripMarkers: true);
+                        instructions = ReadPartSequence("system[*]", stripMarkers: true);
                         break;
                     case "tools":
                         tools = ReadTools();
                         break;
                     case "tool_choice":
-                        toolChoice = ReadToolChoice(facts.Root.FindProperty("tool_choice")!);
+                        toolChoice = ReadToolChoice();
                         break;
                     case "thinking":
-                        (mode, budget) = ReadThinking(facts.Root.FindProperty("thinking")!);
+                        (mode, budget) = ReadThinking();
                         break;
                     case "output_config":
                         (format, effort) = ReadOutputConfig();
@@ -186,13 +206,11 @@ public static partial class AnthropicMessagesRequestDecoder
             };
         }
 
-        private ConversationTurn[] ReadTurns(List<JsonRewriteNode> validated)
+        private ConversationTurn[] ReadTurns()
         {
-            var turns = new List<ConversationTurn>(validated.Count);
-            int index = 0;
+            var turns = new List<ConversationTurn>();
             while (_reader.Read() && _reader.TokenType != JsonTokenType.EndArray)
             {
-                JsonRewriteNode message = validated[index++];
                 ConversationRole role = default;
                 ConversationPart[] parts = [];
                 bool contentIsString = false;
@@ -201,7 +219,7 @@ public static partial class AnthropicMessagesRequestDecoder
                     switch (property)
                     {
                         case "role":
-                            role = JsonWireString.Decode(ref _reader) switch
+                            role = ReadKnownText() switch
                             {
                                 "user" => ConversationRole.User,
                                 "assistant" => ConversationRole.Assistant,
@@ -211,7 +229,7 @@ public static partial class AnthropicMessagesRequestDecoder
                             break;
                         case "content":
                             contentIsString = _reader.TokenType == JsonTokenType.String;
-                            parts = ReadPartSequence(message.FindProperty("content")!, "messages[*].content[*]", stripMarkers: true);
+                            parts = ReadPartSequence("messages[*].content[*]", stripMarkers: true);
                             break;
                         default:
                             ReadExtension("messages[*]." + property);
@@ -273,9 +291,9 @@ public static partial class AnthropicMessagesRequestDecoder
             return tools.ToArray();
         }
 
-        private ConversationToolChoice ReadToolChoice(JsonRewriteNode validated)
+        private ConversationToolChoice ReadToolChoice()
         {
-            ConversationToolChoiceKind kind = ValidatedType(validated) switch
+            ConversationToolChoiceKind kind = PeekType() switch
             {
                 "auto" => ConversationToolChoiceKind.Auto,
                 "none" => ConversationToolChoiceKind.None,
@@ -306,9 +324,9 @@ public static partial class AnthropicMessagesRequestDecoder
             return new ConversationToolChoice(kind, name, parallel);
         }
 
-        private (ConversationReasoningMode, double?) ReadThinking(JsonRewriteNode validated)
+        private (ConversationReasoningMode, double?) ReadThinking()
         {
-            ConversationReasoningMode mode = ValidatedType(validated) switch
+            ConversationReasoningMode mode = PeekType() switch
             {
                 "disabled" => ConversationReasoningMode.Disabled,
                 "enabled" => ConversationReasoningMode.Enabled,
@@ -455,15 +473,52 @@ public static partial class AnthropicMessagesRequestDecoder
                 return null;
             }
 
-            string property = JsonWireString.Decode(ref _reader);
+            string property = ReadKnownText();
             _reader.Read();
             return property;
         }
 
-        private static string ValidatedType(JsonRewriteNode node)
+        /// <summary>
+        /// The `type` of the object the reader is on, read ahead on a copy of the reader because other
+        /// properties may precede it. The object is already validated.
+        /// </summary>
+        private readonly string PeekType()
         {
-            node.FindProperty("type")!.TryGetString(out string? type);
-            return type!;
+            Utf8JsonReader ahead = _reader;
+            while (ahead.Read() && ahead.TokenType == JsonTokenType.PropertyName)
+            {
+                bool isType = TokenEquals(ref ahead, "type"u8);
+                ahead.Read();
+                if (isType)
+                {
+                    return ReadKnownText(ref ahead);
+                }
+
+                ahead.Skip();
+            }
+
+            throw new JsonException("A validated Messages object has no type.");
+        }
+
+        private string ReadKnownText() => ReadKnownText(ref _reader);
+
+        private static bool TokenEquals(ref Utf8JsonReader reader, ReadOnlySpan<byte> ascii) =>
+            reader.ValueIsEscaped
+                ? JsonStringProbe.Matches(reader.ValueSpan, ascii)
+                : reader.ValueSpan.SequenceEqual(ascii);
+
+        /// <summary>A protocol name or discriminator as its literal; only an unknown one is decoded.</summary>
+        private static string ReadKnownText(ref Utf8JsonReader reader)
+        {
+            foreach ((byte[] utf8, string text) in KnownTexts)
+            {
+                if (TokenEquals(ref reader, utf8))
+                {
+                    return text;
+                }
+            }
+
+            return JsonWireString.Decode(ref reader);
         }
     }
 }

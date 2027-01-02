@@ -12,6 +12,7 @@ using Ghcp.Features.ResponsesEmulator;
 using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.InboundGuard;
+using Ghcp.Kernel.JsonProbe;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.Wire;
@@ -28,7 +29,7 @@ public sealed partial class GenerativePipelineRunner
         string? contentType) => protocol switch
         {
             ClientProtocol.OpenAiChat => OpenAiChatRequestValidator.ParseSyntax(body, contentType),
-            ClientProtocol.AnthropicMessages => AnthropicMessagesRequestValidator.ParseSyntax(body, contentType),
+            ClientProtocol.AnthropicMessages => null,
             ClientProtocol.OpenAiResponses => OpenAiResponsesRequestValidator.ParseSyntax(body, contentType),
             _ => throw UnsupportedProtocol(),
         };
@@ -38,6 +39,7 @@ public sealed partial class GenerativePipelineRunner
         ReadOnlyMemory<byte> body,
         string? contentType,
         JsonRewriteParseResult? parsed,
+        JsonProbeDocument? probe,
         IRequestGuard? guard,
         ModelResolver modelResolver,
         AccountRuntime account,
@@ -99,7 +101,7 @@ public sealed partial class GenerativePipelineRunner
             case ClientProtocol.AnthropicMessages:
                 AnthropicMessagesValidationResult messages = guard is null
                     ? AnthropicMessagesRequestValidator.Validate(body, contentType, acceptToolReference: _requestPolicies.AcceptToolReference)
-                    : AnthropicMessagesRequestValidator.ValidateSchema(body, contentType, parsed, acceptToolReference: _requestPolicies.AcceptToolReference);
+                    : AnthropicMessagesRequestValidator.ValidateSchema(body, contentType, probe, acceptToolReference: _requestPolicies.AcceptToolReference);
                 if (messages.Error is { } messagesError)
                 {
                     throw new ProxyErrorException(messagesError);

@@ -2,6 +2,7 @@ using System.Buffers;
 using System.IO.Pipelines;
 using System.Net.Sockets;
 using System.Text.Json;
+using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.Sse;
@@ -45,6 +46,7 @@ public sealed partial class CopilotResponsesSseDecoder
 
     public CopilotResponsesSseDecoder(ClientProtocol client = ClientProtocol.AnthropicMessages)
     {
+        JsonParseObserver.IrDecode();
         _client = client;
     }
 

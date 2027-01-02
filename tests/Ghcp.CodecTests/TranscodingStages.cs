@@ -12,6 +12,7 @@ using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Kernel.Conversation;
+using Ghcp.Kernel.JsonProbe;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Sse;
 
@@ -175,11 +176,11 @@ internal sealed class TranscodingStages : IDisposable
 
     private int CountTokens(RequestBufferLease lease)
     {
-        JsonRewriteParseResult? parsed = AnthropicMessagesRequestValidator.ParseSyntax(lease.Memory, ContentType);
+        using JsonProbeDocument? probe = AnthropicMessagesRequestValidator.ProbeSyntax(lease.Memory, ContentType);
         AnthropicMessagesRequestFacts facts = AnthropicMessagesRequestValidator.ValidateSchema(
             lease.Memory,
             ContentType,
-            parsed,
+            probe,
             acceptToolReference: false,
             AnthropicMessagesValidationMode.CountTokens).Facts ?? throw Failed("count_tokens");
         ConversationRequest counted = AnthropicMessagesRequestDecoder.Decode(lease, facts, facts.Model, _context);

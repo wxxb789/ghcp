@@ -27,10 +27,12 @@ public sealed partial class CopilotMessagesSseDecoder
 
     public CopilotMessagesSseDecoder()
     {
+        JsonParseObserver.IrDecode();
     }
 
     public CopilotMessagesSseDecoder(Action<ConversationStreamEvent> emit)
     {
+        JsonParseObserver.IrDecode();
         ArgumentNullException.ThrowIfNull(emit);
         _sink = emit;
     }

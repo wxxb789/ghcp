@@ -513,6 +513,14 @@ Recorded exceptions: these same-wire routes are outside Goal 0025 C8a-C8e and st
 owner has not scheduled them (audit N8): `POST /responses/input_tokens` and the other Responses
 resource routes, Embeddings, Images, SystemOne and Decisions. The principle still applies to them.
 
+**Byte-level probe (Goal 0025 C8a).** `Kernel/JsonProbe` records token offsets over the request bytes in
+a pooled array and accepts exactly what `JsonRewriteParser` with duplicate-key rejection accepts. Messages
+requests validate and take their facts from it; the tree is built only when the allocation-free schema probe
+rejects, by the issue-collecting walk that owns the 400 body. The two express the same rules, so a schema
+change edits both and the differential test compares them. The translated Messages decoder reads the request
+bytes too. `JsonParseObserver` counts parses, nodes and IR decoder entries in test builds only
+(`-p:GhcpTestSeams=true`, set by the harness `build` and `test` commands).
+
 This is the required end state. Goal 0025 C8a-C8e deliver and test it; code that predates them still
 builds the tree on these paths. D26 does not by itself decide the same-wire requests that tier 3
 below sends through translation because they need state or reordering (the Responses emulator): a C8

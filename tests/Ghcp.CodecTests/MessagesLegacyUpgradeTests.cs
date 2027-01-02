@@ -183,7 +183,7 @@ public sealed class MessagesLegacyUpgradeTests
             anthropicBetaHeader: null);
         using var buffer = new JsonRewriteBuffer(body.Length + 64);
         JsonRewriteResult streaming = JsonStreamRewriter.RewriteInto(body, plan.RequestOps, facts.GenericFacts, headers: null, buffer);
-        JsonRewriteResult dom = JsonStreamRewriter.RewriteDocument(facts.Root, body, facts.HadBom, plan.RequestOps, facts.GenericFacts);
+        JsonRewriteResult dom = JsonStreamRewriter.RewriteDocument(JsonRewriteParser.Parse(body, rejectDuplicateKeys: true).Root!, body, facts.HadBom, plan.RequestOps, facts.GenericFacts);
         return new LegacyProbe(
             Encoding.UTF8.GetString(dom.Body.Span),
             Encoding.UTF8.GetString(streaming.Body.Span),

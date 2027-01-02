@@ -25,6 +25,7 @@ public static class CopilotResponsesResponseDecoder
         List<string> effects,
         ClientProtocol client = ClientProtocol.AnthropicMessages)
     {
+        JsonParseObserver.IrDecode();
         ArgumentNullException.ThrowIfNull(effects);
         try
         {
@@ -55,6 +56,7 @@ public static class CopilotResponsesResponseDecoder
         ConversationJson response,
         ClientProtocol client = ClientProtocol.AnthropicMessages)
     {
+        JsonParseObserver.IrDecode();
         ResponsesEnvelope envelope = ReadEnvelope(response, client);
         ConversationPart[] output = ReadOutput(envelope.Output, client);
         if (output.Length == 0 && envelope.OutputText is { IsEmpty: false } fallback)
@@ -70,6 +72,7 @@ public static class CopilotResponsesResponseDecoder
         ConversationJson response,
         ClientProtocol client = ClientProtocol.AnthropicMessages)
     {
+        JsonParseObserver.IrDecode();
         ResponsesEnvelope envelope = ReadEnvelope(response, client);
         return (envelope.StopReason, envelope.Usage ?? default);
     }

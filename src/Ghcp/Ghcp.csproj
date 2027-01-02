@@ -18,6 +18,12 @@
     <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
   </PropertyGroup>
 
+  <!-- Goal 0025 C8a: the harness test and build commands set GhcpTestSeams, which compiles the
+       JsonParseObserver call sites; publish and benchmark builds never set it. -->
+  <PropertyGroup Condition="'$(GhcpTestSeams)' == 'true' or ('$(GhcpTestSeams)' == '' and '$(Configuration)' == 'Debug')">
+    <DefineConstants>$(DefineConstants);GHCP_TEST_SEAMS</DefineConstants>
+  </PropertyGroup>
+
   <!-- Goal 0020: ui-e2e publishes with -p:GhcpE2eSeams=true, which compiles the fake M365 broker,
        catalog handler and their registration hooks. A release build never includes those files, so
        the types are absent from the assembly rather than disabled by preprocessor directives

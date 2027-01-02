@@ -1,3 +1,4 @@
+using Ghcp.Kernel.JsonProbe;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 
@@ -39,21 +40,25 @@ public sealed partial class AnthropicMessagesRequestValidator
         ReadOnlyMemory<byte> body,
         string? contentType,
         bool acceptToolReference = false,
-        AnthropicMessagesValidationMode mode = AnthropicMessagesValidationMode.Normal) =>
-        ValidateSchema(body, contentType, ParseSyntax(body, contentType), acceptToolReference, mode);
+        AnthropicMessagesValidationMode mode = AnthropicMessagesValidationMode.Normal)
+    {
+        using JsonProbeDocument? probe = ProbeSyntax(body, contentType);
+        return ValidateSchema(body, contentType, probe, acceptToolReference, mode);
+    }
 
-    internal static JsonRewriteParseResult? ParseSyntax(ReadOnlyMemory<byte> body, string? contentType) =>
-        IsJsonContentType(contentType) ? JsonRewriteParser.Parse(body, rejectDuplicateKeys: true) : null;
+    /// <summary>The syntax step: null when the content type is not JSON. The caller disposes the probe.</summary>
+    internal static JsonProbeDocument? ProbeSyntax(ReadOnlyMemory<byte> body, string? contentType) =>
+        IsJsonContentType(contentType) ? JsonProbeDocument.Probe(body) : null;
 
     internal static AnthropicMessagesValidationResult ValidateSchema(
         ReadOnlyMemory<byte> body,
         string? contentType,
-        JsonRewriteParseResult? parsed,
+        JsonProbeDocument? probe,
         bool acceptToolReference = false,
         AnthropicMessagesValidationMode mode = AnthropicMessagesValidationMode.Normal)
     {
         string param = mode == AnthropicMessagesValidationMode.CountTokens ? CountTokensContext : Context;
-        if (parsed is null)
+        if (probe is null)
         {
             string received = contentType is null ? "undefined" : "string";
             return FailureIssue(
@@ -64,12 +69,33 @@ public sealed partial class AnthropicMessagesRequestValidator
                 param);
         }
 
-        if (!parsed.Success)
+        if (!probe.Success)
         {
             return AnthropicMessagesValidationResult.Failure(ProxyError.InvalidRequest(400, "Bad Request"));
         }
 
-        JsonRewriteNode root = parsed.Root!;
+        JsonProbeValue root = probe.Root;
+        if ((!root.IsObject || !IsValidRoot(root, acceptToolReference, mode))
+            && CollectError(body, acceptToolReference, mode, param) is { } error)
+        {
+            return AnthropicMessagesValidationResult.Failure(error);
+        }
+
+        return AnthropicMessagesValidationResult.Success(
+            AnthropicMessagesRequestFacts.Create(body, root, probe.HadBom));
+    }
+
+    /// <summary>
+    /// The issue-collecting walk over a tree built only here, off the success path: the 400 for a body
+    /// the probe did not accept, or null when the walk reports no issue.
+    /// </summary>
+    internal static ProxyError? CollectError(
+        ReadOnlyMemory<byte> body,
+        bool acceptToolReference,
+        AnthropicMessagesValidationMode mode,
+        string param)
+    {
+        JsonRewriteNode root = JsonRewriteParser.Parse(body, rejectDuplicateKeys: true).Root!;
         if (root.Kind != JsonRewriteNodeKind.ObjectValue)
         {
             string received = DescribeType(root);
@@ -78,19 +104,14 @@ public sealed partial class AnthropicMessagesRequestValidator
                 "invalid_type",
                 $"Invalid input: expected object, received {received}",
                 "object",
-                param);
+                param).Error;
         }
 
         var issues = new List<Issue>();
         ValidateRoot(root, issues, acceptToolReference, mode);
-        if (issues.Count > 0)
-        {
-            return AnthropicMessagesValidationResult.Failure(
-                ProxyError.Validation("Invalid request payload", param, FormatIssues(issues)));
-        }
-
-        AnthropicMessagesRequestFacts facts = AnthropicMessagesRequestFacts.Create(body, root, parsed.HadBom);
-        return AnthropicMessagesValidationResult.Success(facts);
+        return issues.Count > 0
+            ? ProxyError.Validation("Invalid request payload", param, FormatIssues(issues))
+            : null;
     }
 
     public static bool IsJsonContentType(string? contentType)
