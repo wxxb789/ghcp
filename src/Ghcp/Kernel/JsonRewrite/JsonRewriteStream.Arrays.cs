@@ -195,6 +195,11 @@ internal sealed partial class JsonRewriteStream
         int opIndex,
         ref bool changed)
     {
+        if (_facts is not null && _facts.RemovesNothing(predicate))
+        {
+            return;
+        }
+
         bool anyMarks = _facts is not null && _facts.HasAnyArrayRemovalMarks;
         string path = anyMarks ? BuildConcretePath() : PredicatePath(predicate);
         bool useFacts = anyMarks && _facts!.HasArrayRemovalMarks(path, predicate);
@@ -545,7 +550,7 @@ internal sealed partial class JsonRewriteStream
                     }
 
                     ReadOnlySpan<byte> raw = reader.ValueSpan;
-                    if (!raw.IsEmpty && !MayContainMarker(raw))
+                    if (!raw.IsEmpty && !JsonStringProbe.MayContainMarker(raw))
                     {
                         result = false;
                         return true;
@@ -599,7 +604,7 @@ internal sealed partial class JsonRewriteStream
                     if (reader.TokenType == JsonTokenType.String)
                     {
                         ReadOnlySpan<byte> raw = reader.ValueSpan;
-                        textPlainNonEmpty = !raw.IsEmpty && !MayContainMarker(raw);
+                        textPlainNonEmpty = !raw.IsEmpty && !JsonStringProbe.MayContainMarker(raw);
                         if (!textPlainNonEmpty)
                         {
                             return false;

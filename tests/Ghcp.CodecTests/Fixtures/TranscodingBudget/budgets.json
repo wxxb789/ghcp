@@ -5,7 +5,7 @@
   "S4.request": { "bytes": 12735, "k": 0.322 },
   "S5.request": { "bytes": 457868, "k": 2.3 },
   "S6.request": { "bytes": 258746, "k": 1.319 },
-  "S7.request": { "bytes": 315958, "k": 8.141 },
+  "S7.request": { "bytes": 97827, "k": 1.701 },
   "S1.response": { "bytes": 5410, "k": 0.25 },
   "S3.response": { "bytes": 2579, "k": 0.25 },
   "S2.stream": { "bytes": 5166, "k": 0.25 },

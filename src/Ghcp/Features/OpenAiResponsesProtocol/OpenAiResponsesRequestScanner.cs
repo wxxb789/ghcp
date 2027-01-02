@@ -17,12 +17,9 @@ public static class OpenAiResponsesRequestScanner
         SubagentMarkerPayload? marker = null;
         bool instructionsEmptied = false;
         JsonRewriteNode? instructions = root.FindProperty("instructions");
-        if (instructions is { Kind: JsonRewriteNodeKind.StringValue }
-            && instructions.TryGetString(out string? instructionText))
+        if (instructions is { Kind: JsonRewriteNodeKind.StringValue })
         {
-            string stripped = SubagentMarkerText.Strip(instructionText ?? string.Empty, out SubagentMarkerPayload? found);
-            marker ??= found;
-            instructionsEmptied = stripped.Length == 0;
+            instructionsEmptied = StripsToEmpty(instructions, ref marker, out _);
         }
 
         bool inputStringEmptied = false;
@@ -30,44 +27,36 @@ public static class OpenAiResponsesRequestScanner
         Dictionary<int, HashSet<int>>? removedContentParts = null;
         var markerRemovals = new List<(string Path, int Index)>();
         JsonRewriteNode? input = root.FindProperty("input");
-        if (input is { Kind: JsonRewriteNodeKind.StringValue } && input.TryGetString(out string? inputText))
+        if (input is { Kind: JsonRewriteNodeKind.StringValue })
         {
-            string stripped = SubagentMarkerText.Strip(inputText ?? string.Empty, out SubagentMarkerPayload? found);
-            marker ??= found;
-            inputStringEmptied = stripped.Length == 0;
+            inputStringEmptied = StripsToEmpty(input, ref marker, out _);
         }
         else if (input is { Kind: JsonRewriteNodeKind.Array })
         {
-            markerRemovals.Add(("input", -1));
+            // The rewrite trusts these marks over the element bytes for `input` and every content
+            // array below it, so an element the client sent empty is never removed.
+            genericFacts.ResponsesInputScanned = true;
             for (int itemIndex = 0; itemIndex < input.Elements!.Count; itemIndex++)
             {
                 JsonRewriteNode item = input.Elements[itemIndex];
-                if (item.Kind != JsonRewriteNodeKind.ObjectValue || GetString(item, "type") != "message")
+                if (!IsType(item, "message"))
                 {
                     markerSurvivors.Add((item, itemIndex));
-                    if (item.Kind == JsonRewriteNodeKind.ObjectValue
-                        && item.FindProperty("content") is { Kind: JsonRewriteNodeKind.Array })
-                    {
-                        markerRemovals.Add(($"input[{itemIndex}].content", -1));
-                    }
-
                     continue;
                 }
 
                 JsonRewriteNode? content = item.FindProperty("content");
-                if (content is { Kind: JsonRewriteNodeKind.StringValue } && content.TryGetString(out string? text))
+                if (content is { Kind: JsonRewriteNodeKind.StringValue })
                 {
-                    string original = text ?? string.Empty;
-                    string stripped = SubagentMarkerText.Strip(original, out SubagentMarkerPayload? found);
-                    marker ??= found;
-                    if (!string.Equals(stripped, original, StringComparison.Ordinal))
+                    bool emptied = StripsToEmpty(content, ref marker, out bool changed);
+                    if (changed)
                     {
                         genericFacts.MarkPath(
                             $"input[{itemIndex}].content",
                             JsonPatchPredicate.ResponsesMarkerString);
                     }
 
-                    if (stripped.Length == 0)
+                    if (emptied)
                     {
                         markerRemovals.Add(("input", itemIndex));
                     }
@@ -81,27 +70,22 @@ public static class OpenAiResponsesRequestScanner
 
                 if (content is { Kind: JsonRewriteNodeKind.Array })
                 {
-                    markerRemovals.Add(($"input[{itemIndex}].content", -1));
                     int partSurvivors = 0;
                     for (int partIndex = 0; partIndex < content.Elements!.Count; partIndex++)
                     {
                         JsonRewriteNode part = content.Elements[partIndex];
-                        if (part.Kind == JsonRewriteNodeKind.ObjectValue
-                            && GetString(part, "type") is "input_text" or "output_text"
-                            && part.FindProperty("text") is { Kind: JsonRewriteNodeKind.StringValue } textNode
-                            && textNode.TryGetString(out string? partText))
+                        if ((IsType(part, "input_text") || IsType(part, "output_text"))
+                            && part.FindProperty("text") is { Kind: JsonRewriteNodeKind.StringValue } textNode)
                         {
-                            string original = partText ?? string.Empty;
-                            string stripped = SubagentMarkerText.Strip(original, out SubagentMarkerPayload? found);
-                            marker ??= found;
-                            if (!string.Equals(stripped, original, StringComparison.Ordinal))
+                            bool emptied = StripsToEmpty(textNode, ref marker, out bool changed);
+                            if (changed)
                             {
                                 genericFacts.MarkPath(
                                     $"input[{itemIndex}].content[{partIndex}].text",
                                     JsonPatchPredicate.ResponsesMarkerString);
                             }
 
-                            if (stripped.Length == 0)
+                            if (emptied)
                             {
                                 markerRemovals.Add(($"input[{itemIndex}].content", partIndex));
                                 removedContentParts ??= [];
@@ -220,15 +204,14 @@ public static class OpenAiResponsesRequestScanner
                     continue;
                 }
 
-                string? type = GetString(tool, "type");
-                if (useFunctionApplyPatch && type == "custom" && GetString(tool, "name") == "apply_patch")
+                if (useFunctionApplyPatch && IsType(tool, "custom") && HasString(tool, "name", "apply_patch"))
                 {
                     (genericFacts.ResponsesToolNormalization ??= new BitArray(elements.Count))[index] = true;
                     applyPatchCount++;
                     continue;
                 }
 
-                if (type != "function")
+                if (!IsType(tool, "function"))
                 {
                     continue;
                 }
@@ -257,7 +240,6 @@ public static class OpenAiResponsesRequestScanner
         bool streamNull = root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.Null };
         bool storeChanged = root.FindProperty("store") is not { Kind: JsonRewriteNodeKind.False };
         JsonRewriteNode? format = root.FindProperty("text")?.FindProperty("format");
-        string? formatType = GetString(format, "type");
 
         return new OpenAiResponsesRequestFacts
         {
@@ -274,8 +256,8 @@ public static class OpenAiResponsesRequestScanner
             ParallelToolCalls = root.FindProperty("parallel_tool_calls") is { Kind: JsonRewriteNodeKind.True },
             FallbackVision = JsonVisionContent.Contains(input),
             ReasoningEffortRequested = reasoningEffortRequested,
-            StructuredOutputRequested = format?.FindProperty("type") is not null && GetString(format, "type") != "text",
-            JsonObjectFormat = formatType == "json_object",
+            StructuredOutputRequested = format?.FindProperty("type") is not null && !HasString(format, "type", "text"),
+            JsonObjectFormat = HasString(format, "type", "json_object"),
             StreamNull = streamNull,
             StoreChanged = storeChanged,
             InstructionsEmptied = instructionsEmptied,
@@ -313,7 +295,7 @@ public static class OpenAiResponsesRequestScanner
         foreach ((JsonRewriteNode item, _) in items)
         {
             if (item.Kind == JsonRewriteNodeKind.ObjectValue
-                && GetString(item, "type") == "function_call"
+                && IsType(item, "function_call")
                 && GetString(item, "call_id") is { } callId)
             {
                 callIds.Add(callId);
@@ -326,8 +308,7 @@ public static class OpenAiResponsesRequestScanner
         {
             if (item.Kind == JsonRewriteNodeKind.ObjectValue)
             {
-                string? type = GetString(item, "type");
-                if (type == "item_reference")
+                if (IsType(item, "item_reference"))
                 {
                     genericFacts.MarkArrayElementRemoved(
                         "input",
@@ -337,7 +318,7 @@ public static class OpenAiResponsesRequestScanner
                     continue;
                 }
 
-                if (type == "function_call_output"
+                if (IsType(item, "function_call_output")
                     && GetString(item, "call_id") is { } outputCallId
                     && !callIds.Contains(outputCallId))
                 {
@@ -402,7 +383,7 @@ public static class OpenAiResponsesRequestScanner
             return false;
         }
 
-        if (GetString(node, "type") == "input_image"
+        if (IsType(node, "input_image")
             && node.FindProperty("image_url") is { Kind: JsonRewriteNodeKind.StringValue } imageUrlNode
             && imageUrlNode.TryGetString(out string? imageUrl)
             && imageUrl is not null
@@ -426,7 +407,7 @@ public static class OpenAiResponsesRequestScanner
         if (removedContentParts is null
             || !removedContentParts.TryGetValue(sourceIndex, out HashSet<int>? removedParts)
             || item.Kind != JsonRewriteNodeKind.ObjectValue
-            || GetString(item, "type") == "input_image"
+            || IsType(item, "input_image")
             || item.FindProperty("content") is not { Kind: JsonRewriteNodeKind.Array } content)
         {
             return ContainsVisionContent(item);
@@ -455,7 +436,7 @@ public static class OpenAiResponsesRequestScanner
             return false;
         }
 
-        if (GetString(node, "type") == "input_image")
+        if (IsType(node, "input_image"))
         {
             return true;
         }
@@ -516,7 +497,7 @@ public static class OpenAiResponsesRequestScanner
             }
 
             JsonRewriteNode? type = item.FindProperty("type");
-            if (type is null || GetString(item, "type") == "message")
+            if (type is null || IsType(item, "message"))
             {
                 count++;
             }
@@ -530,7 +511,7 @@ public static class OpenAiResponsesRequestScanner
         for (int index = items.Count - 1; index >= 0; index--)
         {
             JsonRewriteNode item = items[index].Node;
-            if (item.Kind == JsonRewriteNodeKind.ObjectValue && GetString(item, "type") == "compaction")
+            if (IsType(item, "compaction"))
             {
                 return index;
             }
@@ -550,7 +531,7 @@ public static class OpenAiResponsesRequestScanner
         {
             JsonRewriteNode tool = tools.Elements[index];
             if (tool.Kind == JsonRewriteNodeKind.ObjectValue
-                && GetString(tool, "type") == "mcp"
+                && IsType(tool, "mcp")
                 && tool.FindProperty("connector_id") is not null)
             {
                 return index;
@@ -567,11 +548,48 @@ public static class OpenAiResponsesRequestScanner
             { Kind: JsonRewriteNodeKind.Null or JsonRewriteNodeKind.False } => false,
             { Kind: JsonRewriteNodeKind.True } => true,
             { Kind: JsonRewriteNodeKind.Number } => node.TryGetNumber(out double number) && number != 0,
-            { Kind: JsonRewriteNodeKind.StringValue } => node.TryGetString(out string? text) && !string.IsNullOrEmpty(text),
+            { Kind: JsonRewriteNodeKind.StringValue } => !node.IsEmptyString(),
             { Kind: JsonRewriteNodeKind.Array } => true,
             { Kind: JsonRewriteNodeKind.ObjectValue } => true,
             _ => false,
         };
+
+    /// <summary>
+    /// Whether the marker strip leaves the string empty, and whether it changes it. Only a string that
+    /// may hold the marker is materialized; without one the strip returns the text unchanged.
+    /// </summary>
+    private static bool StripsToEmpty(JsonRewriteNode node, ref SubagentMarkerPayload? marker, out bool changed)
+    {
+        changed = false;
+        if (!JsonStringProbe.MayContainMarker(node.StringContent))
+        {
+            return node.IsEmptyString();
+        }
+
+        if (SubagentMarkerUtf8.TryInspect(node.RawSpan().Span, out changed, out bool emptied, out SubagentMarkerPayload? found))
+        {
+            marker ??= found;
+            return emptied;
+        }
+
+        // A lone surrogate has no UTF-8 form.
+        if (!node.TryGetString(out string? text) || text is null)
+        {
+            return node.IsEmptyString();
+        }
+
+        string stripped = SubagentMarkerText.Strip(text, out found);
+        marker ??= found;
+        changed = !string.Equals(stripped, text, StringComparison.Ordinal);
+        return stripped.Length == 0;
+    }
+
+    private static bool HasString(JsonRewriteNode? node, string property, string expected) =>
+        node is { Kind: JsonRewriteNodeKind.ObjectValue }
+        && node.FindProperty(property) is { } value
+        && value.TextEquals(expected);
+
+    private static bool IsType(JsonRewriteNode node, string type) => HasString(node, "type", type);
 
     private static string? GetString(JsonRewriteNode? node, string property) =>
         node is { Kind: JsonRewriteNodeKind.ObjectValue }

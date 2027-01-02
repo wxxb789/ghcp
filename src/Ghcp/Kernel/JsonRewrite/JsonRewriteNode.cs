@@ -157,6 +157,9 @@ public sealed class JsonRewriteNode
         return false;
     }
 
+    /// <summary>The bytes between a string token's quotes, escapes included.</summary>
+    internal ReadOnlySpan<byte> StringContent => RawSpan().Span[1..^1];
+
     public bool TryGetNumber(out double value)
     {
         value = 0;

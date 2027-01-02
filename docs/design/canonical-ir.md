@@ -582,6 +582,14 @@ outside `JsonRewriteEngine.cs` (`JsonRewritePredicates.cs` plus per-family files
 facts-marked predicate set (`responses_marker_string`; a member joins it in the PR that adds its
 `MarkPath` caller).
 
+**`responses_tool_normalize` in the streaming engine** (Goal 0025 C3) works on the tool's own bytes
+(`ResponsesToolNormalizer`): one pass marks the containers that lose an annotation, and one splice
+pass re-emits only those, so no tree is built. The tree producer stays the authority for the DOM
+engine and for the inputs the byte pass refuses (a repeated `type`, `name`, `strict` or `parameters`
+key, or a surrogate escape); a stream == DOM test holds the two equal. The Responses facts scan marks
+`input` and its content arrays as complete for `subagent_marker_emptied`, so the rewrite reads no
+element there that the scan did not mark.
+
 **Ops on producer output.** An op whose path lies inside a `ReplaceSubtree` target (or a key that
 `RenameKey` moved into place) is applied to the producer's buffered output, in list order. Examples:
 Chat op 4 `chat_tool_normalize` on `tools[*]` written by `chat_legacy_functions_to_tools`; Messages

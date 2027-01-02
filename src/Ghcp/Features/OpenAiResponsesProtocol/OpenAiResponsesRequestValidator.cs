@@ -21,6 +21,8 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static readonly string[] MessageRoles = ["user", "assistant", "system", "developer"];
 
+    private static readonly string[] InputTextTypes = ["input_text", "output_text"];
+
     private static readonly string[] MessagePhases = ["commentary", "final_answer"];
 
     private static readonly string[] ItemStatusValues = ["in_progress", "completed", "incomplete"];
@@ -221,21 +223,18 @@ public sealed partial class OpenAiResponsesRequestValidator
         public ResponsesIssue Forwarded() => new(Path, Code, Message, Expected, nonAborting: true);
     }
 
-    private static List<object> Append(IReadOnlyList<object> path, object segment)
-    {
-        var result = new List<object>(path.Count + 1);
-        result.AddRange(path);
-        result.Add(segment);
-        return result;
-    }
-
     private static void AddIssue(
         IssueBuffer issues,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         string code,
         string message,
-        string? expected = null) =>
-        issues.Add(path, code, message, expected);
+        string? expected = null)
+    {
+        if (!issues.FailProbe())
+        {
+            issues.Add(path.ToSegments(), code, message, expected);
+        }
+    }
 
     private static string FormatIssueKey(ResponsesIssue issue) =>
         FormatPathKey(issue.Path)
@@ -248,10 +247,20 @@ public sealed partial class OpenAiResponsesRequestValidator
         private static readonly ResponsesIssue[] Empty = [];
         private List<ResponsesIssue>? _items;
         private HashSet<string>? _keys;
+        private IssueBuffer? _probe;
+
+        internal bool IsProbe { get; private init; }
+
+        /// <summary>Set on a probe by the first failing check; a probe records nothing else.</summary>
+        internal bool Failed { get; set; }
+
+        internal IssueBuffer Probe => _probe ??= new IssueBuffer { IsProbe = true };
 
         internal int Count => _items?.Count ?? 0;
 
-        internal bool HasAborted { get; private set; }
+        private bool _aborted;
+
+        internal bool HasAborted => IsProbe ? Failed : _aborted;
 
         internal IReadOnlyList<ResponsesIssue> Items => (IReadOnlyList<ResponsesIssue>?)_items ?? Empty;
 
@@ -260,7 +269,7 @@ public sealed partial class OpenAiResponsesRequestValidator
             bool aborted = code is "invalid_type" or "invalid_value";
             if (aborted)
             {
-                HasAborted = true;
+                _aborted = true;
             }
 
             if (_items is { Count: >= MaximumDetails })
@@ -269,6 +278,13 @@ public sealed partial class OpenAiResponsesRequestValidator
             }
 
             AddCore(new ResponsesIssue(path, code, message, expected));
+        }
+
+        /// <summary>True when this buffer is a probe: the caller skips building the issue.</summary>
+        internal bool FailProbe()
+        {
+            Failed |= IsProbe;
+            return IsProbe;
         }
 
         internal void MergeFrom(IssueBuffer other)
@@ -301,7 +317,7 @@ public sealed partial class OpenAiResponsesRequestValidator
         {
             if (issue.Aborted)
             {
-                HasAborted = true;
+                _aborted = true;
             }
 
             if (_items is { Count: >= MaximumDetails })
@@ -326,6 +342,17 @@ public sealed partial class OpenAiResponsesRequestValidator
             ? text
             : null;
 
+    private static bool HasText(JsonRewriteNode node, string property) =>
+        node.Kind == JsonRewriteNodeKind.ObjectValue
+        && node.FindProperty(property) is { Kind: JsonRewriteNodeKind.StringValue } value
+        && !value.IsEmptyString();
+
+    private static bool IsString(JsonRewriteNode? node, string expected) =>
+        node is not null && node.TextEquals(expected);
+
+    private static bool IsString(JsonRewriteNode node, string property, string expected) =>
+        node.Kind == JsonRewriteNodeKind.ObjectValue && IsString(node.FindProperty(property), expected);
+
     private static bool IsTruthy(JsonRewriteNode? node) =>
         node switch
         {
@@ -334,7 +361,7 @@ public sealed partial class OpenAiResponsesRequestValidator
             { Kind: JsonRewriteNodeKind.False } => false,
             { Kind: JsonRewriteNodeKind.True } => true,
             { Kind: JsonRewriteNodeKind.Number } => node.TryGetNumber(out double number) && number != 0,
-            { Kind: JsonRewriteNodeKind.StringValue } => node.TryGetString(out string? text) && !string.IsNullOrEmpty(text),
+            { Kind: JsonRewriteNodeKind.StringValue } => !node.IsEmptyString(),
             { Kind: JsonRewriteNodeKind.Array } => true,
             { Kind: JsonRewriteNodeKind.ObjectValue } => true,
             _ => false,
