@@ -1,0 +1,323 @@
+{
+  "schema_version": 3,
+  "kind": "macro",
+  "fingerprint": "6df4ccd40f1d09a5379dfed2deee66394c12ab62cedfd8b8a7e1112edaeb7f59",
+  "source": {
+    "commit": "3d39e3897a0605e4bb6c7c3abe8ef9b8dceefe64",
+    "dirty": false
+  },
+  "scenario": "S1",
+  "mode": "non-stream",
+  "concurrency": 32,
+  "duration_seconds": 30,
+  "warmup_seconds": 10,
+  "repetitions": 5,
+  "inter_event_ms": 0,
+  "stamp_events": false,
+  "runtime_identifier": "win-x64",
+  "machine": "cpc-lhan-awgglb",
+  "os": "Microsoft Windows 10.0.26300",
+  "logical_cores": 16,
+  "dotnet_version": "11.0.1",
+  "runtimes": {
+    "bun": "1.5.0",
+    "node": "v26.15.1"
+  },
+  "mock": {
+    "ttfb_ms": 0,
+    "inter_event_ms": 0,
+    "stamp_events": false
+  },
+  "settings": {
+    "targets": [
+      "ghcp",
+      "direct"
+    ],
+    "upstream_queue_concurrency": 512,
+    "runtime_stats": true,
+    "trace_gc": false,
+    "affinity": {
+      "applied": true,
+      "platform": "windows",
+      "reason": "disjoint processor masks",
+      "proxy_cores": [
+        0,
+        1
+      ],
+      "mock_cores": [
+        2
+      ],
+      "client_cores": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    }
+  },
+  "isolation": {
+    "redirected_variables": [
+      "HOME",
+      "USERPROFILE",
+      "LOCALAPPDATA",
+      "APPDATA",
+      "PROGRAMFILES",
+      "PROGRAMFILES(X86)",
+      "XDG_DATA_HOME",
+      "XDG_CONFIG_HOME",
+      "XDG_CACHE_HOME",
+      "TMPDIR",
+      "TEMP",
+      "TMP",
+      "PATH",
+      "GHCP_HOME"
+    ],
+    "absolute_candidates": [
+      {
+        "path": "/usr/share/code/resources/app/package.json",
+        "exists": false
+      },
+      {
+        "path": "/usr/share/code-insiders/resources/app/package.json",
+        "exists": false
+      },
+      {
+        "path": "/var/lib/flatpak/app/com.visualstudio.code/current/active/files/extra/vscode/resources/app/package.json",
+        "exists": false
+      },
+      {
+        "path": "/Applications/Visual Studio Code.app/Contents/Resources/app/package.json",
+        "exists": false
+      },
+      {
+        "path": "/Applications/Visual Studio Code - Insiders.app/Contents/Resources/app/package.json",
+        "exists": false
+      }
+    ],
+    "path_removed_directories": 1,
+    "headline": true
+  },
+  "floor_us": 4541.7,
+  "comparisons": {
+    "ghcp": {
+      "p50": {
+        "estimate": 41671.45,
+        "lower": 41073.573,
+        "upper": 42256.626
+      },
+      "p99": {
+        "estimate": 104465.187,
+        "lower": 98089.697,
+        "upper": 111822.735
+      },
+      "ttfb_p50": {
+        "estimate": 40970.15,
+        "lower": 40388.284,
+        "upper": 41559.055
+      },
+      "ttfb_p99": {
+        "estimate": 103669.219,
+        "lower": 96308.985,
+        "upper": 109688.888
+      },
+      "ttfb_ratio_p50": {
+        "estimate": 1,
+        "lower": 0.98,
+        "upper": 1.02
+      }
+    }
+  },
+  "targets": {
+    "ghcp": {
+      "schema_version": 1,
+      "target": "ghcp",
+      "url": "http://127.0.0.1:53349/chat/completions",
+      "concurrency": 32,
+      "warmup_requests": 0,
+      "measured_requests": 18821,
+      "timeouts": 0,
+      "error_sample": null,
+      "elapsed_ms": 30061.506,
+      "latency_us": {
+        "percentile": "nearest-rank",
+        "min": 886.8,
+        "mean": 51039.93,
+        "p50": 31045.7,
+        "p99": 267715.2,
+        "max": 576543.9
+      },
+      "ttfb_us": {
+        "percentile": "nearest-rank",
+        "min": 882.8,
+        "mean": 50290.069,
+        "p50": 30527,
+        "p99": 265172.2,
+        "max": 576539.3
+      },
+      "event_latency_us": {
+        "percentile": "nearest-rank",
+        "min": 0,
+        "mean": 0,
+        "p50": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "total_measured_requests": 64334,
+      "errors": 0,
+      "events": 0,
+      "total_elapsed_ms": 150797.851,
+      "requests_per_second": 426.624,
+      "cpu": {
+        "cpu_ms": 44765.625,
+        "cpu_seconds": 44.766,
+        "requests_per_cpu_second": 1437.129
+      },
+      "rss": {
+        "idle_bytes": 40931328,
+        "final_bytes": 64131072,
+        "steady_bytes": null
+      },
+      "gc": {
+        "count": 159,
+        "requests": 64334,
+        "pause_ms": 4097,
+        "pause_ms_per_100k_requests": 6368.328,
+        "gen0": 110,
+        "gen1": 48,
+        "gen2": 1,
+        "allocated_bytes": 1701630496,
+        "allocated_bytes_per_request": 26449.941,
+        "source": "runtime-stats"
+      },
+      "intervals": {
+        "latency_p50": {
+          "estimate": 42862.95,
+          "lower": 42265.041,
+          "upper": 43464.85
+        },
+        "latency_p99": {
+          "estimate": 375746.311,
+          "lower": 370442.284,
+          "upper": 382400.386
+        },
+        "ttfb_p50": {
+          "estimate": 42156.85,
+          "lower": 41537.1,
+          "upper": 42745.35
+        },
+        "ttfb_p99": {
+          "estimate": 374409.371,
+          "lower": 368072.175,
+          "upper": 379377.654
+        }
+      },
+      "samples": {
+        "latency": 64334,
+        "ttfb": 64334,
+        "event": 0,
+        "repetitions": 5,
+        "digest": "93aa7788f852bceca0bdab88dc0173eddee9fbb1494e1013c419d06d6e96b3d7"
+      }
+    },
+    "direct": {
+      "schema_version": 1,
+      "target": "direct",
+      "url": "http://127.0.0.1:53330/chat/completions",
+      "concurrency": 32,
+      "warmup_requests": 0,
+      "measured_requests": 143397,
+      "timeouts": 0,
+      "error_sample": null,
+      "elapsed_ms": 30002.374,
+      "latency_us": {
+        "percentile": "nearest-rank",
+        "min": 142.9,
+        "mean": 6691.064,
+        "p50": 1010.7,
+        "p99": 92537.2,
+        "max": 608767.6
+      },
+      "ttfb_us": {
+        "percentile": "nearest-rank",
+        "min": 139.5,
+        "mean": 6664.624,
+        "p50": 1006.6,
+        "p99": 92394,
+        "max": 608762.5
+      },
+      "event_latency_us": {
+        "percentile": "nearest-rank",
+        "min": 0,
+        "mean": 0,
+        "p50": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "total_measured_requests": 351967,
+      "errors": 0,
+      "events": 0,
+      "total_elapsed_ms": 150457.094,
+      "requests_per_second": 2339.318,
+      "cpu": {
+        "cpu_ms": null,
+        "cpu_seconds": null,
+        "requests_per_cpu_second": null
+      },
+      "rss": {
+        "idle_bytes": null,
+        "final_bytes": null,
+        "steady_bytes": null
+      },
+      "intervals": {
+        "latency_p50": {
+          "estimate": 1191.5,
+          "lower": 1188.5,
+          "upper": 1194.6
+        },
+        "latency_p99": {
+          "estimate": 271281.124,
+          "lower": 267520.459,
+          "upper": 274834.873
+        },
+        "ttfb_p50": {
+          "estimate": 1186.7,
+          "lower": 1183.6,
+          "upper": 1189.7
+        },
+        "ttfb_p99": {
+          "estimate": 270740.152,
+          "lower": 266770.134,
+          "upper": 274314.16
+        }
+      },
+      "samples": {
+        "latency": 351967,
+        "ttfb": 351967,
+        "event": 0,
+        "repetitions": 5,
+        "digest": "0e25dbc93ebb2430972a9cfba2a7f73744819aeb91f98791f9f2bd13509e8b31"
+      }
+    }
+  },
+  "overhead_us": {
+    "p50": 41671.45,
+    "p99": 104465.187
+  },
+  "baseline_overhead_us": {
+    "p50": 41671.45,
+    "p99": 104465.187
+  },
+  "gc": {
+    "count": 159,
+    "requests": 64334
+  }
+}

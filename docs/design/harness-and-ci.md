@@ -153,14 +153,17 @@ artifact and is not a ruleset-required context.
   `bench macro` (rewritten by 0022) publishes the three binaries unless `--no-publish` reuses them,
   runs `Ghcp.LoadClient` with interleaved repetitions over `direct`, `ghcp`, `node` and `bun`
   (warmup then measured window per repetition) in rule-3 isolated environments, and writes schema
-  version 2 results under `bench/results/`. Legacy 0001 rows keep `run_kind: "ghcp-only"`,
+  version 3 summary rows under `bench/results/` (from 0024). Legacy 0001 rows keep `run_kind: "ghcp-only"`,
   `stage: "pre-parity"`, `source{commit,dirty}`, per-target `measured_requests`, `errors`,
-  `latency_us` and `overhead_us`; `bench report` renders them in the Legacy rows table and never
-  computes a ghc-proxy ratio from them. New macro results carry `kind: "macro"`, `fingerprint`,
+  `latency_us` and `overhead_us`; `bench report` selects one clean release-candidate commit and
+  excludes them, so no ghc-proxy ratio is ever computed from a legacy row. New macro results carry `kind: "macro"`, `fingerprint`,
   pinned settings, `isolation` (redirected variables, absolute candidates, headline flag),
-  per-target raw `repetitions` / `ttfb_repetitions` / `event_repetitions`, `cpu`, `rss`, optional
-  `gc`, `comparisons`, `floor_us` and top-level `overhead_us`/`baseline_overhead_us` so
-  `bench compare` accepts them unchanged. Every measured window must have at least one request and
+  per-target `intervals` (`latency`, `ttfb`, `event` p50/p99 at 10,000 stratified resamples, seed
+  `20260102`), a `samples` block with per-channel counts and one SHA-256 digest, `cpu`, `rss`, optional
+  `gc`, `comparisons` (including the TTFB `ttfb_ratio_p50`), `floor_us` and top-level
+  `overhead_us`/`baseline_overhead_us`, so `bench compare` and `bench report` read the
+  emitted intervals without raw arrays; schema v2 rows stay readable by bootstrapping their samples.
+  Every measured window must have at least one request and
   zero errors. The load client writes its result — including every raw latency sample — to the path
   it is given with `--result-file`, and keeps stdout for diagnostics: a 200,000-request window is
   larger than `Proc.MaxCaptureBytes` (1 MiB), whose elided middle leaves a JSON suffix that parses
@@ -1377,7 +1380,9 @@ set / 965 MiB private bytes locally instead of paying one compaction per tree. O
 self-test` run peaks at 2,761 MiB working set / 2,056 MiB private bytes (C# server 1,657 / 2,056)
 against the 4 GiB budget. A family request waits `min (5 * trees) 15` minutes, so a hung tree fails
 that family's cases with `SCAN.host` inside the 30-minute job instead of letting the job be
-cancelled. A request-level failure applies to every tree of the family, which is coarser than the
+cancelled. The scrape guard request, which compiles both harness projects through FCS, waits 10
+minutes instead of 5 because the harness grows with every goal; the 30-minute job still bounds it. A
+request-level failure applies to every tree of the family, which is coarser than the
 per-tree diagnostics of the single-tree request; verdicts are never masked because each tree's
 expected rule still has to appear. A restore-policy breach reaches a family tree as that tree's
 `SCAN.restore` from `prepareScan`'s restore step rather than the individual policy findings the

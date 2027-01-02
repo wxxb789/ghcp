@@ -284,9 +284,16 @@ module SelfTest =
           golden "bench.compare-golden-zero-gc" "zero-gc" zeroGc
           golden "bench.compare-golden-overlap" "overlap" overlap
           "bench.report-deterministic", lazy (
-              let rendered = BenchReport.render rows.Value
-              rendered = BenchReport.render rows.Value && rendered.Contains("bench/results/", StringComparison.Ordinal),
-              sprintf "%d rows, %d chars" rows.Value.Length rendered.Length)
+              let documents = SelfTestBench.reportDocuments "abc123"
+
+              match BenchReportRender.renderDocuments (Some "abc123") documents None [] SelfTestBench.reportParity with
+              | Error message -> false, message
+              | Ok rendered ->
+                  (rendered = (match BenchReportRender.renderDocuments (Some "abc123") documents None [] SelfTestBench.reportParity with
+                               | Ok again -> again
+                               | Error message -> message))
+                  && rendered.Contains("bench/results/", StringComparison.Ordinal),
+                  sprintf "%d rows, %d chars" documents.Length rendered.Length)
           "bench.load-result-file", oversizedResult ] @ SelfTestBench.extraCases root
 
     /// Each canned report must be rejected: missing, self-check failed, a violation, a pending connect,
@@ -680,6 +687,7 @@ module SelfTest =
                       @ harnessCompileCases root @ benchCases root @ egressReportCases root)
                   yield true, SelfTestEvidence.trackedDependencyCases locTree @ NativeInteropGuardCases.cases root locTree
                   yield false, withoutRules SelfTestBench.cases
+                  yield false, withoutRules (SelfTestBenchReport.extraCases root)
                   yield false, withoutRules (SelfTestDeprecated.cases initTempGitTree root)
                   yield false, withoutRules (SelfTestTrx.cases () |> List.map (fun (name, passed, detail) -> name, lazy (passed, detail)))
                   yield false, withoutRules (TrxCounters.proofs locTree.Value |> List.map (fun (name, passed, detail) -> name, lazy (passed, detail)))

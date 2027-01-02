@@ -1,0 +1,34 @@
+{
+  "schema_version": 2,
+  "kind": "size",
+  "fingerprint": "32ef826f829bc869651ddf2d61ac985e3896f2891d28c5de0d8767999670aed4",
+  "source": {
+    "commit": "3d39e3897a0605e4bb6c7c3abe8ef9b8dceefe64",
+    "dirty": false
+  },
+  "runtime_identifier": "win-x64",
+  "machine": "cpc-lhan-awgglb",
+  "os": "Microsoft Windows 10.0.26300",
+  "runtimes": {
+    "bun": "1.5.0",
+    "node": "v26.15.1"
+  },
+  "ghcp": {
+    "single_file_bytes": 25590272
+  },
+  "ghc_proxy": {
+    "package_bytes": 33074555,
+    "node_executable_bytes": 100523336,
+    "with_node_bytes": 133597891,
+    "bun_executable_bytes": 162563160,
+    "with_bun_bytes": 195637715
+  },
+  "ratios": {
+    "ghcp_over_package": 0.7737,
+    "package_over_ghcp": 1.2925,
+    "ghcp_over_with_node": 0.1915,
+    "with_node_over_ghcp": 5.2207,
+    "ghcp_over_with_bun": 0.1308,
+    "with_bun_over_ghcp": 7.645
+  }
+}

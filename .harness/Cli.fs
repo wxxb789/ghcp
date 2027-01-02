@@ -346,6 +346,35 @@ module Cli =
             | _, Error message, _
             | _, _, Error message -> Error message
 
+    /// `bench report` takes repeated `--input` files, a selecting `--commit`, and the same pair for the
+    /// operator re-run, so the release-candidate set and the re-run are named explicitly.
+    let private parseBenchReport (arguments: string list) : Result<Command, string> =
+        let rec collect
+            (inputs: string list)
+            (commit: string option)
+            (reruns: string list)
+            (rerunCommit: string option)
+            (rest: string list)
+            : Result<Command, string> =
+            match rest with
+            | [] ->
+                Ok(
+                    BenchReportCommand
+                        { Inputs = List.rev inputs
+                          Commit = commit
+                          RerunInputs = List.rev reruns
+                          RerunCommit = rerunCommit }
+                )
+            | "--input" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
+                collect (value :: inputs) commit reruns rerunCommit tail
+            | "--rerun" :: value :: tail when not (String.IsNullOrWhiteSpace value) ->
+                collect inputs commit (value :: reruns) rerunCommit tail
+            | "--commit" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> collect inputs (Some value) reruns rerunCommit tail
+            | "--rerun-commit" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> collect inputs commit reruns (Some value) tail
+            | name :: _ -> Error("unknown option or missing value: " + name)
+
+        collect [] None [] None arguments
+
     let private parseBench (arguments: string list) : Result<Command, string> =
         match arguments with
         | "baseline-setup" :: [] -> Ok BenchBaselineSetupCommand
@@ -373,12 +402,18 @@ module Cli =
             match tail with
             | [ before; after ] -> Ok(BenchCompareCommand(before, after))
             | _ -> Error "bench compare expects exactly two result files: <before.json> <after.json>"
-        | "report" :: tail ->
-            match parseOptions [ ([ "--input" ], true) ] tail with
+        | "report" :: tail -> parseBenchReport tail
+        | "parity-completeness" :: tail ->
+            match parseOptions [ ([ "--check" ], false) ] tail with
             | Error message -> Error message
-            | Ok values -> Ok(BenchReportCommand(find "--input" values))
-        | other :: _ -> Error("bench expects baseline-setup, equivalence, macro, profile, cold-start, size, micro, compare or report, got " + other)
-        | [] -> Error "bench expects baseline-setup, equivalence, macro, profile, cold-start, size, micro, compare or report"
+            | Ok values -> Ok(BenchParityCommand(flag "--check" values))
+        | other :: _ ->
+            Error(
+                "bench expects baseline-setup, equivalence, macro, profile, cold-start, size, micro, compare, report or parity-completeness, got "
+                + other
+            )
+        | [] ->
+            Error "bench expects baseline-setup, equivalence, macro, profile, cold-start, size, micro, compare, report or parity-completeness"
 
     let private runMock (root: string) (arguments: string list) : int =
         let rid = Host.hostRuntimeIdentifier ()
@@ -393,9 +428,9 @@ module Cli =
             Console.Error.WriteLine("mock failed: " + ex.Message)
             1
 
-    let private runBenchReport (root: string) (input: string option) : int =
+    let private runBenchReport (root: string) (options: BenchReport.ReportOptions) : int =
         try
-            let path = BenchReport.write root (input |> Option.toList)
+            let path = BenchReportRender.write root options
             Console.Out.WriteLine("report: " + Path.GetRelativePath(root, path).Replace('\\', '/'))
             0
         with ex ->
@@ -588,7 +623,8 @@ module Cli =
         | BenchColdStartCommand options -> CliBench.coldStart root options
         | BenchSizeCommand options -> CliBench.size root options
         | BenchCompareCommand(before, after) -> CliRuns.runBenchCompare before after
-        | BenchReportCommand input -> runBenchReport root input
+        | BenchReportCommand options -> runBenchReport root options
+        | BenchParityCommand check -> BenchParity.run root check
         | BenchMicroCommand(filter, job, aot) -> BenchMicro.run root filter job aot
 
     let private usageExit () : int =

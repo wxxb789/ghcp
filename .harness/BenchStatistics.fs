@@ -257,6 +257,74 @@ module BenchStatistics =
         : Interval =
         (overheadIntervals [| quantileValue |] resamples seed direct proxied)[0]
 
+    /// 95% bootstrap CIs of one target's own quantiles, stratified by repetition with the same draw scheme as
+    /// `overheadIntervals`: each resample draws with replacement from every repetition and pools the draws. The
+    /// report uses it for a per-cell interval where the JSON carries the raw repetition samples and nothing
+    /// else; a metric with no samples keeps `nan` and is rendered n/a instead of inventing a CI.
+    let sampleIntervals
+        (quantiles: float[])
+        (resamples: int)
+        (seed: int)
+        (samples: float[][])
+        : Interval[] =
+        if resamples <= 0 then invalidArg (nameof resamples) "resamples must be positive"
+
+        if quantiles.Length = 0 then
+            invalidArg (nameof quantiles) "at least one quantile is required"
+
+        for quantile in quantiles do
+            if quantile < 0.0 || quantile > 1.0 then
+                invalidArg (nameof quantiles) "every quantile must be within [0, 1]"
+
+        if samples.Length = 0 then
+            invalidArg (nameof samples) "at least one repetition is required"
+
+        for index in 0 .. samples.Length - 1 do
+            if samples[index].Length = 0 then
+                invalidArg (nameof samples) (sprintf "repetition %d has no samples" index)
+
+        let pool = buildPool samples
+        let ranks, slots = planRanks quantiles pool.Sorted.Length
+        let estimates = quantiles |> Array.map (fun _ -> Array.zeroCreate<float> resamples)
+        let chunkCount = Math.Min(resamples, Math.Max(1, Environment.ProcessorCount))
+
+        let seedFor (resample: int) : uint32 =
+            let mixed = uint32 (resample + 1) * 2654435761u + uint32 (int seed) * 40503u
+            if mixed = 0u then 0x9E3779B9u else mixed
+
+        let worker (chunk: int) : unit =
+            let counts = ArrayPool<int>.Shared.Rent pool.Sorted.Length
+            let values = Array.zeroCreate<float> ranks.Length
+
+            try
+                let mutable resample = chunk
+
+                while resample < resamples do
+                    Array.Clear(counts, 0, pool.Sorted.Length)
+                    drawCounts pool counts (seedFor resample) |> ignore
+                    orderStatistics pool.Sorted counts ranks values
+
+                    for index in 0 .. quantiles.Length - 1 do
+                        let rankL, rankU, fraction = slots[index]
+                        estimates[index][resample] <- interpolate values rankL rankU fraction
+
+                    resample <- resample + chunkCount
+            finally
+                ArrayPool<int>.Shared.Return counts
+
+        if chunkCount = 1 then
+            worker 0
+        else
+            Parallel.For(0, chunkCount, fun chunk -> worker chunk) |> ignore
+
+        quantiles
+        |> Array.mapi (fun index quantile ->
+            let ordered = Array.sort (Array.copy estimates[index])
+
+            { Estimate = quantileSorted quantile pool.Sorted
+              Lower = quantileSorted 0.025 ordered
+              Upper = quantileSorted 0.975 ordered })
+
     /// `max - min` of one target's quantile across its repetitions.
     let directSpread (quantileValue: float) (direct: float[][]) : float =
         if direct.Length = 0 then

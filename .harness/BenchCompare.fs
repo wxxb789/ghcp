@@ -11,10 +11,13 @@ module BenchCompare =
           Lines: string list }
 
     type private CompareInput =
-        { Direct: float[][]
-          Proxied: float[][]
-          Gc: (int * int) option
-          BaselineOverheadP50: float option }
+        | Raw of direct: float[][] * proxied: float[][] * gc: (int * int) option * baseline: float option
+        | Summary of
+            p50: BenchStatistics.Interval *
+            p99: BenchStatistics.Interval *
+            floor: float option *
+            gc: (int * int) option *
+            baseline: float option
 
     [<Literal>]
     let private Resamples = 10000
@@ -44,6 +47,9 @@ module BenchCompare =
         | Some value when value.ValueKind = JsonValueKind.Number -> Some(value.GetDouble())
         | _ -> None
 
+    let private numberValue (element: JsonElement) : float option =
+        if element.ValueKind = JsonValueKind.Number then Some(element.GetDouble()) else None
+
     let private repetitions (target: string) (root: JsonElement) : float[][] =
         match tryChild (tryProperty "targets" root) target |> Option.bind (tryProperty "repetitions") with
         | Some element when element.ValueKind = JsonValueKind.Array ->
@@ -51,6 +57,17 @@ module BenchCompare =
             |> Seq.map (fun repetition -> repetition.EnumerateArray() |> Seq.map (fun sample -> sample.GetDouble()) |> Array.ofSeq)
             |> Seq.toArray
         | _ -> failwithf "compare input has no targets.%s.repetitions array" target
+
+    let private intervalOf (element: JsonElement) : BenchStatistics.Interval option =
+        match
+            tryNumber "estimate" element, tryNumber "lower" element, tryNumber "upper" element
+        with
+        | Some estimate, Some lower, Some upper ->
+            Some
+                { Estimate = estimate
+                  Lower = lower
+                  Upper = upper }
+        | _ -> None
 
     let private readGc (root: JsonElement) : (int * int) option =
         tryProperty "gc" root
@@ -66,12 +83,57 @@ module BenchCompare =
         if root.ValueKind <> JsonValueKind.Object then
             failwithf "compare input is not a JSON object: %s" path
 
-        { Direct = repetitions "direct" root
-          Proxied = repetitions "ghcp" root
-          Gc = readGc root
-          BaselineOverheadP50 =
+        let gc = readGc root
+
+        let baseline =
             tryProperty "baseline_overhead_us" root
-            |> Option.bind (tryNumber "p50") }
+            |> Option.bind (tryNumber "p50")
+
+        let hasRaw =
+            tryChild (tryProperty "targets" root) "direct"
+            |> Option.bind (tryProperty "repetitions")
+            |> Option.isSome
+
+        if hasRaw then
+            Raw(repetitions "direct" root, repetitions "ghcp" root, gc, baseline)
+        else
+            let comparison = tryProperty "comparisons" root |> Option.bind (tryProperty "ghcp")
+
+            let emitted (name: string) =
+                comparison |> Option.bind (tryProperty name) |> Option.bind intervalOf
+
+            match emitted "p50", emitted "p99" with
+            | Some p50, Some p99 ->
+                let floor = tryProperty "floor_us" root |> Option.bind numberValue
+                Summary(p50, p99, floor, gc, baseline)
+            | _ ->
+                failwithf "compare input is neither a raw (schema v2) nor a complete summary (schema v3) row: %s" path
+
+    let private intervalsOf (input: CompareInput) : BenchStatistics.Interval * BenchStatistics.Interval =
+        match input with
+        | Raw(direct, proxied, _, _) ->
+            // One draw pass per file answers both quantiles: the same resamples feed p50 and p99.
+            let intervals = BenchStatistics.overheadIntervals [| 0.5; 0.99 |] Resamples Seed direct proxied
+            intervals[0], intervals[1]
+        | Summary(p50, p99, _, _, _) -> p50, p99
+
+    let private floorOf (input: CompareInput) : float =
+        match input with
+        | Raw(direct, _, _, _) -> BenchStatistics.resolutionFloor direct
+        | Summary(_, _, floor, _, _) ->
+            match floor with
+            | Some value -> value
+            | None -> failwith "summary compare input has no floor_us"
+
+    let private gcOf (input: CompareInput) : (int * int) option =
+        match input with
+        | Raw(_, _, gc, _) -> gc
+        | Summary(_, _, _, gc, _) -> gc
+
+    let private baselineOf (input: CompareInput) : float option =
+        match input with
+        | Raw(_, _, _, baseline) -> baseline
+        | Summary(_, _, _, _, baseline) -> baseline
 
     let private thresholdFor (before: BenchStatistics.Interval) : float = max 5.0 (0.10 * before.Estimate)
 
@@ -137,26 +199,17 @@ module BenchCompare =
         let before = readInput beforePath
         let after = readInput afterPath
 
-        // One draw pass per file answers both quantiles: the same resamples feed p50 and p99.
-        let beforeIntervals =
-            BenchStatistics.overheadIntervals [| 0.5; 0.99 |] Resamples Seed before.Direct before.Proxied
-
-        let afterIntervals =
-            BenchStatistics.overheadIntervals [| 0.5; 0.99 |] Resamples Seed after.Direct after.Proxied
-
-        let beforeP50 = beforeIntervals[0]
-        let beforeP99 = beforeIntervals[1]
-        let afterP50 = afterIntervals[0]
-        let afterP99 = afterIntervals[1]
+        let beforeP50, beforeP99 = intervalsOf before
+        let afterP50, afterP99 = intervalsOf after
 
         let p50Regression = regressed beforeP50 afterP50
-        let floor = BenchStatistics.resolutionFloor after.Direct
+        let floor = floorOf after
 
         let lines =
             [ quantileLine "p50" beforeP50 afterP50
               quantileLine "p99" beforeP99 afterP99
-              ratioLine afterP50 floor after.BaselineOverheadP50
-              gcLine before.Gc after.Gc
+              ratioLine afterP50 floor (baselineOf after)
+              gcLine (gcOf before) (gcOf after)
               (if p50Regression then "compare: regression" else "compare: no regression") ]
 
         { Regression = p50Regression

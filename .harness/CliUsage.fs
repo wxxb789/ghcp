@@ -48,4 +48,5 @@ module CliUsage =
         writer.WriteLine "  dotnet fsi build.fsx -- bench size [--rid <rid>] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--aot] [--job dry|short|default]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench compare <before.json> <after.json>"
-        writer.WriteLine "  dotnet fsi build.fsx -- bench report [--input <file>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- bench report [--commit <sha>] [--input <file>]... [--rerun-commit <sha> | --rerun <file>]..."
+        writer.WriteLine "  dotnet fsi build.fsx -- bench parity-completeness [--check]"

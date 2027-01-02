@@ -1,0 +1,608 @@
+{
+  "schema_version": 3,
+  "kind": "macro",
+  "fingerprint": "b8355860032ee6c04a949d019b4f6c26e3dc4a4e4608e57e57e82a57bdc075aa",
+  "source": {
+    "commit": "3d39e3897a0605e4bb6c7c3abe8ef9b8dceefe64",
+    "dirty": false
+  },
+  "scenario": "S4",
+  "mode": "stream",
+  "concurrency": 1,
+  "duration_seconds": 30,
+  "warmup_seconds": 10,
+  "repetitions": 5,
+  "inter_event_ms": 0,
+  "stamp_events": true,
+  "runtime_identifier": "win-x64",
+  "machine": "cpc-lhan-awgglb",
+  "os": "Microsoft Windows 10.0.26300",
+  "logical_cores": 16,
+  "dotnet_version": "11.0.1",
+  "runtimes": {
+    "bun": "1.5.0",
+    "node": "v26.15.1"
+  },
+  "mock": {
+    "ttfb_ms": 0,
+    "inter_event_ms": 0,
+    "stamp_events": true
+  },
+  "settings": {
+    "targets": [
+      "direct",
+      "ghcp",
+      "node",
+      "bun"
+    ],
+    "upstream_queue_concurrency": 32,
+    "runtime_stats": true,
+    "trace_gc": true,
+    "affinity": {
+      "applied": true,
+      "platform": "windows",
+      "reason": "disjoint processor masks",
+      "proxy_cores": [
+        0,
+        1
+      ],
+      "mock_cores": [
+        2
+      ],
+      "client_cores": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    }
+  },
+  "isolation": {
+    "redirected_variables": [
+      "HOME",
+      "USERPROFILE",
+      "LOCALAPPDATA",
+      "APPDATA",
+      "PROGRAMFILES",
+      "PROGRAMFILES(X86)",
+      "XDG_DATA_HOME",
+      "XDG_CONFIG_HOME",
+      "XDG_CACHE_HOME",
+      "TMPDIR",
+      "TEMP",
+      "TMP",
+      "PATH",
+      "GHCP_HOME"
+    ],
+    "absolute_candidates": [
+      {
+        "path": "/usr/share/code/resources/app/package.json",
+        "exists": false
+      },
+      {
+        "path": "/usr/share/code-insiders/resources/app/package.json",
+        "exists": false
+      },
+      {
+        "path": "/var/lib/flatpak/app/com.visualstudio.code/current/active/files/extra/vscode/resources/app/package.json",
+        "exists": false
+      },
+      {
+        "path": "/Applications/Visual Studio Code.app/Contents/Resources/app/package.json",
+        "exists": false
+      },
+      {
+        "path": "/Applications/Visual Studio Code - Insiders.app/Contents/Resources/app/package.json",
+        "exists": false
+      }
+    ],
+    "path_removed_directories": 1,
+    "headline": true
+  },
+  "floor_us": 2711.1,
+  "comparisons": {
+    "ghcp": {
+      "p50": {
+        "estimate": 3086.05,
+        "lower": 3059.1,
+        "upper": 3112.251
+      },
+      "p99": {
+        "estimate": 3623.449,
+        "lower": 2685.906,
+        "upper": 4659.149
+      },
+      "ttfb_p50": {
+        "estimate": 2951,
+        "lower": 2924.3,
+        "upper": 2976.951
+      },
+      "ttfb_p99": {
+        "estimate": 3547.425,
+        "lower": 2786.774,
+        "upper": 4419.181
+      },
+      "ttfb_ratio_p50": {
+        "estimate": 1,
+        "lower": 0.987,
+        "upper": 1.012
+      }
+    },
+    "node": {
+      "p50": {
+        "estimate": 4430,
+        "lower": 4388.6,
+        "upper": 4480.102
+      },
+      "p99": {
+        "estimate": 11173.912,
+        "lower": 8243.335,
+        "upper": 17461.082
+      },
+      "ttfb_p50": {
+        "estimate": 3631.1,
+        "lower": 3593.6,
+        "upper": 3666.8
+      },
+      "ttfb_p99": {
+        "estimate": 6636.3,
+        "lower": 5230.885,
+        "upper": 8328.005
+      },
+      "ttfb_ratio_p50": {
+        "estimate": 1.23,
+        "lower": 1.214,
+        "upper": 1.247
+      },
+      "ratio_p50": {
+        "estimate": 1.435,
+        "lower": 1.419,
+        "upper": 1.455
+      },
+      "ratio_p99": {
+        "estimate": 3.084,
+        "lower": 2.152,
+        "upper": 5.309
+      },
+      "floor_limited_p50": false,
+      "floor_limited_ratio_p50": null,
+      "target_met": false
+    },
+    "bun": {
+      "p50": {
+        "estimate": 3331.1,
+        "lower": 3301.4,
+        "upper": 3361.3
+      },
+      "p99": {
+        "estimate": 18484.81,
+        "lower": 13746.419,
+        "upper": 23915.128
+      },
+      "ttfb_p50": {
+        "estimate": 3301.6,
+        "lower": 3275.197,
+        "upper": 3331
+      },
+      "ttfb_p99": {
+        "estimate": 10531.002,
+        "lower": 8148.006,
+        "upper": 15052.884
+      },
+      "ttfb_ratio_p50": {
+        "estimate": 1.119,
+        "lower": 1.106,
+        "upper": 1.133
+      },
+      "ratio_p50": {
+        "estimate": 1.079,
+        "lower": 1.067,
+        "upper": 1.092
+      },
+      "ratio_p99": {
+        "estimate": 5.101,
+        "lower": 3.572,
+        "upper": 7.592
+      },
+      "floor_limited_p50": false,
+      "floor_limited_ratio_p50": null,
+      "target_met": false
+    }
+  },
+  "targets": {
+    "direct": {
+      "schema_version": 1,
+      "target": "direct",
+      "url": "http://127.0.0.1:50275/v1/messages",
+      "concurrency": 1,
+      "warmup_requests": 0,
+      "measured_requests": 6293,
+      "timeouts": 0,
+      "error_sample": null,
+      "elapsed_ms": 30001.826,
+      "latency_us": {
+        "percentile": "nearest-rank",
+        "min": 1469.1,
+        "mean": 4762.331,
+        "p50": 1909.9,
+        "p99": 71406.3,
+        "max": 124573.5
+      },
+      "ttfb_us": {
+        "percentile": "nearest-rank",
+        "min": 775.8,
+        "mean": 4384.878,
+        "p50": 1597.6,
+        "p99": 70955.6,
+        "max": 124272.8
+      },
+      "event_latency_us": {
+        "percentile": "nearest-rank",
+        "min": 114.2,
+        "mean": 1014.097,
+        "p50": 634.3,
+        "p99": 1343.1,
+        "max": 110240.8
+      },
+      "total_measured_requests": 26869,
+      "errors": 0,
+      "events": 5373800,
+      "total_elapsed_ms": 150076.991,
+      "requests_per_second": 179.035,
+      "cpu": {
+        "cpu_ms": null,
+        "cpu_seconds": null,
+        "requests_per_cpu_second": null
+      },
+      "rss": {
+        "idle_bytes": null,
+        "final_bytes": null,
+        "steady_bytes": null
+      },
+      "intervals": {
+        "latency_p50": {
+          "estimate": 2167.6,
+          "lower": 2159.1,
+          "upper": 2176.9
+        },
+        "latency_p99": {
+          "estimate": 72688.752,
+          "lower": 72238.04,
+          "upper": 73197.256
+        },
+        "ttfb_p50": {
+          "estimate": 1816.3,
+          "lower": 1809.7,
+          "upper": 1823.3
+        },
+        "ttfb_p99": {
+          "estimate": 71908.808,
+          "lower": 71619.576,
+          "upper": 72404.612
+        },
+        "event_p50": {
+          "estimate": 697.8,
+          "lower": 697.7,
+          "upper": 698
+        },
+        "event_p99": {
+          "estimate": 6538.746,
+          "lower": 6135.995,
+          "upper": 6890.514
+        }
+      },
+      "samples": {
+        "latency": 26869,
+        "ttfb": 26869,
+        "event": 5239455,
+        "repetitions": 5,
+        "digest": "23635b83e35680f4421560025ffd0c1e5414b3305c941471fed31e789e732ccc"
+      }
+    },
+    "ghcp": {
+      "schema_version": 1,
+      "target": "ghcp",
+      "url": "http://127.0.0.1:50281/v1/messages",
+      "concurrency": 1,
+      "warmup_requests": 0,
+      "measured_requests": 3990,
+      "timeouts": 0,
+      "error_sample": null,
+      "elapsed_ms": 30000.767,
+      "latency_us": {
+        "percentile": "nearest-rank",
+        "min": 4125.9,
+        "mean": 7512.868,
+        "p50": 4779.9,
+        "p99": 74475.4,
+        "max": 90147.2
+      },
+      "ttfb_us": {
+        "percentile": "nearest-rank",
+        "min": 3385.8,
+        "mean": 6976.853,
+        "p50": 4316.5,
+        "p99": 73954.5,
+        "max": 89734.3
+      },
+      "event_latency_us": {
+        "percentile": "nearest-rank",
+        "min": 122.1,
+        "mean": 1394.792,
+        "p50": 920.2,
+        "p99": 2038,
+        "max": 84737
+      },
+      "total_measured_requests": 16112,
+      "errors": 0,
+      "events": 3222400,
+      "total_elapsed_ms": 150012.04,
+      "requests_per_second": 107.405,
+      "cpu": {
+        "cpu_ms": 68515.625,
+        "cpu_seconds": 68.516,
+        "requests_per_cpu_second": 235.158
+      },
+      "rss": {
+        "idle_bytes": 40681472,
+        "final_bytes": 54075392,
+        "steady_bytes": null
+      },
+      "gc": {
+        "count": 1144,
+        "requests": 16112,
+        "pause_ms": 938,
+        "pause_ms_per_100k_requests": 5821.748,
+        "gen0": 1097,
+        "gen1": 44,
+        "gen2": 3,
+        "allocated_bytes": 7841135552,
+        "allocated_bytes_per_request": 486664.322,
+        "source": "runtime-stats"
+      },
+      "intervals": {
+        "latency_p50": {
+          "estimate": 5253.65,
+          "lower": 5228.6,
+          "upper": 5278.751
+        },
+        "latency_p99": {
+          "estimate": 76312.201,
+          "lower": 75593,
+          "upper": 77155.631
+        },
+        "ttfb_p50": {
+          "estimate": 4767.3,
+          "lower": 4741.549,
+          "upper": 4792.854
+        },
+        "ttfb_p99": {
+          "estimate": 75456.233,
+          "lower": 74813.39,
+          "upper": 76193
+        },
+        "event_p50": {
+          "estimate": 991.3,
+          "lower": 991.1,
+          "upper": 991.6
+        },
+        "event_p99": {
+          "estimate": 13043.888,
+          "lower": 12940.1,
+          "upper": 13258.249
+        }
+      },
+      "samples": {
+        "latency": 16112,
+        "ttfb": 16112,
+        "event": 3141840,
+        "repetitions": 5,
+        "digest": "6c53db21a4d6899fb7617f5215cb9029fcd815b5f8e02631fe561d44cbdac65b"
+      }
+    },
+    "node": {
+      "schema_version": 1,
+      "target": "node",
+      "url": "http://127.0.0.1:50289/v1/messages",
+      "concurrency": 1,
+      "warmup_requests": 0,
+      "measured_requests": 3296,
+      "timeouts": 0,
+      "error_sample": null,
+      "elapsed_ms": 30012.595,
+      "latency_us": {
+        "percentile": "nearest-rank",
+        "min": 4872,
+        "mean": 9099.992,
+        "p50": 6060.8,
+        "p99": 76453.1,
+        "max": 109271.2
+      },
+      "ttfb_us": {
+        "percentile": "nearest-rank",
+        "min": 3015.5,
+        "mean": 7800.572,
+        "p50": 4981.2,
+        "p99": 75263.3,
+        "max": 108103.9
+      },
+      "event_latency_us": {
+        "percentile": "nearest-rank",
+        "min": 422.1,
+        "mean": 3031.159,
+        "p50": 2293.9,
+        "p99": 17765.6,
+        "max": 86757.2
+      },
+      "total_measured_requests": 12003,
+      "errors": 0,
+      "events": 2400600,
+      "total_elapsed_ms": 150137.656,
+      "requests_per_second": 79.947,
+      "cpu": {
+        "cpu_ms": 78734.375,
+        "cpu_seconds": 78.734,
+        "requests_per_cpu_second": 152.449
+      },
+      "rss": {
+        "idle_bytes": 85491712,
+        "final_bytes": 91848704,
+        "steady_bytes": null
+      },
+      "gc": {
+        "status": "n/a",
+        "reason": "node --trace-gc writes to a pipe-buffered stdout; not measurable without a file redirect",
+        "source": "trace-gc"
+      },
+      "intervals": {
+        "latency_p50": {
+          "estimate": 6597.6,
+          "lower": 6557.4,
+          "upper": 6646.6
+        },
+        "latency_p99": {
+          "estimate": 83862.664,
+          "lower": 80904.9,
+          "upper": 90309.616
+        },
+        "ttfb_p50": {
+          "estimate": 5447.4,
+          "lower": 5412.6,
+          "upper": 5482.4
+        },
+        "ttfb_p99": {
+          "estimate": 78545.108,
+          "lower": 77152.786,
+          "upper": 80239.4
+        },
+        "event_p50": {
+          "estimate": 2416.8,
+          "lower": 2416.2,
+          "upper": 2417.3
+        },
+        "event_p99": {
+          "estimate": 41129.956,
+          "lower": 40519.758,
+          "upper": 41743.138
+        }
+      },
+      "samples": {
+        "latency": 12003,
+        "ttfb": 12003,
+        "event": 2340585,
+        "repetitions": 5,
+        "digest": "6ec4eea1f74466b09bfd17f649e030a5d73eb67063c2e4f8b4d929b90dc9f890"
+      }
+    },
+    "bun": {
+      "schema_version": 1,
+      "target": "bun",
+      "url": "http://127.0.0.1:50304/v1/messages",
+      "concurrency": 1,
+      "warmup_requests": 0,
+      "measured_requests": 3806,
+      "timeouts": 0,
+      "error_sample": null,
+      "elapsed_ms": 30014.632,
+      "latency_us": {
+        "percentile": "nearest-rank",
+        "min": 4217.8,
+        "mean": 7880.638,
+        "p50": 4998.5,
+        "p99": 75207.1,
+        "max": 124502.7
+      },
+      "ttfb_us": {
+        "percentile": "nearest-rank",
+        "min": 2504.8,
+        "mean": 7459.649,
+        "p50": 4676.1,
+        "p99": 74681,
+        "max": 124163.3
+      },
+      "event_latency_us": {
+        "percentile": "nearest-rank",
+        "min": 157,
+        "mean": 2768.858,
+        "p50": 2193.7,
+        "p99": 8866.8,
+        "max": 85270.3
+      },
+      "total_measured_requests": 13703,
+      "errors": 0,
+      "events": 2740600,
+      "total_elapsed_ms": 150074.186,
+      "requests_per_second": 91.308,
+      "cpu": {
+        "cpu_ms": 54187.5,
+        "cpu_seconds": 54.188,
+        "requests_per_cpu_second": 252.881
+      },
+      "rss": {
+        "idle_bytes": 59912192,
+        "final_bytes": 113356800,
+        "steady_bytes": null
+      },
+      "intervals": {
+        "latency_p50": {
+          "estimate": 5498.7,
+          "lower": 5469.3,
+          "upper": 5527.045
+        },
+        "latency_p99": {
+          "estimate": 91173.562,
+          "lower": 86396.9,
+          "upper": 96576.174
+        },
+        "ttfb_p50": {
+          "estimate": 5117.9,
+          "lower": 5093.2,
+          "upper": 5146.8
+        },
+        "ttfb_p99": {
+          "estimate": 82439.81,
+          "lower": 80192.794,
+          "upper": 87881.761
+        },
+        "event_p50": {
+          "estimate": 2310.8,
+          "lower": 2310.4,
+          "upper": 2311.3
+        },
+        "event_p99": {
+          "estimate": 52733.576,
+          "lower": 52345.839,
+          "upper": 53793.096
+        }
+      },
+      "samples": {
+        "latency": 13703,
+        "ttfb": 13703,
+        "event": 2672085,
+        "repetitions": 5,
+        "digest": "e44af7826878db14385c478d3bee727af7c85cbc66a7ed464265ca89176d501c"
+      }
+    }
+  },
+  "overhead_us": {
+    "p50": 3086.05,
+    "p99": 3623.449
+  },
+  "baseline_overhead_us": {
+    "p50": 3086.05,
+    "p99": 3623.449
+  },
+  "gc": {
+    "count": 1144,
+    "requests": 16112
+  }
+}

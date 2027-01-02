@@ -124,12 +124,18 @@
     <Compile Include="BenchProfileRun.fs" />
     <Compile Include="BenchColdStart.fs" />
     <Compile Include="BenchSize.fs" />
+    <Compile Include="BenchText.fs" />
+    <Compile Include="BenchParity.fs" />
+    <Compile Include="BenchHeadline.fs" />
+    <Compile Include="BenchReportProse.fs" />
+    <Compile Include="BenchReport.fs" />
+    <Compile Include="BenchReportCommands.fs" />
+    <Compile Include="BenchReportRender.fs" />
     <Compile Include="CliCommand.fs" />
     <Compile Include="CliDispatch.fs" />
     <Compile Include="CliOptions.fs" />
     <Compile Include="BenchProfileCli.fs" />
     <Compile Include="BenchCompare.fs" />
-    <Compile Include="BenchReport.fs" />
     <Compile Include="FilterOutcome.fs" />
     <Compile Include="BenchMicro.fs" />
     <Compile Include="SelfTestEvidence.fs" />
@@ -147,6 +153,7 @@
     <Compile Include="SelfTestDeprecatedExtra.fs" />
     <Compile Include="SelfTestDeprecated.fs" />
     <Compile Include="SelfTestBench.fs" />
+    <Compile Include="SelfTestBenchReport.fs" />
     <Compile Include="SelfTestTrx.fs" />
     <Compile Include="SelfTestParsersOnly.fs" />
     <Compile Include="SelfTestReleaseAssets.fs" />

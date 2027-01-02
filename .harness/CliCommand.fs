@@ -56,5 +56,6 @@ module CliCommand =
         | BenchColdStartCommand of options: BenchColdStart.ColdStartOptions
         | BenchSizeCommand of options: BenchSize.SizeOptions
         | BenchCompareCommand of before: string * after: string
-        | BenchReportCommand of input: string option
+        | BenchReportCommand of options: BenchReport.ReportOptions
+        | BenchParityCommand of check: bool
         | BenchMicroCommand of filter: string option * job: string option * aot: bool
