@@ -268,14 +268,6 @@ public sealed partial class OpenAiResponsesRequestValidator
             return;
         }
 
-        if (issues.FailProbe())
-
-        {
-
-            return;
-
-        }
-
 
         AddIssue(
             issues,
