@@ -12,60 +12,60 @@ public sealed partial class OpenAiResponsesRequestValidator
     {
         if (root.FindProperty("background") is { } background)
         {
-            ValidateBoolean(background, ["background"], required: false, issues, nullable: true);
+            ValidateBoolean(background, "background", required: false, issues, nullable: true);
         }
 
         if (inputTokensMode)
         {
-            ValidateString(root.FindProperty("model"), ["model"], required: false, minLength1: true, issues, nullable: true);
+            ValidateString(root.FindProperty("model"), "model", required: false, minLength1: true, issues, nullable: true);
         }
         else
         {
-            ValidateString(root.FindProperty("model"), ["model"], required: true, minLength1: true, issues);
+            ValidateString(root.FindProperty("model"), "model", required: true, minLength1: true, issues);
         }
 
-        ValidateString(root.FindProperty("instructions"), ["instructions"], required: false, minLength1: false, issues, nullable: true);
+        ValidateString(root.FindProperty("instructions"), "instructions", required: false, minLength1: false, issues, nullable: true);
         ValidateInput(root, issues);
         ValidateConversation(root, issues);
-        ValidateString(root.FindProperty("previous_response_id"), ["previous_response_id"], required: false, minLength1: false, issues, nullable: true);
+        ValidateString(root.FindProperty("previous_response_id"), "previous_response_id", required: false, minLength1: false, issues, nullable: true);
         ValidateTools(root, issues);
         ValidateToolChoice(root, issues);
-        ValidateNumber(root.FindProperty("temperature"), ["temperature"], required: false, minimum: 0, maximum: 2, issues, nullable: true);
-        ValidateNumber(root.FindProperty("top_p"), ["top_p"], required: false, minimum: 0, maximum: 1, issues, nullable: true);
-        ValidateNonNegativeInteger(root.FindProperty("max_output_tokens"), ["max_output_tokens"], required: false, issues, nullable: true);
-        ValidateNonNegativeInteger(root.FindProperty("max_tool_calls"), ["max_tool_calls"], required: false, issues, nullable: true);
+        ValidateNumber(root.FindProperty("temperature"), "temperature", required: false, minimum: 0, maximum: 2, issues, nullable: true);
+        ValidateNumber(root.FindProperty("top_p"), "top_p", required: false, minimum: 0, maximum: 1, issues, nullable: true);
+        ValidateNonNegativeInteger(root.FindProperty("max_output_tokens"), "max_output_tokens", required: false, issues, nullable: true);
+        ValidateNonNegativeInteger(root.FindProperty("max_tool_calls"), "max_tool_calls", required: false, issues, nullable: true);
         if (root.FindProperty("metadata") is { } metadata)
         {
-            ValidateRecordOfString(metadata, ["metadata"], nullable: true, issues);
+            ValidateRecordOfString(metadata, "metadata", nullable: true, issues);
         }
         if (root.FindProperty("stream") is { } stream)
         {
-            ValidateBoolean(stream, ["stream"], required: false, issues, nullable: true);
+            ValidateBoolean(stream, "stream", required: false, issues, nullable: true);
         }
 
         ValidateStreamOptions(root, issues);
-        ValidateString(root.FindProperty("safety_identifier"), ["safety_identifier"], required: false, minLength1: false, issues, nullable: true);
-        ValidateString(root.FindProperty("prompt_cache_key"), ["prompt_cache_key"], required: false, minLength1: false, issues, nullable: true);
+        ValidateString(root.FindProperty("safety_identifier"), "safety_identifier", required: false, minLength1: false, issues, nullable: true);
+        ValidateString(root.FindProperty("prompt_cache_key"), "prompt_cache_key", required: false, minLength1: false, issues, nullable: true);
         ValidatePromptCacheOptions(root, issues);
-        ValidateEnum(root.FindProperty("prompt_cache_retention"), ["prompt_cache_retention"], PromptCacheRetentionValues, required: false, issues, nullable: true);
-        ValidateEnum(root.FindProperty("truncation"), ["truncation"], TruncationValues, required: false, issues, nullable: true);
+        ValidateEnum(root.FindProperty("prompt_cache_retention"), "prompt_cache_retention", PromptCacheRetentionValues, required: false, issues, nullable: true);
+        ValidateEnum(root.FindProperty("truncation"), "truncation", TruncationValues, required: false, issues, nullable: true);
         if (root.FindProperty("parallel_tool_calls") is { } parallelToolCalls)
         {
-            ValidateBoolean(parallelToolCalls, ["parallel_tool_calls"], required: false, issues, nullable: true);
+            ValidateBoolean(parallelToolCalls, "parallel_tool_calls", required: false, issues, nullable: true);
         }
 
         if (root.FindProperty("store") is { } store)
         {
-            ValidateBoolean(store, ["store"], required: false, issues, nullable: true);
+            ValidateBoolean(store, "store", required: false, issues, nullable: true);
         }
 
-        ValidateString(root.FindProperty("user"), ["user"], required: false, minLength1: false, issues, nullable: true);
+        ValidateString(root.FindProperty("user"), "user", required: false, minLength1: false, issues, nullable: true);
         ValidatePrompt(root, issues);
         ValidateTextConfig(root, issues);
         ValidateReasoning(root, issues);
         ValidateContextManagement(root, issues);
         ValidateInclude(root, issues);
-        ValidateEnum(root.FindProperty("service_tier"), ["service_tier"], ServiceTierValues, required: false, issues, nullable: true);
+        ValidateEnum(root.FindProperty("service_tier"), "service_tier", ServiceTierValues, required: false, issues, nullable: true);
 
         if (issues.HasAborted)
         {
@@ -76,7 +76,7 @@ public sealed partial class OpenAiResponsesRequestValidator
         {
             AddIssue(
                 issues,
-                ["top_k"],
+                "top_k",
                 "custom",
                 "top_k is not supported by the OpenAI Responses API");
         }
@@ -86,7 +86,7 @@ public sealed partial class OpenAiResponsesRequestValidator
         {
             AddIssue(
                 issues,
-                ["previous_response_id"],
+                "previous_response_id",
                 "custom",
                 "previous_response_id cannot be used together with conversation");
         }
@@ -107,7 +107,7 @@ public sealed partial class OpenAiResponsesRequestValidator
             return;
         }
 
-        string? choiceType = GetString(toolChoice, "type");
+        bool customChoice = IsString(toolChoice, "type", "custom");
         bool hasDeclaredTool = false;
         foreach (JsonRewriteNode tool in tools.Elements!)
         {
@@ -117,15 +117,14 @@ public sealed partial class OpenAiResponsesRequestValidator
                 continue;
             }
 
-            string? toolType = GetString(tool, "type");
-            if (choiceType == "custom")
+            if (customChoice)
             {
-                hasDeclaredTool = toolType == "custom";
+                hasDeclaredTool = IsString(tool, "type", "custom");
             }
             else
             {
-                hasDeclaredTool = toolType == "function"
-                    || (useFunctionApplyPatch && toolType == "custom" && choiceName == "apply_patch");
+                hasDeclaredTool = IsString(tool, "type", "function")
+                    || (useFunctionApplyPatch && IsString(tool, "type", "custom") && choiceName == "apply_patch");
             }
 
             if (hasDeclaredTool)
@@ -138,9 +137,9 @@ public sealed partial class OpenAiResponsesRequestValidator
         {
             AddIssue(
                 issues,
-                ["tool_choice", "name"],
+                ((ResponsesPath)"tool_choice").Then("name"),
                 "custom",
-                choiceType == "custom"
+                customChoice
                     ? "tool_choice.name must reference a declared custom tool"
                     : "tool_choice.name must reference a declared function tool");
         }
@@ -155,16 +154,10 @@ public sealed partial class OpenAiResponsesRequestValidator
 
         ValidateUnion(
             input,
-            ["input"],
+            "input",
             issues,
-            (candidate, path, local) => ValidateString(candidate, path, required: true, minLength1: false, local),
-            (candidate, path, local) => ValidateArray(
-                candidate,
-                path,
-                required: true,
-                local,
-                (element, index, elementIssues) =>
-                    ValidateInputItemUnion(element, Append(path, index), elementIssues)),
+            static (candidate, path, local) => ValidateString(candidate, path, required: true, minLength1: false, local),
+            static (candidate, path, local) => ValidateArray(candidate, path, required: true, local, ValidateInputItemUnion),
             ValidateNullLiteral);
     }
 
@@ -177,11 +170,11 @@ public sealed partial class OpenAiResponsesRequestValidator
 
         ValidateUnion(
             conversation,
-            ["conversation"],
+            "conversation",
             issues,
             (candidate, path, local) => ValidateString(candidate, path, required: true, minLength1: true, local),
             (candidate, path, local) => ValidateObject(candidate, path, required: true, local, (value, valuePath, valueIssues) =>
-                ValidateString(value.FindProperty("id"), Append(valuePath, "id"), required: true, minLength1: true, valueIssues)));
+                ValidateString(value.FindProperty("id"), valuePath.Then("id"), required: true, minLength1: true, valueIssues)));
     }
 
     private static void ValidateTools(JsonRewriteNode root, IssueBuffer issues)
@@ -191,13 +184,7 @@ public sealed partial class OpenAiResponsesRequestValidator
             return;
         }
 
-        ValidateArray(
-            tools,
-            ["tools"],
-            required: true,
-            issues,
-            (element, index, elementIssues) =>
-                ValidateToolUnion(element, ["tools", index], elementIssues));
+        ValidateArray(tools, "tools", required: true, issues, ValidateToolUnion);
     }
 
     private static void ValidateToolChoice(JsonRewriteNode root, IssueBuffer issues)
@@ -207,7 +194,7 @@ public sealed partial class OpenAiResponsesRequestValidator
             return;
         }
 
-        ValidateToolChoiceUnion(toolChoice, ["tool_choice"], issues);
+        ValidateToolChoiceUnion(toolChoice, "tool_choice", issues);
     }
 
     private static void ValidateStreamOptions(JsonRewriteNode root, IssueBuffer issues)
@@ -217,8 +204,8 @@ public sealed partial class OpenAiResponsesRequestValidator
             return;
         }
 
-        ValidateObject(options, ["stream_options"], required: true, issues, (value, path, local) =>
-            ValidateBoolean(value.FindProperty("include_obfuscation"), Append(path, "include_obfuscation"), required: false, local, nullable: true));
+        ValidateObject(options, "stream_options", required: true, issues, (value, path, local) =>
+            ValidateBoolean(value.FindProperty("include_obfuscation"), path.Then("include_obfuscation"), required: false, local, nullable: true));
     }
 
     private static void ValidatePromptCacheOptions(JsonRewriteNode root, IssueBuffer issues)
@@ -228,16 +215,16 @@ public sealed partial class OpenAiResponsesRequestValidator
             return;
         }
 
-        ValidateObject(options, ["prompt_cache_options"], required: true, issues, (value, path, local) =>
+        ValidateObject(options, "prompt_cache_options", required: true, issues, (value, path, local) =>
         {
             if (value.FindProperty("mode") is not null)
             {
-                ValidateEnum(value.FindProperty("mode"), Append(path, "mode"), PromptCacheModeValues, required: false, local);
+                ValidateEnum(value.FindProperty("mode"), path.Then("mode"), PromptCacheModeValues, required: false, local);
             }
 
             if (value.FindProperty("ttl") is not null)
             {
-                ValidateLiteral(value.FindProperty("ttl"), Append(path, "ttl"), "30m", local);
+                ValidateLiteral(value.FindProperty("ttl"), path.Then("ttl"), "30m", local);
             }
         });
     }
@@ -249,15 +236,15 @@ public sealed partial class OpenAiResponsesRequestValidator
             return;
         }
 
-        ValidateObject(prompt, ["prompt"], required: true, issues, (value, path, local) =>
+        ValidateObject(prompt, "prompt", required: true, issues, (value, path, local) =>
         {
-            ValidateString(value.FindProperty("id"), Append(path, "id"), required: true, minLength1: true, local);
+            ValidateString(value.FindProperty("id"), path.Then("id"), required: true, minLength1: true, local);
             if (value.FindProperty("variables") is { } variables)
             {
-                ValidateRecordOfUnknown(variables, Append(path, "variables"), nullable: false, local);
+                ValidateRecordOfUnknown(variables, path.Then("variables"), nullable: false, local);
             }
 
-            ValidateString(value.FindProperty("version"), Append(path, "version"), required: false, minLength1: true, local);
+            ValidateString(value.FindProperty("version"), path.Then("version"), required: false, minLength1: true, local);
         });
     }
 
@@ -268,39 +255,39 @@ public sealed partial class OpenAiResponsesRequestValidator
             return;
         }
 
-        ValidateObject(text, ["text"], required: true, issues, (value, path, local) =>
+        ValidateObject(text, "text", required: true, issues, (value, path, local) =>
         {
             if (value.FindProperty("format") is { } format && format.Kind != JsonRewriteNodeKind.Null)
             {
                 ValidateUnion(
                     format,
-                    Append(path, "format"),
+                    path.Then("format"),
                     local,
                     ValidateTextFormatText,
                     ValidateTextFormatJsonObject,
                     ValidateTextFormatJsonSchema);
             }
 
-            ValidateEnum(value.FindProperty("verbosity"), Append(path, "verbosity"), TextVerbosityValues, required: false, local, nullable: true);
+            ValidateEnum(value.FindProperty("verbosity"), path.Then("verbosity"), TextVerbosityValues, required: false, local, nullable: true);
         });
     }
 
-    private static void ValidateTextFormatText(JsonRewriteNode? node, IReadOnlyList<object> path, IssueBuffer issues) =>
+    private static void ValidateTextFormatText(JsonRewriteNode? node, ResponsesPath path, IssueBuffer issues) =>
         ValidateObject(node, path, required: true, issues, (value, valuePath, local) =>
-            ValidateLiteral(value.FindProperty("type"), Append(valuePath, "type"), "text", local));
+            ValidateLiteral(value.FindProperty("type"), valuePath.Then("type"), "text", local));
 
-    private static void ValidateTextFormatJsonObject(JsonRewriteNode? node, IReadOnlyList<object> path, IssueBuffer issues) =>
+    private static void ValidateTextFormatJsonObject(JsonRewriteNode? node, ResponsesPath path, IssueBuffer issues) =>
         ValidateObject(node, path, required: true, issues, (value, valuePath, local) =>
-            ValidateLiteral(value.FindProperty("type"), Append(valuePath, "type"), "json_object", local));
+            ValidateLiteral(value.FindProperty("type"), valuePath.Then("type"), "json_object", local));
 
-    private static void ValidateTextFormatJsonSchema(JsonRewriteNode? node, IReadOnlyList<object> path, IssueBuffer issues) =>
+    private static void ValidateTextFormatJsonSchema(JsonRewriteNode? node, ResponsesPath path, IssueBuffer issues) =>
         ValidateObject(node, path, required: true, issues, (value, valuePath, local) =>
         {
-            ValidateLiteral(value.FindProperty("type"), Append(valuePath, "type"), "json_schema", local);
-            ValidateString(value.FindProperty("name"), Append(valuePath, "name"), required: true, minLength1: true, local);
-            ValidateJsonObject(value.FindProperty("schema"), Append(valuePath, "schema"), nullable: false, local);
-            ValidateString(value.FindProperty("description"), Append(valuePath, "description"), required: false, minLength1: false, local, nullable: true);
-            ValidateBoolean(value.FindProperty("strict"), Append(valuePath, "strict"), required: false, local);
+            ValidateLiteral(value.FindProperty("type"), valuePath.Then("type"), "json_schema", local);
+            ValidateString(value.FindProperty("name"), valuePath.Then("name"), required: true, minLength1: true, local);
+            ValidateJsonObject(value.FindProperty("schema"), valuePath.Then("schema"), nullable: false, local);
+            ValidateString(value.FindProperty("description"), valuePath.Then("description"), required: false, minLength1: false, local, nullable: true);
+            ValidateBoolean(value.FindProperty("strict"), valuePath.Then("strict"), required: false, local);
         });
 
     private static void ValidateReasoning(JsonRewriteNode root, IssueBuffer issues)
@@ -310,11 +297,11 @@ public sealed partial class OpenAiResponsesRequestValidator
             return;
         }
 
-        ValidateObject(reasoning, ["reasoning"], required: true, issues, (value, path, local) =>
+        ValidateObject(reasoning, "reasoning", required: true, issues, (value, path, local) =>
         {
-            ValidateEnum(value.FindProperty("effort"), Append(path, "effort"), ReasoningEffortValues, required: false, local, nullable: true);
-            ValidateEnum(value.FindProperty("generate_summary"), Append(path, "generate_summary"), ReasoningSummaryValues, required: false, local, nullable: true);
-            ValidateEnum(value.FindProperty("summary"), Append(path, "summary"), ReasoningSummaryValues, required: false, local, nullable: true);
+            ValidateEnum(value.FindProperty("effort"), path.Then("effort"), ReasoningEffortValues, required: false, local, nullable: true);
+            ValidateEnum(value.FindProperty("generate_summary"), path.Then("generate_summary"), ReasoningSummaryValues, required: false, local, nullable: true);
+            ValidateEnum(value.FindProperty("summary"), path.Then("summary"), ReasoningSummaryValues, required: false, local, nullable: true);
         });
     }
 
@@ -328,14 +315,14 @@ public sealed partial class OpenAiResponsesRequestValidator
 
         ValidateArray(
             contextManagement,
-            ["context_management"],
+            "context_management",
             required: true,
             issues,
-            (element, index, elementIssues) =>
-                ValidateObject(element, ["context_management", index], required: true, elementIssues, (value, path, local) =>
+            static (element, elementPath, elementIssues) =>
+                ValidateObject(element, elementPath, required: true, elementIssues, static (value, path, local) =>
                 {
-                    ValidateLiteral(value.FindProperty("type"), Append(path, "type"), "compaction", local);
-                    ValidateNonNegativeInteger(value.FindProperty("compact_threshold"), Append(path, "compact_threshold"), required: true, local);
+                    ValidateLiteral(value.FindProperty("type"), path.Then("type"), "compaction", local);
+                    ValidateNonNegativeInteger(value.FindProperty("compact_threshold"), path.Then("compact_threshold"), required: true, local);
                 }));
     }
 
@@ -348,10 +335,10 @@ public sealed partial class OpenAiResponsesRequestValidator
 
         ValidateArray(
             include,
-            ["include"],
+            "include",
             required: true,
             issues,
-            (element, index, elementIssues) =>
-                ValidateString(element, ["include", index], required: true, minLength1: true, elementIssues));
+            static (element, elementPath, elementIssues) =>
+                ValidateString(element, elementPath, required: true, minLength1: true, elementIssues));
     }
 }

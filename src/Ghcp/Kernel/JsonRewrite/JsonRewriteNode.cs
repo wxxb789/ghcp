@@ -156,6 +156,32 @@ public sealed class JsonRewriteNode
         return false;
     }
 
+    /// <summary>
+    /// True when this is a string node whose decoded text is <paramref name="asciiText"/>. Only a
+    /// token with escapes is materialized to answer.
+    /// </summary>
+    public bool StringEquals(string asciiText)
+    {
+        if (Kind != JsonRewriteNodeKind.StringValue)
+        {
+            return false;
+        }
+
+        if (OwnedText is null)
+        {
+            ReadOnlySpan<byte> content = StringContent;
+            if (!content.Contains((byte)'\\'))
+            {
+                return Ascii.Equals(content, asciiText);
+            }
+        }
+
+        return TryGetString(out string? text) && string.Equals(text, asciiText, StringComparison.Ordinal);
+    }
+
+    /// <summary>The bytes between a string token's quotes, escapes included.</summary>
+    internal ReadOnlySpan<byte> StringContent => RawSpan().Span[1..^1];
+
     public bool TryGetNumber(out double value)
     {
         value = 0;

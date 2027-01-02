@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Text;
 using System.Text.Json;
+using System.Text.Unicode;
 
 namespace Ghcp.Kernel.JsonRewrite;
 
@@ -15,9 +16,62 @@ internal static class SubagentMarkerUtf8
 
     private static ReadOnlySpan<byte> ReminderClose => "</system-reminder>"u8;
 
-    /// <summary>The surviving text is <c>text[..beforeLength]</c> and <c>text[afterStart..]</c>.</summary>
-    public static bool TryLocateRemoval(ReadOnlyMemory<byte> text, out int beforeLength, out int afterStart)
+    /// <summary>
+    /// What stripping the marker does to a quoted string token, without materializing its text. False
+    /// for text that has no UTF-8 form (a lone surrogate): the caller takes the UTF-16 path.
+    /// </summary>
+    public static bool TryInspect(
+        ReadOnlySpan<byte> token,
+        out bool changed,
+        out bool emptied,
+        out SubagentMarkerPayload? marker)
     {
+        changed = false;
+        emptied = false;
+        marker = null;
+        var reader = new Utf8JsonReader(token);
+        if (!reader.Read() || reader.TokenType != JsonTokenType.String || !Utf8.IsValid(reader.ValueSpan))
+        {
+            return false;
+        }
+
+        // Unescaping never grows a JSON string.
+        byte[] text = ArrayPool<byte>.Shared.Rent(reader.ValueSpan.Length);
+        try
+        {
+            int length;
+            try
+            {
+                length = reader.CopyString(text);
+            }
+            catch (InvalidOperationException) when (reader.ValueIsEscaped)
+            {
+                return false;
+            }
+
+            changed = TryLocateRemoval(
+                text.AsMemory(0, length), readPayload: true, out int beforeLength, out int afterStart, out marker);
+            emptied = changed ? beforeLength == 0 && afterStart == length : length == 0;
+            return true;
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(text, clearArray: false);
+        }
+    }
+
+    /// <summary>The surviving text is <c>text[..beforeLength]</c> and <c>text[afterStart..]</c>.</summary>
+    public static bool TryLocateRemoval(ReadOnlyMemory<byte> text, out int beforeLength, out int afterStart) =>
+        TryLocateRemoval(text, readPayload: false, out beforeLength, out afterStart, out _);
+
+    private static bool TryLocateRemoval(
+        ReadOnlyMemory<byte> text,
+        bool readPayload,
+        out int beforeLength,
+        out int afterStart,
+        out SubagentMarkerPayload? marker)
+    {
+        marker = null;
         beforeLength = 0;
         afterStart = 0;
         ReadOnlySpan<byte> span = text.Span;
@@ -36,7 +90,7 @@ internal static class SubagentMarkerUtf8
 
         jsonStart += afterPrefix;
         int end = FindJsonObjectEnd(span, jsonStart);
-        if (end < 0 || !IsJsonObject(text[jsonStart..end]))
+        if (end < 0 || !TryReadObject(text[jsonStart..end], readPayload, out marker))
         {
             return false;
         }
@@ -72,12 +126,19 @@ internal static class SubagentMarkerUtf8
 
     private static bool IsJsWhitespace(Rune rune) => rune.IsBmp && SubagentMarkerText.IsJsWhitespace((char)rune.Value);
 
-    private static bool IsJsonObject(ReadOnlyMemory<byte> json)
+    private static bool TryReadObject(ReadOnlyMemory<byte> json, bool readPayload, out SubagentMarkerPayload? marker)
     {
+        marker = null;
         try
         {
             using JsonDocument document = JsonDocument.Parse(json);
-            return document.RootElement.ValueKind == JsonValueKind.Object;
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return false;
+            }
+
+            marker = readPayload ? SubagentMarkerPayload.FromObject(document.RootElement) : null;
+            return true;
         }
         catch (JsonException)
         {

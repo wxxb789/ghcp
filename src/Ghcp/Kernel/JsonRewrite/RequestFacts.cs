@@ -16,6 +16,12 @@ public sealed class RequestFacts
 
     internal BitArray? ResponsesToolNormalization { get; set; }
 
+    /// <summary>
+    /// The Responses scan visited `input` and every content array below it, so its marker-emptied marks
+    /// are complete for all of them, including the arrays with none.
+    /// </summary>
+    internal bool ResponsesInputScanned { get; set; }
+
     public OutputConfigFormatState OutputConfigFormat { get; set; }
 
     public bool OutputConfigFormatStrict { get; set; }
@@ -41,11 +47,18 @@ public sealed class RequestFacts
     }
 
     public bool HasArrayRemovalMarks(string arrayPath, JsonPatchPredicate predicate) =>
-        _arrayRemovals is not null
-        && _arrayRemovals.TryGetValue(arrayPath, out Dictionary<JsonPatchPredicate, HashSet<int>>? predicates)
-        && predicates.ContainsKey(predicate);
+        (ResponsesInputScanned
+            && predicate == JsonPatchPredicate.SubagentMarkerEmptied
+            && arrayPath.StartsWith("input", StringComparison.Ordinal))
+        || (_arrayRemovals is not null
+            && _arrayRemovals.TryGetValue(arrayPath, out Dictionary<JsonPatchPredicate, HashSet<int>>? predicates)
+            && predicates.ContainsKey(predicate));
 
-    public bool HasAnyArrayRemovalMarks => _arrayRemovals is not null && _arrayRemovals.Count > 0;
+    public bool HasAnyArrayRemovalMarks => ResponsesInputScanned || (_arrayRemovals is not null && _arrayRemovals.Count > 0);
+
+    /// <summary>True when the scan proved that <paramref name="predicate"/> removes nothing anywhere.</summary>
+    internal bool RemovesNothing(JsonPatchPredicate predicate) =>
+        ResponsesInputScanned && predicate == JsonPatchPredicate.SubagentMarkerEmptied && _arrayRemovals is null;
 
     public bool IsArrayElementRemoved(string arrayPath, JsonPatchPredicate predicate, int index) =>
         _arrayRemovals is not null

@@ -6,7 +6,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 {
     private static void ValidatePromptCacheBreakpoint(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -16,59 +16,57 @@ public sealed partial class OpenAiResponsesRequestValidator
 
         ValidateObject(node, path, required: true, issues, (value, valuePath, local) =>
         {
-            ValidateLiteral(value.FindProperty("mode"), Append(valuePath, "mode"), "explicit", local);
+            ValidateLiteral(value.FindProperty("mode"), valuePath.Then("mode"), "explicit", local);
         });
     }
 
     private static void ValidateInputTextContent(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
         ValidateObject(node, path, required: true, issues, (item, itemPath, local) =>
         {
             ValidateEnum(
                 item.FindProperty("type"),
-                Append(itemPath, "type"),
-                ["input_text", "output_text"],
+                itemPath.Then("type"),
+                InputTextTypes,
                 required: true,
                 local);
-            ValidateString(item.FindProperty("text"), Append(itemPath, "text"), required: true, minLength1: false, local);
+            ValidateString(item.FindProperty("text"), itemPath.Then("text"), required: true, minLength1: false, local);
             JsonRewriteNode? breakpoint = item.FindProperty("prompt_cache_breakpoint");
             if (breakpoint is not null)
             {
-                ValidatePromptCacheBreakpoint(breakpoint, Append(itemPath, "prompt_cache_breakpoint"), local);
+                ValidatePromptCacheBreakpoint(breakpoint, itemPath.Then("prompt_cache_breakpoint"), local);
             }
         });
     }
 
     private static void ValidateInputImageFields(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues,
         bool allowBreakpoint,
         bool requireUrlOrFileId)
     {
         ValidateObject(node, path, required: true, issues, (item, itemPath, local) =>
         {
-            ValidateLiteral(item.FindProperty("type"), Append(itemPath, "type"), "input_image", local);
-            ValidateString(item.FindProperty("image_url"), Append(itemPath, "image_url"), required: false, minLength1: false, local, nullable: true);
-            ValidateString(item.FindProperty("file_id"), Append(itemPath, "file_id"), required: false, minLength1: false, local, nullable: true);
+            ValidateLiteral(item.FindProperty("type"), itemPath.Then("type"), "input_image", local);
+            ValidateString(item.FindProperty("image_url"), itemPath.Then("image_url"), required: false, minLength1: false, local, nullable: true);
+            ValidateString(item.FindProperty("file_id"), itemPath.Then("file_id"), required: false, minLength1: false, local, nullable: true);
             if (item.FindProperty("detail") is not null)
             {
-                ValidateEnum(item.FindProperty("detail"), Append(itemPath, "detail"), ImageDetailValues, required: false, local);
+                ValidateEnum(item.FindProperty("detail"), itemPath.Then("detail"), ImageDetailValues, required: false, local);
             }
 
             if (allowBreakpoint && item.FindProperty("prompt_cache_breakpoint") is { } breakpoint)
             {
-                ValidatePromptCacheBreakpoint(breakpoint, Append(itemPath, "prompt_cache_breakpoint"), local);
+                ValidatePromptCacheBreakpoint(breakpoint, itemPath.Then("prompt_cache_breakpoint"), local);
             }
 
             if (requireUrlOrFileId && !local.HasAborted)
             {
-                string? imageUrl = GetString(item, "image_url");
-                string? fileId = GetString(item, "file_id");
-                if (string.IsNullOrEmpty(imageUrl) && string.IsNullOrEmpty(fileId))
+                if (!HasText(item, "image_url") && !HasText(item, "file_id"))
                 {
                     AddIssue(local, itemPath, "custom", "input_image requires image_url or file_id");
                 }
@@ -78,44 +76,41 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateInputImageContent(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues) =>
         ValidateInputImageFields(node, path, issues, allowBreakpoint: true, requireUrlOrFileId: true);
 
     private static void ValidateFunctionOutputImageContent(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues) =>
         ValidateInputImageFields(node, path, issues, allowBreakpoint: false, requireUrlOrFileId: false);
 
     private static void ValidateInputFileContent(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
         ValidateObject(node, path, required: true, issues, (item, itemPath, local) =>
         {
-            ValidateLiteral(item.FindProperty("type"), Append(itemPath, "type"), "input_file", local);
-            ValidateString(item.FindProperty("file_id"), Append(itemPath, "file_id"), required: false, minLength1: false, local, nullable: true);
-            ValidateString(item.FindProperty("file_url"), Append(itemPath, "file_url"), required: false, minLength1: false, local, nullable: true);
-            ValidateString(item.FindProperty("file_data"), Append(itemPath, "file_data"), required: false, minLength1: false, local, nullable: true);
-            ValidateString(item.FindProperty("filename"), Append(itemPath, "filename"), required: false, minLength1: false, local, nullable: true);
+            ValidateLiteral(item.FindProperty("type"), itemPath.Then("type"), "input_file", local);
+            ValidateString(item.FindProperty("file_id"), itemPath.Then("file_id"), required: false, minLength1: false, local, nullable: true);
+            ValidateString(item.FindProperty("file_url"), itemPath.Then("file_url"), required: false, minLength1: false, local, nullable: true);
+            ValidateString(item.FindProperty("file_data"), itemPath.Then("file_data"), required: false, minLength1: false, local, nullable: true);
+            ValidateString(item.FindProperty("filename"), itemPath.Then("filename"), required: false, minLength1: false, local, nullable: true);
 
             if (local.HasAborted)
             {
                 return;
             }
 
-            string? fileId = GetString(item, "file_id");
-            string? fileUrl = GetString(item, "file_url");
-            string? fileData = GetString(item, "file_data");
-            string? filename = GetString(item, "filename");
-            if (string.IsNullOrEmpty(fileId) && string.IsNullOrEmpty(fileUrl) && string.IsNullOrEmpty(fileData))
+            bool hasFileData = HasText(item, "file_data");
+            if (!HasText(item, "file_id") && !HasText(item, "file_url") && !hasFileData)
             {
                 AddIssue(local, itemPath, "custom", "input_file requires file_id, file_url, or file_data");
             }
 
-            if (!string.IsNullOrEmpty(fileData) && string.IsNullOrEmpty(filename))
+            if (hasFileData && !HasText(item, "filename"))
             {
                 AddIssue(local, itemPath, "custom", "input_file with file_data requires filename");
             }
@@ -124,10 +119,17 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ForwardExplicitSchemaIssues(
         JsonRewriteNode node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues,
-        Action<JsonRewriteNode?, IReadOnlyList<object>, IssueBuffer> schema)
+        Action<JsonRewriteNode?, ResponsesPath, IssueBuffer> schema)
     {
+        if (issues.IsProbe)
+        {
+            // A probe only asks whether anything fails, so forwarding has nothing to rewrite.
+            schema(node, path, issues);
+            return;
+        }
+
         var forwarded = new IssueBuffer();
         schema(node, path, forwarded);
         issues.AddForwardedFrom(forwarded);
@@ -135,33 +137,35 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateUnknownContent(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues,
         bool functionOutput)
     {
         ValidateObject(node, path, required: true, issues, (item, itemPath, local) =>
         {
-            ValidateString(item.FindProperty("type"), Append(itemPath, "type"), required: true, minLength1: true, local);
+            ValidateString(item.FindProperty("type"), itemPath.Then("type"), required: true, minLength1: true, local);
             if (local.HasAborted)
             {
                 return;
             }
 
-            string? type = GetString(item, "type");
-            if (type is null)
+            JsonRewriteNode? type = item.FindProperty("type");
+            Action<JsonRewriteNode?, ResponsesPath, IssueBuffer>? explicitSchema = null;
+            if (IsString(type, "input_text") || IsString(type, "output_text"))
             {
-                return;
+                explicitSchema = ValidateInputTextContent;
+            }
+            else if (IsString(type, "input_image"))
+            {
+                explicitSchema = functionOutput
+                    ? ValidateFunctionOutputImageContent
+                    : ValidateInputImageContent;
+            }
+            else if (IsString(type, "input_file"))
+            {
+                explicitSchema = ValidateInputFileContent;
             }
 
-            Action<JsonRewriteNode?, IReadOnlyList<object>, IssueBuffer>? explicitSchema = type switch
-            {
-                "input_text" or "output_text" => ValidateInputTextContent,
-                "input_image" => functionOutput
-                    ? ValidateFunctionOutputImageContent
-                    : ValidateInputImageContent,
-                "input_file" => ValidateInputFileContent,
-                _ => null,
-            };
             if (explicitSchema is not null)
             {
                 ForwardExplicitSchemaIssues(item, itemPath, local, explicitSchema);
@@ -171,7 +175,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateInputContentUnion(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues) =>
         ValidateUnion(
             node,
@@ -180,11 +184,11 @@ public sealed partial class OpenAiResponsesRequestValidator
             ValidateInputTextContent,
             ValidateInputImageContent,
             ValidateInputFileContent,
-            (candidate, itemPath, local) => ValidateUnknownContent(candidate, itemPath, local, functionOutput: false));
+            static (candidate, itemPath, local) => ValidateUnknownContent(candidate, itemPath, local, functionOutput: false));
 
     private static void ValidateFunctionCallOutputContentUnion(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues) =>
         ValidateUnion(
             node,
@@ -193,184 +197,187 @@ public sealed partial class OpenAiResponsesRequestValidator
             ValidateInputTextContent,
             ValidateFunctionOutputImageContent,
             ValidateInputFileContent,
-            (candidate, itemPath, local) => ValidateUnknownContent(candidate, itemPath, local, functionOutput: true));
+            static (candidate, itemPath, local) => ValidateUnknownContent(candidate, itemPath, local, functionOutput: true));
 
     private static void ValidateMessageItem(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
         ValidateObject(node, path, required: true, issues, (item, itemPath, local) =>
         {
             if (item.FindProperty("type") is not null)
             {
-                ValidateLiteral(item.FindProperty("type"), Append(itemPath, "type"), "message", local);
+                ValidateLiteral(item.FindProperty("type"), itemPath.Then("type"), "message", local);
             }
 
-            ValidateEnum(item.FindProperty("role"), Append(itemPath, "role"), MessageRoles, required: true, local);
+            ValidateEnum(item.FindProperty("role"), itemPath.Then("role"), MessageRoles, required: true, local);
             if (item.FindProperty("content") is not null)
             {
                 ValidateUnion(
                     item.FindProperty("content"),
-                    Append(itemPath, "content"),
+                    itemPath.Then("content"),
                     local,
-                    (candidate, contentPath, contentIssues) =>
+                    static (candidate, contentPath, contentIssues) =>
                         ValidateString(candidate, contentPath, required: true, minLength1: false, contentIssues),
-                    (candidate, contentPath, contentIssues) =>
-                        ValidateArray(
-                            candidate,
-                            contentPath,
-                            required: true,
-                            contentIssues,
-                            (element, index, elementIssues) =>
-                                ValidateInputContentUnion(element, Append(contentPath, index), elementIssues)));
+                    static (candidate, contentPath, contentIssues) =>
+                        ValidateArray(candidate, contentPath, required: true, contentIssues, ValidateInputContentUnion));
             }
 
-            ValidateString(item.FindProperty("status"), Append(itemPath, "status"), required: false, minLength1: false, local);
+            ValidateString(item.FindProperty("status"), itemPath.Then("status"), required: false, minLength1: false, local);
             if (item.FindProperty("phase") is not null)
             {
-                ValidateEnum(item.FindProperty("phase"), Append(itemPath, "phase"), MessagePhases, required: false, local);
+                ValidateEnum(item.FindProperty("phase"), itemPath.Then("phase"), MessagePhases, required: false, local);
             }
         });
     }
 
     private static void ValidateFunctionCallItem(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
         ValidateObject(node, path, required: true, issues, (item, itemPath, local) =>
         {
-            ValidateLiteral(item.FindProperty("type"), Append(itemPath, "type"), "function_call", local);
-            ValidateString(item.FindProperty("call_id"), Append(itemPath, "call_id"), required: true, minLength1: true, local);
-            ValidateString(item.FindProperty("name"), Append(itemPath, "name"), required: true, minLength1: true, local);
-            ValidateString(item.FindProperty("arguments"), Append(itemPath, "arguments"), required: true, minLength1: false, local);
+            ValidateLiteral(item.FindProperty("type"), itemPath.Then("type"), "function_call", local);
+            ValidateString(item.FindProperty("call_id"), itemPath.Then("call_id"), required: true, minLength1: true, local);
+            ValidateString(item.FindProperty("name"), itemPath.Then("name"), required: true, minLength1: true, local);
+            ValidateString(item.FindProperty("arguments"), itemPath.Then("arguments"), required: true, minLength1: false, local);
             if (item.FindProperty("status") is not null)
             {
-                ValidateEnum(item.FindProperty("status"), Append(itemPath, "status"), ItemStatusValues, required: false, local);
+                ValidateEnum(item.FindProperty("status"), itemPath.Then("status"), ItemStatusValues, required: false, local);
             }
         });
     }
 
     private static void ValidateFunctionCallOutputItem(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
         ValidateObject(node, path, required: true, issues, (item, itemPath, local) =>
         {
-            ValidateLiteral(item.FindProperty("type"), Append(itemPath, "type"), "function_call_output", local);
-            ValidateString(item.FindProperty("call_id"), Append(itemPath, "call_id"), required: false, minLength1: true, local, nullable: true);
+            ValidateLiteral(item.FindProperty("type"), itemPath.Then("type"), "function_call_output", local);
+            ValidateString(item.FindProperty("call_id"), itemPath.Then("call_id"), required: false, minLength1: true, local, nullable: true);
             ValidateUnion(
                 item.FindProperty("output"),
-                Append(itemPath, "output"),
+                itemPath.Then("output"),
                 local,
-                (candidate, outputPath, outputIssues) =>
+                static (candidate, outputPath, outputIssues) =>
                     ValidateString(candidate, outputPath, required: true, minLength1: false, outputIssues),
-                (candidate, outputPath, outputIssues) =>
-                    ValidateArray(
-                        candidate,
-                        outputPath,
-                        required: true,
-                        outputIssues,
-                        (element, index, elementIssues) =>
-                            ValidateFunctionCallOutputContentUnion(element, Append(outputPath, index), elementIssues)));
+                static (candidate, outputPath, outputIssues) =>
+                    ValidateArray(candidate, outputPath, required: true, outputIssues, ValidateFunctionCallOutputContentUnion));
             if (item.FindProperty("status") is not null)
             {
-                ValidateEnum(item.FindProperty("status"), Append(itemPath, "status"), ItemStatusValues, required: false, local, nullable: true);
+                ValidateEnum(item.FindProperty("status"), itemPath.Then("status"), ItemStatusValues, required: false, local, nullable: true);
             }
         });
     }
 
     private static void ValidateReasoningSummaryItem(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
         ValidateObject(node, path, required: true, issues, (item, itemPath, local) =>
         {
-            ValidateLiteral(item.FindProperty("type"), Append(itemPath, "type"), "summary_text", local);
-            ValidateString(item.FindProperty("text"), Append(itemPath, "text"), required: true, minLength1: false, local);
+            ValidateLiteral(item.FindProperty("type"), itemPath.Then("type"), "summary_text", local);
+            ValidateString(item.FindProperty("text"), itemPath.Then("text"), required: true, minLength1: false, local);
         });
     }
 
     private static void ValidateReasoningItem(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
         ValidateObject(node, path, required: true, issues, (item, itemPath, local) =>
         {
-            ValidateString(item.FindProperty("id"), Append(itemPath, "id"), required: false, minLength1: false, local);
-            ValidateLiteral(item.FindProperty("type"), Append(itemPath, "type"), "reasoning", local);
+            ValidateString(item.FindProperty("id"), itemPath.Then("id"), required: false, minLength1: false, local);
+            ValidateLiteral(item.FindProperty("type"), itemPath.Then("type"), "reasoning", local);
             if (item.FindProperty("summary") is not null)
             {
                 ValidateArray(
                     item.FindProperty("summary"),
-                    Append(itemPath, "summary"),
+                    itemPath.Then("summary"),
                     required: false,
                     local,
-                    (element, index, elementIssues) =>
-                        ValidateReasoningSummaryItem(element, Append(Append(itemPath, "summary"), index), elementIssues));
+                    ValidateReasoningSummaryItem);
             }
 
-            ValidateString(item.FindProperty("encrypted_content"), Append(itemPath, "encrypted_content"), required: false, minLength1: false, local, nullable: true);
+            ValidateString(item.FindProperty("encrypted_content"), itemPath.Then("encrypted_content"), required: false, minLength1: false, local, nullable: true);
             if (item.FindProperty("status") is not null)
             {
-                ValidateEnum(item.FindProperty("status"), Append(itemPath, "status"), ItemStatusValues, required: false, local);
+                ValidateEnum(item.FindProperty("status"), itemPath.Then("status"), ItemStatusValues, required: false, local);
             }
         });
     }
 
     private static void ValidateCompactionItem(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
         ValidateObject(node, path, required: true, issues, (item, itemPath, local) =>
         {
-            ValidateString(item.FindProperty("id"), Append(itemPath, "id"), required: true, minLength1: true, local);
-            ValidateLiteral(item.FindProperty("type"), Append(itemPath, "type"), "compaction", local);
-            ValidateString(item.FindProperty("encrypted_content"), Append(itemPath, "encrypted_content"), required: true, minLength1: true, local);
+            ValidateString(item.FindProperty("id"), itemPath.Then("id"), required: true, minLength1: true, local);
+            ValidateLiteral(item.FindProperty("type"), itemPath.Then("type"), "compaction", local);
+            ValidateString(item.FindProperty("encrypted_content"), itemPath.Then("encrypted_content"), required: true, minLength1: true, local);
         });
     }
 
     private static void ValidateItemReferenceItem(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
         ValidateObject(node, path, required: true, issues, (item, itemPath, local) =>
         {
-            ValidateLiteral(item.FindProperty("type"), Append(itemPath, "type"), "item_reference", local);
-            ValidateString(item.FindProperty("id"), Append(itemPath, "id"), required: true, minLength1: true, local);
+            ValidateLiteral(item.FindProperty("type"), itemPath.Then("type"), "item_reference", local);
+            ValidateString(item.FindProperty("id"), itemPath.Then("id"), required: true, minLength1: true, local);
         });
     }
 
     private static void ValidateUnknownInputItem(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
         ValidateObject(node, path, required: true, issues, (item, itemPath, local) =>
         {
-            ValidateString(item.FindProperty("type"), Append(itemPath, "type"), required: true, minLength1: true, local);
+            ValidateString(item.FindProperty("type"), itemPath.Then("type"), required: true, minLength1: true, local);
             if (local.HasAborted)
             {
                 return;
             }
 
-            string? type = GetString(item, "type");
-            Action<JsonRewriteNode?, IReadOnlyList<object>, IssueBuffer>? explicitSchema = type switch
+            JsonRewriteNode? type = item.FindProperty("type");
+            Action<JsonRewriteNode?, ResponsesPath, IssueBuffer>? explicitSchema = null;
+            if (IsString(type, "message"))
             {
-                "message" => ValidateMessageItem,
-                "function_call" => ValidateFunctionCallItem,
-                "function_call_output" => ValidateFunctionCallOutputItem,
-                "reasoning" => ValidateReasoningItem,
-                "compaction" => ValidateCompactionItem,
-                "item_reference" => ValidateItemReferenceItem,
-                _ => null,
-            };
+                explicitSchema = ValidateMessageItem;
+            }
+            else if (IsString(type, "function_call"))
+            {
+                explicitSchema = ValidateFunctionCallItem;
+            }
+            else if (IsString(type, "function_call_output"))
+            {
+                explicitSchema = ValidateFunctionCallOutputItem;
+            }
+            else if (IsString(type, "reasoning"))
+            {
+                explicitSchema = ValidateReasoningItem;
+            }
+            else if (IsString(type, "compaction"))
+            {
+                explicitSchema = ValidateCompactionItem;
+            }
+            else if (IsString(type, "item_reference"))
+            {
+                explicitSchema = ValidateItemReferenceItem;
+            }
+
             if (explicitSchema is not null)
             {
                 ForwardExplicitSchemaIssues(item, itemPath, local, explicitSchema);
@@ -380,7 +387,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateInputItemUnion(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues) =>
         ValidateUnion(
             node,

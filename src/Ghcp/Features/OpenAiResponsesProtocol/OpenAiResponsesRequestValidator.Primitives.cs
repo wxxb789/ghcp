@@ -8,7 +8,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateString(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         bool required,
         bool minLength1,
         IssueBuffer issues,
@@ -36,6 +36,11 @@ public sealed partial class OpenAiResponsesRequestValidator
 
         if (node.Kind != JsonRewriteNodeKind.StringValue)
         {
+            if (issues.FailProbe())
+            {
+                return;
+            }
+
             AddIssue(
                 issues,
                 path,
@@ -56,7 +61,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateBoolean(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         bool required,
         IssueBuffer issues,
         bool nullable = false)
@@ -83,6 +88,11 @@ public sealed partial class OpenAiResponsesRequestValidator
 
         if (node.Kind is not (JsonRewriteNodeKind.True or JsonRewriteNodeKind.False))
         {
+            if (issues.FailProbe())
+            {
+                return;
+            }
+
             AddIssue(
                 issues,
                 path,
@@ -94,7 +104,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateNumber(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         bool required,
         int? minimum,
         int? maximum,
@@ -140,7 +150,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateNonNegativeInteger(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         bool required,
         IssueBuffer issues,
         bool nullable = false)
@@ -197,7 +207,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateEnum(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         string[] values,
         bool required,
         IssueBuffer issues,
@@ -214,10 +224,18 @@ public sealed partial class OpenAiResponsesRequestValidator
         {
             return;
         }
-        else if (node.Kind == JsonRewriteNodeKind.StringValue
-            && node.TryGetString(out string? text)
-            && text is not null
-            && Array.IndexOf(values, text) >= 0)
+        else if (node.Kind == JsonRewriteNodeKind.StringValue)
+        {
+            foreach (string value in values)
+            {
+                if (node.StringEquals(value))
+                {
+                    return;
+                }
+            }
+        }
+
+        if (issues.FailProbe())
         {
             return;
         }
@@ -228,14 +246,11 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateLiteral(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         string literal,
         IssueBuffer issues)
     {
-        if (node is not null
-            && node.Kind == JsonRewriteNodeKind.StringValue
-            && node.TryGetString(out string? text)
-            && string.Equals(text, literal, StringComparison.Ordinal))
+        if (IsString(node, literal) || issues.FailProbe())
         {
             return;
         }
@@ -245,13 +260,22 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateNullLiteral(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
-        if (node is { Kind: JsonRewriteNodeKind.Null })
+        if (node is { Kind: JsonRewriteNodeKind.Null } || issues.FailProbe())
         {
             return;
         }
+
+        if (issues.FailProbe())
+
+        {
+
+            return;
+
+        }
+
 
         AddIssue(
             issues,
@@ -263,10 +287,10 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static bool ValidateObject(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         bool required,
         IssueBuffer issues,
-        Action<JsonRewriteNode, IReadOnlyList<object>, IssueBuffer> validateObject)
+        Action<JsonRewriteNode, ResponsesPath, IssueBuffer> validateObject)
     {
         if (node is null)
         {
@@ -280,6 +304,11 @@ public sealed partial class OpenAiResponsesRequestValidator
 
         if (node.Kind != JsonRewriteNodeKind.ObjectValue)
         {
+            if (issues.FailProbe())
+            {
+                return false;
+            }
+
             AddIssue(
                 issues,
                 path,
@@ -295,10 +324,10 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static bool ValidateArray(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         bool required,
         IssueBuffer issues,
-        Action<JsonRewriteNode, int, IssueBuffer> validateElement)
+        Action<JsonRewriteNode, ResponsesPath, IssueBuffer> validateElement)
     {
         if (node is null)
         {
@@ -312,6 +341,11 @@ public sealed partial class OpenAiResponsesRequestValidator
 
         if (node.Kind != JsonRewriteNodeKind.Array)
         {
+            if (issues.FailProbe())
+            {
+                return false;
+            }
+
             AddIssue(
                 issues,
                 path,
@@ -323,7 +357,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 
         for (int index = 0; index < node.Elements!.Count; index++)
         {
-            validateElement(node.Elements[index], index, issues);
+            validateElement(node.Elements[index], path.Then(index), issues);
         }
 
         return true;
@@ -331,20 +365,38 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateUnion(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues,
-        params Action<JsonRewriteNode?, IReadOnlyList<object>, IssueBuffer>[] branches)
+        params ReadOnlySpan<Action<JsonRewriteNode?, ResponsesPath, IssueBuffer>> branches)
     {
-        var results = new List<IssueBuffer>(branches.Length);
-        foreach (Action<JsonRewriteNode?, IReadOnlyList<object>, IssueBuffer> branch in branches)
+        // A probe asks only whether a branch passes, which costs nothing on a valid request. The
+        // issues are collected in a second run, only when every branch fails.
+        IssueBuffer probe = issues.IsProbe ? issues : issues.Probe;
+        if (issues.IsProbe && probe.Failed)
         {
-            var local = new IssueBuffer();
-            branch(node, path, local);
-            if (local.Count == 0)
+            return;
+        }
+
+        foreach (Action<JsonRewriteNode?, ResponsesPath, IssueBuffer> branch in branches)
+        {
+            probe.Failed = false;
+            branch(node, path, probe);
+            if (!probe.Failed)
             {
                 return;
             }
+        }
 
+        if (issues.IsProbe)
+        {
+            return;
+        }
+
+        var results = new List<IssueBuffer>(branches.Length);
+        foreach (Action<JsonRewriteNode?, ResponsesPath, IssueBuffer> branch in branches)
+        {
+            var local = new IssueBuffer();
+            branch(node, path, local);
             results.Add(local);
         }
 
@@ -363,7 +415,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateJsonObject(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         bool nullable,
         IssueBuffer issues)
     {
@@ -377,7 +429,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateRecordOfUnknown(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         bool nullable,
         IssueBuffer issues)
     {
@@ -391,7 +443,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateRecordOfString(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         bool nullable,
         IssueBuffer issues)
     {
@@ -427,7 +479,7 @@ public sealed partial class OpenAiResponsesRequestValidator
             {
                 ValidateString(
                     property.Value,
-                    Append(recordPath, property.Name),
+                    recordPath.Then(property.Name),
                     required: true,
                     minLength1: false,
                     local);
@@ -437,7 +489,7 @@ public sealed partial class OpenAiResponsesRequestValidator
             {
                 ValidateString(
                     property.Value,
-                    Append(recordPath, property.Name),
+                    recordPath.Then(property.Name),
                     required: true,
                     minLength1: false,
                     local);
@@ -468,7 +520,7 @@ public sealed partial class OpenAiResponsesRequestValidator
 
     private static void ValidateRecord(
         JsonRewriteNode? node,
-        IReadOnlyList<object> path,
+        ResponsesPath path,
         IssueBuffer issues)
     {
         if (node is null)
@@ -479,6 +531,11 @@ public sealed partial class OpenAiResponsesRequestValidator
 
         if (node.Kind != JsonRewriteNodeKind.ObjectValue)
         {
+            if (issues.FailProbe())
+            {
+                return;
+            }
+
             AddIssue(
                 issues,
                 path,
