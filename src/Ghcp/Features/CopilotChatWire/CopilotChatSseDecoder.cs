@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
-using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Conversation;
+using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 using static Ghcp.Features.CopilotChatWire.CopilotChatResponseFields;
 
