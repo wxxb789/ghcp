@@ -23,6 +23,4 @@ internal static class JsonVisionContent
 
         return false;
     }
-
-    public static bool IsVisionType(string? tag) => tag is "image" or "image_url" or "input_image";
 }

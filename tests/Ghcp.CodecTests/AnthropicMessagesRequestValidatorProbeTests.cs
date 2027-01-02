@@ -11,6 +11,8 @@ namespace Ghcp.CodecTests;
 /// The differential between the fail-fast probe and the issue-collecting walk it guards: over the Messages request
 /// fixtures and corpus, handwritten boundary bodies and single-node mutations of the handwritten ones, the probe accepts
 /// exactly when the walk reports nothing, and the validator answers with the walk's error bytes.
+/// The expected body comes from the walk in this build, so the error-byte check proves that the probe never
+/// changes which body is sent, not that the walk matches an earlier build. Facts are not compared here.
 /// </summary>
 public sealed class AnthropicMessagesRequestValidatorProbeTests
 {
