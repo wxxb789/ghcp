@@ -18,8 +18,8 @@ internal static class JsonVisionContent
         }
         else if (value is { Kind: JsonRewriteNodeKind.ObjectValue })
         {
-            return (value.FindProperty("type") is { Kind: JsonRewriteNodeKind.StringValue } type
-                    && type.TryGetString(out string? tag) && IsVisionType(tag))
+            return (value.FindProperty("type") is { } type
+                    && (type.TextEquals("image") || type.TextEquals("image_url") || type.TextEquals("input_image")))
                 || Contains(value.FindProperty("content"));
         }
 
@@ -47,6 +47,4 @@ internal static class JsonVisionContent
             || type.TextEquals("input_image"u8)
             || Contains(value.Property("content"u8));
     }
-
-    public static bool IsVisionType(string? tag) => tag is "image" or "image_url" or "input_image";
 }
