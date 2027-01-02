@@ -1,8 +1,8 @@
 {
   "S1.request": { "bytes": 4066, "k": 4.483 },
   "S2.request": { "bytes": 3125, "k": 4.463 },
-  "S3.request": { "bytes": 12735, "k": 0.322 },
-  "S4.request": { "bytes": 12735, "k": 0.322 },
+  "S3.request": { "bytes": 12735, "k": 0.32 },
+  "S4.request": { "bytes": 12735, "k": 0.32 },
   "S5.request": { "bytes": 457868, "k": 2.3 },
   "S6.request": { "bytes": 258746, "k": 1.319 },
   "S7.request": { "bytes": 97827, "k": 1.701 },
